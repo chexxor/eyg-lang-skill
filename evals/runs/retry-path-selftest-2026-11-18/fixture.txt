@@ -1,0 +1,8 @@
+provider: selftest
+model: shim/429-path
+fixture-path: /home/chexxor/Git/eyg-skill-lab
+fixture-commit: d1e56ecedd3950026bdff53587fee5ac0774fa96
+fixture-repeat: 1
+cases-dir: /home/chexxor/Git/eyg-skill-lab/evals
+cases-sha: c01eeb714189f6ed
+written-by: instrument/sweep.sh

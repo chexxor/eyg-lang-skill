@@ -386,6 +386,7 @@ effect cannot touch the subject.
 | is the pass-2 +0.0 deepinfra delta a real skill effect | REFUTED as evidence | both deepinfra passes were contaminated by a base arm that could read the in-repo skill; only the clean-baseline verdicts count (see the two sections below) |
 | `gleam test` on the touched Gleam packages | BLOCKED | `escript`/`erl` absent on this host (@measured 2026-11-15); report as UNVERIFIED, never PASS |
 | pushing / publishing this package | NOT ATTEMPTED | operator holds the grant and the github remote; nothing pushed |
+| does `sweep.sh` actually re-run a 429 arm | RESOLVED (2026-11-18) | `instrument/selftest-retry.sh` exit 0, 2.1 s wall, **0 provider requests**: `.stat` `0 0s shim/429-path retries=2` in `evals/runs/retry-path-selftest-2026-11-18/` |
 
 # Eighth measurement: the clean-baseline pass RE-GRADED with prepared contexts (2026-11-18)
 
@@ -710,3 +711,26 @@ Movement totals 26 of 100 paired samples. Strata N=3 rows (secondary comparison,
 - the per-case movement column in `evals/cases.txt` is generated from
   `evals/runs/aggregate-skillv4-n10-movement.txt`, not typed: `01c36ee` rewrote the table so
   every row carries 7 columns; a hand-edited column is how a wrong `moved` number hides.
+
+# Fifteenth: the retry path proven by a shim, not by a model request (2026-11-18)
+
+The retry code in `sweep.sh` was ARMED but never exercised: `retries=0` in all 200 `.stat` files
+of the clean passes, so "a 429 arm is re-run" was prose, not a tested path. `instrument/selftest-retry.sh`
+(now shipped in the instrument) proves it with **0 provider requests, 2.1 s wall**:
+
+```
+instrument/selftest-retry.sh   # exit 0
+selftest-retry: PASS - 0 0s shim/429-path retries=2
+```
+
+A `pi` shim on PATH answers the first two calls `429 engine_overloaded: Model busy, retry later`
+(exit 1) and the third an answer, and the script asserts the `.stat` carries `retries=2` and
+exits 0, plus a non-empty answer file. Record: `evals/runs/retry-path-selftest-2026-11-18/`
+(`fixture.txt` names the fixture commit and that `provider: selftest`, so no reader mistakes it
+for a measurement). The shim is deleted afterwards and lives under the gitignored `.ai-work/`;
+a real sweep sets its own PATH and cannot see it.
+
+Artefact of the same pass: `sweep.sh` runs arms through `env PATH="..."`, which CLEARS the
+environment, so a shim written to read a variable exported by its caller silently never counts
+its calls (it retried 3 times and failed instead of `retries=2` and passing). The shim now keeps
+its counter next to itself (`dirname "$0"`) - recorded as a trap with a verify on that file.

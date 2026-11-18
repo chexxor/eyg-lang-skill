@@ -34,3 +34,6 @@ tool calls to a wrong assumption.
 - 2026-11-18 — the goal task pager: `get_goal(section="tasks")` cursors answer `Invalid or stale cursor`
   after any task update, so pending task ids cannot be paged. Fix: query one id with `task_id`, or read
   `.pi/goals/active_goal_*.md` in the language repo. verify: `grep -q 'goal task pager' docs/world/traps.md`
+- 2026-11-18 — an arm's `pi` shim that reads a variable exported by its caller counts nothing: `sweep.sh`
+  runs `env PATH=...`, which clears the environment (so the retry loop saw 3 refusals and failed instead
+  of `retries=2`). Fix: keep the shim's state next to itself (`dirname "$0"`). verify: `grep -q 'clears the' instrument/selftest-retry.sh && grep -q 'dirname' instrument/selftest-retry.sh`

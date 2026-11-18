@@ -4,9 +4,9 @@ type: entity
 owner: delegate
 status: current
 verified_at: 2026-11-18
-verify: "test -x instrument/sweep.sh && test -x instrument/grade.sh && bash -n instrument/sweep.sh && bash -n instrument/grade.sh && node --check instrument/score.mjs && node --check instrument/aggregate.mjs"
+verify: "test -x instrument/sweep.sh && test -x instrument/grade.sh && bash -n instrument/sweep.sh && bash -n instrument/grade.sh && node --check instrument/score.mjs && node --check instrument/aggregate.mjs && test -x instrument/selftest-retry.sh && bash -n instrument/selftest-retry.sh && node --check instrument/score.mjs"
 confidence: high
-sources: [instrument/sweep.sh, instrument/grade.sh, instrument/score.mjs, instrument/aggregate.mjs, skills/eyg-expressions/scripts/verify-snippets.sh, evals/measured.md]
+sources: [instrument/sweep.sh, instrument/grade.sh, instrument/score.mjs, instrument/aggregate.mjs, instrument/selftest-retry.sh, skills/eyg-expressions/scripts/verify-snippets.sh, evals/measured.md]
 supersedes: null
 superseded_by: null
 ---
@@ -27,7 +27,10 @@ table (`--verbose` names which half of a rule failed); `instrument/aggregate.mjs
 or more scorecards into one verdict at N x passes, since a single N=5 pass resolves a case only
 to 20.0 points and the model moves a case by that much between identical passes.
 `skills/eyg-expressions/scripts/verify-snippets.sh` executes the fenced
-blocks of the skill. `evals/` holds the cases, the run dirs and `measured.md`.
+blocks of the skill. `instrument/selftest-retry.sh` proves the retry path with 0 provider requests: a `pi` shim answers
+the first two calls `429 engine_overloaded` and the third an answer, and the script asserts the
+`.stat` says `retries=2` with exit 0 (@measured 2026-11-18: exit 0, 2.1 s wall, record
+`evals/runs/retry-path-selftest-2026-11-18/`). `evals/` holds the cases, the run dirs and `measured.md`.
 
 The subject is never this workspace: arms run in a detached fixture worktree of the language
 repository (`--cwd`), which is what makes a no-skill baseline honest.
