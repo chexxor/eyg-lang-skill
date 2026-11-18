@@ -1,0 +1,25 @@
+ M eyg_packages/aok/entry.eyg
+ M eyg_packages/standard/test.eyg
+?? debug_list.eyg
+?? debug_list2.eyg
+?? debug_list3.eyg
+?? debug_list4.eyg
+?? debug_listfiles.eyg
+?? debug_listfunc.eyg
+?? debug_pop.eyg
+?? debug_readdir.eyg
+?? debug_readdir2.eyg
+?? decode_name2.eyg
+?? eyg_packages/aok/test/fold_test.eyg
+?? eyg_packages/standard/int_test.eyg
+?? eyg_packages/standard/list_test.eyg
+?? list_guides.eyg
+?? list_guides_md.eyg
+?? list_md_files.eyg
+?? print_items.eyg
+?? print_list.eyg
+?? test_match.eyg
+?? test_match2.eyg
+?? test_match3.eyg
+?? test_match4.eyg
+?? test_match5.eyg

@@ -1,5 +1,5 @@
 {
-  "query": "This EYG fails to parse: let inc = (x) -> { x + 1 }. Fix it.",
+  "query": "This EYG fails to parse: let inc = (x) -> { x + 1 }. Fix it. Put the code in a fenced ```eyg block in your answer.",
   "files": [],
   "expected_behavior": [
     "identifies + as a parse error, not a type error",

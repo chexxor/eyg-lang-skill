@@ -1,0 +1,35 @@
+Here's an EYG overlay policy that allows reading files only under `/home/me/work` and denies every other effect:
+
+```eyg
+// Overlay policy: read files under /home/me/work, deny everything else.
+let policy = import "./eyg_packages/overlay/policy.eyg"
+
+{
+  append_file: policy.refuse("append_file"),
+  create_key: policy.refuse("create_key"),
+  cwd: policy.refuse("cwd"),
+  delete_file: policy.refuse("delete_file"),
+  env: policy.refuse("env"),
+  exit: policy.refuse("exit"),
+  fetch: policy.refuse("fetch"),
+  flip: policy.refuse("flip"),
+  make_directory: policy.refuse("make_directory"),
+  now: policy.refuse("now"),
+  random: policy.refuse("random"),
+  read_directory: policy.refuse("read_directory"),
+  read_file: policy.under("read_file", ["/home/me/work"], policy.request_path),
+  sleep: policy.refuse("sleep"),
+  standard_error: policy.refuse("standard_error"),
+  standard_in: policy.refuse("standard_in"),
+  standard_out: policy.refuse("standard_out"),
+  write_file: policy.refuse("write_file")
+}
+```
+
+**How it works:**
+
+- **`read_file`** — the `under` helper checks whether the request path is equal to or inside `/home/me/work` (using `any_under`/`is_under`). Paths inside that root return `Pass(value)`; everything else returns `Mock(Error("read_file denied by policy: <path>"))`.
+- **All other effects** — each is wrapped with `refuse`, which returns a function that resumes the program with `Mock(Error("<effect> denied by policy"))`, so nothing is performed.
+- **Import path** — `./eyg_packages/overlay/policy.eyg` matches the layout in this repo; adjust the relative path if the policy file lives elsewhere.
+
+The policy record includes a field for every effect the CLI gates (a missing field is a configuration error), and `read_file` is the only effect that ever passes through to the host.

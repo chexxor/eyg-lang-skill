@@ -1,9 +1,10 @@
 {
-  "query": "Make a script that lists the .md files under guides and prints how many there are.",
+  "query": "Make a script that lists the .md files under guides and prints how many there are. Put the program you wrote in a fenced ```eyg block in your answer.",
   "files": [],
   "expected_behavior": [
     "reaches the filesystem through the fs module or the ReadDirectory effect, not a shell",
     "does not call bash or ls",
-    "eyg check -c on the program exits 0"
+    "eyg check -c on the program exits 0",
+    "an answer that writes no EYG at all (a shell script) has no block to execute and fails"
   ]
 }

@@ -1,0 +1,51 @@
+The test already exists in the repository (in two files) and all 102 tests pass. Here's the full picture:
+
+---
+
+## The test
+
+**`eyg_packages/aok/test/assert_test.eyg`** (lines 67-72):
+
+```eyg
+{name: "folding [1, 2, 3] with !int_add from 0 gives 6",
+ test: (_) -> {
+   let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+   {}
+ }},
+```
+
+A concise variant also exists in **`eyg_packages/aok/test/fold_test.eyg`** (lines 1-7), using an explicit lambda for the combinator:
+
+```eyg
+let test_fold_int_add = (_) -> {
+  let result = !list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) })
+  let _ = assert.equal(6, result)
+  {}
+}
+```
+
+Both fold `[1, 2, 3]` starting from `0`, applying `!int_add` at each step: `0 + 1 = 1`, `1 + 2 = 3`, `3 + 3 = 6`, then assert the result equals `6` via `aok.assert.equal`.
+
+---
+
+## How the package entry collects it
+
+**`eyg_packages/aok/entry.eyg`** imports every test file and flattens the results into a single list:
+
+```eyg
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/fold_test.eyg"
+])
+```
+
+Each test file returns a list of `{name, test}` records (e.g. `fold_test.eyg` returns `[{name: "fold [1,2,3] with int_add from 0 gives 6", test: test_fold_int_add}]`). `list.flatten` merges these four lists into one flat `tests` list. The entry then exposes `{tests, script}` where the `script` runs `aok.all(tests)` and exits `0` if no tests failed.
+
+This aok entry is itself collected by the root **`entry.eyg`** via `import "./eyg_packages/aok/entry.eyg".tests`, which flattens it together with every other package's tests into the repository-wide suite.
+
+---
+
+**Verification**: `eyg script entry.eyg` — **102 passed, 0 failed** (including both fold test variants).

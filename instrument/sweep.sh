@@ -3,7 +3,15 @@
 #
 #   instrument/sweep.sh --provider <name> --model <id> --out evals/runs/<name> \
 #       [--arm both|base|skill] [--repeat N] [--cases-absolute DIR] [--cases '0*.json'] \
-#       [--cwd DIR] [--skill PATH] [--timeout S] [--full-path]
+#       [--cwd DIR] [--skill PATH] [--timeout S] [--full-path] [--retry-429 N] \
+#       [--retry-sleep S] [--chunk C]
+#
+# An arm whose .err names a rate limit (`429 ... engine_overloaded`) is NOT an answer:
+# it is retried up to --retry-429 times (default 3) after --retry-sleep seconds (default
+# 20), and the attempt count is recorded as a fourth .stat field `retries=k`. A 429 left
+# unretried scores as an empty answer, which is noise, not a skill difference (seen 2026-11-18:
+# 61 of 100 arms of one pass came back `Model busy, retry later`). --chunk C launches C
+# cases at a time per repeat instead of all of them, which caps the concurrent requests.
 #
 # One arm = one `pi -p` call over one case's `query`. Arms differ ONLY in --skill,
 # so a score difference is a skill difference and nothing else. Outputs land in
@@ -23,12 +31,12 @@ set -euo pipefail
 
 start_cwd="$PWD"
 lab="$(git rev-parse --show-toplevel 2>/dev/null || echo "$start_cwd")"
-# The product lives in the language repository, which is the sibling of the lab.
-skill_rel="../eyg-lang/.agents/skills/eyg-expressions"
-[ -d "$lab/$skill_rel" ] || skill_rel=".agents/skills/eyg-expressions"
+# The product lives in this package; the fallback is a published in-tree copy of the
+# subject (a fixture that carries `.agents/skills/eyg-expressions`).
+skill_rel="skills/eyg-expressions"
 
 provider='' model='' arm=both repeat=1 cases='' timeout_s=600 out='' full_path=0 skill_path=''
-cwd='' cases_abs=''
+cwd='' cases_abs='' retry_429=3 retry_sleep=20 chunk=0
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --provider) provider="$2"; shift 2 ;;
@@ -43,6 +51,9 @@ while [ "$#" -gt 0 ]; do
     --skill) skill_path="$2"; shift 2 ;;
     --cwd) cwd="$2"; shift 2 ;;
     --full-path) full_path=1; shift 1 ;;
+    --retry-429) retry_429="$2"; shift 2 ;;
+    --retry-sleep) retry_sleep="$2"; shift 2 ;;
+    --chunk) chunk="$2"; shift 2 ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1"; exit 2 ;;
   esac
@@ -92,27 +103,39 @@ list=( $(cd "$case_dir" && eval "printf '%s\n' $cases") )
 
 run_one() {
   local file="$1" tag="$2" n="$3"
-  local q base start extra rc
+  local q base start extra rc attempt wall
   q="$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).query)' "$case_dir/$file")"
   base="$out/$(basename "$file" .json).$tag"
   [ "$n" -gt 1 ] && base="$base.$n"
   extra=()
   [ "$tag" = base ] || extra=(--skill "$skill_path")
-  start="$(date +%s)"
-  if ( cd "$run_in" && timeout "$timeout_s" env PATH="$run_path" pi -p --no-session --no-skills \
-      --provider "$provider" --model "$model" --mode text "${extra[@]}" "$q" \
-      > "$base.txt" 2> "$base.err" ); then rc=0; else rc="$?"; fi
-  printf '%s %ss %s\n' "$rc" "$(( $(date +%s) - start ))" "$model" > "$base.stat"
+  attempt=0
+  while :; do
+    start="$(date +%s)"
+    if ( cd "$run_in" && timeout "$timeout_s" env PATH="$run_path" pi -p --no-session --no-skills \
+        --provider "$provider" --model "$model" --mode text "${extra[@]}" "$q" \
+        > "$base.txt" 2> "$base.err" ); then rc=0; else rc="$?"; fi
+    wall=$(( $(date +%s) - start ))
+    if [ "$attempt" -lt "$retry_429" ] && grep -q 'engine_overloaded\|rate limit\|^429' "$base.err" 2>/dev/null; then
+      attempt=$(( attempt + 1 )); sleep "$retry_sleep"; continue
+    fi
+    break
+  done
+  printf '%s %ss %s retries=%s\n' "$rc" "$wall" "$model" "$attempt" > "$base.stat"
 }
 
 jobs=0
+chunk_size="${#list[@]}"; [ "$chunk" -gt 0 ] && chunk_size="$chunk"
 for n in $(seq 1 "$repeat"); do
+  i=0
   for file in "${list[@]}"; do
     case "$arm" in
       base) run_one "$file" base "$n" ;;
       skill) run_one "$file" skill "$n" ;;
       both) run_one "$file" base "$n" & run_one "$file" skill "$n" & jobs=$((jobs + 2)) ;;
     esac
+    i=$(( i + 1 ))
+    [ $(( i % chunk_size )) -eq 0 ] && wait
   done
   wait
 done

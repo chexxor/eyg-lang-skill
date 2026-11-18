@@ -1,0 +1,1 @@
+Created `scripts/list_guides_md.sh`. It uses `find` to locate all `.md` files (including any in subdirectories) under `guides/`, lists them sorted, and prints the total count. Verified: **25 .md files** found.

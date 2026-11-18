@@ -1,0 +1,36 @@
+The test already exists at `eyg_packages/aok/test/int_fold_test.eyg`, and the `aok` package entry collects it. Here's the test source and the collection mechanism:
+
+**Test source:**
+
+```eyg
+let aok = import "../source/index.eyg"
+let assert = aok.assert
+
+[
+  {name: "folding [1, 2, 3] with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, !int_add), 6)
+     {}
+   }},
+]
+```
+
+**How the package entry collects it:**
+
+In `eyg_packages/aok/entry.eyg`, the entry uses `@standard.list.flatten` to gather every test module into a single list and exports it as the `tests` field:
+
+```eyg
+let {list} = @standard:1
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/fold_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/int_fold_test.eyg"
+])
+```
+
+Each test file (including `int_fold_test.eyg`) exports a flat list of `{name, test}` records. `list.flatten` collapses that list of lists into one flat list. The entry then exposes `{tests, script: ...}` where the `script` runs `aok.all(tests)` and returns exit code 0 if all pass, 1 otherwise. The root `entry.eyg` pulls it in via `import "./eyg_packages/aok/entry.eyg".tests` and runs the whole suite through `aok.all(tests)`.
+
+No new file needs to be created — this test is already wired in and passing.

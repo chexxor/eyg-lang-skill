@@ -1,0 +1,13 @@
+The `eyg eval` confirmed the content reference resolves correctly — it returns the `list` record with all its functions.
+
+**Explanation:** `@standard` is a package reference that resolves to the latest published release at evaluation time, which is not reproducible and requires a hub. The fix is to replace it with a **content reference** (`#CID`), which points directly to the module's content-addressed hash and needs no hub to resolve.
+
+The SHA-256 digest of `eyg_packages/standard/index.eyg.json` was already computed and verified in `eyg_packages/eyg/test/cid_test.eyg` (line 8–15), yielding the CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`.
+
+Here is the replacement source:
+
+```eyg
+let {list} = #baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+Verified with `eyg eval -c`, which returns the `list` record containing `append`, `contains`, `filter`, `fold`, `head`, `length`, `map`, `reverse`, etc.

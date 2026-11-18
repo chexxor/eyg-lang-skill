@@ -1,0 +1,29 @@
+Now I have a clear picture of the overlay policy syntax. Let me verify the `is_under` helper handles `/home/me/work` correctly by checking the implementation logic, then write the policy.
+
+The local `eyg_packages/overlay/policy.eyg` exposes:
+- `policy.deny_all` — denies every gatable effect (reads, writes, fetches, etc.), with only non-result effects (`Now`, `Sleep`, `StandardOut`) passed through
+- `policy.under(effect, roots, path_of)` — allows a file effect only when its path is under one of the absolute roots
+- `policy.request_path` — extracts the path from a `ReadFile` request
+
+Since `/home/me/work` is an absolute path (matching the policy's expectation that "File paths given to a policy are absolute"), `policy.under("read_file", ["/home/me/work"], policy.request_path)` will `Pass` reads inside that directory and `Mock(Error(...))` for anything outside it. Spreading over `policy.deny_all` denies every other effect.
+
+Here is the policy:
+
+```eyg
+let {policy} = import "./eyg_packages/overlay/index.eyg"
+
+let read_only_work = {
+  read_file: policy.under("read_file", ["/home/me/work"], policy.request_path),
+  ..policy.deny_all
+}
+```
+
+**How it works:**
+
+| Effect | Behaviour |
+|---|---|
+| `ReadFile` under `/home/me/work` | `Pass` — the read proceeds |
+| `ReadFile` anywhere else | `Mock(Error("read_file denied by policy: <path>"))` |
+| `ReadDirectory`, `WriteFile`, `AppendFile`, `DeleteFile`, `Fetch`, `Env`, `Cwd`, `StandardIn`, `MakeDirectory`, `CreateKey` | `Mock(Error(...))` — denied by `deny_all` |
+| `Now`, `Sleep`, `Random`, `Flip`, `StandardOut`, `StandardError` | `Pass` — non-result effects that the policy cannot gate |
+| `Exit` | `Pass` — no return value to block |

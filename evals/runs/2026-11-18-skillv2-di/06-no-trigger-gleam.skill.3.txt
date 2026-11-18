@@ -1,0 +1,56 @@
+## Gleam `case` expression vs Erlang function clause
+
+Both provide pattern matching, but they differ in structure, guarantees, and usage.
+
+### Gleam `case` expression
+
+```gleam
+case value {
+  True -> "yes"
+  False -> "no"
+}
+```
+
+- **An expression**, not a statement — it evaluates to a value and can be used inline anywhere an expression is expected.
+- **Exhaustiveness checking at compile time**: the compiler warns if the patterns don't cover all possible values of the subject's type. You cannot write a non-exhaustive `case` without a warning.
+- **All branches must be the same type** — the type checker enforces that every arm returns a consistent type.
+- **Single subject**: you match one expression against multiple patterns.
+- **Guards** are written after `->` using `if`:
+  ```gleam
+  case value {
+    x if x > 0 -> "positive"
+    _ -> "non-positive"
+  }
+  ```
+
+### Erlang function clause
+
+```erlang
+describe(true) -> "yes";
+describe(false) -> "no".
+```
+
+- **Part of a function definition** (or anonymous function): each clause defines how the function behaves for a particular argument shape. They are not a standalone expression you can drop into arbitrary code.
+- **No exhaustiveness check**: if no clause matches, the runtime raises a `FunctionClauseError`. There is no compile-time guarantee that all cases are covered.
+- **Dynamically typed**: there is no requirement that the bodies return the same type.
+- **Patterns match function arguments directly** — each clause declares its own parameters rather than matching against a single subject expression.
+- **Guards** are written on the head with `when`:
+  ```erlang
+  describe(X) when X > 0 -> "positive";
+  describe(_) -> "non-positive".
+  ```
+
+### Summary of key differences
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **Kind** | Expression (returns a value) | Part of a function definition |
+| **Exhaustiveness** | Checked at compile time | Not checked; runtime error on miss |
+| **Typing** | All branches must have the same type | No type constraint on bodies |
+| **Matching target** | One subject expression | Function arguments per clause |
+| **Guard syntax** | `if` after `->` | `when` on the head |
+| **Error on mismatch** | Compile-time warning | `FunctionClauseError` at runtime |
+
+In short: a `case` expression is a self-contained, type-checked, exhaustively-checked branching construct you can use anywhere. Function clauses are the function-definition-level dispatch mechanism in Erlang — more flexible in what they can express (multiple parameters, currying), but without the compile-time safety net.
+
+Gleam's `case` is heavily inspired by Rust/Swift-style pattern matching and was one of the design choices that distinguishes Gleam's compile-time guarantees from Erlang's runtime-dispatch model.

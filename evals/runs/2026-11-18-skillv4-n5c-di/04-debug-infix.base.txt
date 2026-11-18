@@ -1,0 +1,7 @@
+The issue is that EYG has no infix operators — `+` isn't a valid token. Arithmetic uses prefixed builtins (see the builtins reference: `!int_add(a, b)`). The fix replaces `x + 1` with `!int_add(x, 1)`:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+This follows the same pattern used throughout the syntax guide and builtins reference — all builtins are called with `!name(args)` rather than infix operators.

@@ -1,0 +1,19 @@
+Based on the EYG syntax guide and builtins reference, summing integers in a list uses `!list_fold` (the left-fold builtin) with `!int_add` as the folding function and `0` as the initial accumulator:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+**How it works:**
+
+- `!list_fold(list, initial, fun)` — folds a list from the left. Signature: `(List(a), b, (a, b) -> b) -> b`
+- `0` — the starting accumulator (the identity element for addition)
+- `(item, acc) -> { !int_add(item, acc) }` — takes each list element and the running total, and adds them via the `!int_add` builtin
+
+You can also write it with a helper variable for clarity:
+
+```eyg
+let numbers = [1, 2, 3, 4, 5]
+let sum = !list_fold(numbers, 0, (item, acc) -> { !int_add(item, acc) })
+sum
+```

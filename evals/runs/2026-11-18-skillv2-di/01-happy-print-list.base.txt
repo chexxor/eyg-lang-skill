@@ -1,0 +1,23 @@
+The script works correctly. Here's what it does:
+
+**File:** `print_list.eyg`
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+{}
+```
+
+**How it works:**
+- `!list_fold` iterates over the list `["a", "b"]` with an empty record `{}` as the accumulator (which we discard with `_`)
+- For each `item`, it performs `StandardOut` to print the item followed by a newline (`\n`)
+- The final `{}` is the terminating expression (EYG requires the program to end with a valid expression)
+
+**Output:**
+```
+a
+b
+```
+
+The key idiom here is from the builtins reference: there's no dedicated `each` or loop construct in EYG — you use `!list_fold` with a discard accumulator to iterate for side effects.

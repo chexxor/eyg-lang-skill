@@ -1,0 +1,28 @@
+I've reviewed the overlay policy module and its helper functions. The policy vocabulary provides `read_only(roots)` — a preset that allows reading files and directories under the given absolute roots and denies everything else — which is exactly this use case. Here it is built explicitly from the primitives, so the intent is unambiguous:
+
+```eyg
+// Overlay policy: read files and directories under /home/me/work only,
+// every other effect is denied.
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+{
+  read_file: policy.under("read_file", ["/home/me/work"], policy.request_path),
+  read_directory: policy.under("read_directory", ["/home/me/work"], policy.path),
+  ..policy.deny_all
+}
+```
+
+**How it works:**
+
+- **`policy.deny_all`** is the base — it refuses every effect the CLI gates (file writes, deletions, directory creation, fetches, env access, etc.) with an `Error` naming the effect. Only inherently harmless effects like `exit`, `now`, `random`, `sleep`, `standard_out`, and `standard_error` pass through (they cannot change persistent state or reach outside the sandbox).
+- **`policy.under("read_file", ["/home/me/work"], policy.request_path)`** wraps the read effect: it extracts the path from the request, checks whether it is equal to or inside `/home/me/work` via the `is_under` helper, and returns `Pass(value)` only for those paths. Any path outside the root gets `Mock(Error("read_file denied by policy: <path>"))`.
+- **`policy.under("read_directory", ...)`** does the same for directory listings.
+- The `..policy.deny_all` spread fills in the remaining effect fields with their refusal functions, so only the two read effects are open.
+
+**Equivalently**, this is exactly what the `policy.read_only(["/home/me/work"])` preset expresses — the version above just makes the allow/deny split explicit rather than relying on the preset.
+
+One note: by convention the `read_file` field in `read_only` is also wrapped with `hide_secrets`, which blocks `.env.eyg` files even under the root. If you want that protection too, add `hide_secrets(...)` around the `read_file` entry:
+
+```eyg
+  read_file: policy.hide_secrets(policy.under("read_file", ["/home/me/work"], policy.request_path)),
+```

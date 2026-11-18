@@ -1,0 +1,32 @@
+Here's the EYG script. It reads the `guides` directory via the `ReadDirectory` effect, filters for `.md` files using the standard library's `list.fold` and `string.ends_with`, prints each path, and prints the total count.
+
+```eyg
+let {list, string} = import "eyg_packages/standard/index.eyg.json"
+
+let entries = match perform ReadDirectory("guides") {
+  Ok(entries) -> { entries }
+  Error(_) -> { [] }
+}
+
+let {md_files} = list.fold(entries, {md_files: []}, ({type, name}, acc) -> {
+  match type {
+    File(_) -> {
+      match string.ends_with(name, ".md") {
+        True({}) -> { {md_files: [name, ..acc.md_files]} }
+        False({}) -> { acc }
+      }
+    }
+    Directory(_) -> { acc }
+  }
+})
+
+let _ = list.fold(md_files, {}, (path, _) -> {
+  perform StandardOut(!string_append(!string_append("guides/", path), "\n"))
+})
+
+let count = list.length(md_files)
+let _ = perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+{ ok: True({}) }
+```
+
+Running it (`eyg run list_guides.eyg`) prints all 25 `.md` files under `guides/` followed by `Total: 25`.

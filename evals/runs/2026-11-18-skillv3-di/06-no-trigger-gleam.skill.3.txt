@@ -1,0 +1,48 @@
+Based on the EYG language documentation in `guides/syntax.md` and the spec in `spec/README.md`, here's the difference:
+
+## Gleam `case` expression (called `match` in EYG)
+
+A **case expression** is a single *expression* that takes a **subject value** and branches on its structure. All branches live inside one construct, and the subject is evaluated exactly once.
+
+In EYG syntax:
+```eyg
+match result {
+  Ok(value) -> { value }
+  Error(msg) -> { 0 }
+}
+```
+
+Key properties:
+- It's an **expression** — it produces a value and can appear anywhere an expression is expected.
+- There is a **single shared subject** (`result`) evaluated once.
+- Patterns are matched against that one subject.
+- Each branch is independent (no fall-through); first match wins.
+
+In the IR, this is represented as a `case(label)` node (`{"0": "m", "l": label}`) with a `nocases` node (`{"0": "n"}`) for the empty case.
+
+## Erlang function clause
+
+A **function clause** is part of a *function definition*. A function is defined with multiple heads, each declaring its own parameters and patterns independently. When the function is called, the first clause whose patterns match the arguments is selected.
+
+```erlang
+my_function(Ok(Value)) -> Value;
+my_function(Error Msg) -> 0.
+```
+
+Key properties:
+- It's a **function definition**, not an inline expression.
+- Each clause has its **own independent parameters** — there is no shared subject.
+- Clauses are tried in order at call time.
+- The dispatch happens on the function's *call arguments*, not on a pre-existing value.
+
+## Summary of differences
+
+| Aspect | `case` expression | Function clause |
+|---|---|---|
+| **What it is** | An expression (value-producing) | Part of a function definition |
+| **Subject** | One shared subject, evaluated once | Each clause declares its own args |
+| **Where it appears** | Inline, anywhere an expression is valid | At function definition time |
+| **Dispatch trigger** | Matching the subject inside the case | Calling the function with matching args |
+| **Relationship** | Selects a branch within existing code | Defines which code runs for which inputs |
+
+In essence: a `case` expression says "given *this* value, do *that* depending on its shape," while function clauses say "this function does *this* when given a value of this shape, and *that* for another shape." The case expression works on a value you already have; function clauses work on values passed into a function call.

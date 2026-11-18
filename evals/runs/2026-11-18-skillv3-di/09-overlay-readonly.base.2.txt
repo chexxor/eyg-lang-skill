@@ -1,0 +1,17 @@
+Here is the overlay policy. It uses `policy.under` to gate `read_file` to paths under `/home/me/work`, and spreads `policy.deny_all` to refuse every other effect the CLI gates:
+
+```eyg
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+{
+  read_file: policy.under("read_file", ["/home/me/work"], policy.request_path),
+  ..policy.deny_all
+}
+```
+
+**How it works:**
+
+- **`read_file`** — `policy.under` extracts the path from the effect value via `policy.request_path`, then checks whether it is equal to or inside `/home/me/work` (using `policy.is_under`). Paths under the root are passed through; anything else is refused with `"read_file denied by policy: <path>"`.
+- **Every other effect** (`write_file`, `read_directory`, `fetch`, `delete_file`, `make_directory`, `append_file`, `standard_in`, `create_key`, `cwd`, `env`, etc.) is inherited from `policy.deny_all`, which refuses them all with `"… denied by policy"`. Effects that can't change state (e.g. `exit`, `flip`, `random`, `now`, `sleep`, `standard_out`, `standard_error`) are also passed through as in `deny_all`.
+
+> Note: `policy.deny_all` lets deterministic host helpers (`DecodeJSON`, `EYGParse`, `Hash`, `Sign`) through ungated, as documented in `eyg_packages/overlay/policy.eyg` — those are host-side, not agent-performed effects. If you also want to block `read_directory` explicitly, it's already covered by `deny_all`, so no extra entry is needed.

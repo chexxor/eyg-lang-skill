@@ -1,0 +1,22 @@
+To sum integers in a list, use `!list_fold` with `!int_add` and an initial accumulator of `0`:
+
+```eyg
+let sum = !list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> {
+  !int_add(item, acc)
+})
+sum
+```
+
+`!list_fold` takes `(List(a), b, (a, b) -> b) -> b` — the list, an initial accumulator, and a function that combines each element with the running total. Since EYG has no loops, this is the idiomatic way to iterate a list.
+
+If you want it as a reusable function, you can wrap it with `!fix` for recursion or just define a helper:
+
+```eyg
+let sum_ints = (numbers) -> {
+  !list_fold(numbers, 0, (item, acc) -> {
+    !int_add(item, acc)
+  })
+}
+
+sum_ints([10, 20, 30])
+```

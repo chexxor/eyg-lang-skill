@@ -1,0 +1,20 @@
+Here is the policy. It starts from `deny_all` (every effect refused) and overrides only `read_file`, restricting it to `/home/me/work` via the `under` helper and keeping the secret-file guard from `hide_secrets`.
+
+```eyg
+// Read files only under /home/me/work; deny every other effect.
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+{
+  ..policy.deny_all
+  read_file: policy.hide_secrets(
+    policy.under("read_file", ["/home/me/work"], policy.request_path)
+  )
+}
+```
+
+**How it works:**
+
+- **`policy.deny_all`** — refuses every effect the CLI gates (`write_file`, `fetch`, `delete_file`, `make_directory`, `read_directory`, `env`, `standard_in`, etc.) and passes through the harmless ones (`exit`, `now`, `random`, `sleep`, `standard_error`, `flip`). Since we spread `..policy.deny_all` and then *only* override `read_file`, all other effects remain denied.
+- **`policy.under(...)`** — checks the absolute path from the `ReadFile` request against the root list. If the path is equal to or starts with `/home/me/work/`, it returns `Pass(value)`; otherwise `Mock(Error("read_file denied by policy: <path>"))`.
+- **`policy.hide_secrets(...)`** — an additional layer that denies any path ending in `.env.eyg`, even if it falls under `/home/me/work`.
+- Paths passed to the policy are already resolved to absolute paths (no `.` or `..` segments), as noted in the policy module's comments.

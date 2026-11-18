@@ -1,0 +1,51 @@
+Here's a clear comparison of the two constructs:
+
+## Erlang Function Clauses
+
+In Erlang, pattern matching lives **on the function declaration itself**. A function can have multiple clauses, each with different patterns:
+
+```erlang
+identify(1) -> "one";
+identify(2) -> "two";
+identify(3) -> "three";
+identify(_) -> "dunno".
+```
+
+Each clause is a separate head of the same function. The Erlang compiler internally rewrites these into a single function with a `case` expression — there is no practical difference at runtime.
+
+## Gleam `case` Expression
+
+Gleam deliberately **does not support multiple function heads**. Instead, pattern matching is done with a `case` expression **inside the function body**:
+
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    3 -> "three"
+    _ -> "dunno"
+  }
+}
+```
+
+## Key Differences
+
+| Aspect | Erlang function clauses | Gleam `case` expression |
+|---|---|---|
+| **Where patterns live** | On the function declaration line | Inside the function body |
+| **What they match** | The function's arguments | Any expression |
+| **Multiple heads** | Native syntax — multiple clauses per function name | Not possible; use `case` instead |
+| **Exhaustiveness checking** | No — the compiler won't warn about missing patterns | Yes — Gleam's compiler enforces that all cases are handled |
+| **Guards** | `when` keyword after the pattern | `if` keyword after the pattern, inside the case |
+| **Scope of matching** | Limited to function arguments only | Can match on any value or expression |
+| **Type checking** | No type-level enforcement on patterns | Full type-level pattern matching — the compiler knows which variants exist |
+
+## Why Gleam Chose `case` Over Function Clauses
+
+Gleam's designers made a deliberate decision: function clauses don't enable anything that a `case` expression inside a function body can't do. As the Erlang compiler team themselves notes, multiple function heads are just syntactic sugar that compiles down to a `case` expression anyway. By requiring pattern matching through `case`, Gleam gets:
+
+1. **Exhaustiveness checking** — the compiler guarantees you've handled every possible variant, which Erlang cannot do.
+2. **Flexibility** — you can match on any expression, not just function arguments.
+3. **A single, uniform syntax** for all pattern matching (whether on function args, values, or nested structures).
+
+The trade-off is slightly more verbose function definitions when all you need is to dispatch on argument shape — but you gain compile-time safety in return.

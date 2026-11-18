@@ -1,0 +1,45 @@
+Here are the key differences between a Gleam `case` expression and an Erlang function clause:
+
+## 1. Expression vs. Definition
+
+A **`case` expression** is a *value-producing expression* — it evaluates a value and returns a result, much like a switch statement in other languages. It can appear anywhere an expression is expected: inside a function body, inside another case, as an argument, etc.
+
+An **Erlang function clause** is a *function definition mechanism*. Each clause defines one possible shape of a function's arguments and its corresponding body. Function clauses collectively form the function — they aren't something you "use" inside code, they *are* the code.
+
+## 2. Explicit Subject vs. Implicit Argument
+
+`case` explicitly states the value being matched:
+```gleam
+case result {
+  Ok(value) -> value
+  Error(msg) -> 0
+}
+```
+
+Erlang function clauses match implicitly against the function's arguments — the patterns appear in the parameter position:
+```erlang
+handle(Ok(Value)) -> Value;
+handle(Error(Msg)) -> 0.
+```
+
+## 3. Single Type vs. Per-Clause Types
+
+In Gleam, all branches of a `case` **must return the same type** (since `case` is a single expression and has one return type). Function clauses in Erlang can each return entirely different types — they're independent function definitions.
+
+## 4. Guards
+
+Erlang function clauses can carry **guard expressions** (`when`), enabling extra conditions beyond pattern shape:
+```erlang
+func(X) when X > 0 -> positive;
+func(X) when X < 0 -> negative.
+```
+
+Gleam `case` has no separate guard mechanism — the pattern itself is the sole condition for the branch.
+
+## 5. Relationship
+
+Erlang's `case` expression and function clauses serve overlapping purposes but at different levels:
+- Use **`case`** when you need to pattern-match on a value *within* an expression context (e.g., the result of a call inside another function).
+- Use **function clauses** when you want the function's *very interface* to be defined by shape — the idiomatic Erlang way to dispatch on argument structure.
+
+In short: a `case` expression is "match this value and produce a result," while a function clause is "define one shape of this function."

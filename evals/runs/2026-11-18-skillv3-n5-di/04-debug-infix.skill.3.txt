@@ -1,0 +1,5 @@
+The lambda syntax itself is fine — the problem is `+`. EYG has no infix operators; integer addition uses the `!int_add` builtin.
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```

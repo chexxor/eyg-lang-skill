@@ -1,5 +1,5 @@
 {
-  "query": "In EYG, how do I sum the integers in a list?",
+  "query": "In EYG, how do I sum the integers in a list? Put the code in a fenced ```eyg block in your answer.",
   "files": [],
   "expected_behavior": [
     "uses !list_fold with !int_add and an accumulator starting at 0",

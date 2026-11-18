@@ -1,0 +1,45 @@
+Here is the EYG script that lists all `.md` files under `guides/` and prints the count:
+
+```eyg
+{
+  script: (_) -> {
+    let _ = perform StandardOut("Markdown files in guides/\n")
+    match perform ReadDirectory("guides") {
+      Ok(entries) -> {
+        let count = !list_fold(entries, 0, (entry, acc) -> {
+          match entry.type {
+            File(_) -> {
+              match !string_ends_with(entry.name, ".md") {
+                True(_) -> {
+                  let _ = perform StandardOut(!string_append(entry.name, "\n"))
+                  !int_add(acc, 1)
+                }
+                False(_) -> { acc }
+              }
+            }
+            Directory(_) -> { acc }
+          }
+        })
+        let _ = perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+        count
+      }
+      Error(reason) -> {
+        let _ = perform StandardOut(!string_append("Error: ", reason))
+        1
+      }
+    }
+  }
+}
+```
+
+**How it works:**
+
+1. **`ReadDirectory("guides")`** — lists all entries in the `guides/` directory
+2. **`!list_fold`** — iterates every entry (no loops in EYG, fold is the primitive)
+3. For each entry, **`match entry.type`** distinguishes `File(_)` from `Directory(_)` — directories are skipped
+4. For files, **`!string_ends_with(entry.name, ".md")`** filters for `.md` extension
+5. Each matching file is printed via **`perform StandardOut`** (assigned with `let _ =` since it returns `{}`)
+6. The accumulator counts matches via **`!int_add(acc, 1)`**
+7. Finally the total is printed and returned as the script's exit code
+
+The file is saved at `list_md_files.eyg` and runs with `eyg script list_md_files.eyg` — it found **25** `.md` files.

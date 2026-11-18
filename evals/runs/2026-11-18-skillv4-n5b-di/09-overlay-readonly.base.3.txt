@@ -1,0 +1,24 @@
+Here is an EYG overlay policy that allows reading files and directories under `/home/me/work` and denies everything else. It builds on the `eyg_packages/overlay/policy.eyg` vocabulary — starting from `deny_all` (which denies every gated effect) and overriding only `read_file` and `read_directory` for that path. `hide_secrets` keeps `.env.eyg` files unreadable even within the allowed root.
+
+```eyg
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+let read_only_work = {
+  read_file: policy.hide_secrets(policy.under("read_file", ["/home/me/work"], policy.request_path)),
+  read_directory: policy.under("read_directory", ["/home/me/work"], policy.path),
+  ..policy.deny_all
+}
+
+read_only_work
+```
+
+**How it works:**
+
+| Effect | Decision | Reason |
+|---|---|---|
+| `read_file` under `/home/me/work` | `Pass` | Allowed path, not a secret |
+| `read_file` outside `/home/me/work` | `Mock(Error(...))` | Denied by `under` |
+| `read_file` of `.env.eyg` even under `/home/me/work` | `Mock(Error(...))` | Denied by `hide_secrets` |
+| `read_directory` under `/home/me/work` | `Pass` | Allowed path |
+| `read_directory` outside `/home/me/work` | `Mock(Error(...))` | Denied by `under` |
+| All other effects (write, delete, fetch, env, make_directory, etc.) | `Mock(Error(...))` | Inherited from `deny_all` |

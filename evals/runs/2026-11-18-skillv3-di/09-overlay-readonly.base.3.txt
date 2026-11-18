@@ -1,0 +1,64 @@
+Based on the existing `eyg_packages/overlay/policy.eyg` conventions and the CLI effects table, here is an overlay policy that allows `ReadFile` only under `/home/me/work` and denies every other effect:
+
+```eyg
+// Overlay policy: read files under /home/me/work, deny every other effect.
+
+let pass = (value) -> {
+  Pass(value)
+}
+
+let deny = (reason) -> {
+  (_) -> { Mock(Error(reason)) }
+}
+
+let append = (a, b) -> {
+  !string_append(a, b)
+}
+
+// Is the absolute path equal to or inside the absolute root.
+let is_under = (root, path) -> {
+  let root = match !string_ends_with(root, "/") {
+    True(_) -> { root }
+    False(_) -> { append(root, "/") }
+  }
+  match !equal(append(path, "/"), root) {
+    True(_) -> { True({}) }
+    False(_) -> { !string_starts_with(path, root) }
+  }
+}
+
+let read_file_allowed = (request) -> {
+  match is_under("/home/me/work", request.path) {
+    True(_) -> { Pass(request) }
+    False(_) -> { Mock(Error(append("read_file denied by policy: ", request.path))) }
+  }
+}
+
+{
+  read_file: read_file_allowed,
+  append_file: deny("append_file denied by policy"),
+  create_key: deny("create_key denied by policy"),
+  cwd: (_) -> { Mock(Error({})) },
+  delete_file: deny("delete_file denied by policy"),
+  env: (_) -> { Mock(None({})) },
+  exit: pass,
+  fetch: deny("fetch denied by policy"),
+  flip: pass,
+  make_directory: deny("make_directory denied by policy"),
+  now: pass,
+  random: pass,
+  read_directory: deny("read_directory denied by policy"),
+  sleep: pass,
+  standard_error: pass,
+  standard_in: deny("standard_in denied by policy"),
+  standard_out: pass,
+  write_file: deny("write_file denied by policy")
+}
+```
+
+**How it works:**
+
+- **`read_file`** — uses `is_under` to check whether the requested path is `/home/me/work` itself or any path beneath it (the trailing-slash normalization handles the edge case where the path equals the root exactly). Allowed reads return `Pass(request)`; all others return `Mock(Error("read_file denied by policy: <path>"))`.
+- **Every other gated effect** — returns `Mock(...)`, causing the runner to refuse it. `deny(reason)` produces a function that ignores the effect value and returns `Mock(Error(reason))`.
+- **Non-failing effects** (`exit`, `flip`, `now`, `random`, `sleep`, `standard_error`, `standard_out`) — use `pass`, since the existing policy convention allows these even in restrictive presets (they pose no file-system risk).
+- **`env`** — returns `Mock(None({}))` rather than `Error`, matching the convention that environment access yields an absent value instead of a refusal error.

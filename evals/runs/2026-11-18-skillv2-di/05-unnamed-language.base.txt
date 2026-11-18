@@ -1,0 +1,8 @@
+The script is at `scripts/list_guides.sh` and works correctly — it found **25** `.md` files under `guides/`.
+
+Here's what it does:
+- Uses `find` to recursively locate all `.md` files under `guides/` (sorted)
+- Prints each file path
+- Prints the total count
+
+One thing to note: since EYG has no effect to run shell commands, this had to be a shell script rather than EYG. The script resolves the project root relative to its own location, so it works from any working directory.

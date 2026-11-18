@@ -1,0 +1,46 @@
+Here's a summary of the key differences:
+
+## Erlang Function Clauses
+
+Erlang lets you define **multiple function heads** (clauses) for a single function, each with its own pattern. The function's argument is matched directly against the patterns at the definition site:
+
+```erlang
+identify(1) -> "one";
+identify(2) -> "two";
+identify(3) -> "three";
+identify(_) -> "dunno".
+```
+
+Each clause is a separate function definition; the runtime tries them in order until one matches.
+
+## Gleam `case` Expression
+
+Gleam **does not support multiple function heads** — every function has exactly one body. Instead, pattern matching happens inside a `case` expression, which is a **first-class expression** that returns a value (like in Elm):
+
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    3 -> "three"
+    _ -> "dunno"
+  }
+}
+```
+
+## Key Differences
+
+| Aspect | Erlang function clauses | Gleam `case` expression |
+|---|---|---|
+| **Where patterns live** | At the function definition site (multiple heads) | Inside the function body, on any expression |
+| **Syntax** | `name(pattern) -> body;` repeated | `case expr { pattern -> body }` |
+| **Function overloading** | Supported — same name, different patterns | Not supported — one function, one body |
+| **Nature** | Part of function definition, not a standalone value | A full expression that returns a value |
+| **Matching target** | Must be function argument(s) | Can match any expression, not just arguments |
+| **Exhaustiveness** | Checked at compile time | Checked at compile time (with helpful diagnostics) |
+
+The core design trade-off: Erlang spreads pattern matching across function declarations (which is natural in a language where functions are the primary unit of concurrency and hot-code-reloading), while Gleam centralises it into a single expression — making pattern matching a value-producing construct that can be nested, composed, and used anywhere, not just at function entry points.
+
+Sources:
+- [Gleam for Erlang users cheat sheet](https://gleam.run/cheatsheets/gleam-for-erlang-users/#function-heads)
+- [Gleam case expressions — Language Tour](https://tour.gleam.run/flow-control/case-expressions/)

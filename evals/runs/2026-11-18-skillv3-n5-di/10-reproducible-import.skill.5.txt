@@ -1,0 +1,10 @@
+The replacement uses the fully pinned form — version `1` plus the content-addressed CID — which is the pattern already used across `dark/`, `eyg_packages/http/`, `eyg_packages/spotless/`, and `eyg_packages/json/` in this repo. The unpinned `@standard` resolves at evaluation time against a hub registry; pinning to a CID makes it deterministic and offline-resolvable.
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+**Why this works:**
+- `@standard:1` pins to exactly version 1 (no floating to a newer release).
+- `:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` is the base32-encoded CID of the `standard` module at version 1 — a content-addressed identifier, so the exact bytes can be fetched directly by hash without any hub or registry.
+- This matches the convention in the repo: `@standard` floats (unreproducible), `@standard:3` pins version only (still hub-dependent for the hash), and `@standard:3:<cid>` is the fully pinned form required for shared/published code (per `guides/syntax.md#package-reference` and `.agents/skills/eyg-write/SKILL.md`).

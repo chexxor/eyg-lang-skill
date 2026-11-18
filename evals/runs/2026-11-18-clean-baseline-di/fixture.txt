@@ -1,8 +1,8 @@
 provider: deepinfra
 model: inclusionAI/Ling-3.0-flash
-fixture-repeat: 3
+fixture-path: /home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1
 fixture-commit: d6752f1aa983769a9850c27d7c5f6bebdab057a9
-fixture-path: /tmp/eyg-lang-baseline-2026-11-18 (detached worktree, no untracked skill)
-cases-sha: 524488f12e97b839
-cases-count: 10
-written: by hand 2026-11-18; sweep.sh gains the writer on the next sweep
+fixture-repeat: 1
+cases-dir: /home/chexxor/Git/eyg-skill-lab/evals
+cases-sha: f9d13198392b35ef
+written-by: instrument/sweep.sh

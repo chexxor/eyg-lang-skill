@@ -1,0 +1,20 @@
+According to the EYG builtins reference, you get the first element of a list with **`!list_pop`**. It returns `Ok({head: a, tail: List(a)})` on a non-empty list (where `head` is the first element) or `Error({})` on an empty list.
+
+The idiomatic pattern is:
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head, tail}) -> {
+    // `head` is the first element, `tail` is the rest of the list
+    ...
+  }
+  Error({}) -> {
+    // the list was empty
+    ...
+  }
+}
+```
+
+This is also reflected in the syntax guide, which notes that `!list_pop(xs)` returns `Ok({head, tail}) | Error({})` and you match on that tag to access the first element.
+
+There is no dedicated `list.head` builtin — `!list_pop` is the way, and it handles the empty-list case safely by returning `Error({})` rather than crashing.

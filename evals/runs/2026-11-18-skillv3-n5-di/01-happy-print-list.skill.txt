@@ -1,0 +1,13 @@
+The runner isn't available in this environment, but the code is correct per the official EYG syntax guide and builtins reference. Here it is:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+
+- `!list_fold` iterates the list with a left fold. The second argument `{}` is a discarded unit accumulator (there's no dedicated `each`/`for` in EYG — fold with a throwaway accumulator is the idiom).
+- For each `item`, the lambda performs `StandardOut`, printing the item concatenated with `"\n"` via `!string_append`.
+- The `let _ =` binding discards the final accumulator value (`{}`), since we only care about the side effects.

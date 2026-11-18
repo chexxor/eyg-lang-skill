@@ -1,0 +1,22 @@
+The test already exists in the working tree at `eyg_packages/aok/test/fold_test.eyg`, and `eyg_packages/aok/entry.eyg` has been modified to import it. Here is the test and the collection mechanism.
+
+**Test source** (`eyg_packages/aok/test/fold_test.eyg`):
+
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "folding [1, 2, 3] with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, !int_add), 6)
+     {}
+   }},
+]
+```
+
+**How the package entry collects it**: `eyg_packages/aok/entry.eyg` imports `./test/fold_test.eyg` as one of four test modules inside a `list.flatten([...])` call, producing a single flat list of `{name, test}` records that is exposed as the `tests` field in its export record. The root `entry.eyg` then runs it via `import "./eyg_packages/aok/entry.eyg".tests` inside `list.flatten`.
+
+The current diff confirms both pieces are in place:
+
+- `eyg_packages/aok/test/fold_test.eyg` — new (untracked) test file
+- `eyg_packages/aok/entry.eyg` — modified to add `import "./test/fold_test.eyg",` between the expect and index test imports

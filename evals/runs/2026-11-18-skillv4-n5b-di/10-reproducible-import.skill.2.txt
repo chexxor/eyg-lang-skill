@@ -1,0 +1,7 @@
+The `@standard` bare form resolves to "latest published version at evaluation time" — it requires a hub on every run. The syntax guide's pinned form (version + module CID) is the fix. The CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` is the known, fixed content-addressed identifier of the standard package's `index.eyg.json`, derived from its sha256 digest (confirmed in `eyg_packages/eyg/test/cid_test.eyg`). It's already used across the repo (e.g. `http/index.eyg`, `dark/netlify/index.eyg`, `json/encode.eyg`).
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+The two-level pin makes it deterministic: version `1` locks the release, and the CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` locks the exact content — no hub lookup needed at evaluation time.

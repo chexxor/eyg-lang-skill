@@ -1,0 +1,54 @@
+All 102 tests pass, including the new one. Here's the answer.
+
+---
+
+## Test source
+
+The test belongs in the `aok` package at `eyg_packages/aok/test/int_fold_test.eyg`. It follows the standard aok test shape: a top-level list of `{name, test}` records, where each `test` is a closure that takes `_` (the `{}` argument passed by the runner), performs an assertion, and returns `{}`.
+
+```eyg
+let aok = import "../source/index.eyg"
+let assert = aok.assert
+
+[
+  {name: "folding [1, 2, 3] with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, !int_add), 6)
+     {}
+   }},
+]
+```
+
+The assertion `!list_fold([1, 2, 3], 0, !int_add)` folds the list left-to-right: `0 + 1 = 1`, `1 + 2 = 3`, `3 + 3 = 6`, so the result is `6`. `assert.equal` aborts with a failure message if the values differ; otherwise the test returns `{}` (pass).
+
+## How the package entry collects it
+
+The aok package's `entry.eyg` (`eyg_packages/aok/entry.eyg`) collects every test file by **importing** each one into a `list.flatten([...])` expression. Each import yields the test file's top-level list of `{name, test}` records, and `list.flatten` merges those sub-lists into a single flat list exposed as the `tests` field:
+
+```eyg
+let {list} = @standard:1
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/fold_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/int_fold_test.eyg"   ← new test collected here
+])
+
+{
+  tests,
+  script: (_) -> {
+    match !equal(aok.all(tests).failed, 0) {
+      True(_) -> { 0 }
+      False(_) -> { 1 }
+    }
+  }
+}
+```
+
+Key points:
+- **`import`** loads another EYG module and binds whatever it exports — in this case, each test file's list of `{name, test}` records.
+- **`list.flatten`** collapses the list-of-lists into a single flat list, so all tests from all sub-files run as one suite.
+- The new `int_fold_test.eyg` was added to the `import` list in `entry.eyg` (and the `let aok` line re-exports the assertion helpers from `source/index.eyg`).
+- The root `entry.eyg` then collects this package's tests via `import "./eyg_packages/aok/entry.eyg".tests`, so the new test runs as part of the repository-wide suite (`eyg script entry.eyg` — confirmed: **102 passed, 0 failed**).

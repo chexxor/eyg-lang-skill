@@ -1,0 +1,28 @@
+All 18 aok tests pass (including both instances of the fold test). Here is the test and how it is collected.
+
+### Test source
+
+The test lives in `eyg_packages/aok/test/int_fold_test.eyg` (and is duplicated in `eyg_packages/aok/test/fold_test.eyg`):
+
+```eyg
+let aok = import "../source/index.eyg"
+let assert = aok.assert
+
+[
+  {name: "folding [1, 2, 3] with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, !int_add), 6)
+     {}
+   }},
+]
+```
+
+### How the package entry collects it
+
+`eyg_packages/aok/entry.eyg` collects the test in three steps:
+
+1. **Import the list library and the aok package** — it pulls `{list}` from `../standard/index.eyg.json` and `aok` (with its `assert`/`expect`/`all`/etc. functions) from `./source/index.eyg`.
+
+2. **Flatten all test modules into one list** — it calls `list.flatten([...])` on the results of importing every `test/*.eyg` file, including `./test/int_fold_test.eyg`. Each test file exports a list of `{name, test}` records, so `flatten` merges them all into a single flat `tests` list.
+
+3. **Return `{tests, script}`** — the entry returns a record whose `tests` field holds the collected suite, and whose `script` field runs `aok.all(tests)`, exits `0` if `.failed` is `0`, and exits `1` otherwise. That is what `eyg script ./eyg_packages/aok/entry.eyg` executes (producing the 18-pass / 0-fail report above), and it is also what the root `entry.eyg` picks up via `import "./eyg_packages/aok/entry.eyg".tests`.

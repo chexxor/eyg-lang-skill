@@ -1,0 +1,55 @@
+The policy already exists at `spaces/policy.eyg` (untracked/new). It's a correct implementation of what you asked for. Let me verify the logic against your requirements.
+
+**Requirement 1: Read files only under `/home/me/work`**
+- Uses `policy.read_only_files(["/home/me/work"]).read_file` — this helper (from `eyg_packages/overlay/policy.eyg`) allows `read_file` only for paths under the roots, and automatically hides `.env.eyg` secrets.
+
+**Requirement 2: Deny every other effect**
+- `deny_everything` overrides the effects that `deny_all` passes through (exit, flip, now, random, sleep, standard_error, standard_out) with explicit `deny` calls.
+- `..policy.deny_all` covers all remaining effects (append_file, create_key, cwd, delete_file, env, fetch, make_directory, read_directory, standard_in, write_file) with `refuse`.
+
+The file is already written and correct:
+
+**`spaces/policy.eyg`**
+```eyg
+// Overlay policy: read files under /home/me/work, deny every other effect.
+//
+// File paths given to policies are absolute.
+
+let {policy} = import "eyg_packages/overlay/index.eyg"
+
+let roots = ["/home/me/work"]
+
+// Allow reading files under the root, never .env.eyg secrets.
+// read_only_files already wraps under() with hide_secrets, and Search
+// shares the read_file field so it is covered by the same rule.
+let read_file = policy.read_only_files(roots).read_file
+
+// Deny every effect the CLI gates, including the ones deny_all passes
+// (exit, flip, now, random, sleep, standard_error, standard_out).
+// `deny_all` keeps those as `pass`; we override them with `deny`.
+let deny_everything = {
+  exit: policy.deny("exit denied by policy"),
+  flip: policy.deny("flip denied by policy"),
+  now: policy.deny("now denied by policy"),
+  random: policy.deny("random denied by policy"),
+  sleep: policy.deny("sleep denied by policy"),
+  standard_error: policy.deny("standard_error denied by policy"),
+  standard_out: policy.deny("standard_out denied by policy"),
+  ..policy.deny_all
+}
+
+{
+  read_file: read_file,
+  ..deny_everything
+}
+```
+
+The key design choices:
+
+1. **`read_only_files` helper** — from `eyg_packages/overlay/policy.eyg`, this is purpose-built for your requirement: it allows `read_file` under the listed roots, blocks `.env.eyg` secrets via `hide_secrets`, and denies everything else via `..deny_all`.
+
+2. **Explicit deny of "pass-through" effects** — `deny_all` lets `exit`, `flip`, `now`, `random`, `sleep`, `standard_error`, and `standard_out` pass through (they're non-destructive but still host access). Your requirement says deny *every* other effect, so those are explicitly overridden with `deny`.
+
+3. **`Search` effect** — since `Search` shares the `read_file` field in the CLI's effect gate, it inherits the same read-only restriction automatically.
+
+If you'd like me to verify it against the overlay test suite (`eyg_packages/overlay/test/policy_test.eyg` has a `test_read_only_files` test that confirms this exact behavior), or place it at a different path, just let me know.

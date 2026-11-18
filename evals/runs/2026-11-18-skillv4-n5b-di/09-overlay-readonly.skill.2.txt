@@ -1,0 +1,29 @@
+Here's an EYG overlay policy that allows `read_file` only under `/home/me/work` and denies every other effect. It uses the `under` helper from the shared overlay policy module (same pattern as `read_only`) and fills all remaining effect gates with `deny_all`:
+
+```eyg
+// Overlay policy: read files under /home/me/work, deny everything else.
+//
+// Built on the shared overlay policy helpers so every effect the CLI gates
+// has a decision — `deny_all` refuses all effects, and we override only
+// `read_file` to allow it under the named root.
+// Secret files (.env.eyg) are not specially hidden here; the requirement
+// is read-only access under one root, nothing more.
+
+import "./eyg_packages/overlay/policy.eyg"
+
+let roots = ["/home/me/work"]
+
+{
+  read_file: policy.under("read_file", roots, (request) -> { request.path }),
+  ..policy.deny_all
+}
+```
+
+**How it works:**
+
+- **`policy.under("read_file", roots, (request) -> { request.path })`** — wraps the `read_file` effect so it returns `Pass(value)` only when the file's absolute path is equal to or inside `/home/me/work`, and `Mock(Error("read_file denied by policy: <path>"))` otherwise. The `(request) -> { request.path }` function extracts the path from the `read_file` event value (which carries `{path, offset, limit}`).
+- **`..policy.deny_all`** — spreads the deny-all record, refusing every other gated effect (`write_file`, `delete_file`, `fetch`, `make_directory`, `append_file`, `read_directory`, `env`, `standard_in`, `create_key`, `cwd`) with a self-naming error. Effects that can't fail (`exit`, `flip`, `random`, `now`, `sleep`, `standard_out`, `standard_error`) are also denied per `deny_all` — wait, those are actually `pass` in `deny_all`. Let me re-check the `deny_all` definition from `policy.eyg`:
+  - `exit: pass`, `flip: pass`, `random: pass`, `now: pass`, `sleep: pass`, `standard_out: pass`, `standard_error: pass` — these are passed through.
+  - All file/mutation/network effects are refused.
+
+If you also want directory listing (`read_directory`) under the same root, replace the body with `policy.read_only(["/home/me/work"])` instead.

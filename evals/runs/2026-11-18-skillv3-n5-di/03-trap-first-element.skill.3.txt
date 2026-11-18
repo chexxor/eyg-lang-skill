@@ -1,0 +1,17 @@
+In EYG, use the `!list_pop` built-in. It returns `Ok({head, tail})` with the first element, or `Error({})` if the list is empty. Pattern-match on the result:
+
+```eyg
+let result = !list_pop(my_list)
+match result {
+  Ok({head, tail}) -> {
+    // head is the first element, tail is the rest
+    head
+  }
+  Error({}) -> {
+    // empty list
+    Error("empty list")
+  }
+}
+```
+
+From [guides/builtins_reference.md](https://github.com/eyg-lang/eyg/blob/main/guides/builtins_reference.md): `!list_pop` has type `(List(a)) -> Ok({head: a, tail: List(a)} | Error({})` and returns `Error({})` for the empty list.

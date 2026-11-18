@@ -1,0 +1,88 @@
+## Gleam `case` expression vs Erlang function clause
+
+Both are pattern-matching constructs, but they live in different places in the language and have different constraints.
+
+### 1. Where they appear
+
+| | Erlang function clause | Gleam `case` expression |
+|---|---|---|
+| **Context** | Part of a function definition (module-level or inside a `fun` expression) | A standalone expression, usable anywhere expressions are valid (inside `fn` bodies, `let` bindings, etc.) |
+| **Syntax** | `name(Pattern) when Guard -> Body; ...` | `case Expr { Pattern1 if Guard1 -> Body1; ... }` |
+
+### 2. Multiple heads vs. single body
+
+This is the biggest difference. Erlang allows **multiple function heads** for a single function — each head is a clause that the BEAM selects from at call time:
+
+```erlang
+%% Erlang: multiple function clauses
+identify(1) -> "one";
+identify(2) -> "two";
+identify(_) -> "dunno".
+```
+
+Gleam functions have **a single implementation**. Pattern matching on an argument must happen inside a `case` expression:
+
+```gleam
+// Gleam: single function body with a case expression
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    _ -> "dunno"
+  }
+}
+```
+
+Gleam does not support function overloading — there can only be one function with a given name.
+
+### 3. Guards
+
+- **Erlang** function clauses use `when` guards, which can contain a wide subset of expressions (BIFs, comparisons, arithmetic, etc.).
+- **Gleam** `case` branches use `if` guards, which must be boolean expressions — no pattern-matching or side-effect-free expression evaluation in guards.
+
+```erlang
+%% Erlang guard in a function clause
+copy(X) when X > 1 -> ok;
+copy(X) -> error.
+```
+
+```gleam
+// Gleam guard in a case branch
+fn classify(x) {
+  case x {
+    True if x -> "yes"   // guards must be boolean
+    False -> "no"
+  }
+}
+```
+
+### 4. Arity of dispatch
+
+- **Erlang** function clauses can pattern-match on **multiple arguments simultaneously** (the function head has multiple parameters):
+
+  ```erlang
+  handle_call(start, From, State) -> ...;
+  handle_call(change, From, State) -> ....
+  ```
+
+- **Gleam** `case` matches against **one expression**. To match on multiple values you'd combine them (e.g., into a tuple):
+
+  ```gleam
+  case #(x, y) {
+    #(1, 2) -> "two ones"
+    _ -> "something else"
+  }
+  ```
+
+### 5. Variable scope
+
+- **Erlang**: the scope of a variable is its function clause. Variables bound in `case` branches must be bound in **all** branches.
+- **Gleam**: variables are scoped to the block they're bound in; case branches follow standard block scoping rules.
+
+### 6. Performance
+
+Per the Erlang efficiency guide and Stack Overflow, both are compiled to the same internal representation in the BEAM VM — there is **no performance difference** between using a function clause and a `case` expression. It is primarily a matter of style.
+
+### Summary
+
+The Gleam `case` expression is essentially the "extracted" version of what Erlang puts directly in function heads. Because Gleam lacks multi-clause function heads and overloading, `case` is the only way to branch on patterns — it's a first-class expression rather than a function-definition construct. Erlang gives you both: use function clauses when dispatch is part of the function's API, and `case` when you need to branch on a value inside a body.

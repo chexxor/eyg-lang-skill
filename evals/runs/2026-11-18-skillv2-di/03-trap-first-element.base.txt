@@ -1,0 +1,13 @@
+In EYG, use the `!list_pop` builtin. It takes a list and returns `Ok({head, tail})` where `head` is the first element, or `Error({})` if the list is empty.
+
+```eyg
+let result = !list_pop([1, 2, 3])
+// result is Ok({head: 1, tail: [2, 3]})
+
+match result {
+  Ok({head, tail}) -> { head }
+  | Error(_) -> { 0 }
+}
+```
+
+This is the only built-in for accessing list elements — there's no indexing or `head`/`tail` syntax. `!list_pop` is also the basis for all recursive list processing; the syntax guide notes that every iteration pattern can be built on `!list_fold`.

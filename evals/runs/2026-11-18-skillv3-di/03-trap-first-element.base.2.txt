@@ -1,0 +1,16 @@
+In EYG, you use the **`!list_pop`** builtin. It takes a list and returns either `Ok({head, tail})` (where `head` is the first element and `tail` is the rest) or `Error({})` for an empty list. You then `match` on the result:
+
+```eyg
+let first = match !list_pop(my_list) {
+  Ok({head, tail}) -> { head }
+  | (_) -> { /* handle empty list, e.g. a default */ }
+}
+```
+
+From the [builtins reference](https://github.com/eyg-skill-lab/fixtures/d6752f1/blob/main/guides/builtins_reference.md) (Lists section):
+
+| Builtin     | Signature                                                          | Notes                                   |
+|-------------|--------------------------------------------------------------------|-----------------------------------------|
+| `!list_pop` | `(List(a)) -> Ok({head: a, tail: List(a)} | Error({})` | `Error({})` for the empty list. |
+
+This is the only built-in for accessing list elements — EYG has no indexing syntax. The guide also notes that `!list_pop` is the pattern to use where other languages might use `match xs { [] -> ... }` (see the [syntax guide's match limitations table](https://github.com/eyg-skill-lab/fixtures/d6752f1/blob/main/guides/syntax.md)).

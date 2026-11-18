@@ -1,0 +1,21 @@
+The script works. Here's what I wrote at `/home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1/print_list.eyg`:
+
+```eyg
+!list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**Output:**
+```
+a
+b
+```
+
+**How it works:**
+- `!list_fold` iterates the list `["a", "b"]` from left to right
+- The accumulator is `{}` (unit — we don't need to collect anything)
+- For each `item`, it performs `StandardOut` with the item concatenated with `"\n"` via `!string_append`
+- The function body is a block containing the `perform` effect, which is valid since effects return `{}`
+
+**Note on syntax:** Using `let _ = !list_fold(...)` (as shown in the builtins reference's "iterate a list for side effects" idiom) causes a parse error because the program must end with a valid expression. Writing `!list_fold(...)` directly as the final expression avoids this — the `let _ =` binding is only needed when the fold result needs to be discarded in a larger program where it's not the last expression.

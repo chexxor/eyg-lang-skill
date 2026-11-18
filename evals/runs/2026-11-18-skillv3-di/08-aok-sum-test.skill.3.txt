@@ -1,0 +1,24 @@
+Done. Here's the test written in the canonical aok format from the guide, placed at `eyg_packages/aok/test/fold_test.eyg`:
+
+```eyg
+let {assert} = @aok
+
+[
+  {name: "fold [1, 2, 3] with int_add from 0 gives 6", test: (_) -> {
+    let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+    {}
+  }}
+]
+```
+
+**How the package entry collects it** — three levels of aggregation, all using `list.flatten`:
+
+1. **Test file** (`eyg_packages/aok/test/fold_test.eyg`) — exports a plain list of `{name, test}` records, matching the aok test shape from the guide.
+
+2. **Package entry** (`eyg_packages/aok/entry.eyg`) — imports the test file alongside the other test modules via `import "./test/fold_test.eyg"`, flattens them all into one list with `list.flatten([...])`, and exposes that combined list as the `tests` field of its return record.
+
+3. **Root entry** (`entry.eyg`) — imports `./eyg_packages/aok/entry.eyg`.tests (along with every other package's `.tests`), flattens them all together, and runs the entire suite via `aok.all(tests)`.
+
+The existing `eyg_packages/aok/entry.eyg` already has `import "./test/fold_test.eyg"` wired into its `list.flatten` call (added in the working-tree change to that file), so this test is part of the aok package's test suite and flows up to the repository-level `entry.eyg` automatically.
+
+Note: the previous version of this file at the same path used `import "../source/assert.eyg"` (a direct file import rather than `@aok`) and the two-argument `list_fold` form `(el, acc) -> !int_add(el, acc)`. I replaced it with the canonical `let {assert} = @aok` / `!list_fold([1, 2, 3], 0, !int_add)` pattern shown in the writing-tests guide, which is consistent with the other aok-format tests in `eyg_packages/standard/int_test.eyg` and `eyg_packages/standard/list_test.eyg`.

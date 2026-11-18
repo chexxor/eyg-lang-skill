@@ -1,0 +1,63 @@
+Now I have a thorough understanding of both from the code in this repository. Here's the explanation:
+
+---
+
+## Gleam `case` Expression vs Erlang Function Clause
+
+### Gleam `case` — an **expression** that dispatches on a value
+
+A `case` expression in Gleam takes a subject, evaluates it once, and matches it against a series of patterns, returning the result of the first matching branch:
+
+```gleam
+case reason {
+  DependencyCycle(cycle) ->
+    "cycle detected: " <> cycle |> list.map(string.inspect) |> string.join(" -> ")
+  MissingNode(node) -> "missing node: " <> string.inspect(node)
+}
+```
+
+Key properties:
+- **It is an expression**, meaning it *produces a value*. It can appear anywhere an expression can — inside another function, in a binding (`let x = case ... { ... }`), as an argument, etc.
+- **The subject is written once** before the `{`. All branches destructure that same value.
+- **Branches use `->` and `{ }`** for the body. Patterns and bodies are visually grouped together.
+- **Order matters**: the first matching pattern wins.
+- **No guards** in the traditional sense — instead, Gleam uses tagged return values (e.g., `!int_compare` returning `Lt({}) | Eq({}) | Gt({})`) and further `case` expressions inside branches to handle conditional logic.
+
+### Erlang function clause — a **function definition** head
+
+In Erlang, a function is defined as a set of **clauses** (also called function heads). Each clause specifies a pattern for the arguments; the first clause whose patterns match the call arguments is executed:
+
+```erlang
+handle_call(get_value, _From, State = #{value := Value}) ->
+  {reply, Value, State};
+handle_call({set_tick_rate, Seconds}, _From, State = #{timer := Timer})
+  when is_integer(Seconds), Seconds > 0 ->
+  erlang:cancel_timer(Timer),
+  {reply, ok, schedule(State#{seconds := Seconds})};
+handle_call({set_tick_rate, _}, _From, State) ->
+  {reply, {error, invalid_tick_rate}, State}.
+```
+
+Key properties:
+- **It is a function definition**, not a standalone expression. The patterns live on the *left* of `->` as part of the function's arity, not on a subject value.
+- **The function name is repeated** on every clause (or implicit if defined in a module). Each clause is a separate head of the same function.
+- **Guards (`when`) are native**: each clause can have a `when` guard expression that must also succeed for the clause to match. This is a first-class feature — Gleam has no direct equivalent and instead uses tagged dispatch.
+- **Syntax boundaries differ**: clauses in a function are separated by `;` (semicolon) and the function ends with `.`. A `case` expression in Erlang uses `of ... end` and is a separate construct from function clauses.
+- **Clauses are not first-class**: you cannot pass a function clause around as a value. Erlang uses `fun Name/Arity` or anonymous `fun(Pattern) -> ... end` for that.
+
+### Summary table
+
+| Aspect | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **What it is** | An expression that evaluates to a value | Part of a function definition (one of its heads) |
+| **Where patterns appear** | On the *right* side of a subject value (`case subject { ... }`) | On the *left* side of the function name/arguments |
+| **Branches** | `Pattern -> { Body }` | `Name(Pattern) -> Body` |
+| **Separation** | `}` closes the whole expression | `;` separates clauses, `.` ends the function |
+| **Guards** | Not built-in (use tagged return values) | Native `when` guard per clause |
+| **Subject evaluation** | Evaluated once | Arguments evaluated by caller (normal Erlang evaluation order) |
+| **Closures** | `match { ... }` form creates an anonymous function | Function clauses are never anonymous; use `fun` instead |
+| **Scope** | Local to where the expression appears | Defines what a function does across its module |
+
+### Where they overlap
+
+Erlang also has a `case` expression (`case Expr of Pattern -> ... end`), which is structurally much closer to Gleam's `case`. The two examples above show the key distinction: Erlang function clauses and Erlang's `case` are *separate* language constructs, while in Gleam, pattern dispatch lives in `case` (and `match`), and function definitions use a different syntax entirely (`pub fn name(params) -> Return { body }`).

@@ -1,0 +1,50 @@
+Here's the test source and an explanation of the collection mechanism.
+
+### Test source
+
+```eyg
+let aok = @aok
+let assert = aok.assert
+
+[
+  {name: "fold [1,2,3] with int_add from 0 gives 6", test: (_) -> {
+    let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+    {}
+  }}
+]
+```
+
+This was placed in `eyg_packages/eyg/test/fold_test.eyg`.
+
+### How the package entry collects it
+
+Each EYG package that ships tests exposes a `tests` field in its entry record (`eyg_packages/eyg/entry.eyg`). The entry uses `@standard.list.flatten` to import every test module from the package's `test/` directory, producing a single flat list of `{name, test}` records:
+
+```eyg
+let tests = @standard.list.flatten([
+  import "./test/ast_test.eyg",
+  import "./test/base32_test.eyg",
+  ...
+  import "./test/fold_test.eyg",   // new test included here
+  import "./test/json_test.eyg"
+])
+```
+
+The new `fold_test.eyg` was added to that list. The entry then returns `{tests, script}` where `script` runs `aok.all(tests)` and returns exit 0 if all pass.
+
+At the repository level, `entry.eyg` collects from **all** packages by flattening each package's `.tests` field:
+
+```eyg
+let list = @standard.list
+let aok = @aok
+
+let tests = list.flatten([
+  import "./eyg_packages/aok/entry.eyg".tests,
+  import "./eyg_packages/standard/test.eyg",
+  import "./eyg_packages/eyg/entry.eyg".tests,    // ← includes fold_test
+  import "./eyg_packages/overlay/entry.eyg".tests,
+  ...
+])
+```
+
+So `fold_test.eyg` flows from its file → into `eyg_packages/eyg/entry.eyg`'s `tests` field → into the root `entry.eyg`'s `tests` list → executed by `aok.all` when `eyg script entry.eyg` runs. The run confirmed: **101 passed, 0 failed** (including the new "fold [1,2,3] with int_add from 0 gives 6" test).

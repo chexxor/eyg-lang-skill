@@ -1,0 +1,13 @@
+Based on the syntax guide, `@standard` resolves at evaluation time via a hub. For reproducible scripts without a hub, the pinned form (version + content-addressed CID) is the documented solution:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+The `import` alternative using a local relative path is also hub-free:
+
+```eyg
+let {list} = import "../eyg_packages/standard/index.eyg.json"
+```
+
+The pinned form (`@standard:1:<CID>`) pins both the version and the exact module content by its CID, so it resolves deterministically without contacting a registry. The relative `import` form loads the module from a local file path instead. Both are in use across the repo — the pinned `@standard` form appears in `eyg_packages/http/index.eyg`, `eyg_packages/json/encode.eyg`, and `guides/modifying_text_files.md`; the `import` form appears in the syntax guide's "Complete Example: Filtering Files".

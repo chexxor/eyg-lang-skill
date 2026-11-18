@@ -1,0 +1,7 @@
+The bare `@standard` resolves at evaluation time through a hub — it's not reproducible. The fix is to pin the reference to a specific version and content CID. This is the form already used throughout this repository's own packages (e.g. `eyg_packages/http/index.eyg`, `eyg_packages/spotless/index.eyg`, `dark/dnsimple/index.eyg`):
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+Version `1` locks the release, and the CID (`baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`) pins the exact content-addressed module — no hub lookup needed at evaluation time. The syntax guide notes that "every release reference in a shared or published module must be fully pinned," and this is the form that satisfies that.

@@ -1,0 +1,62 @@
+## Gleam `case` expression vs. Erlang function clauses
+
+The core difference is **where pattern matching happens** and **whether a function can have multiple implementations**.
+
+### Erlang: Multiple function heads (clauses)
+
+Erlang lets you define **multiple clauses** for the same function. Each clause has its own head (parameters/Pattern) and body. The runtime dispatches directly to the matching clause:
+
+```erlang
+identify(1) ->
+    "one";
+identify(2) ->
+    "two";
+identify(_) ->
+    "dunno".
+```
+
+Key properties:
+- The function `identify/1` has **four separate implementations** — the compiler/runtime picks the matching clause.
+- This is essentially **function overloading by pattern**: same name, different heads.
+- Dispatch happens at the **call site** — the caller just says `identify(X)` and doesn't know which branch runs.
+- Each clause is a top-level function definition; you can export them independently.
+
+### Gleam: Single function body with a `case` expression
+
+Gleam does **not** support multiple function heads. Every function has exactly one body. Pattern matching is done with a `case` expression **inside** that body:
+
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    _ -> "dunno"
+  }
+}
+```
+
+Key properties:
+- `identify` has **one implementation** — there is no overloading, no multiple heads.
+- The `case` expression is a **first-class expression**: it evaluates to a value, can be nested, passed around, and used anywhere an expression is expected.
+- Dispatch happens **inside the function body**, not at the call site.
+- Clauses are separated by whitespace (no semicolons); the block uses braces `{}`.
+
+### Summary of differences
+
+| | Erlang function clauses | Gleam `case` expression |
+|---|---|---|
+| **Location** | Part of the function definition (top-level) | Inside the function body |
+| **Multiple implementations** | Yes — multiple clauses per function name | No — single function body |
+| **Overloading** | Natural via clause matching | Not supported (one name = one function) |
+| **Syntax** | `Head -> Body;` clauses separated by `;`, ends with `.` | `case value { Pattern -> Result }` block |
+| **Expression status** | Not an expression — it's a definition form | First-class expression that returns a value |
+| **Dispatch** | At function call (external) | At case evaluation (internal) |
+
+### Why Gleam chose this design
+
+Gleam's approach simplifies the language model:
+1. **No function overloading** — there's exactly one function per name per module, making name resolution trivial and unambiguous.
+2. **Everything is an expression** — `case` produces a value, so it can be composed freely. Erlang's function clauses are not expressions; they're how you *define* functions at the module level.
+3. **Core Erlang compatibility** — Gleam's `case` maps directly to Core Erlang's `case` construct, so the compiler backend stays simple. The trade-off is that what Erlang expresses as four function clauses, Gleam expresses as one function with a four-branch `case` inside.
+
+Both approaches provide exhaustiveness checking: Erlang warns if clauses don't cover all patterns; Gleam's `case` does the same at the expression level.

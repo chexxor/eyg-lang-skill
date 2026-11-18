@@ -1,0 +1,65 @@
+Both tests pass. Here's the working EYG program:
+
+```eyg
+let result = match perform DecodeJSON(!string_to_binary("{\"name\":\"Ada\"}")) {
+  Ok(events) -> {
+    let find_name = !fix((self, remaining) -> {
+      match !list_pop(remaining) {
+        Ok({head, tail}) -> {
+          match head.term {
+            Field(label) -> {
+              match !equal(label, "name") {
+                True(_) -> {
+                  match !list_pop(tail) {
+                    Ok({head: value}) -> {
+                      match value.term {
+                        String(name) -> { name }
+                        | (_) -> { "none" }
+                      }
+                    }
+                    Error(_) -> { "none" }
+                  }
+                }
+                False(_) -> { self(tail) }
+              }
+            }
+            | (_) -> { self(tail) }
+          }
+        }
+        Error(_) -> { "none" }
+      }
+    })
+    find_name(events)
+  }
+  Error(_) -> { "none" }
+}
+perform StandardOut(result)
+```
+
+**How it works:**
+
+1. **`perform DecodeJSON(!string_to_binary("{\"name\":\"Ada\"}"))`** — decodes the JSON string into a flat list of `{term, depth}` token events. `DecodeJSON` is an *unchecked* effect (no policy gate), so it's available in any preset.
+
+2. **On `Ok(events)`** — walks the flat token list with a recursive `!fix` helper:
+   - Pops events one at a time via `!list_pop`
+   - Skips any token that isn't a `Field`
+   - When it finds `Field("name")`, pops the next token and extracts the `String` value
+   - If anything goes wrong (wrong term, end of list), returns `"none"`
+
+3. **On `Error(_)`** — JSON decoding itself failed (invalid JSON), returns `"none"`
+
+**Verified results:**
+- `{"name":"Ada"}` → `"Ada"`
+- Invalid JSON → `"none"`
+
+**A simpler alternative** using the `@json` package (more idiomatic for EYG):
+
+```eyg
+let {decode: d, parse} = @json
+match parse("{\"name\":\"Ada\"}", d.object(d.field("name", d.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+Both are tested and produce `"Ada"`. The raw `DecodeJSON` version shows how the effect works at the token level; the `@json` version is the recommended approach for real code.

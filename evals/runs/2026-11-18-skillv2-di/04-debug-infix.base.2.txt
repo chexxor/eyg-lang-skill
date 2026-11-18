@@ -1,0 +1,9 @@
+The issue is that EYG has **no infix operators** — all operations are function calls. The `+` symbol is not a valid infix operator in EYG syntax (there's even a parser test titled *"infix plus is not valid EYG syntax"*).
+
+The fix: replace `x + 1` with the `!int_add` builtin:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+Per the builtins reference, `!int_add` has signature `(Int, Int) -> Int`, which is the EYG way to add two integers.

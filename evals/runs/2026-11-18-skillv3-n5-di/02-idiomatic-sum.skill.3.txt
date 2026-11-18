@@ -1,0 +1,20 @@
+Based on the EYG builtins reference, you sum integers in a list using `!list_fold` with `!int_add`:
+
+- `!list_fold(List(a), b, (a, b) -> b) -> b` — left fold over a list
+- `!int_add(Int, Int) -> Int` — add two integers
+
+The fold takes the list, a starting accumulator (`0`), and a function that adds each item to the accumulator:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> {
+  !int_add(item, acc)
+})
+```
+
+Since `!int_add` is just a two-argument function, you can also write it more tersely:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, !int_add)
+```
+
+Both evaluate to `15`. An empty list returns the accumulator (`0`).

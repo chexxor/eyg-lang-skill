@@ -1,0 +1,50 @@
+I've reviewed the repository. The test already exists at `eyg_packages/eyg/test/fold_test.eyg`. Let me verify the collection mechanism by re-reading the entry point.
+
+
+
+Here is the aok test and how the package entry collects it.
+
+### Test source
+
+```eyg
+let aok = @aok
+let assert = aok.assert
+
+[
+  {name: "fold [1,2,3] with int_add from 0 gives 6", test: (_) -> {
+    let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+    {}
+  }}
+]
+```
+
+This test lives at `eyg_packages/eyg/test/fold_test.eyg`. It defines a list with a single test record: a `name` string and a `test` field that is a function taking `_` (discarded) and returning `{}` on success (asserting that `!list_fold([1, 2, 3], 0, !int_add)` equals `6`).
+
+### How the package entry collects it
+
+The package entry at `eyg_packages/eyg/entry.eyg` imports every test file in the `test/` subdirectory, flattens them into one list, and exposes it under the `tests` field:
+
+```eyg
+let aok = @aok
+let tests = @standard.list.flatten([
+  import "./test/ast_test.eyg",
+  import "./test/base32_test.eyg",
+  import "./test/base64_test.eyg",
+  import "./test/cid_test.eyg",
+  import "./test/dag_json_test.eyg",
+  import "./test/fold_test.eyg",
+  import "./test/json_test.eyg"
+])
+
+{
+  tests: tests,
+  script: (_) -> {
+    match !equal(aok.all(tests).failed, 0) {
+      True({}) -> { 0 }
+      False({}) -> { 1 }
+    }
+  }
+}
+```
+
+Each test file exports a `[...]` list of `{name, test}` records. `@standard.list.flatten` merges all those per-file lists into a single flat list. The entry record then has a `tests` field (which is what the root `entry.eyg` picks up when it runs `aok.all(tests)`), and a `script` field that runs all tests and exits `0` on success or `1` on failure. The root `entry.eyg` at the repo top level imports each package's `entry.eyg` and collects its `tests` field the same way (via `list.flatten`), so the fold test propagates up to the full suite.

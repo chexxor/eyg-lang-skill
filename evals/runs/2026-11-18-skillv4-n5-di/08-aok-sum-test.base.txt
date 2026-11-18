@@ -1,0 +1,42 @@
+The test already exists at `eyg_packages/aok/test/int_fold_test.eyg`, and `aok/entry.eyg` (the package entry) collects it via `list.flatten` over imported test modules.
+
+Here is the test source:
+
+```eyg
+let aok = import "../source/index.eyg"
+let assert = aok.assert
+
+[
+  {name: "folding [1, 2, 3] with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, !int_add), 6)
+     {}
+   }},
+]
+```
+
+**How the package entry collects it** — `eyg_packages/aok/entry.eyg` imports every test file as a module (each returns a list of `{name, test}` records), flattens them into a single list, and exposes it under the `tests` key:
+
+```eyg
+let {list} = import "../standard/index.eyg.json"
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/fold_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/int_fold_test.eyg"
+])
+
+{
+  tests,
+  script: (_) -> {
+    match !equal(aok.all(tests).failed, 0) {
+      True(_) -> { 0 }
+      False(_) -> { 1 }
+    }
+  }
+}
+```
+
+The key mechanism is `list.flatten`: each test module exports a list of test records, so flattening the list of imported lists produces one flat `tests` field. The root `entry.eyg` (and any package entry) then passes this to `aok.all(tests)` which runs every test and returns pass/fail counts, with the `script` field exiting `0` if all pass or `1` otherwise. This is why every package in `eyg_packages/` has a `tests` field that the repository-level `entry.eyg` collects.

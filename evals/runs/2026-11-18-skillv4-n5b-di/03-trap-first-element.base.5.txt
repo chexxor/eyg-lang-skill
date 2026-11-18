@@ -1,0 +1,19 @@
+In EYG, there's no direct indexing on lists. You use the `!list_pop` builtin, which returns `Ok({head, tail})` for a non-empty list or `Error({})` for an empty list. Pattern-match on the result:
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head, tail}) -> { head }
+  Error(_) -> { /* empty list case */ }
+}
+```
+
+`head` is the first element and `tail` is the rest of the list. If you don't need the tail, use `_` instead:
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head, _}) -> { head }
+  Error(_) -> { /* handle empty list */ }
+}
+```
+
+See the [builtins reference](guides/builtins_reference.md) (Lists section) and [syntax guide](guides/syntax.md) for details on `!list_pop` and `match`.

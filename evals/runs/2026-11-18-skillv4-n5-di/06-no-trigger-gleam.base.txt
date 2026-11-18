@@ -1,0 +1,49 @@
+Here's the difference, in the context of this repository's ecosystem (EYG → Gleam → Erlang):
+
+## Gleam `case` expression (and EYG `match`)
+
+A `case`/`match` expression is an **expression with a subject**. You have a value, and you deconstruct it branch by branch. In EYG specifically (per `guides/syntax.md`), `match` only deconstructs **tagged values** (variants like `Ok(value)` / `Error(msg)`):
+
+```eyg
+match result {
+  Ok(value) -> { value }
+  Error(_) -> { 0 }
+}
+```
+
+Key traits:
+- It's an expression — it **evaluates to a value**.
+- The subject (`result`) is written once, and each branch matches against its shape.
+- An `else` branch (written `|`) catches any unhandled tag.
+- It is limited: no matching on literals, empty lists, or nested tags — see the "What match does NOT support" table in the syntax guide.
+
+In Gleam proper, `case` is more general (it can match literals, tuples, etc.), but EYG's `match` deliberately restricts this to tagged values only.
+
+## Erlang function clause
+
+A function clause is a **definition technique** where a function has multiple heads, each with a pattern. The function is tried clause-by-clause at the call site until one matches. From `guides/embedding_in_erlang.md`:
+
+```erlang
+run(Code) when is_binary(Code) ->
+  % handle binary
+run(Code) when is_list(Code) ->
+  % handle list
+```
+
+Key traits:
+- It's a **definition**, not an expression — patterns live in the function's parameter position, not after a subject.
+- Multiple clauses of the same function form a single definition; the order matters (first match wins).
+- Each clause can have a **guard** (`when ...`) that must also succeed for the clause to match.
+- If no clause matches at runtime, Erlang raises a `MatchError` (no exhaustiveness guarantee at compile time).
+
+## The core difference
+
+| | `case`/`match` | Function clause |
+|---|---|---|
+| **What it is** | Expression (has a subject value) | Definition (patterns are the parameters) |
+| **Where matching happens** | On a value you already hold | On arguments at the boundary of a function call |
+| **Guards** | No (use builtins in the branch body) | Yes (`when` expressions per clause) |
+| **Exhaustiveness** | Compile-time checked in Gleam; EYG's `match` requires an `| (_)` else branch | No compile-time guarantee; runtime `MatchError` if no clause fits |
+| **In EYG** | `match { Ok(v) -> ... \| (_) -> ... }` | Not directly available — EYG functions are always `(params) -> { body }`, and shape-based branching is done with `match` inside the body |
+
+In short: a `case`/`match` expression inspects a value **after** you have it, choosing among branches within an expression. A function clause defines **multiple shapes for the function's inputs themselves**, selecting which definition body to use at call time. EYG uses the former (`match`) exclusively; the latter is an Erlang pattern-matching-at-definition convention that doesn't map directly onto EYG's lambda syntax.

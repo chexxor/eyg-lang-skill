@@ -1,0 +1,9 @@
+Here's the EYG script:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+This uses `!list_fold` to iterate the list, discarding the accumulator (`_`), and for each item performs `StandardOut` with the item followed by a newline — so each element prints on its own line.

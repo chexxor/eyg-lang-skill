@@ -1,0 +1,12 @@
+In EYG, there's no direct "first" function — you use the `!list_pop` builtin and pattern-match on the result. It returns `Ok({head, tail})` with the first element, or `Error({})` if the list is empty.
+
+```eyg
+let list = ["a", "b", "c"]
+
+match !list_pop(list) {
+  Ok({head}) -> { head }
+  Error({}) -> { "" }
+}
+```
+
+The `head` binding gives you the first element; `tail` would give you the rest of the list (`["b", "c"]`).

@@ -1,0 +1,13 @@
+Done. The script at `print_list.eyg` prints each item on its own line:
+
+```
+a
+b
+```
+
+How it works:
+
+- **`!list_fold`** iterates the list — EYG has no `for`/`each`/`loop` construct, so fold is the primitive for iteration (as noted in the [syntax guide](file:///home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1/guides/syntax.md#fold)).
+- The **accumulator is `{}`** (unit record) since we don't need to carry any value — this is the standard "iterate for side effects" idiom from the [builtins reference](file:///home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1/guides/builtins_reference.md#iterate-a-list-for-its-side-effects).
+- **`perform StandardOut`** writes each item followed by a newline (`!string_append(item, "\n")`).
+- **`{}`** at the end is the block's final expression (the unit record), since EYG is expression-based and every program must end with a valid expression.

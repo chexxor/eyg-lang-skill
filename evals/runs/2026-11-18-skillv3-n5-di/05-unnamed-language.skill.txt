@@ -1,0 +1,25 @@
+Here's an EYG script that lists all `.md` files under `guides` and prints the count:
+
+```eyg
+let fs = import "../eyg_packages/fs/index.eyg"
+let {list} = import "../eyg_packages/standard/index.eyg.json"
+
+let md_files = list.filter(
+  (path) -> { !string_ends_with(path, ".md") },
+  fs.list_files({root: "guides", ignore: []})
+)
+
+list.each((path) -> {
+  perform StandardOut(!string_append(path, "\n"))
+}, md_files)
+
+let count = list.length(md_files)
+perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+```
+
+How it works:
+
+- **`fs.list_files({root: "guides", ignore: []})`** — recursively walks the `guides/` directory, returning all file paths.
+- **`list.filter`** — keeps only paths ending in `.md` using the `!string_ends_with` builtin.
+- **`list.each`** — prints each file path via `StandardOut`.
+- **`list.length`** — counts the filtered list, printed alongside a `"Total: "` label.

@@ -1,0 +1,7 @@
+The bare `@standard` reference resolves to the latest published version at evaluation time — it can change on any machine, so it's not reproducible. To make it deterministic without a hub, pin both the version and the content-addressed module CID (the form used throughout this repo's published packages):
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+**Why this is reproducible:** The syntax guide defines `@standard:3:bafyrei…` (or here `@standard:1:…`) as "exactly version 3, pinned to a specific module CID." A version+CID reference resolves to a fixed content-addressed blob — no registry, no hub, no network lookup needed. Every release reference in a shared or published module must be fully pinned this way.

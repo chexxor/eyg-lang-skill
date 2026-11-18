@@ -1,0 +1,9 @@
+The issue is that EYG has no infix operators — arithmetic must be expressed as function calls to builtins. The syntax guide shows `!int_multiply(x, 2)` (line 172), not `x * 2`.
+
+Here's the fix:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+`x + 1` uses infix `+` which EYG's parser doesn't support; `!int_add(x, 1)` is the correct builtin call form.

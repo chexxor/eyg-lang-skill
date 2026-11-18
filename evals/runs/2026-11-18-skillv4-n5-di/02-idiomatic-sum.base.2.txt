@@ -1,0 +1,11 @@
+In EYG, you sum a list of integers with the `!list_fold` builtin — folding from `0` using `!int_add` as the combining function. This is confirmed by the test suite at `eyg_packages/aok/test/int_fold_test.eyg`.
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, !int_add)
+```
+
+- `!list_fold` has the signature `(List(a), b, (a, b) -> b) -> b` — it takes a list, a zero/accumulator, and a combining function.
+- `!int_add` has the signature `(Int, Int) -> Int`, which fits the `(a, b) -> b` slot directly (no lambda needed), since both arguments and the result are `Int`.
+- `0` is the initial accumulator, and each element is added to it left-to-right.
+
+The result of the expression above is `15`.

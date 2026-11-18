@@ -1,0 +1,52 @@
+This is a general language comparison, but here's how both constructs appear in the context of EYG's embedding guides in this repository.
+
+## Gleam `case` expression
+
+A **`case` expression** is a single expression that takes a **subject** and branches on its value:
+
+```gleam
+case return {
+  Ok(value) -> Ok(value)
+  Error(#(reason, _meta, env, k)) -> Error(reason)
+}
+```
+
+Key properties:
+- **Expression, not statement** — it evaluates to a value, so it can be used anywhere an expression is expected (e.g., as the body of a function, inside another `case`, etc.)
+- **Exhaustiveness-checked** — the compiler verifies all variants are handled. If you miss a case, you get a compile-time error.
+- **All branches share the subject** — you match against one value from a single expression.
+- In EYG's embedding guide (`guides/embedding_in_gleam.md`), `case` is used to branch on the tagged return values from the EYG interpreter (`Ok(value)` vs `Error(reason)`).
+
+## Erlang function clause
+
+An **Erlang function clause** is part of a **function definition**, where multiple clauses define the same function name, each with different parameter patterns:
+
+```erlang
+run(Code) when is_binary(Code) ->
+  case eyg@parser:all_from_string(Code) of
+    {ok, Source} -> ...;
+    {error, Reason} -> ...
+  end;
+run(Code) when is_list(Code) ->
+  run(unicode:characters_to_binary(Code)).
+```
+
+Key properties:
+- **Part of a function definition** — each clause is a separate arity/pattern binding for the same function name.
+- **No exhaustiveness checking** — if no clause matches, the program crashes with a `FunctionClause` error at runtime.
+- **Clauses are tried in order** — first match wins; order matters.
+- **Guards** — each clause can have a `when` guard expression that must also succeed.
+- In EYG's embedding guide (`guides/embedding_in_erlang.md`), function clauses are used to dispatch on input type (`is_binary` vs `is_list`), while `case` expressions are used for branching on tagged values like `{ok, Source}` vs `{error, Reason}`.
+
+## Summary of differences
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **What it is** | Expression (returns a value) | Function definition mechanism |
+| **Subject** | Single subject expression matched in all branches | Each clause has its own parameters (no shared subject) |
+| **Exhaustiveness** | Compile-time checked | Not checked — runtime crash if no match |
+| **Order** | N/A (all patterns checked) | Order matters — first match wins |
+| **Guards** | No (use `or` patterns for alternatives) | Yes, via `when` expressions |
+| **In EYG context** | Used to branch on tagged interpreter/evaluator returns | Used to dispatch on argument types (binary vs list, etc.) |
+
+Both are forms of pattern matching, but a `case` expression matches **one value against multiple patterns**, while function clauses match **function arguments against multiple patterns** to select which function body to execute.

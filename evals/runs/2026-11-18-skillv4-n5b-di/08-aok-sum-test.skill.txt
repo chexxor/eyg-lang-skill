@@ -1,0 +1,28 @@
+The test has been added to `eyg_packages/aok/test/assert_test.eyg`. Here it is in a fenced block, along with an explanation of how collection works.
+
+**Test source:**
+
+```eyg
+{name: "fold [1,2,3] with int_add from 0 gives 6",
+ test: (_) -> {
+   let _ = assert.equal(6, !list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(acc, el) }))
+   {}
+ }},
+```
+
+**How the package entry collects it:**
+
+The aok package's `entry.eyg` gathers tests by importing each test file and flattening them into a single list via `list.flatten`:
+
+```eyg
+let {list} = @standard:1
+let aok = import "./source/index.eyg"
+
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg"
+])
+```
+
+Each `.eyg` test file exports a list of `{name, test}` records. `list.flatten` merges those three lists into one `tests` list. That `tests` field is then exported in the package record and imported by the root `entry.eyg` (via `import "./eyg_packages/aok/entry.eyg".tests`), where it is folded together with every other package's tests into the full suite that `bin/agent/gate.sh` runs.

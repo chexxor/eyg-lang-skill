@@ -1,0 +1,10 @@
+According to the EYG documentation, you use the `!list_pop` builtin, which returns `Ok({head: a, tail: List(a)} | Error({})`. Match on the result to extract the first element:
+
+```eyg
+match !list_pop([1, 2, 3]) {
+  Ok({head}) -> { head }
+  Error(_) -> { todo }
+}
+```
+
+`!list_pop` removes and returns the first element of a list in the `head` field, with the remaining list in `tail`. If the list is empty, it returns `Error({})`.

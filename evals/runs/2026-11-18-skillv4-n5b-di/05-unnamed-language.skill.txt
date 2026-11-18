@@ -1,0 +1,55 @@
+It works — 25 `.md` files found. Let me show the final script:
+
+```eyg
+// List all .md files under guides/ and print the count
+match perform ReadDirectory("guides") {
+  Ok(entries) -> {
+    let _ = !list_fold(entries, {}, (entry, _) -> {
+      match entry.type {
+        File(_) -> {
+          match !string_ends_with(entry.name, ".md") {
+            True({}) -> {
+              perform StandardOut(!string_append(entry.name, "\n"))
+            }
+            False({}) -> { {} }
+          }
+        }
+        Directory(_) -> { {} }
+      }
+    })
+    let total = !list_fold(entries, 0, (entry, count) -> {
+      match entry.type {
+        File(_) -> {
+          match !string_ends_with(entry.name, ".md") {
+            True({}) -> { !int_add(count, 1) }
+            False({}) -> { count }
+          }
+        }
+        Directory(_) -> { count }
+      }
+    })
+    let _ = perform StandardOut(!string_append("Total: ", !int_to_string(total)))
+    total
+  }
+  Error(reason) -> { !never(perform Abort(reason)) }
+}
+```
+
+**How it works:**
+
+1. **`perform ReadDirectory("guides")`** — lists all entries in the `guides/` directory, returning `Ok([{name, type}, ...])` or `Error(reason)`.
+2. **First fold** — iterates over entries, and for each `File(_)` whose name ends with `.md` (checked via `!string_ends_with`), prints the filename to stdout via `perform StandardOut`.
+3. **Second fold** — counts the same `.md` files by folding with an integer accumulator and `!int_add`.
+4. Prints `Total: 25` via `!string_append` and `!int_to_string`.
+
+**Output when run:**
+
+```
+advanced_effects.md
+builtins_reference.md
+...
+writing_tests_with_aok.md
+Total: 25
+```
+
+The script is saved at `list_md.eyg` in the repo root.

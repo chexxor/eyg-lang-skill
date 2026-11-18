@@ -1,0 +1,13 @@
+Confirmed by multiple places in the codebase — including a test that evaluates `!list_fold([1, 2, 3], 0, !int_add)` to `6`. The simplest form even lets you pass `!int_add` directly since its signature `(Int, Int) -> Int` matches the fold's accumulator function type:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+Or equivalently, since `!int_add` is already the right function:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, !int_add)
+```
+
+Both produce `15` for that list. The first argument to `!list_fold` is the list, the second is the initial accumulator (`0`), and the third is a function that takes the current item and the running total — `!list_fold` applies it left-to-right across all elements.

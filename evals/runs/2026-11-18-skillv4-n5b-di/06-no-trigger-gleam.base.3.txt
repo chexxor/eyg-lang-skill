@@ -1,0 +1,50 @@
+## Gleam `case` expression vs Erlang function clauses
+
+Both are pattern-matching constructs, but they sit at different levels of the language.
+
+### Erlang function clauses
+
+```erlang
+my_function(1) -> "one";
+my_function(2) -> "two";
+my_function(N) -> N * 2.
+```
+
+- **Part of a function definition** — each clause *is* a clause of a named function.
+- **Implicit subject** — the arguments in the head *are* the value being matched. There's no `case` keyword; the function arguments themselves undergo pattern matching.
+- **Guards use `when`** — you attach a guard with `when` after the pattern: `my_function(X) when X > 0 -> ...`.
+- **Can match on the function name** — through the `fun` syntax and named functions, Erlang allows some meta-level matching that has no direct equivalent in Gleam.
+- **Multiple arities** — different clauses can have different numbers of arguments; they're treated as separate functions in the BEAM.
+
+### Gleam `case` expression
+
+```gleam
+case value {
+  1 -> "one"
+  2 -> "two"
+  n -> n * 2
+}
+```
+
+- **Standalone expression** — `case` is a first-class expression you can use anywhere (in bindings, function bodies, returns, arguments). It is not tied to a function definition.
+- **Explicit subject** — the value being matched is written after `case`, making it visible and explicit: `case some_function(x) { ... }`.
+- **Guards use `if`** — Gleam uses `if` for guard conditions inside a branch: `n if n > 0 -> ...`. This is a notable syntactic departure from Erlang's `when`.
+- **Always a single arity** — you're matching one value (though that value can be a tuple, record, etc.). There's no concept of multiple arities.
+- **Exhaustiveness checking** — Gleam's compiler checks that all possible values are covered (with `_` as a catch-all), and warns on non-exhaustive matches. Erlang does not do this at compile time.
+
+### Summary table
+
+| Aspect | Erlang function clause | Gleam `case` expression |
+|---|---|---|
+| **Where it appears** | In a function definition | Anywhere an expression is valid |
+| **Subject of match** | Implicit (function args) | Explicit (`case value {`) |
+| **Guard keyword** | `when` | `if` |
+| **Multi-arity** | Yes (different arities = different functions) | No (one subject value) |
+| **Exhaustiveness check** | No | Yes (compile-time) |
+| **Syntax** | `Head -> Body;` (no braces, semicolons) | `case Value { Pattern -> Result }` (braces, no semicolons) |
+
+### The relationship
+
+Gleam's `case` is conceptually closer to Erlang's `case` expression (not function clauses) — both have an explicit subject and use braces. Gleam chose `case`/`if` for guards partly because `when` was considered too terse and because its syntax mirrors Rust/Swift-style pattern matching. Erlang's function clauses are a more powerful primitive: since the function name and arity are themselves part of the match surface, a single function can behave like a dispatch table across both name and argument shape — something Gleam expresses through multiple `case` expressions or multiple function definitions instead.
+
+In EYG specifically (which this repo defines), the syntax is closer to Erlang's function clause style (`Name param -> Body`) because EYG is designed to look like Erlang, but the semantics of exhaustive matching and expression-oriented branching follow Gleam's stricter model.

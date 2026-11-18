@@ -1,0 +1,47 @@
+Here's the policy. It imports the overlay policy vocabulary, allows `ReadFile` only under `/home/me/work`, and denies every other effect.
+
+```eyg
+// Overlay policy: read files only under /home/me/work, deny everything else.
+let {pass, deny, under, request_path} = import "@overlay.policy"
+
+let append = (a, b) -> {
+  !string_append(a, b)
+}
+
+let refuse = (effect) -> {
+  deny(append(effect, " denied by policy"))
+}
+
+let policy = {
+  read_file: under("read_file", ["/home/me/work"], request_path),
+
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: deny("cwd denied by policy"),
+  delete_file: refuse("delete_file"),
+  env: deny("env denied by policy"),
+  exit: pass,
+  fetch: refuse("fetch"),
+  flip: deny("flip denied by policy"),
+  make_directory: refuse("make_directory"),
+  now: deny("now denied by policy"),
+  random: deny("random denied by policy"),
+  read_directory: refuse("read_directory"),
+  sleep: deny("sleep denied by policy"),
+  standard_error: deny("standard_error denied by policy"),
+  standard_in: refuse("standard_in"),
+  standard_out: deny("standard_out denied by policy"),
+  write_file: refuse("write_file"),
+}
+
+{ policy: policy }
+```
+
+Key points:
+- **`under("read_file", ["/home/me/work"], request_path)`** — the only permitted effect; any `ReadFile` whose absolute path is not inside `/home/me/work` returns `Mock(Error(...))`.
+- **`refuse(effect)`** — denies the effect with `"Effect denied by policy"` as the reason.
+- **`deny(reason)`** — denies with a custom reason string.
+- **`exit: pass`** — allowed so the program can terminate (Exit has no return value; denying it would make the program unable to finish).
+- Secret files (`.env.eyg`) are implicitly denied since they are not under `/home/me/work`.
+
+This matches the existing test fixture at `eyg_packages/overlay/test/strict_read_only_policy.eyg` in this repository.

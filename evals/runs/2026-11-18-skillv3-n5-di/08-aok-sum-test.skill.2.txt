@@ -1,0 +1,48 @@
+All 101 tests pass, including the fold test. Here is the test source and how it is collected.
+
+### Test source
+
+The test lives at `eyg_packages/aok/test/fold_test.eyg`:
+
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "folding [1, 2, 3] with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, !int_add), 6)
+     {}
+   }},
+]
+```
+
+It follows the aok test shape described in `guides/writing_tests_with_aok.md`: a top-level list of `{name, test}` records, where each `test` is a closure that returns `{}` on success or throws `Abort` on failure. The test imports `assert` from the package's own `source/assert.eyg`, then uses `assert.equal` to check that `!list_fold([1, 2, 3], 0, !int_add)` — folding the list `[1, 2, 3]` with `!int_add` starting from accumulator `0` — equals `6`.
+
+### How the package entry collects it
+
+`eyg_packages/aok/entry.eyg` gathers all of the package's test files into one `tests` field using `list.flatten` over a list of `import` expressions:
+
+```eyg
+let {list} = @standard:1
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/fold_test.eyg",        // <-- the fold test, included here
+  import "./test/index_test.eyg"
+])
+
+{
+  tests,
+  script: (_) -> {
+    match !equal(aok.all(tests).failed, 0) {
+      True(_) -> { 0 }
+      False(_) -> { 1 }
+    }
+  }
+}
+```
+
+The key mechanism is the `tests` field in the record that `entry.eyg` exports. The record exposes both `tests` (the flattened list of all `{name, test}` records) and a `script` that runs `aok.all(tests)` and returns exit code 0 or 1.
+
+Then the root `entry.eyg` at the repository top level pulls it in with `import "./eyg_packages/aok/entry.eyg".tests` (line 4), so the fold test — and every other aok test — becomes part of the repository-wide suite that `eyg script entry.eyg` runs.

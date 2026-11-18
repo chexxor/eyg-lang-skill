@@ -1,0 +1,50 @@
+The script works. Here's the EYG program:
+
+```eyg
+match perform ReadDirectory("guides") {
+  Ok(entries) -> {
+    let md_files = !list_fold(
+      entries,
+      [],
+      (entry, acc) -> {
+        match entry.type {
+          File(_) -> {
+            match !string_ends_with(entry.name, ".md") {
+              True({}) -> { [entry.name, ..acc] }
+              | (_) -> { acc }
+            }
+          }
+          | (_) -> { acc }
+        }
+      }
+    )
+
+    let _ = !list_fold(
+      md_files,
+      {},
+      (file, _) -> {
+        perform StandardOut(!string_append(file, "\n"))
+      }
+    )
+
+    let count = !list_fold(
+      md_files,
+      0,
+      (_, n) -> { !int_add(n, 1) }
+    )
+
+    perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+  }
+  Error(reason) -> { !never(perform Abort(reason)) }
+}
+```
+
+**How it works:**
+
+1. **`ReadDirectory("guides")`** — lists all entries in the `guides/` directory
+2. **`!list_fold`** — iterates entries, keeping only files whose names end with `.md` (filtering out directories via the else branch `| (_)`)
+3. **Second `!list_fold`** — prints each `.md` filename via `StandardOut`
+4. **Third `!list_fold`** — counts the files (no `!list_length` builtin, so fold from 0)
+5. **Final `StandardOut`** — prints `Total: 25`
+
+When run with `eyg run`, it outputs all 25 `.md` files followed by the count. (I verified this against the actual `guides/` directory.)

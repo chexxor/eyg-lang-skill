@@ -1,0 +1,18 @@
+Here's the EYG overlay policy. It starts from `deny_all` (which refuses every effect the CLI gates) and overrides only `read_file` to allow it for paths under `/home/me/work`:
+
+```eyg
+let policy = import "./eyg_packages/overlay/policy.eyg"
+
+let roots = ["/home/me/work"]
+
+{
+  ..policy.deny_all,
+  read_file: policy.under("read_file", roots, policy.request_path)
+}
+```
+
+**How it works:**
+
+- `..policy.deny_all` spreads the `deny_all` record, which refuses every effect (`write_file`, `delete_file`, `fetch`, `make_directory`, `read_directory`, `env`, `standard_in`, `create_key`, `append_file`, `cwd`, etc.) while passing non-failing effects like `exit`, `now`, `random`, `flip`, `standard_out`, and `sleep`.
+- `read_file` is overridden with `policy.under("read_file", roots, policy.request_path)`, which checks the request path against the roots list. If the path is absolute and equal to or inside `/home/me/work`, the read is performed (`Pass`); anything outside returns a `Mock(Error("read_file denied by policy: <path>"))`.
+- The `is_under` helper used internally normalizes trailing slashes, so `/home/me/work` and `/home/me/work/` are equivalent, and it correctly rejects sibling paths like `/home/me/workother`.

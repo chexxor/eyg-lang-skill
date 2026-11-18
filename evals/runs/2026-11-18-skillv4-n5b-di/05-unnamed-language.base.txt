@@ -1,0 +1,31 @@
+Here's the EYG script that lists `.md` files under `guides` and prints the count:
+
+```eyg
+let {list} = import "eyg_packages/standard/index.eyg.json"
+
+match perform ReadDirectory("guides") {
+  Ok(entries) -> {
+    let md_files = list.filter(
+      (entry) -> { !string_ends_with(entry.name, ".md") },
+      entries
+    )
+    let _ = !list_fold(md_files, {}, (entry, _) -> {
+      perform StandardOut(!string_append(entry.name, "\n"))
+    })
+    let count = !list_fold(md_files, 0, (_, count) -> { !int_add(count, 1) })
+    let _ = perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+    { script: (_) -> { 0 } }
+  }
+  Error(reason) -> { !never(perform Abort(reason)) }
+}
+```
+
+It works by:
+1. **Importing** `list` from the standard package for `filter`/`fold`
+2. **Reading** the `guides` directory via `perform ReadDirectory`
+3. **Filtering** entries where `!string_ends_with(entry.name, ".md")`
+4. **Printing** each file name via `!list_fold` with `StandardOut`
+5. **Counting** via a second `!list_fold` using `!int_add`
+6. **Printing** the total, then returning `{ script: (_) -> { 0 } }` (the record form `eyg script` expects)
+
+Verified with `eyg script list_md_files.eyg` — it lists all 25 `.md` files and prints `Total: 25`. The script is also saved at `/home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1/list_md_files.eyg`.

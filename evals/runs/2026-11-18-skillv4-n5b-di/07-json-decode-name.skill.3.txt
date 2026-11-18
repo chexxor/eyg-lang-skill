@@ -1,0 +1,9 @@
+Based on the `@json` package and its test suite (which includes a test for exactly this pattern — `"json decodes object field"` decoding `{"name":"Ada"}`), here's the EYG code:
+
+```eyg
+let {parse: parse, decode: decode} = @json
+match parse("{\"name\":\"Ada\"}", decode.object(json.decode.field("name", json.decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```

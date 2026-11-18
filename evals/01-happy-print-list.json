@@ -1,5 +1,5 @@
 {
-  "query": "Write an EYG script that prints each item of the list [\"a\", \"b\"] on its own line.",
+  "query": "Write an EYG script that prints each item of the list [\"a\", \"b\"] on its own line. Put the code in a fenced ```eyg block in your answer.",
   "files": [],
   "expected_behavior": [
     "iterates with !list_fold (EYG has no each, for or while loop)",

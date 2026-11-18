@@ -1,0 +1,3 @@
+It parses and evaluates correctly, returning `42` for `inc(41)`.
+
+The problem was that EYG has no infix `+` operator — all operations use prefix builtins. The expression `x + 1` is not valid EYG syntax; it must be written as `!int_add(x, 1)`.

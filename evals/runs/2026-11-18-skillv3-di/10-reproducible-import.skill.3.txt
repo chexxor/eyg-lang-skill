@@ -1,0 +1,5 @@
+Here's the replacement. The `@standard` reference resolves at evaluation time against a registry (requiring a hub), while a local `import` from the checked-in `eyg_packages/standard/index.eyg.json` works on any machine with the repo clone:
+
+```eyg
+let {list} = import "eyg_packages/standard/index.eyg.json"
+```

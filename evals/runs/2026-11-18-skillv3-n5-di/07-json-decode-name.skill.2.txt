@@ -1,0 +1,7 @@
+```eyg
+let {decode: d, parse} = @json
+match parse("{\"name\":\"Ada\"}", d.object(d.field("name", d.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```

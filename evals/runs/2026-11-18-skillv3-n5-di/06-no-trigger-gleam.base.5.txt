@@ -1,0 +1,89 @@
+Here are the key differences between a Gleam `case` expression and an Erlang function clause:
+
+---
+
+### 1. What they are
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **Kind** | An **expression** — it evaluates to a value | Part of a **function definition** — not a standalone expression |
+| **Where** | Inside a function body (or anywhere an expression can go) | At the top level of a function, alongside other clauses of the same name |
+
+---
+
+### 2. Gleam has no function heads; Erlang does
+
+This is the most important difference. **Gleam does not support multiple function heads** (gleam.run/cheatsheets). A Gleam function has exactly one body. To branch on the shape of an argument, you put a `case` expression *inside* that single body:
+
+```gleam
+// Gleam — one function, case inside it
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    3 -> "three"
+    _ -> "dunno"
+  }
+}
+```
+
+The equivalent Erlang code uses **multiple function clauses** — each clause is a separate head of the same function:
+
+```erlang
+%% Erlang — multiple clauses of one function
+identify(1) -> "one";
+identify(2) -> "two";
+identify(3) -> "three";
+identify(_) -> "dunno".
+```
+
+---
+
+### 3. Subject of pattern matching
+
+- **Gleam `case`**: matches a **single subject expression** against many patterns.
+  ```gleam
+  case some_value { True -> ...; False -> ... }
+  ```
+- **Erlang function clauses**: each clause declares its **own parameters**, so matching happens on the function arguments as a group.
+  ```erlang
+  foo(a, b) -> ...;   %% matches when both args match
+  foo(_, _) -> ...;
+  ```
+
+---
+
+### 4. Type safety and exhaustiveness
+
+| | Gleam `case` | Erlang function clauses |
+|---|---|---|
+| **Return type consistency** | All branches must produce the **same type** — enforced at compile time | Branches can return different types (Erlang is dynamically typed) |
+| **Exhaustiveness check** | Yes — the compiler warns if patterns don't cover all possibilities and detects **unreachable** clauses due to earlier ones | No compile-time check — a `function_clause` exception is raised at runtime if no clause matches |
+| **Clause reachability** | Compiler detects and warns about unreachable patterns | Ordering matters; a catch-all `_` earlier in the list silently swallows later clauses |
+
+---
+
+### 5. Guards
+
+Both support conditional guards, but in different positions:
+
+- **Erlang**: guards attach directly to a function clause with `when`:
+  ```erlang
+  identify(X) when is_integer(X) -> X;
+  identify(X) -> atom(X).
+  ```
+- **Gleam**: guards are expressions inside the `case` branch:
+  ```gleam
+  case x {
+    v if v > 0 -> "positive"
+    _ -> "non-positive"
+  }
+  ```
+
+---
+
+### Summary
+
+> **An Erlang function clause is a way to define a function by giving it several pattern-matching heads; a Gleam `case` expression is a single expression that pattern-matches a value against several branches inside a function body.** Gleam trades Erlang's multi-clause function syntax for a single-expression `case` that is fully type-checked and exhaustively verified by the compiler.
+
+Sources: [Gleam for Erlang users cheat sheet](https://gleam.run/cheatsheets/gleam-for-erlang-users/), [Erlang Efficiency Guide — Functions](https://www.erlang.org/doc/system/eff_guide_functions.html), [Exhaustive Gleam (v0.33)](https://gleam.run/news/v0.33-exhaustive-gleam/).

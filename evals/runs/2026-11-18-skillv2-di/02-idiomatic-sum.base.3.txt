@@ -1,0 +1,16 @@
+The runner isn't available in this environment, but the approach is fully documented and correct. The two idiomatic forms are:
+
+**Explicit lambda** (clearer for learning):
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+**Direct function** (concise — `!int_add` already matches the `(a, b) -> b` fold signature):
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, !int_add)
+```
+
+Both reduce the list to `15`. Key references:
+- `!list_fold` signature: `(List(a), b, (a, b) -> b) -> b` — from `guides/builtins_reference.md` (Lists section)
+- `!int_add` signature: `(Int, Int) -> Int` — from `guides/builtins_reference.md` (Integers section)
+- No loops/each in EYG — from `guides/syntax.md` (Functions section)

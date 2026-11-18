@@ -1,0 +1,46 @@
+All 17 tests pass. Now let me provide the complete answer.
+
+---
+
+**Test source** — new file `eyg_packages/aok/test/fold_test.eyg`:
+
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "fold [1, 2, 3] with !int_add from 0 gives 6", test: (_) -> {
+    let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+    {}
+  }}
+]
+```
+
+**How the package entry collects it** — the aok package's `eyg_packages/aok/entry.eyg` imports every test file under `test/`, flattens the resulting lists into one suite, and exports a `tests` field that the root `entry.eyg` then aggregates:
+
+```eyg
+let {list} = @standard:1
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/fold_test.eyg"       // ← new entry
+])
+
+{
+  tests,
+  script: (_) -> {
+    match !equal(aok.all(tests).failed, 0) {
+      True(_) -> { 0 }
+      False(_) -> { 1 }
+    }
+  }
+}
+```
+
+The chain works in two layers:
+
+1. **Package level** (`eyg_packages/aok/entry.eyg`): each `import "./test/*.eyg"` returns a list of `{name, test}` records; `list.flatten` merges them into a single `tests` list exposed as a `tests` field.
+2. **Repository level** (`entry.eyg`): `import "./eyg_packages/aok/entry.eyg".tests` pulls that field in, and `list.flatten` merges it with tests from every other package (standard, overlay, json, fs, etc.) into one master suite run by `aok.all(tests)`.
+
+The test asserts that `!list_fold([1, 2, 3], 0, !int_add)` — folding `[1, 2, 3]` left-to-right with `!int_add` starting from `0` — equals `6`. Running `eyg script eyg_packages/aok/entry.eyg` confirms: **17 passed, 0 failed**, including the new test.

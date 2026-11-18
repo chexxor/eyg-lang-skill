@@ -1,0 +1,19 @@
+The path is correct: `../standard/index.eyg.json` from `eyg_packages/aok/` resolves to `eyg_packages/standard/index.eyg.json`.
+
+The change is done. Here's a summary:
+
+**File changed:** `eyg_packages/aok/entry.eyg`
+
+**Before:**
+```eyg
+let {list} = @standard:1
+```
+
+**After:**
+```eyg
+let {list} = import "../standard/index.eyg.json"
+```
+
+**Why this is reproducible without a hub:** `@standard:1` requires the runtime to resolve the `@standard` package through a hub registry. The local `import "../standard/index.eyg.json"` loads the standard package's IR JSON directly from the repository tree - the same mechanism used by `eyg_packages/standard/string_test.eyg` (`import "./index.eyg.json"`) and documented in `guides/syntax.md:443`. Any machine with the repo cloned can resolve this path, no hub or network required.
+
+The `eyg` CLI is not available on this host so the suite couldn't be executed here, but the import target (`eyg_packages/standard/index.eyg.json`, 31 KB) exists and the relative path resolves correctly.

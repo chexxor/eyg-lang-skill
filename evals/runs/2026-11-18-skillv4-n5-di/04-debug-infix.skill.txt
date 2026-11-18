@@ -1,0 +1,7 @@
+The problem is that EYG has no infix operators. All operations use prefix builtins (names starting with `!`). `+` isn't valid — the addition builtin is `!int_add`.
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+**Why:** EYG is purely prefix — there is no `+`, `-`, `*`, `/` syntax. From the syntax guide, arithmetic goes through builtins like `!int_add(x, y)` (confirmed in `guides/builtins_reference.md`). The original `x + 1` is two bare identifiers `x`, `+`, `1` with no valid grammar connecting them, so the parser rejects it. Replacing `x + 1` with `!int_add(x, 1)` makes it a valid function application.

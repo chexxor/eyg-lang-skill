@@ -1,0 +1,27 @@
+Now I have a clear picture of the policy vocabulary. Let me construct the policy using the existing building blocks from `eyg_packages/overlay/policy.eyg`.
+
+Key observations:
+- `policy.under(effect, roots, path_of)` wraps a file effect to allow it only under given absolute roots
+- `policy.deny_all` denies every effect that can fail (and passes time/randomness/output/Exit)
+- The `..` spread operator composes them: override `read_file` with the root-checking wrapper, inherit everything else from `deny_all`
+
+Here is the policy:
+
+```eyg
+// Allow reading files only under /home/me/work; deny every other effect.
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+let roots = ["/home/me/work"]
+
+{
+  read_file: policy.under("read_file", roots, policy.request_path),
+  ..policy.deny_all
+}
+```
+
+How it works:
+
+- **`read_file`** — `policy.under("read_file", roots, policy.request_path)` checks the request's path against `/home/me/work` via `any_under`. If the path is equal to or inside that root, it returns `Pass(value)`; otherwise `Mock(Error("read_file denied by policy: <path>"))`.
+- **Every other effect** — `..policy.deny_all` fills in the rest: file writes (`append_file`, `write_file`, `delete_file`, `make_directory`), directory reads (`read_directory`), network (`fetch`), environment (`env`), process state (`cwd`, `standard_in`, `create_key`), and so on — all refused. Only `exit`, `flip`, `now`, `random`, `standard_error`, `standard_out`, and `sleep` are passed through (as in `deny_all`), since they cannot mutate files or reach new state.
+
+If you also want to deny those passive effects and truly *only* allow reading files under `/home/me/work`, replace `..policy.deny_all` with individual `refuse` entries for each, but the `deny_all` spread is the idiomatic starting point since those effects are harmless.

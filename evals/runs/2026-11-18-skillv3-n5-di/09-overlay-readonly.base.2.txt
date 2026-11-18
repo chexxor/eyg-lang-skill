@@ -1,0 +1,48 @@
+Here's the EYG overlay policy. It allows `read_file` only for paths under `/home/me/work` and denies every other effect.
+
+```eyg
+// Strict overlay policy: read files only under /home/me/work, deny every other effect.
+let {pass, deny, under, request_path} = import "@overlay.policy"
+
+let append = (a, b) -> {
+  !string_append(a, b)
+}
+
+let refuse = (effect) -> {
+  deny(append(effect, " denied by policy"))
+}
+
+let policy = {
+  // The only allowed effect: read files under /home/me/work.
+  read_file: under("read_file", ["/home/me/work"], request_path),
+
+  // Every other effect is denied.
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: deny("cwd denied by policy"),
+  delete_file: refuse("delete_file"),
+  env: deny("env denied by policy"),
+  exit: pass,
+  fetch: refuse("fetch"),
+  flip: deny("flip denied by policy"),
+  make_directory: refuse("make_directory"),
+  now: deny("now denied by policy"),
+  random: deny("random denied by policy"),
+  read_directory: refuse("read_directory"),
+  sleep: deny("sleep denied by policy"),
+  standard_error: deny("standard_error denied by policy"),
+  standard_in: refuse("standard_in"),
+  standard_out: deny("standard_out denied by policy"),
+  write_file: refuse("write_file"),
+}
+
+{ policy: policy }
+```
+
+**How it works:**
+
+- **`under("read_file", ["/home/me/work"], request_path)`** — the `under` helper from `@overlay.policy` checks whether the file path in the `ReadFile`/`Search` request is absolute and inside `/home/me/work`. If yes, the read is performed (`Pass`); otherwise it's refused with `"read_file denied by policy: <path>"`.
+- **`refuse(effect)`** and **`deny(reason)`** — return `Mock(Error(...))`, which tells the host to refuse the effect without performing it.
+- **`exit: pass`** — `exit` is the one effect that can't be denied via `Mock` (it has no return value); the host expects `Pass` for it, so it passes through.
+
+The source file is also saved at `eyg_packages/overlay/test/strict_read_only_policy.eyg`.

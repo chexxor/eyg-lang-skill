@@ -1,0 +1,45 @@
+Here is the EYG script:
+
+```eyg
+match perform ReadDirectory("guides") {
+  Ok(entries) -> {
+    let {md_files, count} = !list_fold(
+      entries,
+      {md_files: [], count: 0},
+      (entry, acc) -> {
+        match entry.type {
+          File(_) -> {
+            match !string_ends_with(entry.name, ".md") {
+              True(_) -> {
+                {md_files: [entry.name, ..acc.md_files], count: !int_add(acc.count, 1)}
+              }
+              | (_) -> { acc }
+            }
+          }
+          | (_) -> { acc }
+        }
+      }
+    )
+
+    let _ = !list_fold(md_files, {}, (name, _) -> {
+      perform StandardOut(!string_append(name, "\n"))
+    })
+
+    perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+
+    count
+  }
+  Error(reason) -> { !never(perform Abort(reason)) }
+}
+```
+
+**How it works:**
+
+1. **`ReadDirectory("guides")`** — lists all entries in the `guides/` directory, returning `Ok(List({name, type}))` or `Error(reason)`.
+2. **`!list_fold` over entries** — accumulates two things in a record `{md_files, count}`:
+   - For each `File(_)` entry whose name ends with `.md` (checked via `!string_ends_with`), prepend the name to `md_files` and increment `count` with `!int_add`.
+   - Directories and non-`.md` files are skipped (`| (_) -> { acc }`).
+3. **Print each file** — a second `!list_fold` walks the collected `.md` names and prints each via `StandardOut`.
+4. **Print the total** — `!int_to_string(count)` converts the count and it's printed with `StandardOut`.
+5. **Return the count** as the final expression.
+6. **Error case** — if `ReadDirectory` fails, `!never(perform Abort(reason))` surfaces the error.

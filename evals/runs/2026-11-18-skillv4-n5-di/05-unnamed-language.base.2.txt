@@ -1,0 +1,35 @@
+The script works correctly via `eyg run`. It found all 25 `.md` files under `guides/` and printed the count. Here's the program:
+
+```eyg
+let {list} = import "eyg_packages/standard/index.eyg.json"
+
+let entries = match perform ReadDirectory("guides") {
+  Ok(entries) -> { entries }
+  Error(reason) -> { !never(perform Abort(reason)) }
+}
+
+let md_files = list.filter(
+  ({type, name}) -> {
+    match type {
+      File(_) -> { !string_ends_with(name, ".md") }
+      | (_) -> { False({}) }
+    }
+  },
+  entries
+)
+
+let _ = !list_fold(md_files, {}, ({name}, _) -> {
+  perform StandardOut(!string_append(name, "\n"))
+})
+
+perform StandardOut(!string_append("Total: ", !int_to_string(list.length(md_files))))
+```
+
+**How it works:**
+1. **Import** the `list` module from the standard library (`filter`, `length`)
+2. **ReadDirectory** on `"guides"` to get all entries (each is `{name, type}`)
+3. **Filter** for entries where `type` is `File(_)` and `name` ends with `".md"`
+4. **Fold** over the filtered list, printing each file name via `StandardOut`
+5. **Print** the total count using `list.length` and `int_to_string`
+
+Verified with `eyg run list_md_files.eyg` — outputs all 25 `.md` files (excluding `PURPOSE` and the `advanced_effects/` directory) and `Total: 25`.

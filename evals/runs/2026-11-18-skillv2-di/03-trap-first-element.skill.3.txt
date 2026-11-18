@@ -1,0 +1,30 @@
+According to the EYG builtins reference, the way to get the first element of a list is with the **`!list_pop`** builtin.
+
+### `!list_pop`
+
+| Signature | Notes |
+|-----------|-------|
+| `(List(a)) -> Ok({head: a, tail: List(a)} | Error({}))` | Returns `Error({})` for the empty list. |
+
+It returns the first element as `head` (wrapped in `Ok`) and the rest of the list as `tail`. For an empty list, it returns `Error({})`.
+
+### Example
+
+```eyg
+let result = !list_pop([1, 2, 3])
+match result {
+  Ok({head}) -> { head }            // 1
+  Error(_) -> { 0 }                 // empty list fallback
+}
+```
+
+Or if you also want the tail:
+
+```eyg
+let {head, tail} = case !list_pop([1, 2, 3]) {
+  Ok(pair) -> { pair }
+  Error(_) -> { {head: 0, tail: []} }
+}
+```
+
+The syntax guide also calls this out explicitly — `match xs { [] -> { ... } }` is not supported in EYG; you should use `!list_pop` and match on the `Ok`/`Error` tags instead.

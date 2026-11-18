@@ -1,0 +1,17 @@
+In EYG, there is no dedicated `sum` builtin. You sum a list of integers with `!list_fold` and `!int_add`:
+
+```eyg
+let total = !list_fold(numbers, 0, (number, acc) -> {
+  !int_add(number, acc)
+})
+```
+
+**How it works:**
+
+- `!list_fold` (signature: `(List(a), b, (a, b) -> b) -> b`) takes a list, an initial accumulator, and a function that combines each element with the accumulator.
+- Start with `0` as the initial value.
+- For each element, `!int_add` adds the element to the running total.
+
+This is the same pattern used in the EYG codebase itself — for example, `pi-eyg-codemode/libraries/search.eyg` counts list items with `!list_fold(items, 0, (item, n) -> { !int_add(n, 1) })`.
+
+Since EYG has no loop or `each` construct, `!list_fold` is the idiomatic way to iterate any list — the syntax guide calls it "the base for all recursive primitives."

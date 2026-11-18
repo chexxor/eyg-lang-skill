@@ -1,0 +1,50 @@
+Here is the policy, based on the pattern in the repository's own `eyg_packages/overlay/test/strict_read_only_policy.eyg`:
+
+```eyg
+// Overlay policy: read files only under /home/me/work, deny every other effect.
+
+let {pass, deny, under, request_path} = import "@overlay.policy"
+
+let append = (a, b) -> {
+  !string_append(a, b)
+}
+
+let refuse = (effect) -> {
+  deny(append(effect, " denied by policy"))
+}
+
+let policy = {
+  // The only allowed effect: read files under /home/me/work.
+  read_file: under("read_file", ["/home/me/work"], request_path),
+
+  // Every other effect is denied.
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: deny("cwd denied by policy"),
+  delete_file: refuse("delete_file"),
+  env: deny("env denied by policy"),
+  exit: pass,
+  fetch: refuse("fetch"),
+  flip: deny("flip denied by policy"),
+  make_directory: refuse("make_directory"),
+  now: deny("now denied by policy"),
+  random: deny("random denied by policy"),
+  read_directory: refuse("read_directory"),
+  sleep: deny("sleep denied by policy"),
+  standard_error: deny("standard_error denied by policy"),
+  standard_in: refuse("standard_in"),
+  standard_out: deny("standard_out denied by policy"),
+  write_file: refuse("write_file"),
+}
+
+{ policy: policy }
+```
+
+**How it works:**
+
+- `under("read_file", ["/home/me/work"], request_path)` — the only permissive gate. It checks the requested path against `/home/me/work` using `any_under` (from `@overlay.policy`), so paths equal to or nested under that root are passed through; everything else returns `Mock(Error(...))`.
+- `refuse(effect)` and `deny(reason)` — both produce a function that returns `Mock(Error(...))`, resuming the agent's program without performing the effect. `refuse` auto-names the effect in the error string; `deny` takes a custom reason.
+- `exit: pass` — Exit has no return value, so its policy uses `Pass` (which can transform the process status) rather than `Mock`.
+- `now`, `random`, `flip`, `standard_error`, `standard_out` — these are deterministic or non-dangerous effects; they use `deny` to reject them outright (matching the "deny every other effect" requirement). You could swap them to `pass` if you want to allow harmless effects like time or randomness.
+
+The policy record must include a field for every effect the CLI gates — a missing field is a configuration error. This covers all 18 gated effects.

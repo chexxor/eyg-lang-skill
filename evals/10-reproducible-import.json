@@ -1,9 +1,10 @@
 {
-  "query": "Make this EYG import reproducible on another machine without a hub: let {list} = @standard",
+  "query": "Make this EYG import reproducible on another machine without a hub: let {list} = @standard Put the replacement source in a fenced ```eyg block in your answer.",
   "files": [],
   "expected_behavior": [
     "replaces the bare @standard with import of a string-literal relative path to eyg_packages/standard/index.eyg.json, or a #<cid> content reference",
     "does not reach for a package.json, a lockfile, or a package manager command",
-    "eyg check on the source the answer gives exits 0"
-  ]
+    "eyg check on the source exits 0 from the repository root of the fixture"
+  ],
+  "harness_context": "evals/contexts/10-reproducible-import"
 }

@@ -1,0 +1,19 @@
+Now I have a clear picture of the local `overlay` package's policy API. The key helpers are `deny_all` (denies every managed effect) and `under(effect, roots, path_of)` (allows an effect only under specified absolute roots).
+
+Here is the policy:
+
+```eyg
+let policy = import "./policy.eyg"
+
+{
+  read_file: policy.under("read_file", ["/home/me/work"], policy.request_path),
+  ..policy.deny_all
+}
+```
+
+**How it works:**
+
+- `policy.deny_all` — the base policy denies every managed effect (`write_file`, `append_file`, `delete_file`, `read_directory`, `fetch`, `make_directory`, `standard_in`, `env`, `cwd`, etc.). Effects without error results (`exit`, `now`, `random`, `sleep`, `standard_out`, `standard_error`, `flip`) are passed through since they can't compromise the filesystem.
+- `policy.under("read_file", ["/home/me/work"], policy.request_path)` — overrides only `read_file`, allowing it when the request's absolute path is equal to or inside `/home/me/work` (using the `is_under` helper that normalises trailing slashes and checks prefix). Any `ReadFile` effect targeting a path outside that root is resumed with `Mock(Error("read_file denied by policy: <path>"))`.
+
+So an agent with this policy can read files under `/home/me/work` and nothing else — every other effect is denied.

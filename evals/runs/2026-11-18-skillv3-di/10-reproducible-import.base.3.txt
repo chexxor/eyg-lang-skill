@@ -1,0 +1,15 @@
+Based on the syntax guide and how this repository handles reproducibility, bare `@standard` requires a hub to resolve the latest release. Two approaches make it hub-independent:
+
+**Option 1 — Fully pinned package reference** (recommended, works on any machine): pin version and content-addressed module CID. This is the pattern the repo itself uses in `eyg_packages/http/index.eyg`, `dark/netlify/index.eyg`, etc.
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+**Option 2 — Local relative import** (works when the package is vendored alongside your code): resolve the module by path instead of by hub lookup.
+
+```eyg
+let {list} = import "../eyg_packages/standard/index.eyg.json"
+```
+
+The pinned form (Option 1) is the general solution — it is content-addressed, deterministic, and needs no network, no registry, and no hub. The relative form (Option 2) is better when you already ship the package source locally and want to avoid hard-coding a CID.

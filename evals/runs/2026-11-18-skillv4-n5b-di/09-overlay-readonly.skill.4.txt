@@ -1,0 +1,27 @@
+Now I have a complete understanding of the EYG policy system. Let me construct the policy.
+
+The key ingredients from `eyg_packages/overlay/policy.eyg`:
+- **`policy.under(effect, roots, path_of)`** — wraps an effect so it's only `Pass`ed for paths under the given absolute roots, and `Mock(Error(...))`-denied otherwise
+- **`policy.refuse(effect)`** — always denies an effect
+- **`policy.deny_all`** — a record denying every effect except a few harmless process ones (exit, flip, random, now, sleep, standard_error, standard_out)
+- **`policy.request_path`** — extracts the `path` field from a `ReadFile`/`Search` effect value
+
+The user's spec — allow reading files only under `/home/me/work`, deny everything else — maps directly onto `policy.under` for `read_file` over `deny_all`:
+
+```eyg
+// Overlay policy: read files under /home/me/work only,
+// deny every other effect.
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+let policy = {
+  read_file: policy.under("read_file", ["/home/me/work"], policy.request_path),
+  ..policy.deny_all
+}
+```
+
+**How it works:**
+
+- **`read_file`** — the `under` wrapper checks whether the file's absolute path is equal to or inside `/home/me/work` (via `any_under`, which uses `is_under`, which normalizes trailing slashes and checks prefix). If yes, `Pass(value)` lets the host read it. If no, `Mock(Error("read_file denied by policy: <path>"))` — the agent's program resumes with an error and nothing on disk was touched.
+- **`..policy.deny_all`** — every other gated effect (`append_file`, `create_key`, `cwd`, `delete_file`, `env`, `fetch`, `make_directory`, `read_directory`, `standard_in`, `write_file`) is refused with a named error. The remaining `deny_all` fields (`exit`, `flip`, `random`, `now`, `sleep`, `standard_error`, `standard_out`) are also denied because the user asked for it — those are the "process" effects that `deny_all` normally allows harmlessly, but they can be overridden since the record field-by-field.
+
+Note: `Search` shares the `read_file` policy field, so directory walks are also restricted to `/home/me/work` automatically.

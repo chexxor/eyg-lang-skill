@@ -1,0 +1,13 @@
+Here's how to sum integers in a list in EYG — use `!list_fold` with `0` as the initial accumulator and `!int_add` as the combining function:
+
+```eyg
+let total = !list_fold(numbers, 0, !int_add)
+```
+
+**How it works:**
+
+- `!list_fold` has signature `(List(a), b, (a, b) -> b) -> b` — a left fold over a list
+- `0` is the initial accumulator (the running sum)
+- `!int_add` has signature `(Int, Int) -> Int`, which fits perfectly: it takes the current list element and the running total, and returns the new total
+
+For example, `!list_fold([1, 2, 3], 0, !int_add)` evaluates to `6`. This pattern is used in the AOK test suite (see `eyg_packages/aok/test/int_fold_test.eyg`).

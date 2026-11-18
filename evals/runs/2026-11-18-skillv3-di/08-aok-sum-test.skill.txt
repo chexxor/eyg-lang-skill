@@ -1,0 +1,39 @@
+All 101 tests pass, including the new one. Here's the test and how it gets collected:
+
+## Test source (`eyg_packages/standard/int_test.eyg`)
+
+```eyg
+let {assert} = @aok
+
+[
+  {name: "fold [1, 2, 3] with int_add from 0 gives 6", test: (_) -> {
+    let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+    {}
+  }}
+]
+```
+
+## How the package entry collects it
+
+The test follows the two-part collection pattern described in `guides/writing_tests_with_aok.md`:
+
+1. **The package entry (`eyg_packages/standard/test.eyg`)** aggregates all test modules via `@standard.list.flatten([...])` and exports them as its `tests` value. I added `import "int_test.eyg"` to the flatten list alongside the existing `import "string_test.eyg"`:
+
+   ```eyg
+   @standard.list.flatten([
+     import "string_test.eyg",
+     import "int_test.eyg"
+   ])
+   ```
+
+2. **The repository root (`entry.eyg`)** flattens all package test suites into a single list with `import "./eyg_packages/standard/test.eyg"` (among other packages), then runs everything via `aok.all(tests)`:
+
+   ```eyg
+   let tests = list.flatten([
+     import "./eyg_packages/aok/entry.eyg".tests,
+     import "./eyg_packages/standard/test.eyg",
+     ...
+   ])
+   ```
+
+So the test flows from `int_test.eyg` → collected into `standard/test.eyg`'s `tests` field → flattened into the root `entry.eyg`'s `tests` → run by `aok.all(tests)`.

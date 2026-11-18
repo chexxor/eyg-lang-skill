@@ -1,0 +1,14 @@
+Now I have all the information needed. The key facts:
+
+1. **`@standard`** (bare) resolves to the latest published version at evaluation time — not reproducible, requires a hub.
+2. The syntax guide mandates: *"Every release reference in a shared or published module must be fully pinned"* — the form `@standard:<version>:<cid>`.
+3. The standard package's `index.eyg.json` has a known CID: `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` (confirmed by `eyg_packages/eyg/test/cid_test.eyg`, which computes it from the SHA-256 digest of that file).
+4. This pinned form is already used across the repo in published/shared modules (`dark/`, `eyg_packages/http/`, `eyg_packages/spotless/`, `eyg_packages/json/encode.eyg`, etc.).
+
+The replacement source — fully pinned, reproducible without a hub:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+**Why this works:** The `1` pins the version, and `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` is the content-addressed CID of `eyg_packages/standard/index.eyg.json`. Any machine can derive that CID from the file contents (SHA-256 → base32), so no hub or registry is needed to resolve the reference. This is the form the syntax guide and the `eyg-write` skill both point to for shared or published code.

@@ -1,0 +1,18 @@
+According to the EYG docs, there's no built-in `sum` for lists. The idiomatic way is to use `!list_fold` with `!int_add`:
+
+```eyg
+!list_fold(numbers, 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+Here:
+- `numbers` is your `List(Int)`
+- `0` is the initial accumulator
+- `(item, acc) -> { !int_add(item, acc) }` adds each element to the running total
+
+Since EYG has no loops (as the syntax guide states: "EYG has no loop or each construct, instead use !fix, !list_fold or libraries"), `!list_fold` is the standard way to reduce a list to a single value.
+
+If you find yourself doing this often, you could wrap it in a helper function:
+
+```eyg
+let sum = (numbers) -> { !list_fold(numbers, 0, (item, acc) -> { !int_add(item, acc) }) }
+```

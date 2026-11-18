@@ -1,0 +1,14 @@
+```eyg
+let {decode: d, parse} = @json
+let decoder = d.object(d.field("name", d.string))
+match parse("{\"name\":\"Ada\"}", decoder) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+- `let {decode: d, parse} = @json` — imports the JSON builtin, aliasing `decode` to `d`.
+- `d.object(d.field("name", d.string))` — builds a decoder that expects an object with a `"name"` field containing a string.
+- `parse(...)` — runs the `DecodeJSON` effect on the JSON text, returning `Ok("Ada")` on success or `Error(_)` on failure.
+- The `match` returns the extracted name on success, or `"none"` if anything goes wrong (invalid JSON, missing field, wrong type, etc.).

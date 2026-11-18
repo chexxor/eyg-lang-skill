@@ -1,0 +1,36 @@
+The eval runner isn't available in this environment, but the test file and documentation confirm the pattern. Here's how to sum integers in a list in EYG:
+
+## Use `!list_fold` with `!int_add`
+
+```eyg
+!list_fold([1, 2, 3], 0, !int_add)
+```
+
+This returns `6`.
+
+### How it works
+
+- **`!list_fold`** is the builtin for iterating a list (EYG has no `for`/`each`/`loop` — see the syntax guide: *"EYG has no loop or each construct, instead use !fix, !list_fold or libraries"*).
+- Its signature is: `!list_fold(list, initial, (item, accumulator) -> accumulator)`
+- **`!int_add`** is the builtin `(Int, Int) -> Int` that adds two integers.
+- The **initial accumulator** is `0`.
+
+Since `!int_add` takes two arguments and is curried, `!int_add` alone (without `(...)`) is already a function of type `(Int, Int) -> Int`, so it slots directly as the combiner.
+
+### Equivalent explicit form
+
+If you prefer to be explicit about the function:
+
+```eyg
+!list_fold([1, 2, 3], 0, (item, acc) -> { !int_add(acc, item) })
+```
+
+Both produce `6`.
+
+### Verified by
+
+The EYG test suite at `eyg_packages/standard/list_test.eyg:5` has a test exactly for this:
+
+```gleam
+assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+```

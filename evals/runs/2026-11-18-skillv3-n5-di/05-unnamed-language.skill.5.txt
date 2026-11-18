@@ -1,0 +1,41 @@
+No `.md` files in subdirectories — top-level `ReadDirectory("guides")` is enough. Here's the script:
+
+```eyg
+match perform ReadDirectory("guides") {
+  Ok(entries) -> {
+    let md_files = !list_fold(entries, [], (entry, acc) -> {
+      match entry.type {
+        File(_) -> {
+          match !string_ends_with(entry.name, ".md") {
+            True({}) -> { [entry.name, ..acc] }
+            | False({}) -> { acc }
+          }
+        }
+        | (_) -> { acc }
+      }
+    })
+
+    let _ = !list_fold(md_files, {}, (name, _) -> {
+      perform StandardOut(!string_append(name, "\n"))
+      {}
+    })
+
+    let count = !list_fold(md_files, 0, (_, n) -> { !int_add(n, 1) })
+
+    perform StandardOut(!string_append(!int_to_string(count), " .md files found\n"))
+
+    count
+  }
+  Error(reason) -> { !never(perform Abort(reason)) }
+}
+```
+
+How it works:
+
+- `ReadDirectory("guides")` lists all entries in the `guides/` directory.
+- `!list_fold` filters the entries to only `File` variants whose `name` ends with `".md"` (using `!string_ends_with`), collecting them into a list.
+- A second `!list_fold` prints each file name via `StandardOut`.
+- A final `!list_fold` counts the entries and prints the total via `!int_to_string` + `StandardOut`.
+- On error, `!never(perform Abort(reason))` surfaces the failure.
+
+When run, it will print all 25 `.md` files and end with `25 .md files found`.

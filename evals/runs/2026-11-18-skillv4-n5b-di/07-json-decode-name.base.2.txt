@@ -1,0 +1,14 @@
+Based on the EYG JSON guide, here's how to decode JSON and handle errors:
+
+```eyg
+let {parse: parse, decode: decode} = @json
+let decoder = decode.object((decoded) -> {
+  let name = decode.field("name", decode.string, decoded)
+  {name: name}
+})
+let result = parse("{\"name\":\"Ada\"}", decoder)
+match result {
+  Ok({name}) -> { name }
+  Error(_) -> { "none" }
+}
+```

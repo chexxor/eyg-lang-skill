@@ -1,0 +1,47 @@
+Here's the key difference, drawn from the [Gleam for Erlang users cheat sheet](https://gleam.run/cheatsheets/gleam-for-erlang-users/#function-heads):
+
+---
+
+### Erlang function clauses
+
+Multiple clauses with the same function name but different patterns are defined one after another at the top level of the function:
+
+```erlang
+identify(1) -> "one";
+identify(2) -> "two";
+identify(3) -> "three";
+identify(_) -> "dunno".
+```
+
+Each clause is a separate function head. Pattern matching happens **at the boundary** where the function is called — the Erlang runtime picks the matching clause directly.
+
+### Gleam `case` expression
+
+Gleam does **not** support multiple function heads. Instead, pattern matching is done inside the function body using a `case` expression:
+
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    3 -> "three"
+    _ -> "dunno"
+  }
+}
+```
+
+### The core differences
+
+| | Erlang function clauses | Gleam `case` expression |
+|---|---|---|
+| **Where** | Part of the function definition itself (function heads) | An expression inside the function body (or anywhere a value is needed) |
+| **Multiple heads** | Supported — same function name, different patterns | Not applicable — `case` is a single expression with branches |
+| **Matching target** | Only the function's arguments | **Any expression** — not just arguments, e.g. `case some_map { ... }` |
+| **Value** | Function clauses don't produce a value themselves; they define behaviour | `case` is an expression that **returns a value** (like a `switch` that yields) |
+| **Overloading** | Multiple clauses = implicit overloading by pattern | One function, one implementation; branching is delegated to `case` |
+
+### Why it matters
+
+Erlang's approach is a **function-level** mechanism — the runtime's dispatch on clause order is part of how Erlang works. Gleam's approach is a **language-level expression** — `case` is just like any other expression, so you can pattern match on the result of any computation, not just function arguments. This is a deliberate design choice: Gleam trades Erlang's syntactic convenience of multiple function heads for the uniformity of having one way to branch (`case`) everywhere, and for a simpler function model (no overloading, no ordering-based clause selection).
+
+The trade-off is that every pattern match in Gleam is explicit and localised in the body, rather than being spread across function heads — but it also means `case` can be nested, passed around, and composed more flexibly than function clause lists.

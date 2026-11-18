@@ -1,0 +1,20 @@
+Based on the builtins reference, you use `!list_fold` (left fold) with `!int_add` and a starting accumulator of `0`:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+**How it works:**
+
+- `!list_fold` has the signature `(List(a), b, (a, b) -> b) -> b` — it takes a list, an initial accumulator, and a combining function, and returns the accumulated result.
+- The initial accumulator is `0` (the identity element for addition).
+- The combining function `(item, acc) -> { !int_add(item, acc) }` adds each list element to the running total using the `!int_add` builtin.
+
+If you want it as a named reusable function:
+
+```eyg
+let sum = !list_fold(_, 0, (item, acc) -> { !int_add(item, acc) })
+sum([1, 2, 3, 4, 5])
+```
+
+This works because `!list_fold` is curried — partially applying it with the list argument and the accumulator/combiner gives you a function that takes a list and returns the sum. (Note: EYG functions are curried, so `!list_fold(items, 0, fn)` is sugar for `!list_fold(items)(0)(fn)`.)

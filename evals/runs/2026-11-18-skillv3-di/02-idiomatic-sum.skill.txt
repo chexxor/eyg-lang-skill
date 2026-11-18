@@ -1,0 +1,20 @@
+Based on the documentation, EYG has no dedicated `sum` builtin — you sum a list of integers by folding it with `!int_add`:
+
+```eyg
+let numbers = [1, 2, 3, 4, 5]
+let total = !list_fold(numbers, 0, (n, acc) -> { !int_add(n, acc) })
+total
+```
+
+This works because:
+
+- **`!list_fold(list, initial, fun)`** — standard left fold over a list (`!list_fold` signature: `(List(a), b, (a, b) -> b) -> b`)
+- **`!int_add(a, b)`** — adds two integers (`(Int, Int) -> Int`)
+
+The accumulator starts at `0` and each element is added to it via `!int_add`.
+
+There is no built-in `list_sum` or similar in the current builtins reference. If you find yourself doing this often, a helper like the following would be the idiomatic EYG way to wrap it:
+
+```eyg
+let sum_ints = (numbers) -> { !list_fold(numbers, 0, (n, acc) -> { !int_add(n, acc) }) }
+```

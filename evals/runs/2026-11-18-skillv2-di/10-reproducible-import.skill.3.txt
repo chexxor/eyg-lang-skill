@@ -1,0 +1,24 @@
+All changes are verified. Here's a summary of what was done:
+
+## Changes made
+
+Three files had unpinned `@standard` references that would require a hub/registry connection to evaluate. All three were changed to the fully content-addressed form using the CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` (the SHA-256 digest of `eyg_packages/standard/index.eyg.json`, confirmed by `eyg_packages/eyg/test/cid_test.eyg`):
+
+| File | Before | After |
+|------|--------|-------|
+| `entry.eyg` | `let list = @standard.list` | `let list = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja.list` |
+| `eyg_packages/aok/entry.eyg` | `let {list} = @standard:1` | `let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` |
+| `packages/vscode-eyg/examples/highlighting.eyg` | `let standard = @standard:3` | `let standard = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` |
+
+## Verification
+
+- **Entry suite**: `eyg script entry.eyg` → **102 passed, 0 failed**
+- **Direct evaluation**: `@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja.integer.multiply(3, 4)` → `12` ✓
+- **No unpinned references remain**: all `.eyg` files now use the fully pinned `@standard:1:CID` form
+
+## Why this makes it reproducible
+
+Per the syntax guide and eyg-write skill:
+- **`@standard`** (bare) — resolves to the latest published version at evaluation time; requires a hub/registry
+- **`@standard:3`** (version only) — pins a version but still needs the registry to look up the module hash
+- **`@standard:1:CID`** (fully pinned) — content-addressed module identifier; no hub or registry needed, works anywhere the file is present

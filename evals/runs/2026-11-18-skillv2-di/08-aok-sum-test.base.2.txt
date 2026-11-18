@@ -1,0 +1,47 @@
+The test is written at `eyg_packages/aok/test/fold_test.eyg`. Here's how it works and how the package entry collects it:
+
+## The test (`eyg_packages/aok/test/fold_test.eyg`)
+
+```eyg
+let aok = import "../source/index.eyg"
+let assert = aok.assert
+
+[
+  {name: "fold [1,2,3] with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+     {}
+   }},
+]
+```
+
+It follows the aok test shape described in `guides/writing_tests_with_aok.md`: a record with `name` and `test` fields, where `test` is a closure that uses `assert.equal` to check the fold result. The folding expression `!list_fold([1, 2, 3], 0, !int_add)` applies `!int_add` directly as the combining function (no lambda wrapper needed since `!int_add` is already a function value).
+
+## How the package entry collects it
+
+**One level up**, `eyg_packages/aok/entry.eyg` imports every test file in its `test/` directory and flattens them into a single list via `list.flatten`:
+
+```eyg
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/fold_test.eyg"  // ← our test file, included here
+])
+```
+
+Each `import`d test file exports a **list** of `{name, test}` records, so `list.flatten` collapses all those lists into one flat `tests` list. The entry then exposes that as its `tests` field.
+
+**At the root**, `entry.eyg` collects all packages' test suites the same way:
+
+```eyg
+let tests = list.flatten([
+  import "./eyg_packages/aok/entry.eyg".tests,  // ← aok's flattened tests
+  import "./eyg_packages/standard/test.eyg",
+  ...
+])
+```
+
+The chain is: **test file → package entry (flatten) → root entry (flatten) → `aok.all(tests)`**. Each level uses `list.flatten` because every level below it exports a list of tests — the pattern is consistent from individual test files all the way to the root suite.
+
+The `eyg` CLI wasn't available in this environment, so I couldn't execute the suite, but the test follows the exact same pattern as the pre-existing "folding [1, 2, 3] with !int_add from 0 gives 6" test in `eyg_packages/aok/test/assert_test.eyg:71`.

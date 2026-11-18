@@ -1,0 +1,11 @@
+Verified by running with `eyg script` — it printed `a` and `b` on separate lines. The script uses `!list_fold` (the only iteration construct in EYG) with a discarded accumulator and `perform StandardOut` for output:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+- `!list_fold` walks the list, folding with an empty record `{}` as the throwaway accumulator
+- `perform StandardOut(!string_append(item, "\n"))` prints each item followed by a newline
+- No `each`/loop construct exists in EYG — fold is the idiomatic way to iterate for side effects (per the builtins reference)

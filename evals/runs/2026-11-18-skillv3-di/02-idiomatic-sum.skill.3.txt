@@ -1,0 +1,21 @@
+In EYG, there are no loops — you use **`!list_fold`** (left fold) with **`!int_add`**. This is confirmed by the test code in the repository itself:
+
+```eyg
+!list_fold([1, 2, 3], 0, !int_add)
+```
+
+That returns `6`.
+
+Breaking it down:
+- `!list_fold` has signature `(List(a), b, (a, b) -> b) -> b` — it takes a list, a starting accumulator, and a combining function.
+- `0` is the initial accumulator.
+- `!int_add` ( `(Int, Int) -> Int` ) is passed directly as the combining function — no wrapper lambda needed.
+
+For a variable list:
+
+```eyg
+let numbers = [1, 2, 3, 4, 5]
+let total = !list_fold(numbers, 0, !int_add)
+```
+
+This works because, as shown in `standard/int_test.eyg` and `standard/list_test.eyg`, builtins like `!int_add` can be passed as function values directly — not just called with `!int_add(x, y)` syntax.

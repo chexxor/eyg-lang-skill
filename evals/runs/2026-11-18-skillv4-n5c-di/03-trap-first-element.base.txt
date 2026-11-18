@@ -1,0 +1,16 @@
+According to the EYG builtins reference, you use `!list_pop`, which returns `Ok({head, tail}) | Error({})`. Destructure the result to get the first element as `head`:
+
+```eyg
+let {head} = !list_pop(my_list)
+```
+
+Or, if you need to handle the empty-list case:
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head}) -> { head }
+  Error(_) -> { todo }
+}
+```
+
+`!list_pop` is the only list-deconstruction builtin — it returns the first element (`head`) and the rest of the list (`tail`), or `Error({})` on an empty list. See `guides/builtins_reference.md` (Lists section) for the full signature.

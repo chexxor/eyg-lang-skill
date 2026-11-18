@@ -1,0 +1,27 @@
+Now I have a clear answer. Here's how to get the first element of a list in EYG:
+
+Use the `!list_pop` builtin, which returns `Ok({head, tail})` or `Error({})` for an empty list. Pattern-match on the result to extract the first element:
+
+```eyg
+let {list} = @standard
+
+let first = (xs) -> {
+  match !list_pop(xs) {
+    Ok({head}) -> { head }
+    Error({}) -> { None }
+  }
+}
+
+first([1, 2, 3])
+```
+
+The `!list_pop` effect pops the first element off a list: `Ok({head: a, tail: List(a)})` on a non-empty list, `Error({})` on an empty one. You can also use it inline without a helper:
+
+```eyg
+match !list_pop([1, 2, 3]) {
+  Ok({head}) -> { head }
+  Error({}) -> { 0 }
+}
+```
+
+Both return `1`. See [builtins_reference.md](./builtins_reference.md) (Lists section) and [syntax.md](./syntax.md) (pattern matching / `match` expression).

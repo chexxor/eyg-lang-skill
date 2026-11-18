@@ -1,0 +1,36 @@
+Here's the EYG script that lists the `.md` files under `guides` and prints the count:
+
+```eyg
+let {list} = import "./eyg_packages/standard/index.eyg.json"
+
+let result = perform ReadDirectory("guides")
+let md_files = match result {
+  Ok(entries) -> {
+    list.filter(({name, type}) -> {
+      match type {
+        File(_) -> { !string_ends_with(name, ".md") }
+        | (_) -> { False({}) }
+      }
+    }, entries)
+  }
+  Error(_) -> { [] }
+}
+
+let print_and_count = (entry, acc) -> {
+  let _ = perform StandardOut(!string_append(entry.name, "\n"))
+  !int_add(acc, 1)
+}
+
+let count = list.fold(md_files, 0, print_and_count)
+let _ = perform StandardOut(!string_append(!int_to_string(count), " .md files found\n"))
+count
+```
+
+**How it works:**
+
+1. **`perform ReadDirectory("guides")`** — lists all entries in the `guides` directory via the `ReadDirectory` effect (returns `Ok([{name, type}, ...])` or an error).
+2. **`list.filter(...)`** — keeps only entries that are `File(_)` and whose name ends with `.md` (using the `!string_ends_with` builtin).
+3. **`list.fold(md_files, 0, print_and_count)`** — iterates the filtered list, printing each file name via `StandardOut` and incrementing an accumulator.
+4. **Final `StandardOut`** — prints the total count (25 in this repo).
+
+Run it with `eyg run list_md.eyg` from the repo root. It lists all 25 `.md` files under `guides/` (including those in the `advanced_effects/` subdirectory — no, actually `ReadDirectory` is non-recursive, so it lists only the top-level 25 `.md` files directly in `guides/`, not ones deeper in subdirectories).

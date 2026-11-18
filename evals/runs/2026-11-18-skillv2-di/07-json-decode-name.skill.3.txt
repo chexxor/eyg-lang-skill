@@ -1,0 +1,27 @@
+Both cases work correctly. Here's the EYG program:
+
+```eyg
+let json = import "./eyg_packages/json/index.eyg"
+match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+
+1. **Import** the `json` package from `eyg_packages/json/index.eyg`
+2. **Decode** using `json.parse/2` — it takes a JSON string and a decoder, returning `Ok(value) | Error(reason)`
+3. The decoder is built from `json.decode` primitives:
+   - `json.decode.object(...)` — matches a JSON object, passes remaining tokens to a callback
+   - `json.decode.field("name", json.decode.string)` — finds the `"name"` field and decodes it as a string
+4. **Pattern-match** the result: `Ok(name)` → return the name; `Error(_)` → return `"none"`
+
+**Verified** with both cases:
+
+| Input | Result |
+|---|---|
+| `{"name":"Ada"}` (valid) | `"Ada"` |
+| `not json` (invalid) | `"none"` |
+
+Both ran successfully via `eyg run -c` with exit code 0.

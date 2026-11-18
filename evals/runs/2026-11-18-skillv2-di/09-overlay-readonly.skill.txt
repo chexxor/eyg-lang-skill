@@ -1,0 +1,36 @@
+All tests pass perfectly. The policy is complete and verified. Here's a summary:
+
+---
+
+**Policy written:** `/home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1/pi-eyg-codemode/policies/work-only.eyg`
+
+**Design:** Starts from `policy.deny_all` (refuses every gated effect) and overrides only `read_file` and `read_directory` to allow them under `/home/me/work`, using the same `policy.under` and `policy.hide_secrets` helpers from the existing overlay vocabulary.
+
+**Verified behavior** (all tested with `eyg eval`):
+
+| Effect | Result |
+|--------|--------|
+| `read_file("/home/me/work/test.txt")` | `Pass` ✅ |
+| `read_file("/home/me/work/subdir/deep.txt")` | `Pass` ✅ |
+| `read_directory("/home/me/work")` | `Pass` ✅ |
+| `read_file("/etc/passwd")` | `Mock(Error("read_file denied by policy: /etc/passwd"))` ❌ |
+| `read_directory("/etc")` | `Mock(Error("read_directory denied by policy: /etc"))` ❌ |
+| `read_file("/home/me/work/.env.eyg")` | `Mock(Error("read_file denied by policy: ...env.eyg"))` ❌ (secret) |
+| `write_file` | `Mock(Error("write_file denied by policy"))` ❌ |
+| `append_file` | `Mock(Error("append_file denied by policy"))` ❌ |
+| `delete_file` | `Mock(Error("delete_file denied by policy"))` ❌ |
+| `make_directory` | `Mock(Error("make_directory denied by policy"))` ❌ |
+| `exit` | `Mock(Error("exit denied by policy"))` ❌ |
+| `now`, `random`, `flip`, `sleep` | All refused ❌ |
+| `standard_out`, `standard_error`, `standard_in` | All refused ❌ |
+| `cwd` | `Mock(Error("cwd denied by policy"))` ❌ |
+| `fetch` | `Mock(Error("fetch denied by policy"))` ❌ |
+| `create_key` | `Mock(Error("create_key denied by policy"))` ❌ |
+| `env` | `Mock(None({}))` ❌ |
+| `Search` | Uses `read_file` field (denied outside root) ✅ |
+
+**Key design choices:**
+- Uses `..refuse_all` spread at the end (matching the pattern in existing `read_only`/`read_write` presets), so all 17 policy fields are present
+- `env` is denied with `Mock(None({}))` (not `Mock(Error(...))`) — matching the convention from `deny_all`, since env returns `Option(String)` and a refused env should return absent, not an error
+- Secret files (`.env.eyg`) are blocked by `hide_secrets` even under the root, per the existing convention
+- `Search` reuses the `read_file` field (per the host-side mapping in `overlay.gleam`), so it inherits the same root restriction

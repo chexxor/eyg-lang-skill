@@ -1,0 +1,27 @@
+All tests pass. Here's a summary of what was added:
+
+**`eyg_packages/overlay/policy.eyg`** — new `read_file_only` helper:
+
+```eyg
+let read_file_only = (roots) -> {
+  {
+    read_file: hide_secrets(under("read_file", roots, request_path)),
+    ..deny_all
+  }
+}
+```
+
+This takes a list of absolute root paths (e.g. `["/home/me/work"]`) and returns a full policy record where:
+- **`read_file`** is allowed only under the given roots, with `.env.eyg` secret files always denied
+- **Every other effect** (`write_file`, `append_file`, `delete_file`, `make_directory`, `read_directory`, `fetch`, `env`, `standard_in`, `create_key`) is denied via `..deny_all`
+
+It was exported from the module's record alongside the other helpers.
+
+**`eyg_packages/overlay/test/policy_test.eyg`** — new test `test_read_file_only` verifying that:
+- Reading a file under the root → `Pass`
+- Reading a file outside the root → `Error("read_file denied by policy: ...")`
+- Reading a `.env.eyg` file → denied (secret protection)
+- Writing a file → denied
+- Reading a directory → denied
+
+Usage: `policy.read_file_only(["/home/me/work"])` — produces the exact policy requested.

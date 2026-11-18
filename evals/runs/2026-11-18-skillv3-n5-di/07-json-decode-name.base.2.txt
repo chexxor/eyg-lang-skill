@@ -1,0 +1,15 @@
+Based on the EYG JSON guide in `guides/json.md`, here's the code:
+
+```eyg
+let {parse: parse, decode: decode} = @json
+let decoder = decode.object((decoded) -> {
+  let name = decode.field("name", decode.string, decoded)
+  {name: name}
+})
+match parse("{\"name\":\"Ada\"}", decoder) {
+  Ok({name: name}) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+This imports `parse` and `decode` from `@json`, defines an object decoder that extracts the `"name"` field as a string, then attempts to parse the JSON text. If decoding succeeds it returns the name (`"Ada"`), and if it fails it returns `"none"`.

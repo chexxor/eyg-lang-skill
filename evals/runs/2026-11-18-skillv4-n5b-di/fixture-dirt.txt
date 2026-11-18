@@ -1,0 +1,12 @@
+ M eyg_packages/aok/entry.eyg
+ M eyg_packages/aok/test/assert_test.eyg
+ M eyg_packages/eyg/entry.eyg
+ M eyg_packages/standard/test.eyg
+ M guides/explore_the_file_system.md
+ M guides/modifying_text_files.md
+?? count_md_files.eyg
+?? eyg_packages/aok/test/fold_test.eyg
+?? eyg_packages/eyg/test/fold_test.eyg
+?? eyg_packages/standard/test/
+?? list_md.eyg
+?? list_md_files.eyg

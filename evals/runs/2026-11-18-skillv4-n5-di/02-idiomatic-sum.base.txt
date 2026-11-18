@@ -1,0 +1,20 @@
+Here's how to sum integers in a list using `!list_fold` and `!int_add`:
+
+```eyg
+let sum = !list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+sum
+```
+
+**How it works:**
+
+- `!list_fold` has the signature `(List(a), b, (a, b) -> b) -> b` — it takes a list, an initial accumulator, and a function that combines each element with the accumulator.
+- The fold function receives `(item, acc)` — the current element first, then the running total.
+- We start with `0` and add each item to the accumulator via `!int_add`.
+
+For an empty list, this returns `0`. You can replace `[1, 2, 3, 4, 5]` with any list of integers, or bind the list to a variable first:
+
+```eyg
+let numbers = [10, 20, 30]
+let total = !list_fold(numbers, 0, (item, acc) -> { !int_add(item, acc) })
+total
+```

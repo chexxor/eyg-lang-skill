@@ -1,0 +1,78 @@
+A **Gleam `case` expression** and an **Erlang function clause** both use pattern matching, but they serve fundamentally different purposes:
+
+---
+
+### Gleam `case` expression
+
+A `case` is an **expression** that pattern-matches on a **specific value** at a specific point in your code. It's roughly equivalent to a switch/switch-expression in other languages, but with full structural pattern matching.
+
+```gleam
+case some_value {
+  True  -> "it's true"
+  False -> "it's false"
+}
+```
+
+Key traits:
+- **It's an expression**: it evaluates to a value, so you can use it anywhere an expression is expected (assignments, function arguments, etc.).
+- **Branches are patterns against a value**: every branch tries to match the same subject, `some_value` in the example above.
+- **Exhaustiveness is checked**: the compiler verifies all possible values are covered.
+- **No function is defined**: it's purely a branching construct within an existing function body.
+
+---
+
+### Erlang function clause
+
+A function clause is a way to **define a function** by giving it multiple heads, each with a different pattern. Erlang tries the clauses in order until one matches the arguments.
+
+```erlang
+greet(true)  -> "it's true";
+greet(false) -> "it's false".
+```
+
+Key traits:
+- **It defines a function**: each clause is a separate head of the same named function (the clauses are joined with `;`, the function ends with `.`).
+- **Patterns match against function arguments**, not a named value.
+- **Guards** (`when` clauses) can add extra conditions to each head.
+- **No exhaustiveness check**: if no clause matches, the function crashes with a `FunctionClauseError` at runtime.
+
+---
+
+### The core difference
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **What it is** | An expression (branches on a value) | A function definition (multiple heads) |
+| **What it matches** | A specific value you name | The arguments passed to the function |
+| **Syntax** | `case value { pat -> expr }` | `name(pat) -> expr; name(pat) -> expr.` |
+| **Exhaustiveness** | Checked at compile time | Not checked (runtime crash if no match) |
+| **Where it lives** | Inside a function body | Defines a function itself |
+
+### The bridge between them
+
+Erlang actually has *both*: it supports `case` expressions (syntactically similar to Gleam's) **and** function clauses. So Gleam's `case` is equivalent to Erlang's `case`, not to Erlang's function clauses. Where Gleam would write:
+
+```gleam
+case x {
+  True  -> 1
+  False -> 0
+}
+```
+
+The Erlang equivalent using a `case` expression would be:
+
+```erlang
+case X of
+  true -> 1;
+  false -> 0
+end.
+```
+
+And the Erlang equivalent using **function clauses** would be a separate function entirely:
+
+```erlang
+my_fun(true) -> 1;
+my_fun(false) -> 0.
+```
+
+In short: **Gleam `case` ≈ Erlang `case`** (both are inline pattern-matching expressions). Erlang function clauses are a separate mechanism for defining a function through pattern-matching on its arguments — a capability that in Gleam is handled by defining multiple functions with different parameter patterns (since Gleam doesn't have function clauses).

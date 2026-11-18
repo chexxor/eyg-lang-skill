@@ -1,0 +1,12 @@
+Based on the builtins reference, `!list_pop` is the way to get the first element of a list. It returns `Ok({head: a, tail: List(a)})` or `Error({})` for an empty list.
+
+Here's how to use it:
+
+```eyg
+let first = match !list_pop(my_list) {
+  Ok({head}) -> { head }
+  Error(_) -> { [] }
+}
+```
+
+`!list_pop` deconstructs the list into its head (first element) and tail (remaining elements). You pattern match on the result — if the list is non-empty, `Ok({head})` gives you the first element; if it's empty, `Error({})` lets you handle that case.

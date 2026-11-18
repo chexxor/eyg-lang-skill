@@ -20,3 +20,11 @@ tool calls to a wrong assumption.
   cwd. Fix: `--repo-cwd <fixture>` runs the check there (added 2026-11-18). verify: `grep -q -- '--repo-cwd' instrument/grade.sh`
 - 2026-11-18 — a `--no-tools` probe whose `--out` path is bad leaves an empty file and a non-zero
   `.stat`, which reads as "the model said nothing": it said nothing because nothing was written. verify: `grep -q 'probe-noctx' evals/measured.md`
+- 2026-11-18 — an arm whose answer has no `eyg` fence wrote its code as a file in the subject, so EXEC
+  scores a correct answer as a failure (9th pass `01.skill.2`, 0 blocks). Fix: the uniform query
+  suffix "in your answer". verify: `grep -q 'file inside the subject' evals/measured.md`
+- 2026-11-18 — `cmd && cmd && nohup sweep &` starts nothing: the `&` backgrounds the whole chain and no
+  log appears. Fix: `nohup ... & disown` as one statement, then poll `<run>/*.stat`. verify: `grep -q 'no log and no arms' evals/measured.md`
+- 2026-11-18 — a sweep launched at 20 concurrent requests gets `429 engine_overloaded` empty answers that
+  grade as failures (61 of 100 arms in the 11th pass). Fix: `--chunk C --retry-429 N` (added to sweep.sh).
+  verify: `grep -q 'engine_overloaded' evals/measured.md && grep -q 'retry-429' instrument/sweep.sh`

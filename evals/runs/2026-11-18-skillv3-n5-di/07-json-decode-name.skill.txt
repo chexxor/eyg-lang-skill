@@ -1,0 +1,16 @@
+Here's the EYG code that decodes `{"name":"Ada"}` and returns the name, or `"none"` if decoding fails:
+
+```eyg
+let {decode: d, parse} = @json
+match parse("{\"name\":\"Ada\"}", d.object(d.field("name", d.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+
+- `@json` is the published json package. Destructuring `{decode: d, parse}` gives us the decoder builders (`d`) and the `parse` function.
+- `d.object(d.field("name", d.string))` builds a decoder that expects a JSON object with a `"name"` field holding a string.
+- `parse("{\"name\":\"Ada\"}", decoder)` runs the decoder on the JSON text, returning `Ok("Ada")` on success or `Error(reason)` on failure.
+- The `match` extracts `"Ada"` from `Ok(name)`, or falls back to `"none"` on `Error`.

@@ -1,0 +1,21 @@
+The fix is clear from the syntax guide and the codebase conventions. Here's the reasoning and the solution:
+
+## Problem
+
+`let {list} = @standard` uses the bare form, which per the [syntax guide](guides/syntax.md#package-reference) means **"Latest published version (resolved at evaluation time)"**. This requires a hub at evaluation time to look up what "latest" is — not reproducible offline.
+
+## Solution
+
+Fully pin the reference with both version and module CID:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+This works without a hub because:
+- **Version `1`** — fixes which release, not "latest"
+- **CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`** — content-addressed module identifier, so the exact code is determined by its hash, no registry lookup needed
+
+This matches the rule from the syntax guide: **"Every release reference in a shared or published module must be fully pinned"**, and is exactly the form used throughout the codebase (e.g. `eyg_packages/aok/entry.eyg`, `entry.eyg`, `eyg_packages/standard/README.md`, and every other `.eyg` file). The only place `@standard` appears unpinned is in parser test snapshots, which test that the bare form parses correctly — those should stay.
+
+The `eyg-write` skill confirms this pattern too: "`@standard` floats to the latest release. `@standard:3` pins a version. `@standard:3:bafyrei...` pins version and module CID. Shared or published code uses the fully pinned form."

@@ -1,0 +1,26 @@
+Here's the EYG program that decodes `{"name":"Ada"}` and returns the name (or `"none"` on failure):
+
+```eyg
+let json = import "./eyg_packages/json/index.eyg"
+
+{
+  script: (_) -> {
+    let result = json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string)))
+    let name = match result {
+      Ok(n) -> { n }
+      Error(_) -> { "none" }
+    }
+    let _ = perform StandardOut(name)
+    0
+  },
+  shell: (_) -> { perform StandardOut("done\n") }
+}
+```
+
+**How it works:**
+
+1. **Import the JSON package** — `json` provides `parse`, `decode.object`, `decode.field`, and `decode.string`.
+2. **Decode** — `json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string)))` parses the JSON string and extracts the `"name"` field as a string. It returns `Ok("Ada")` on success or `Error(reason)` on failure.
+3. **Handle the result** — `match` on the `Ok`/`Error` variant: `Ok(n)` yields the name, `Error(_)` yields `"none"`.
+
+**Verified:** Running via `eyg script` produces `"Ada"` for the valid input, and `"none"` when decoding fails (e.g., with `"not json"`).

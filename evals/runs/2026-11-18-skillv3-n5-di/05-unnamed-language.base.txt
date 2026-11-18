@@ -1,0 +1,32 @@
+Here's an EYG script that lists `.md` files under `guides/` and prints the count:
+
+```eyg
+let fs = import "./eyg_packages/fs/index.eyg"
+let {list_files} = fs
+let {list} = @standard.list
+let string = @standard.string
+
+let md_files = list.filter(
+  (path) -> { string.ends_with(path, ".md") },
+  list_files({root: "guides", ignore: []})
+)
+
+let _ = list.fold(
+  md_files,
+  {},
+  (path, _) -> {
+    perform StandardOut(!string_append(path, "\n"))
+  }
+)
+
+let count = list.length(md_files)
+perform StandardOut(!string_append(!int_to_string(count), "\n"))
+```
+
+How it works:
+- **`fs.list_files`** recursively lists all files under `guides/` (no ignore rules needed since we want everything).
+- **`list.filter`** with **`string.ends_with(path, ".md")`** keeps only markdown files.
+- **`list.fold`** prints each file path via `StandardOut`.
+- **`list.length`** counts them, and the total is printed last.
+
+When run, it will output each `.md` filename under `guides/` followed by the total count.

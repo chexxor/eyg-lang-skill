@@ -1,0 +1,20 @@
+In EYG, there's no dedicated `!list_head` builtin. You use `!list_pop`, which deconstructs a list into its first element and the rest, returning `Ok({head, tail})` or `Error({})` for an empty list. Match on the result to get the first element:
+
+```eyg
+let first = match !list_pop(my_list) {
+  Ok({head}) -> { head }
+  Error({}) -> { todo }
+}
+```
+
+For example, with a concrete list:
+
+```eyg
+let first = match !list_pop([1, 2, 3]) {
+  Ok({head}) -> { head }
+  Error({}) -> { 0 }
+}
+// first is 1
+```
+
+`!list_pop` is the only list-deconstruction primitive in EYG (the other side, `!list_fold`, is for folding). The syntax guide explicitly notes that `match xs { [] -> { ... } }` is not supported — use `!list_pop` and match on the `Ok`/`Error` tags instead.

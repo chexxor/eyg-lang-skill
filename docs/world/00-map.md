@@ -8,10 +8,10 @@ the command that re-checks each one. Task state and session narrative do not bel
 
 | directory | purpose |
 | --- | --- |
-| docs/ | no PURPOSE file - add one |
-| evals/ | no PURPOSE file - add one |
-| instrument/ | no PURPOSE file - add one |
-| skills/ | no PURPOSE file - add one |
+| docs/ | The world model for this workspace: 00-map.md plus the claim pages, checked by the language repository's world CLIs run with --root <this lab>. |
+| evals/ | The measurement records: one JSON per eval case, evals/contexts/<case>/ prepared-grading contexts, evals/runs/<name>/ recorded arms and grades, and the measured tables in evals/measured.md. |
+| instrument/ | Dev-only measurement harness: sweep.sh (one arm = one pi -p over one case query), grade.sh (execute every produced EYG block), score.mjs (grades -> per-case table). Never loaded by an agent. |
+| skills/ | The pi package's product: skills/<name>/SKILL.md (loaded), one-level-deep references/ and the scripts/ an agent runs to check its own snippets. |
 
 ## Commands you can run
 
@@ -30,7 +30,7 @@ the command that re-checks each one. Task state and session narrative do not bel
 
 ## Where to look for a claim
 
-- entities: 1 · invariants: 2 · decisions: 2 · runbooks: 0 · traps: 6
+- entities: 1 · invariants: 2 · decisions: 2 · runbooks: 0 · traps: 9
 - suspect right now: none
 - re-check everything: `npm run world` · gate: `npm run world:lint` · regenerate this index: `npm run world:map`
 <!-- END GENERATED -->

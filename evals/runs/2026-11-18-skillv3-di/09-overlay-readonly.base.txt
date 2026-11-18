@@ -1,0 +1,34 @@
+Now I have a thorough understanding of the EYG policy system. Let me construct the policy.
+
+Key observations from the policy source (`eyg_packages/overlay/policy.eyg`):
+- `policy.under("read_file", [root], policy.request_path)` allows `read_file` only for paths under the given roots
+- `policy.deny_all` denies all state-changing and external effects but passes `exit`, `flip`, `now`, `random`, `sleep`, `standard_error`, `standard_out`
+- `policy.refuse(name)` creates a function that denies an effect with an error
+- Since the user wants **every** other effect denied, I must override the effects that `deny_all` still passes
+
+Here is the policy:
+
+```eyg
+// Overlay policy: read files only under /home/me/work, deny every other effect.
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+{
+  read_file: policy.under("read_file", ["/home/me/work"], policy.request_path),
+  ..policy.deny_all,
+  exit: policy.refuse("exit"),
+  flip: policy.refuse("flip"),
+  now: policy.refuse("now"),
+  random: policy.refuse("random"),
+  sleep: policy.refuse("sleep"),
+  standard_error: policy.refuse("standard_error"),
+  standard_out: policy.refuse("standard_out")
+}
+```
+
+**How it works:**
+
+- **`read_file`** — uses `policy.under/3` to check the request's `path` field against `/home/me/work`. Reads inside that directory pass through; reads outside return `Mock(Error("read_file denied by policy: <path>"))`. The `hide_secrets` wrapper (which blocks `.env.eyg` files) is intentionally omitted here since the user only specified path-based restriction, but you can add it by composing: `policy.hide_secrets(policy.under(...))`.
+- **`..policy.deny_all`** — denies `append_file`, `create_key`, `cwd`, `delete_file`, `env`, `fetch`, `make_directory`, `read_directory`, `standard_in`, `write_file`.
+- **The explicit `refuse` overrides** — `deny_all` passes `exit`, `flip`, `now`, `random`, `sleep`, `standard_error`, and `standard_out` because they "cannot change anything the agent did not already have." Since the requirement is to deny **every** other effect, those are overridden to refuse as well.
+- **`DecodeJSON`, `EYGParse`, `Hash`, `Sign`** are unchecked host helpers (per the CLI effects reference) and have no policy field — they are always available regardless of policy.
+

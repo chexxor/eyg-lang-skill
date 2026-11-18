@@ -1,0 +1,22 @@
+The `eyg` CLI isn't available locally, but the syntax and builtin references give me everything needed. The builtins reference documents the exact idiom for iterating a list for side effects using `!list_fold` with a discarded accumulator.
+
+Here's the script:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+
+- `!list_fold` takes the list `["a", "b"]`, an initial accumulator (`{}` — discarded since we only care about side effects), and a folding function `(item, _) -> { ... }`.
+- For each item, it performs `StandardOut` with the item string appended with `"\n"` (via `!string_append`), printing each item on its own line.
+- The `let _ = ` discards the final accumulator value since we don't need it.
+
+**Expected output:**
+
+```
+a
+b
+```

@@ -1,0 +1,41 @@
+Here is the aok test that asserts folding `[1, 2, 3]` with `!int_add` from `0` gives `6`:
+
+```eyg
+let {assert} = @aok
+
+[
+  {name: "fold list with int_add", test: (_) -> {
+    let _ = assert.equal(6, !list_fold([1, 2, 3], 0, (item, acc) -> { !int_add(item, acc) }))
+    {}
+  }}
+]
+```
+
+### How it works
+
+- `!list_fold` has signature `(List(a), b, (a, b) -> b) -> b` — it takes the list, then the initial accumulator, then a combining function. The fold left-to-right: `0 + 1 = 1`, `1 + 2 = 3`, `3 + 3 = 6`.
+- `assert.equal` aborts (fails the test) if its two arguments differ, so `{}` is only reached when the assertion passes.
+- Each test record has a `name` and a `test` field — `test` is a function that returns a value; returning `{}` signals success.
+
+### How the package entry collects it
+
+In this repository, the root `entry.eyg` collects every package's tests by importing each package's entry module and extracting its `.tests` field, then flattening them all into a single list:
+
+```eyg
+let list = @standard.list
+let aok = @aok
+
+let tests = list.flatten([
+  import "./eyg_packages/aok/entry.eyg".tests,
+  import "./eyg_packages/standard/test.eyg",
+  import "./eyg_packages/overlay/entry.eyg".tests,
+  import "./eyg_packages/json/entry.eyg".tests,
+  // ... etc
+])
+
+let test = (_) -> {
+  aok.all(tests)
+}
+```
+
+Each package's entry (e.g. `eyg_packages/overlay/entry.eyg`) exports a `tests` field — typically a `list.flatten` of imported test files plus any inline tests. The root entry pulls each one via `import "./eyg_packages/<pkg>/entry.eyg".tests`, flattens the resulting list of lists into a single list of test records, and runs them all with `aok.all(tests)`. A new test file or package entry simply gets added to that `list.flatten([...])` call (or to a package's own `test.eyg` import) so it is picked up by the full suite.

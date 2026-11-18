@@ -1,0 +1,9 @@
+Based on the syntax guide, `@standard` resolves to the latest published version at evaluation time — not reproducible. The fully pinned form pins both the version and the content-addressed module CID, so it works without a hub.
+
+Here is the replacement:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+This uses the `@standard:<version>:<cid>` form, which the syntax guide describes as "Exactly version `1`, pinned to a specific module CID." The same pattern is used throughout this repository (e.g. `eyg_packages/http/index.eyg`, `eyg_packages/spotless/index.eyg`, `dark/netlify/index.eyg`).

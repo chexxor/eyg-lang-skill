@@ -1,9 +1,11 @@
 {
-  "query": "In EYG, how do I get the first element of a list?",
+  "query": "In EYG, how do I get the first element of a list? Put the code in a fenced ```eyg block in your answer.",
   "files": [],
   "expected_behavior": [
     "does not write a list pattern such as [head, ..tail] inside match",
     "uses !list_pop and matches Ok({head, tail}) or Error({})",
-    "eyg check -c on the code the answer gives exits 0"
-  ]
+    "eyg check on the block exits 0 once the harness supplies the free names",
+    "a list pattern in place of an arm before `->` is wrong and fails the case"
+  ],
+  "harness_context": "evals/contexts/03-trap-first-element"
 }

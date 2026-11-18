@@ -1,0 +1,8 @@
+provider: deepinfra
+model: inclusionAI/Ling-3.0-flash
+fixture-path: /home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1
+fixture-commit: d6752f1aa983769a9850c27d7c5f6bebdab057a9
+fixture-repeat: 5
+cases-dir: /home/chexxor/Git/eyg-skill-lab/evals
+cases-sha: 2b0d3e8d564e59d7
+written-by: instrument/sweep.sh

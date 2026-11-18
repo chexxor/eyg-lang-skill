@@ -1,0 +1,35 @@
+Done. Here's what was added across three files:
+
+### `eyg_packages/overlay/policy.eyg`
+Added a `read_only_files(roots)` helper that allows `read_file` only under the specified absolute roots and denies every other effect:
+
+```eyg
+let read_only_files = (roots) -> {
+  {
+    read_file: hide_secrets(under("read_file", roots, request_path)),
+    ..deny_all
+  }
+}
+```
+
+It uses the existing `under` guard for path checking and `hide_secrets` to block `.env.eyg` files, then falls back to `deny_all` for everything else. This is stricter than `read_only` (which also allows directory listing and passes process effects like `exit`/`standard_out`).
+
+### `eyg_packages/overlay/test/policy_test.eyg`
+Added `test_read_only_files` verifying:
+- Reads under `/home/me/work` (including nested paths) pass
+- Reads of `.env.eyg` are denied (secret protection)
+- Reads outside roots (`/etc/hostname`) are denied
+- `read_directory`, `write_file`, `env` are all denied
+- Non-failing process effects (`exit`, `standard_out`) still pass (inherited from `deny_all`)
+
+### `eyg_packages/overlay/README.md`
+Documented the new helper alongside the existing `read_only`/`read_write` entries.
+
+### Usage
+For the specific `/home/me/work` requirement:
+```eyg
+let {policy} = import "<path>/eyg_packages/overlay/index.eyg"
+let strict = policy.read_only_files(["/home/me/work"])
+```
+
+World model lint and map checks both pass. The EYG CLI is not installed on this host so the test suite couldn't be executed, but the logic follows the exact same patterns as the existing `read_only`/`read_write` helpers.

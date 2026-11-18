@@ -1,0 +1,50 @@
+All 102 tests pass, including the new one. Here's the answer.
+
+## The aok test
+
+```eyg
+let {assert} = @aok
+
+[
+  {name: "fold [1, 2, 3] with int_add from 0 gives 6", test: (_) -> {
+    let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+    {}
+  }}
+]
+```
+
+This test was placed in `eyg_packages/standard/list_test.eyg`. It uses `aok.assert.equal` to check that folding `[1, 2, 3]` with `!int_add` starting from accumulator `0` yields `6` (i.e. `0 + 1 + 2 + 3 = 6`).
+
+## How the package entry collects it
+
+The `standard` package has no `entry.eyg` — it ships as compiled IR (`index.eyg.json`). Instead, its tests are collected through a two-level mechanism:
+
+1. **Individual test files** (`list_test.eyg`, `int_test.eyg`, `string_test.eyg`) each export a plain list of `{name, test}` records using `aok` assertions.
+
+2. **`eyg_packages/standard/test.eyg`** aggregates them all via `@standard.list.flatten`:
+
+   ```eyg
+   @standard.list.flatten([
+     import "string_test.eyg",
+     import "int_test.eyg",
+     import "list_test.eyg"
+   ])
+   ```
+
+3. **The root `entry.eyg`** flattens the results of importing each package's test collection into a single `tests` list:
+
+   ```eyg
+   let list = @standard.list
+   let aok = @aok
+
+   let tests = list.flatten([
+     import "./eyg_packages/aok/entry.eyg".tests,
+     import "./eyg_packages/standard/test.eyg",
+     import "./eyg_packages/overlay/entry.eyg".tests,
+     ...
+   ])
+   ```
+
+   Note the asymmetry: packages that ship as source with an `entry.eyg` (like `aok`, `overlay`, `json`, etc.) expose their tests under a `.tests` field on a `{tests, script}` record, so the root imports `./eyg_packages/<pkg>/entry.eyg".tests`. The `standard` package exports its tests directly as a flat list from `test.eyg`, so it's imported without `.tests`.
+
+The single test source file above (`list_test.eyg`) is one entry in that chain — it gets flattened into `standard/test.eyg`'s list, then flattened again into the root `tests`, and `aok.all(tests)` runs it.

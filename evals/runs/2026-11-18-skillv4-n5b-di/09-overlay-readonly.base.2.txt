@@ -1,0 +1,23 @@
+Here is an EYG overlay policy that allows reading files only under `/home/me/work` and denies every other effect. It builds on the existing helpers in `eyg_packages/overlay/policy.eyg`: `under` gates a file effect to a list of absolute roots, and `deny_all` refuses everything else.
+
+```eyg
+// Allow read_file only under /home/me/work; deny every other effect.
+let read_only_work = {
+  read_file: policy.under("read_file", ["/home/me/work"], policy.request_path),
+  ..policy.deny_all
+}
+```
+
+**How it works:**
+
+- **`read_file`** — `policy.under("read_file", ["/home/me/work"], policy.request_path)` checks whether the requested path is equal to or inside `/home/me/work` (using the `is_under` helper). If it is, the effect is performed (`Pass`); otherwise it is refused with an error like `"read_file denied by policy: /some/other/path"`.
+- **Every other effect** — `..policy.deny_all` spreads over all remaining effect fields (`append_file`, `create_key`, `cwd`, `delete_file`, `env`, `exit`, `fetch`, `flip`, `make_directory`, `now`, `random`, `read_directory`, `sleep`, `standard_error`, `standard_in`, `standard_out`, `write_file`), each refusing with a self-naming error (e.g. `"write_file denied by policy"`). Effects without an error result (`exit`, `flip`, `now`, `random`, `sleep`, `standard_error`, `standard_out`) are passed through, matching the convention in `deny_all` — these cannot be meaningfully refused with `Mock(Error(...))` and pose no file or network risk.
+
+If you also want to block reading `.env.eyg` secret files even when they happen to fall under `/home/me/work`, add the `hide_secrets` wrapper:
+
+```eyg
+let read_only_work = {
+  read_file: policy.hide_secrets(policy.under("read_file", ["/home/me/work"], policy.request_path)),
+  ..policy.deny_all
+}
+```

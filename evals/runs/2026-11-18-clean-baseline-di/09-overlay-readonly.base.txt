@@ -1,0 +1,31 @@
+All 101 tests pass. The policy is written and verified. Here's what was created and why:
+
+## File created
+
+**`spaces/me/.overlay.eyg`** — a standalone overlay policy:
+
+```eyg
+let policy = import "../../eyg_packages/overlay/policy.eyg"
+
+policy.read_file_only(["/home/me/work"])
+```
+
+## Why `read_file_only` and not `read_only`
+
+The overlay policy module (`eyg_packages/overlay/policy.eyg`) offers two presets for reading under roots:
+
+| Preset | What it allows |
+|---|---|
+| `read_file_only(roots)` | `read_file` under roots only; `read_directory` **denied** |
+| `read_only(roots)` | `read_file` + `read_directory` under roots |
+
+Since the requirement is **"read files"** (not directory listing), `read_file_only` is the precise match. It denies `read_directory`, `write_file`, `append_file`, `delete_file`, `make_directory`, `fetch`, `env`, `create_key`, and `standard_in` — and passes only non-destructive effects (`now`, `random`, `flip`, `sleep`, `exit`, `standard_out`, `standard_error`) that cannot change anything the agent didn't already have.
+
+## How it satisfies the requirements
+
+- **"read files only under /home/me/work"** — `read_file` is allowed only for paths under `/home/me/work` (via the `under` helper using `is_under`, which checks path equality and prefix). Secret files (`.env.eyg`) are also denied even under the root via `hide_secrets`.
+- **"denies every other effect"** — all file-modifying, network, environment, and key-access effects are refused with a reason naming the effect (and path for file effects).
+
+## Verification
+
+`~/.local/bin/eyg script entry.eyg` — **101 passed, 0 failed**. The `read_file_only` preset is covered by the test `policy read file only` in `eyg_packages/overlay/test/policy_test.eyg` and the security tests in `eyg_packages/codemode_policy/`.

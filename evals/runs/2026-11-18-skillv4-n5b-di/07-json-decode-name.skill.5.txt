@@ -1,0 +1,13 @@
+```eyg
+let json = import "./eyg_packages/json/index.eyg.json"
+
+match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+How it works:
+- **`json.parse`** takes a JSON string and a decoder, returning `Ok(value) | Error(reason)`
+- **`json.decode.object(json.decode.field("name", json.decode.string))`** builds a decoder that expects a JSON object and extracts its `"name"` field as a string
+- On success, `name` is bound to `"Ada"`; on failure (malformed JSON, missing field, wrong type), it falls through to `"none"`

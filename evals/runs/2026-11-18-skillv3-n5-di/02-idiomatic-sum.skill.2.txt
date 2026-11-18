@@ -1,0 +1,16 @@
+The `aok/test/fold_test.eyg` file confirms the idiom directly. Here's how to sum integers in a list using `!list_fold` with the `!int_add` builtin:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, !int_add)
+```
+
+`!list_fold` takes three arguments: the list, the initial accumulator (`0`), and a combining function. Since `!int_add` has the signature `(Int, Int) -> Int`, it fits perfectly as the folding function — each list element is added to the running total. The example above yields `15`.
+
+For a named binding:
+
+```eyg
+let sum = !list_fold([1, 2, 3, 4, 5], 0, !int_add)
+sum
+```
+
+This is the same pattern used throughout the codebase — for example, in `aok/test/fold_test.eyg` line 6: `!list_fold([1, 2, 3], 0, !int_add)` yields `6`.

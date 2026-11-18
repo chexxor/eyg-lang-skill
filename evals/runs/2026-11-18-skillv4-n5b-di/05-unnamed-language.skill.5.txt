@@ -1,0 +1,39 @@
+Here's the EYG script. It reads the `guides/` directory, filters entries whose names end with `.md`, prints each one, then prints the total count (25).
+
+```eyg
+#!/usr/bin/env eyg
+{
+  script: (_) -> {
+    let result = perform ReadDirectory("guides")
+    match result {
+      Ok(entries) -> {
+        let md_files = !list_fold(entries, [], (entry, acc) -> {
+          let {name, type} = entry
+          match !string_ends_with(name, ".md") {
+            True(_) -> { [name, ..acc] }
+            False(_) -> { acc }
+          }
+        })
+        let _ = !list_fold(md_files, {}, (name, _) -> {
+          let _ = perform StandardOut(!string_append(name, "\n"))
+          {}
+        })
+        let count = !list_fold(md_files, 0, (_, acc) -> { !int_add(acc, 1) })
+        let _ = perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+        0
+      }
+      Error(reason) -> {
+        let _ = perform StandardOut(!string_append("Error: ", reason))
+        1
+      }
+    }
+  }
+}
+```
+
+Run it with `eyg script list_md.eyg` from the repository root. It prints each `.md` filename under `guides/` followed by `Total: 25`.
+
+A few EYG-specific notes on how it works:
+- `perform ReadDirectory("guides")` returns `Result(List({name, type}), String)`.
+- `!list_fold` is used three times: first to filter entries for `.md` files, second to print each name (with `let _ =` to discard the `{}` return), and third to count them.
+- Match branch bodies use `let _ = perform ...` rather than a bare `perform` on its own line — in EYG blocks (function/match bodies), every non-final expression must be a `let` binding; a bare `perform` expression mid-block causes a parse error.

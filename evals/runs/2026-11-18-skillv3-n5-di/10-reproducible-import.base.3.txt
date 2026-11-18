@@ -1,0 +1,13 @@
+The unpinned `@standard` resolves to the latest published version at evaluation time, which requires a hub and is not reproducible. The syntax guide specifies that for reproducible scripts you must use pinned forms — specifically the full `@standard:<version>:<cid>` form that pins both version and module content-addressed identifier.
+
+The replacement, using the version and CID already pinned throughout this repository (e.g. in `eyg_packages/http/index.eyg`), is:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+This works without a hub because:
+- `:1` pins the exact release version (no lookup for "latest").
+- `:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` pins the exact module CID, so the EYG runtime can resolve and verify the content directly — no registry or hub needed.
+
+Any `let {list} = @standard` in guides or scripts should be replaced with this pinned form to be reproducible on another machine without a hub.

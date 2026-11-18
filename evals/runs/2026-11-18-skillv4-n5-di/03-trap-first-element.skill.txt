@@ -1,0 +1,11 @@
+In EYG, there's no direct indexing — you use the `!list_pop` builtin, which returns the first element (as `head`) and the rest of the list (as `tail`), wrapped in a `Result`.
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head, tail}) -> { head }
+  Error({}) -> { None({}) }
+}
+```
+
+- `!list_pop` takes a `List(a)` and returns `Ok({head: a, tail: List(a)})` for a non-empty list, or `Error({})` for an empty list.
+- Use `match` on the result to extract `head` (the first element) and `tail` (everything after it).

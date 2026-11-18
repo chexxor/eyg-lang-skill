@@ -1,0 +1,23 @@
+In EYG, the way to get the first element of a list is the **`!list_pop`** builtin. There is no standalone `head` or `first` function.
+
+`!list_pop` takes a list and returns a tagged result:
+
+- **`Ok({head: a, tail: List(a)})`** — the first element is in the `head` field, and the remaining elements are in `tail`.
+- **`Error({})`** — if the list is empty.
+
+**Pattern matching on the result:**
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head, tail}) -> {
+    // `head` is the first element, `tail` is the rest
+    do_something_with(head)
+  }
+  Error({}) -> {
+    // the list was empty
+    handle_empty()
+  }
+}
+```
+
+This is documented in the [Builtins reference](guides/builtins_reference.md) (Lists section) and the [Syntax guide](guides/syntax.md) (the "What `match` does NOT support" table, which notes that `match xs { [] -> ... }` is not supported — instead you match on the `Ok`/`Error` tags from `!list_pop`).

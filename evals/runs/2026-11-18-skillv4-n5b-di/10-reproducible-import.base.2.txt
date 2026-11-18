@@ -1,0 +1,9 @@
+According to the syntax guide, a bare `@standard` floats to the latest release at evaluation time — it can't run on a machine without a hub. The fully pinned form pins both the version and the module CID, making it content-addressed and reproducible offline.
+
+The replacement:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+This pins `@standard` to version `1` and the specific `list` module CID (`baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`), so the same source evaluates identically on any machine — no hub, registry, or network required. This is the same pinned form used throughout the repository (e.g. `guides/modifying_text_files.md` and `guides/explore_the_file_system.md`) and required by the `eyg-write` skill for shared or published code.

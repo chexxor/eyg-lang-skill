@@ -1,0 +1,45 @@
+## Gleam `case` expression vs. Erlang function clause
+
+Both are pattern-matching constructs, but they operate at different levels and serve different roles.
+
+### Gleam `case` expression
+
+- **It's an expression**, not a definition — it sits where a value is expected and *evaluates to a value*.
+- It matches on a **subject expression** you provide inline:
+  ```gleam
+  case some_value {
+    True -> "yes"
+    False -> "no"
+  }
+  ```
+- Each branch is `pattern -> expression` (a pattern and a body expression).
+- The compiler enforces **exhaustiveness** — all possible values of the subject's type must be covered.
+- You can use it anywhere: in assignments, function bodies, arguments, etc.
+
+### Erlang function clause
+
+- **It's a definition construct** — multiple clauses together *define the behavior of a function*.
+- Each clause matches on the **function's arguments** directly (there is no separate subject):
+  ```erlang
+  describe(true) -> "yes";
+  describe(false) -> "no".
+  ```
+- Each clause is a function **head** (`pattern`) with a **body** (`expression`), separated by `;`, ending with `.`.
+- Clauses are tried **in order** — the first head that matches the arguments is executed (order matters, unlike some forms of set/union-based matching).
+- A function can have a single clause (no `;` needed) or many.
+
+### Key differences at a glance
+
+| Aspect | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **Role** | Expression (produces a value) | Function definition |
+| **What is matched** | An explicit subject expression | The function's own arguments |
+| **Where it appears** | Anywhere an expression is valid | As a function/macro body |
+| **Syntax** | `case expr { pat -> expr }` | `fun pat -> expr; pat -> expr end` (or top-level `fun/1`) |
+| **Exhaustiveness** | Compiler checks it | No check — unmatched calls crash at runtime |
+| **Clause order** | Irrelevant (patterns are independent branches over one subject) | Significant (first match wins) |
+| **Guards** | Not in standard Gleam case | Supported (`when` in Erlang) |
+
+### In EYG context
+
+Since EYG is an expression-oriented language in the Gleam family, its `case` follows the Gleam model: it's an expression with a subject, exhaustive checking, and no notion of "function clause." The distinction matters because in EYG you should reach for `case` when you need to branch on a value, and only introduce multiple function heads (e.g., in `fn` patterns or effect handlers) when you're defining behavior over arguments — not to branch on a runtime value inside a body.

@@ -1,0 +1,10 @@
+From the builtins reference and syntax guide, EYG doesn't have a direct "head" function — you use `!list_pop` and match on the `Ok`/`Error` result.
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head, tail}) -> { head }
+  Error({}) -> { [] }
+}
+```
+
+`!list_pop` takes a `List(a)` and returns `Ok({head: a, tail: List(a)})` for a non-empty list (giving you both the first element and the rest), or `Error({})` for an empty list. Match on the tag to extract the head.

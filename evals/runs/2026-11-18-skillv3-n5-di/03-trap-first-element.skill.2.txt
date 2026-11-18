@@ -1,0 +1,11 @@
+In EYG, you use the `!list_pop` builtin, which returns `Ok({head, tail})` for a non-empty list or `Error({})` for an empty list. You then `match` on the result to extract the first element.
+
+```eyg
+let first_opt = !list_pop(my_list)
+match first_opt {
+  Ok({head}) -> { head }
+  Error({}) -> { todo }
+}
+```
+
+`!list_pop` works on any list type (`List(a)`) and returns `Error({})` if the list is empty, so the `Error` branch is required — you'd return a fallback value there (e.g. `todo`, `0`, `""`, etc.).

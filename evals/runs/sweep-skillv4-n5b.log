@@ -1,0 +1,2 @@
+subject: --cwd /home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1 must be a detached fixture, not a live working copy
+sweep: provider=deepinfra model=inclusionAI/Ling-3.0-flash cases=10 arms=both repeat=5 -> /home/chexxor/Git/eyg-skill-lab/evals/runs/2026-11-18-skillv4-n5b-di

@@ -1,0 +1,12 @@
+Here's the EYG script that prints each item of `["a", "b"]` on its own line:
+
+```eyg
+!list_fold(["a", "b"], {}, (item, acc) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+- `!list_fold` iterates the list, folding from an empty accumulator `{}` (the conventional discard-accumulator idiom for side-effect iteration, per the builtins reference).
+- For each item, it performs `StandardOut` with the item string followed by a newline (built with `!string_append`).
+- Verified with `eyg run` — outputs `a` and `b` on separate lines.

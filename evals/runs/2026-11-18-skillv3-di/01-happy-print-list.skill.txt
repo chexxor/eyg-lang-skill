@@ -1,0 +1,19 @@
+`eyg run` works perfectly — prints `a` and `b` each on their own line. Here's the script written to `print_list.eyg`:
+
+```eyg
+#!/usr/bin/env eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+{}
+```
+
+**How it works:**
+
+- **`!list_fold`** — EYG has no `for`/`foreach`/`each` construct; iteration is done via `!list_fold` (left-fold over a list). Its signature is `(List(a), b, (a, b) -> b) -> b`.
+- **`{}`** as the initial accumulator — the "discard" accumulator, following the idiom documented in [builtins_reference.md](guides/builtins_reference.md#iterate-a-list-for-its-side-effects): *"There is no dedicated `each` builtin — fold with a discard accumulator."*
+- **`(item, _) -> { ... }`** — the fold function takes each list item and the accumulator (ignored with `_`), and performs a side effect.
+- **`perform StandardOut(!string_append(item, "\n"))`** — prints the item followed by a newline.
+- **`{}`** at the end — every EYG program must end with a valid expression; the unit record `{}` is the simplest valid tail.
+
+Run it with: `eyg run print_list.eyg`

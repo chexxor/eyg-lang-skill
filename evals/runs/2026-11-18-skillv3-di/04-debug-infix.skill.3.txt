@@ -1,0 +1,9 @@
+The problem is that EYG has **no infix operators** — every operation is a builtin call starting with `!`. The expression `x + 1` can't parse because `+` isn't a valid operator in EYG.
+
+The fix is to use the `!int_add` builtin:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+The lambda syntax `(x) -> { ... }` itself is correct — it matches the syntax guide exactly. The only issue is `+`, which should be `!int_add(x, 1)` (see the [builtins reference](./guides/builtins_reference.md) for all available builtins).

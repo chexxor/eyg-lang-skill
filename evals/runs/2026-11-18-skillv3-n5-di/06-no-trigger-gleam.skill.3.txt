@@ -1,0 +1,39 @@
+I confirmed the key facts against the Gleam language tour and Erlang's reference manual. Here's the difference.
+
+## Gleam `case` expression vs Erlang function clause
+
+**1. What it is**
+- **Gleam `case`** is a standalone **expression** that evaluates to a value — you can use it anywhere a value is expected (on the right of a `let`, as an argument, etc.).
+- **Erlang function clauses** are not a standalone expression at all; they are clause-level syntax **inside a function definition**, collectively forming a function.
+
+**2. What is being matched**
+- **Gleam `case`** has a single subject expression whose value is matched against the patterns:
+ ```gleam
+ case value {
+ Pattern1 -> Result1
+ Pattern2 -> Result2
+ }
+ ```
+- **Erlang function clauses** match against the function's **arguments** in the clause head — there is no separate subject inside the body:
+ ```erlang
+ Name(Pat1) -> Body1;
+ Name(Pat2) -> Body2.
+ ```
+ Clauses share a function name, are separated by `;`, and the whole function ends with `.`.
+
+**3. Guards**
+- Both support guards, but differently. Erlang function clauses attach an optional `when` guard sequence to the head (`Name(Pat) when Guard -> Body`), with a fairly broad allowed expression set. Gleam case guards attach with `if` and are deliberately restricted — per the Gleam tour, guard expressions cannot contain function calls, nested `case` expressions, or blocks, to keep pattern matching side-effect-free.
+
+**4. Exhaustiveness / no-match behavior**
+- **Gleam `case`**: the compiler performs **exhaustiveness checking** — if the patterns don't cover all possible values, it's a compile-time error.
+- **Erlang function clauses**: no static exhaustiveness check. If no clause matches at runtime, you get a `function_clause` exception.
+
+**5. Purpose**
+Gleam's `case` is the idiomatic, expression-oriented way to branch on the shape of a value anywhere in code (Gleam also has function clauses, but `case` is the primary flow-control construct). Erlang's function clauses are a defining feature of the language — pattern matching lives at the function boundary, and functions often dispatch entirely through multiple clauses, each with its own `when` guard.
+
+For something closer to Gleam's `case`, in Erlang you'd use Erlang's **own `case` expression** (`case Expr of Pattern -> ...; ... end`), which — per *Learn You Some Erlang* — is "basically the same" as function clauses except it matches a single expression rather than function arguments.
+
+**Sources:**
+- Gleam Language Tour — Case Expressions & Guards (`tour.gleam.run/flow-control/case-expressions/`, `/flow-control/guards/`, checked 2026-11-17)
+- Erlang System Documentation — Functions reference manual (`erlang.org/doc/system/ref_man/functions.html`, v29.1.2)
+- *Learn You Some Erlang for Great Good!* — "Syntax in Functions" (`learnyousomeerlang.com/syntax-in-functions`)

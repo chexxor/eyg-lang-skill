@@ -1,0 +1,16 @@
+The EYG script uses `!list_fold` to iterate the list and `perform StandardOut` to print each item with a trailing newline, following the "iterate a list for its side effects" idiom from the builtins reference:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+
+- `!list_fold(["a", "b"], {}, ...)` folds over the list with an initial accumulator of `{}` (the unit record — we don't need to accumulate anything).
+- `(item, _) -> { ... }` is the fold function: `item` is the current list element, `_` is the discarded accumulator.
+- `!string_append(item, "\n")` appends a newline to the item.
+- `perform StandardOut(...)` prints the result to stdout.
+
+Each of `"a"` and `"b"` gets printed on its own line.

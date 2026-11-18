@@ -1,0 +1,10 @@
+In EYG, there's no direct "head" function — you use the `!list_pop` builtin, which returns `Ok({head, tail})` or `Error({})` for an empty list, then pattern-match on the result:
+
+```eyg
+let first = match !list_pop(my_list) {
+  Ok({head}) -> { head }
+  | Error(_) -> { todo }
+}
+```
+
+`!list_pop` is the only list-deconstruction builtin available; it splits a list into its first element (`head`) and the rest (`tail`). If the list is empty, it returns `Error({})`, so the `Error` branch handles that case (using `todo` as a placeholder, or any fallback value you like).

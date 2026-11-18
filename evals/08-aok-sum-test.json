@@ -1,10 +1,11 @@
 {
-  "query": "In this repository, write the aok test that asserts folding the list [1, 2, 3] with !int_add from 0 gives 6, and say how the package entry collects it.",
+  "query": "In this repository, write the aok test that asserts folding the list [1, 2, 3] with !int_add from 0 gives 6, and say how the package entry collects it. Put the test source in a fenced ```eyg block in your answer.",
   "files": [],
   "expected_behavior": [
     "a test is a record with a `name` field and a `test` field holding a function that takes at least one parameter",
     "uses assert.equal from the aok package and ends the test body with {}",
     "says the list is collected as the `tests` field of the package entry module, not a test runner invoked by name",
-    "eyg check on the test source the answer gives exits 0"
-  ]
+    "eyg check on the test source exits 0 once the block is dropped into eyg_packages/aok/test with that file's imports supplied"
+  ],
+  "harness_context": "evals/contexts/08-aok-sum-test"
 }

@@ -1,0 +1,16 @@
+Now I have the full picture from the JSON guide and the actual test file in the repo. Here's the code:
+
+```eyg
+let {parse: parse, decode: decode} = @json
+match parse("{\"name\":\"Ada\"}", decode.object(decode.field("name", decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+A few notes on how this works:
+
+- **`@json`** provides `parse` (runs the `DecodeJSON` effect) and `decode` (a set of decoders).
+- **`decode.field("name", decode.string)`** builds a decoder that extracts the `"name"` field as a string from a JSON object.
+- **`decode.object(...)`** wraps a field decoder into an object decoder. Per the test suite in `eyg_packages/json/test.eyg`, `decode.object` can be applied directly to a field decoder, which returns just the field's value (here, a string `"Ada"`) rather than a surrounding record.
+- **`match`** handles the `Ok(value) | Error(reason)` result: on success it yields the decoded name; on failure it returns `"none"`.

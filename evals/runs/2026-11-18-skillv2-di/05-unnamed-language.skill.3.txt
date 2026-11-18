@@ -1,0 +1,6 @@
+Two scripts that already do exactly this exist in `scripts/`:
+
+- **`scripts/list_guides_md.sh`** — uses `find guides/ -name '*.md' | sort`, prints each path and a `Total: N` count
+- **`scripts/list_guides.sh`** — similar but resolves the project root via `$SCRIPT_DIR` (works from any cwd), prints paths and `Total: N .md files`
+
+Both find **25** `.md` files under `guides/` and print the count. Running either produces the desired output — no new script needed.

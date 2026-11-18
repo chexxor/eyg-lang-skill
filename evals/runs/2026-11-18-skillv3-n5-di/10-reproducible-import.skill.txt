@@ -1,0 +1,24 @@
+Now I have the full picture. The key evidence:
+
+1. **`guides/syntax.md`** documents the three forms: `@standard` (floats, not reproducible), `@standard:3` (pins version but still needs registry), and `@standard:3:bafyrei…` (fully pinned, reproducible without hub).
+
+2. **`.agents/skills/eyg-write/SKILL.md:35`** confirms: `@standard:3:bafyrei...` pins version and module CID for shared or published code.
+
+3. **`eyg_packages/eyg/test/cid_test.eyg`** contains the definitive proof — it computes the SHA256 digest of `eyg_packages/standard/index.eyg.json` and asserts its CID is `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`:
+
+ ```eyg
+ // The sha256 digest of eyg_packages/standard/index.eyg.json. The standard
+ // package is published on the hub, so its CID is known and fixed.
+ let standard_digest = !binary_from_integers([...])
+ let _ = assert.equal_string(cid.from_sha256(standard_digest), "baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja")
+ ```
+
+4. **`packages/vscode-eyg/examples/highlighting.eyg`** uses `@standard:3` and **`packages/touch_grass/test/touch_grass/eyg_parse_test.gleam`** references `ir.version("standard", 3)` — confirming version 3 is the current version.
+
+The replacement:
+
+```eyg
+let {list} = @standard:3:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+This replaces the unpinned `@standard` (which floats to the latest release on every run) with a **fully pinned release reference**: version `3` plus the content-addressed module CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`. With both the version and the CID fixed, the import resolves to the exact same module on any machine, no hub required.

@@ -1,0 +1,23 @@
+The script works. Here's the EYG script at `print_list.eyg`:
+
+```eyg
+let items = ["a", "b"]
+let _ = !list_fold(items, {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+{}
+```
+
+**How it works:**
+- `items` binds the list `["a", "b"]`
+- `!list_fold` iterates the list with an accumulator (here `{}`, discarded via `_`) and a function that takes each `item` and the accumulator
+- Inside the fold, `perform StandardOut(!string_append(item, "\n"))` prints each item followed by a newline
+- The trailing `{}` is the final expression (required — the program must end with a valid expression)
+
+**Output when run** (`eyg run print_list.eyg`):
+```
+a
+b
+```
+
+Note: EYG has no `each`/`for` loop — `!list_fold` (with a discarded accumulator) is the idiomatic way to iterate a list for side effects, as documented in the builtins reference.

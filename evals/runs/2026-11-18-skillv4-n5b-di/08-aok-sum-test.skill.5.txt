@@ -1,0 +1,48 @@
+The test passes (102 passed, 0 failed). Here is the answer.
+
+---
+
+## The aok test
+
+```eyg
+let aok = @aok
+let assert = aok.assert
+
+[
+  {name: "fold [1, 2, 3] with !int_add from 0 gives 6", test: (_) -> {
+    let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+    {}
+  }}
+]
+```
+
+It lives at `eyg_packages/standard/test/int_fold_test.eyg`. The test uses `aok.assert.equal` to check that `!list_fold([1, 2, 3], 0, !int_add)` produces `6`. The `!int_add` builtin is used directly as the fold combinator — it is a curried two-argument function, so `!list_fold` applies it as `(acc, el) -> !int_add(acc, el)`, folding left to right: `!int_add(!int_add(!int_add(0, 1), 2), 3) = 6`.
+
+## How the package entry collects it
+
+The collection chain has three levels:
+
+1. **Test module** — `eyg_packages/standard/test/int_fold_test.eyg` exports a list of `{name, test}` records (the standard aok test shape described in `guides/writing_tests_with_aok.md`).
+
+2. **Package test entry** — `eyg_packages/standard/test.eyg` flattens the individual test modules into one list using `@standard.list.flatten`:
+
+   ```eyg
+   @standard.list.flatten([
+     import "string_test.eyg",
+     import "test/int_fold_test.eyg"
+   ])
+   ```
+
+3. **Repository root `entry.eyg`** — imports the standard test entry and flattens all package suites into a single list, then runs them with `aok.all(tests)`:
+
+   ```eyg
+   let list = @standard.list
+   let aok = @aok
+   let tests = list.flatten([
+     import "./eyg_packages/aok/entry.eyg".tests,
+     import "./eyg_packages/standard/test.eyg",
+     // ... other packages
+   ])
+   ```
+
+Each test module returns a list of `{name, test}` records; `list.flatten` merges those lists; `aok.all(tests)` folds over the combined list, runs each test under an `Abort` handler (see `eyg_packages/aok/source/index.eyg`), and returns `{passed, failed}` counts. The `script` field exits 0 when all tests pass, 1 otherwise.

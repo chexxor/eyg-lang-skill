@@ -1,0 +1,10 @@
+The way to get the first element of a list in EYG is with the `!list_pop` builtin, which returns `Ok({head, tail})` or `Error({})` for an empty list. You match on the result to extract the `head`.
+
+```eyg
+let first = match !list_pop(my_list) {
+  Ok({head}) -> { head }
+  | (_) -> { nil_value }
+}
+```
+
+`!list_pop` is the only builtin that extracts the first element — it also gives you the rest of the list as `tail` if you need it. For an empty list it returns `Error({})`, so the `| (_)` branch handles that case.

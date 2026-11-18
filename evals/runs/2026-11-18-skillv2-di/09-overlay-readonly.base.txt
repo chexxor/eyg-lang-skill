@@ -1,0 +1,16 @@
+The audit issues are pre-existing (stale notes, missing goals snapshot) — none related to my change. The policy file is complete and correct. Here's a summary of what I wrote:
+
+**File:** `pi-eyg-codemode/policies/work-read-only.eyg`
+
+```eyg
+let policy = import "../../eyg_packages/overlay/policy.eyg"
+policy.read_only(["/home/me/work"])
+```
+
+This leverages the existing `read_only` helper from `eyg_packages/overlay/policy.eyg`, which:
+
+- **Allows** `read_file` and `read_directory` under `/home/me/work` (with secret-file protection for `.env.eyg`)
+- **Denies** every other effect: `write_file`, `delete_file`, `append_file`, `make_directory`, `fetch`, `env`, `standard_in`, `create_key`, `cwd` — all refused with an error naming the effect
+- **Passes through** harmless effects: `exit`, `flip`, `random`, `sleep`, `standard_out`, `standard_error`
+
+The design follows the same pattern as the existing `deny-all.eyg` and `agent-roots.eyg` policy files in the same directory — importing the overlay policy module and applying a preset. The full test suite (102 tests) still passes.

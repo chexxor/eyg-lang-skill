@@ -1,0 +1,9 @@
+The lambda syntax `(x) -> { ... }` is correct. The parse error is `x + 1` — EYG has no infix operators like `+`. All integer operations use builtins. Per the syntax guide and builtins reference, addition is `!int_add(x, y)`.
+
+**Fixed code:**
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+`+` is not part of EYG's surface syntax — every operation goes through a builtin prefixed with `!`, in this case `!int_add`.

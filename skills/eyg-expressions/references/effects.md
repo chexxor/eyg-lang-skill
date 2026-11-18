@@ -56,8 +56,20 @@ match written {
 }
 ```
 
+## An overlay policy is a record of decisions
+
+The bases live in `eyg_packages/overlay/policy.eyg` (`deny_all`, `allow_all`,
+`read_only(roots)`, `read_write(roots)`), and `under`/`hide_secrets` compose them.
+Start from a base, never name every effect from scratch, and give absolute paths.
+
+```eyg
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+policy.read_only(["/home/me/work"])
+```
+
 ## Adding an effect
 
 A feature that seems to need a new effect usually does not. If it genuinely
-does, stop and follow `.agents/skills/effect-change/SKILL.md` - new effects are
+does, stop and follow the repository's `effect-change` skill - new effects are
 a language and security decision.

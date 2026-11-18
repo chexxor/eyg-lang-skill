@@ -1,0 +1,19 @@
+Based on the EYG syntax guide and the patterns used throughout this repository, the bare `@standard` reference resolves to the latest published version at evaluation time — it needs a hub to look up the version. To make it fully reproducible offline, pin both the version and the module CID.
+
+The syntax guide documents three forms:
+
+| Syntax | Meaning |
+|---|---|
+| `@standard` | Latest published version (resolved at evaluation time) |
+| `@standard:3` | Exactly version 3, hash from the registry (needs hub) |
+| `@standard:3:<CID>` | Exactly version 3, pinned to a specific module CID (no hub needed) |
+
+The rule is: **"Every release reference in a shared or published module must be fully pinned."** The codebase consistently uses `@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` for this purpose (e.g. `guides/modifying_text_files.md`, `dark/netlify/index.eyg`, `eyg_packages/http/index.eyg`).
+
+Here is the reproducible replacement:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+This pins the import to version 1 of the `@standard` package and to the specific module CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`, so it resolves deterministically on any machine that has the module locally — no hub or registry lookup required.

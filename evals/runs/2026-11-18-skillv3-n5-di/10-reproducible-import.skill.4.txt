@@ -1,0 +1,17 @@
+The unqualified `@standard` resolves to the latest published version at evaluation time, so it cannot reproduce on a machine without a hub. The fix is to pin both the version and the module CID.
+
+The standard package's module CID is `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` (verifiable in `eyg_packages/eyg/test/cid_test.eyg`). The fully pinned form is what every shared/published module in this repo already uses (e.g. `eyg_packages/http/index.eyg`, `dark/netlify/index.eyg`, `eyg_packages/spotless/index.eyg`).
+
+Replace:
+
+```eyg
+let {list} = @standard
+```
+
+With:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+The `:1` pins the major version, and the CID after it pins the exact module content. With both pinned, no registry or hub is needed — the EYG runtime can resolve the module directly from the content hash.

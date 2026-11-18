@@ -1,0 +1,21 @@
+Based on the EYG documentation, you use the `!list_fold` builtin (a left fold) combined with the `!int_add` builtin. There's no dedicated `sum` function — fold is the primitive from which all iteration is built.
+
+Here's the pattern:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, !int_add)
+```
+
+This folds the list from the left, starting with accumulator `0`, applying `!int_add` to each element and the running total. The result is `15`.
+
+**How it works:**
+- `!list_fold(list, initial, fun)` takes three arguments: the list, a starting accumulator, and a function `(item, acc) -> acc`.
+- `!int_add(a, b)` adds two integers — it's used here as the fold function, curried with two arguments already matching the `(Int, Int) -> Int` signature.
+
+You can also write it more explicitly with a lambda if you want to name the parameters:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+Both produce the same result. The standard library also exposes `list.fold` as a convenience wrapper around the same builtin.

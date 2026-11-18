@@ -1,0 +1,60 @@
+## Gleam `case` Expression vs Erlang Function Clause
+
+### Core Difference
+
+Erlang function clauses are **function-level pattern matching** — multiple clauses with the same function name act as dispatch, each with its own parameters and body. A Gleam `case` expression is a **value-level pattern matching construct** — it lives *inside* a function body (or anywhere a value is expected) and branches on a subject expression.
+
+This difference exists because **Gleam does not support multiple function heads**, while Erlang does.
+
+---
+
+### Syntax Comparison
+
+**Erlang — multiple function clauses:**
+```erlang
+identify(1) ->
+    "one";
+identify(2) ->
+    "two";
+identify(_) ->
+    "dunno".
+```
+Each clause has its own parameter list. Clauses are separated by `;` and the whole function ends with `.`.
+
+**Gleam — single function, `case` inside:**
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    _ -> "dunno"
+  }
+}
+```
+The function takes a single parameter `x`. The branching happens inside via `case`, which is an expression that evaluates to a value.
+
+---
+
+### Key Differences
+
+| Aspect | Erlang Function Clause | Gleam `case` Expression |
+|---|---|---|
+| **Where it lives** | Module level, defining a function | Inside a function body (or any expression context) |
+| **Dispatch target** | The function name (multiple clauses share it) | A subject expression (`case x { ... }`) |
+| **Pattern location** | In the function parameter list | Inside the `case` branches |
+| **Multiple heads** | Supported (`;` separates clauses) | Not needed — `case` itself has multiple branches |
+| **Semicolons** | `;` separates clauses, `.` ends the function | Commas or newlines separate branches, braces delimit |
+| **Expression vs definition** | Function definition at module level | Value-producing expression, usable inline |
+| **Exhaustiveness** | No compile-time check (dynamic typing) | Compile-time exhaustiveness check (static typing) — all patterns must be covered, or an `else`/`_` catch-all is required |
+
+---
+
+### Why Gleam Made This Choice
+
+From the [Gleam for Erlang users cheat sheet](https://gleam.run/cheatsheets/gleam-for-erlang-users/#function-heads):
+
+> "Unlike Erlang (but similar to Core Erlang) Gleam does not support multiple function heads, so to pattern match on an argument a case expression must be used."
+
+The rationale ties into Gleam's type system: function clauses in Erlang are untyped — each clause can have different parameter types, and the compiler can't verify exhaustiveness. By confining pattern matching to `case` expressions (which are typed expressions with guaranteed exhaustiveness), Gleam ensures every function has a single, type-checkable signature and every match is verified to cover all cases.
+
+The Reddit note in the search results is also worth noting: *"The Erlang compiler actually rewrites multiple function heads into a single function with a case expression, so there's no practical difference between the two"* at runtime. The distinction is primarily a syntactic and type-system one.

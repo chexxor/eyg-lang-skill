@@ -1,0 +1,17 @@
+In EYG, there's no direct indexing or `head` builtin. The idiomatic way to get the first element of a list is **`!list_pop`**, which returns the head and tail together:
+
+```eyg
+case !list_pop(my_list) {
+  Ok({head}) -> { head }
+  Error({}) -> { /* empty list */ }
+}
+```
+
+**Details:**
+
+- **`!list_pop`** has the signature `(List(a)) -> Ok({head: a, tail: List(a)} | Error({}))`
+- It returns `Ok({head, tail})` where `head` is the first element and `tail` is the rest of the list
+- It returns `Error({})` for an empty list
+- Since `!list_pop` returns a tagged value (`Ok`/`Error`), you deconstruct it with `match`/`case`
+
+This is also how the language guide suggests handling pattern matching on lists — `match xs { [] -> ... }` is not supported; instead you match on the result of `!list_pop`.

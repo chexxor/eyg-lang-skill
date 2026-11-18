@@ -1,0 +1,20 @@
+In EYG, there's no built-in `sum` function for lists. You use **`!list_fold`** (the left fold builtin) together with **`!int_add`** and an initial accumulator of `0`:
+
+```eyg
+!list_fold([1, 2, 3], 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+**How it works:**
+
+- `!list_fold` has signature `(List(a), b, (a, b) -> b) -> b` — it takes a list, an initial accumulator, and a function that combines each element with the accumulator.
+- `!int_add` has signature `(Int, Int) -> Int` — it adds two integers.
+- Starting from `0`, each item in the list is added to the running total.
+
+You can also use the standard library's `list.fold` (same idea, just via the module):
+
+```eyg
+let {list} = import "@standard:1"
+list.fold([1, 2, 3], 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+This is the standard pattern — the syntax guide notes that EYG has no loop or `each` construct, so `!list_fold` (or libraries built on it) is how you iterate.

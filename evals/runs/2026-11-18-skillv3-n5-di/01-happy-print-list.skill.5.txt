@@ -1,0 +1,12 @@
+Verified — it works in `run` mode and prints `a` and `b` on separate lines. Here's the script:
+
+```eyg
+!list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+- `!list_fold` iterates over the list `["a", "b"]` with a unit accumulator `{}` (discarded via `_`).
+- For each item, it performs `StandardOut` to print the item followed by a newline (`\n`), using `!string_append` to concatenate them.
+- `StandardOut` adds no automatic newline, so `!string_append(item, "\n")` ensures each item is on its own line.

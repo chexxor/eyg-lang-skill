@@ -1,0 +1,39 @@
+Here's the key difference, grounded in how both work in the BEAM ecosystem (and in EYG/Gleam as seen in this repo):
+
+## Scope: where pattern matching lives
+
+**An Erlang function clause** defines one *head* of a function. Multiple clauses for the same function each declare patterns in their parameter list, and the BEAM VM dispatches the call to the first clause whose patterns match the arguments at the call site:
+
+```erlang
+head([]) -> empty;
+head([X | _]) -> X.
+```
+
+**A Gleam `case` expression** is an *expression* — it takes a subject, evaluates it, and matches it against a series of patterns inside a single function body:
+
+```gleam
+pub fn head(list) {
+  case list {
+    [] -> Empty
+    [x, .._rest] -> x
+  }
+}
+```
+
+## The fundamental contrast
+
+| | Erlang function clause | Gleam `case` expression |
+|---|---|---|
+| **Where it lives** | At the top level of a module (defining a function) | Inside any expression context (function body, let binding, argument, etc.) |
+| **What it matches on** | The function's arguments at the call site | Any arbitrary expression — you compute a value, then match on it |
+| **Subject** | Implicit (the arguments) | Explicit: `case expression { ... }` |
+| **Dispatch** | The BEAM VM chooses which clause to evaluate | The `case` evaluates the subject once, then picks the first matching branch |
+| **Exhaustiveness** | Not exhaustive → runtime `function_clause` error | Can be exhaustive on tagged types; Gleam checks this at compile time |
+
+## Why it matters in Gleam (and EYG)
+
+Gleam has a deliberate design choice here: **functions in Gleam cannot have multiple clauses**. There is no Gleam equivalent of Erlang's multi-head function definition. All pattern matching happens through `case` (or `match` in EYG source) expressions *inside* a single function body. This is visible in the EYG syntax guide — EYG uses `match` for deconstructing tagged values, and also offers a "function form" (`match { ... }` without a subject) that returns a function waiting to receive the value to match.
+
+The practical consequence: in Gleam, what you'd express as multiple Erlang function clauses, you instead express as branches within a single `case` expression. This makes pattern matching a first-class expression (you can pass it around, nest it, use it anywhere a value is expected) rather than a function-definition mechanism.
+
+In EYG specifically, the `match` construct (see `guides/syntax.md` around line 291) only deconstructs tagged values — it doesn't support matching on plain literals or lists directly, unlike Erlang function clauses which can match on any term. For non-tagged dispatch, EYG uses builtins like `!int_compare` (see the "What `match` does NOT support" table in the syntax guide).

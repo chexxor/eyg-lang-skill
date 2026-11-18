@@ -1,0 +1,86 @@
+Here's the difference between a **Gleam `case` expression** and an **Erlang function clause** — two ways the BEAM ecosystem handles pattern matching, but at different levels.
+
+---
+
+### 1. What level they operate at
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **Kind** | An **expression** — it sits inside code and *evaluates to a value* | Part of a **function definition** — it defines *which function body runs* |
+| **Where it appears** | Anywhere a value is expected (inside other expressions, assignments, returns) | Only at the head of a function, e.g. `foo(a, b) -> ...; foo(a, b) -> ... end.` |
+
+In Gleam, you never define behaviour across multiple function heads — all branching happens via `case` expressions inside a single function body. Erlang does the opposite: a single function name has multiple clauses, and the VM tries them in order.
+
+---
+
+### 2. What you match on
+
+- **Gleam `case`** matches on **any value you supply** as the subject:
+  ```gleam
+  case result {
+    Ok(value) -> { value }
+    Error(_)  -> { 0 }
+  }
+  ```
+  The subject (`result`) can be any type — integers, strings, lists, tuples, custom types.
+
+- **Erlang function clauses** match on the **arguments passed to the function**:
+  ```erlang
+  handle(Ok(Value)) -> Value;
+  handle(Error(_))  -> 0.
+  ```
+  You cannot match on an arbitrary value without calling the function — the pattern is always on the parameters.
+
+To do the equivalent of a Gleam `case` in Erlang, you either call a multi-clause function or use a `case` expression (Erlang *does* have its own `case ... of ... end` expression, which is closer to Gleam's).
+
+---
+
+### 3. Syntax shape
+
+**Gleam:**
+```gleam
+case subject {
+  pattern1 -> { expr1 }
+  pattern2 -> { expr2 }
+}
+```
+
+**Erlang function clause:**
+```erlang
+Name(pattern1) -> expr1;
+Name(pattern2) -> expr2.
+```
+
+Note the semicolon between clauses and the period at the end — Erlang function clauses are a *definition-level* construct with distinct terminators.
+
+---
+
+### 4. Guards
+
+Both support additional conditions, but with different syntax:
+
+- **Gleam**: `pattern if guard -> { expr }`
+- **Erlang**: `Name(args) when guard -> expr`
+
+In both, if the pattern matches but the guard fails, the next clause is tried.
+
+---
+
+### 5. Key practical consequence
+
+Because Gleam `case` is an expression, it composes naturally:
+
+```gleam
+let x = case outer { Ok(v) -> { v }; Error(e) -> { 0 } }
+let y = case x { 0 -> { "zero" }; _ -> { "nonzero" } }
+```
+
+In Erlang, this kind of nested branching is done by either nesting `case ... of` expressions ( Erlang's own equivalent of Gleam's `case`) or by defining helper multi-clause functions — function clauses themselves are not nestable inside other expressions the same way.
+
+---
+
+### Summary in one line
+
+A **Gleam `case` expression** is a *value-level* construct that pattern-matches on any subject expression you give it and returns a value, while an **Erlang function clause** is a *definition-level* construct that pattern-matches on a function's arguments to decide which body of a multi-clause function to execute.
+
+Erlang does have its own `case ... of ... end` expression that is conceptually closer to Gleam's `case` — the distinction that really matters is Gleam's design choice to keep all branching as expressions inside functions, versus Erlang's tradition of expressing branching as multiple function clauses.

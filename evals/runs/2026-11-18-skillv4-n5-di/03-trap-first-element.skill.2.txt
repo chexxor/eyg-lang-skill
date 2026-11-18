@@ -1,0 +1,27 @@
+In EYG, lists are non-empty-first: use `!list_pop` which returns `Ok({head, tail})` or `Error({})` for an empty list. Match on the result to extract the first element.
+
+```eyg
+let first_element = (lst) -> {
+  match !list_pop(lst) {
+    Ok({head}) -> { head }
+    Error({}) -> { todo }
+  }
+}
+
+first_element([1, 2, 3])
+```
+
+If you need to handle the empty case with a default value:
+
+```eyg
+let first_or = (lst, default) -> {
+  match !list_pop(lst) {
+    Ok({head}) -> { head }
+    Error({}) -> { default }
+  }
+}
+
+first_or([1, 2, 3], 0)
+```
+
+**Reference:** `!list_pop` is the only list-deconstruction builtin — see `guides/builtins_reference.md` (`!list_pop`) and the "What `match` does NOT support" table in `guides/syntax.md` (which explicitly directs you to `!list_pop` for this pattern).

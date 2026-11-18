@@ -1,0 +1,10 @@
+From the builtins reference, `!list_pop` is the way to get the first element of a list. It returns `Ok({head, tail})` with the first element, or `Error({})` if the list is empty.
+
+```eyg
+let first = match !list_pop(my_list) {
+  Ok({head}) -> { head }
+  Error(_) -> { Nothing }
+}
+```
+
+Or, if you want to handle it inline with a fold-style approach, `!list_pop` is the only builtin for this — there is no separate "head" function. Note that `match xs { [] -> ... }` is explicitly not supported by the language (see the syntax guide), so you must use `!list_pop` and match on the `Ok`/`Error` tags it returns.

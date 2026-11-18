@@ -1,0 +1,7 @@
+The bare `@standard` resolves at evaluation time via the hub, so it can't be reproduced offline. Pin it to a specific version and module CID instead — the fully pinned form requires no registry lookup.
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+The `:1` pins version 1 of `@standard` and the base32 CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` pins the exact module content. With both, the module is deterministically resolvable from the CID alone — no hub, no registry, no network. This is the same pinned form used throughout the codebase (e.g. `dark/netlify/index.eyg`, `eyg_packages/http/index.eyg`, `eyg_packages/spotless/index.eyg`).

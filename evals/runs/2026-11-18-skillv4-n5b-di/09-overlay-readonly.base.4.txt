@@ -1,0 +1,32 @@
+Here's an EYG overlay policy that allows reading files only under `/home/me/work` and denies every other effect:
+
+```eyg
+// Read files only under /home/me/work; deny everything else.
+let policy = import "./eyg_packages/overlay/policy.eyg"
+
+{
+  ..policy.deny_all,
+  read_file: policy.under("read_file", ["/home/me/work"], policy.request_path)
+}
+```
+
+**How it works:**
+
+- `policy.deny_all` refuses every gated effect (write, delete, fetch, env, standard_in, etc.) with a `"… denied by policy"` error and passes non-failing effects (exit, time, randomness, output).
+- The `read_file` field is overridden with `policy.under`, which checks whether the file's absolute path is equal to or inside `/home/me/work`. If it is, the read is performed (`Pass`); otherwise it's refused (`Mock(Error("read_file denied by policy: <path>"))`).
+- Secret files (`.env.eyg`) are still blocked — `under` is composed with the same `hide_secrets`-style guard only when you use `read_only`/`read_write` directly; here we use `under` directly without `hide_secrets`. If you also want `.env.eyg` blocked even inside `/home/me/work`, wrap it:
+
+```eyg
+let policy = import "./eyg_packages/overlay/policy.eyg"
+
+let safe_read = policy.hide_secrets(
+  policy.under("read_file", ["/home/me/work"], policy.request_path)
+)
+
+{
+  ..policy.deny_all,
+  read_file: safe_read
+}
+```
+
+The first version matches your spec exactly (only `/home/me/work` reads allowed, everything else denied). The second adds secret-file protection as a defense-in-depth layer.

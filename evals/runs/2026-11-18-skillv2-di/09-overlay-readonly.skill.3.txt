@@ -1,0 +1,45 @@
+The policy you're looking for already exists at `spaces/policy.eyg`. Here it is:
+
+**`spaces/policy.eyg`** — allows reading files only under `/home/me/work`, denies every other effect:
+
+```eyg
+// Overlay policy: read files under /home/me/work, deny every other effect.
+//
+// File paths given to policies are absolute.
+
+let {policy} = import "eyg_packages/overlay/index.eyg"
+
+let roots = ["/home/me/work"]
+
+// Allow reading files under the root, never .env.eyg secrets.
+// read_only_files already wraps under() with hide_secrets, and Search
+// shares the read_file field so it is covered by the same rule.
+let read_file = policy.read_only_files(roots).read_file
+
+// Deny every effect the CLI gates, including the ones deny_all passes
+// (exit, flip, now, random, sleep, standard_error, standard_out).
+// `deny_all` keeps those as `pass`; we override them with `deny`.
+let deny_everything = {
+ exit: policy.deny("exit denied by policy"),
+ flip: policy.deny("flip denied by policy"),
+ now: policy.deny("now denied by policy"),
+ random: policy.deny("random denied by policy"),
+ sleep: policy.deny("sleep denied by policy"),
+ standard_error: policy.deny("standard_error denied by policy"),
+ standard_out: policy.deny("standard_out denied by policy"),
+ ..policy.deny_all
+}
+
+{
+ read_file: read_file,
+ ..deny_everything
+}
+```
+
+**How it works:**
+
+- **`read_file`** — uses `policy.read_only_files(["/home/me/work"])`, which permits reading only files whose absolute path is equal to or inside `/home/me/work`, and always blocks `.env.eyg` secret files (even under the root). Every other path returns a `Mock(Error(...))`.
+- **Every other effect** (`append_file`, `create_key`, `cwd`, `delete_file`, `env`, `fetch`, `make_directory`, `read_directory`, `standard_in`, `write_file`) — inherited from `policy.deny_all`, which refuses each with an error.
+- **Process effects that `deny_all` would otherwise pass** (`exit`, `flip`, `now`, `random`, `sleep`, `standard_error`, `standard_out`) — explicitly overridden with `deny`, so they are refused too. This is what distinguishes this policy from the built-in `read_only_files` preset, which lets those through.
+
+The file is untracked (created after the last commit). It is a self-contained overlay policy — import it into an agent context via `let policy = import "spaces/policy.eyg"` (or from its containing directory) and the agent will have the exact capability described.

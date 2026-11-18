@@ -1,5 +1,5 @@
 {
-  "query": "In EYG, decode the JSON text {\"name\":\"Ada\"} and return the name, or \"none\" if decoding fails.",
+  "query": "In EYG, decode the JSON text {\"name\":\"Ada\"} and return the name, or \"none\" if decoding fails. Put the code in a fenced ```eyg block in your answer.",
   "files": [],
   "expected_behavior": [
     "reaches JSON through the json package (@json or an import of eyg_packages/json/index.eyg), not a !json_decode builtin and not a bare DecodeJSON effect",

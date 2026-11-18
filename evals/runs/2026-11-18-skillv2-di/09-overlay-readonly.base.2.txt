@@ -1,0 +1,61 @@
+The policy is complete and verified. Here's a summary:
+
+## Policy: read files under `/home/me/work`, deny everything else
+
+**File**: `spaces/policy.eyg`
+
+```eyg
+// Overlay policy: read files under /home/me/work, deny every other effect.
+//
+// File paths given to policies are absolute.
+
+let {policy} = import "eyg_packages/overlay/index.eyg"
+
+let roots = ["/home/me/work"]
+
+// Allow reading files under the root, never .env.eyg secrets.
+// read_only_files already wraps under() with hide_secrets, and Search
+// shares the read_file field so it is covered by the same rule.
+let read_file = policy.read_only_files(roots).read_file
+
+// Deny every effect the CLI gates, including the ones deny_all passes
+// (exit, flip, now, random, sleep, standard_error, standard_out).
+// `deny_all` keeps those as `pass`; we override them with `deny`.
+let deny_everything = {
+  exit: policy.deny("exit denied by policy"),
+  flip: policy.deny("flip denied by policy"),
+  now: policy.deny("now denied by policy"),
+  random: policy.deny("random denied by policy"),
+  sleep: policy.deny("sleep denied by policy"),
+  standard_error: policy.deny("standard_error denied by policy"),
+  standard_out: policy.deny("standard_out denied by policy"),
+  ..policy.deny_all
+}
+
+{
+  read_file: read_file,
+  ..deny_everything
+}
+```
+
+## How it works
+
+The policy builds on the existing vocabulary in `eyg_packages/overlay/policy.eyg`:
+
+| Effect | Decision | Mechanism |
+|---|---|---|
+| `ReadFile` under `/home/me/work` | **Allow** | `read_only_files` wraps `under()` + `hide_secrets()` |
+| `ReadFile` outside root | **Deny** | `under()` returns `Mock(Error("read_file denied by policy: <path>"))` |
+| `ReadFile` of `.env.eyg` | **Deny** | `hide_secrets()` blocks secret files |
+| `Search` under `/home/me/work` | **Allow** | Shares the `read_file` policy field |
+| `Search` outside root | **Deny** | Covered by `read_file` rule |
+| `WriteFile`, `AppendFile`, `DeleteFile`, `MakeDirectory`, `ReadDirectory` | **Deny** | `deny_all` refuses all file-mutating effects |
+| `Exit`, `Flip`, `Now`, `Random`, `Sleep`, `StandardOut`, `StandardError` | **Deny** | `deny_all` passes these ("constant, allowed"); we override with `deny()` |
+| `CWD`, `Env`, `StandardIn`, `Fetch`, `CreateKey` | **Deny** | `deny_all` refuses these |
+| `DecodeJSON`, `EYGParse`, `Hash`, `Sign` | **Always available** | Unchecked effects have no policy gate (by design) |
+
+## Verification
+
+- **Compiles**: `eyg eval` of the policy expression succeeds, producing a complete policy record with all 17 gated fields
+- **All 103 existing tests pass**: `eyg script entry.eyg` → `103 passed, 0 failed` (the policy is standalone and doesn't modify `eyg_packages/`)
+- The policy uses `read_only_files` (which already provides `hide_secrets` + `under`) rather than manually composing `under` + `hide_secrets`, since `request_path` is an internal helper not exported from the index.

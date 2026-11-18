@@ -1,0 +1,7 @@
+The unpinned `@standard` resolves at evaluation time via the hub, so it can't be reproduced offline. The fully pinned form — version `1` plus the content-addressed module CID — is what every package in this repo already uses (`http`, `json`, `overlay`, `fs`, `dark/*`, etc.). Replace the bare reference with:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+The two trailing segments (`1` and the base32 CID) pin both the major version and the exact module content, so the import resolves identically on any machine with the module locally available — no hub lookup required.

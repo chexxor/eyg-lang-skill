@@ -1,0 +1,46 @@
+Here's the difference between a **Gleam `case` expression** and an **Erlang function clause**:
+
+## Gleam `case` expression
+
+A `case` expression is a **branching expression** — it evaluates a subject value and dispatches it against a set of patterns, returning a result:
+
+```gleam
+case value {
+  pattern1 -> result1
+  pattern2 -> result2
+}
+```
+
+Key properties:
+- **It's an expression**, not a statement — it produces a value that can be bound or returned.
+- **The subject is explicit** — you write `case value { ... }`, and all branches match against that same value.
+- **All branches must yield the same type.**
+- It's used **inline** wherever you need conditional logic based on a value's structure.
+
+## Erlang function clause
+
+An Erlang function clause is part of a **function definition** — each clause defines a different pattern that the function's argument(s) can match:
+
+```erlang
+my_fun(Pattern1) -> Result1;
+my_fun(Pattern2) -> Result2.
+```
+
+Key properties:
+- **It's a declaration**, not an expression — it defines behavior, it doesn't evaluate inline.
+- **The subject is implicit** — it's the function's argument, not a separately written expression.
+- Each clause is a separate function head; the first matching one is selected.
+- The same syntax applies to named functions and anonymous functions (`fun(Pattern1) -> ...; (Pattern2) -> ... end`).
+
+## Summary of the core difference
+
+| Aspect | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **Kind** | Expression (produces a value) | Function definition (declares behavior) |
+| **Subject** | Explicit: `case value { ... }` | Implicit: the function argument |
+| **Where used** | Inline, inside any expression | At the definition site of a function |
+| **Binding** | The matched value is in scope in every branch | The argument is bound in each clause's body |
+
+In essence: **`case` matches a value you already have; function clauses define what values a function accepts.** In Gleam specifically, the `match` keyword (in EYG) plays the same role as `case` in Gleam — it's an expression that deconstructs tagged values inline, whereas Erlang function clauses serve this purpose at the function-definition level.
+
+In this repository's EYG language, the IR node for this construct is `{"0": "m", "l": label}` (a `case`/`select` on a label), and the syntax guide calls it `match`.

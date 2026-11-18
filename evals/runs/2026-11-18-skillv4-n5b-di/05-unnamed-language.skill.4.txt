@@ -1,0 +1,31 @@
+The script works correctly. Here's the EYG program:
+
+```eyg
+// List .md files under guides and print the count
+
+let result = perform ReadDirectory("guides")
+
+match result {
+  Ok(entries) -> {
+    let count = !list_fold(entries, 0, (entry, acc) -> {
+      match !string_ends_with(entry.name, ".md") {
+        True(_) -> {
+          let _ = perform StandardOut(!string_append(entry.name, "\n"))
+          !int_add(acc, 1)
+        }
+        False(_) -> {
+          acc
+        }
+      }
+    })
+    let _ = perform StandardOut(!string_append(!int_to_string(count), "\n"))
+    0
+  }
+  Error(reason) -> {
+    let _ = perform StandardOut(!string_append("error: ", reason))
+    1
+  }
+}
+```
+
+When run against the `guides/` directory, it lists all 25 `.md` files (e.g., `syntax.md`, `builtins_reference.md`, `cli_effects_reference.md`, etc.) and prints the total count `25` at the end.

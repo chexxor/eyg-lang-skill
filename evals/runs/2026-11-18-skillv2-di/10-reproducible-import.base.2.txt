@@ -1,0 +1,9 @@
+All 103 tests pass — the pinned `@standard` references resolve correctly offline.
+
+**Summary:** To make `let {list} = @standard` reproducible without a hub, use the fully pinned form:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+The three-part pin (`<name>:<version>:<cid>`) means the module is resolved by content hash, not registry lookup — no network, no hub. This is the convention used throughout the repo: `entry.eyg`, `eyg_packages/aok/entry.eyg`, `eyg_packages/standard/README.md`, and all other packages were already converted to this form (e.g. `@standard` → `@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`, `@standard:1` → `@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`).

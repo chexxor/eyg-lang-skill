@@ -1,0 +1,8 @@
+Two scripts already exist in `scripts/` that do exactly this, and both work:
+
+- **`scripts/list_guides_md.sh`** — simple version, finds `.md` files under `guides/`, sorts them, and prints the count.
+- **`scripts/list_guides.sh`** — more robust version that resolves the project root via `SCRIPT_DIR`, then lists and counts.
+
+Both find **25 `.md` files** under `guides/`. They are currently untracked (no git history).
+
+Want me to keep one, improve them, or create a different style of script (e.g. an EYG program instead of bash)?

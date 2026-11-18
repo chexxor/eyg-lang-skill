@@ -1,0 +1,62 @@
+## Gleam/EYG `case` expression vs Erlang function clause
+
+These are two different mechanisms that both use pattern matching but serve fundamentally different roles.
+
+### `case` expression
+
+A `case` expression takes a **subject value** and dispatches against multiple patterns:
+
+```gleam
+case subject {
+  Pattern1 -> Expr1
+  Pattern2 -> Expr2
+}
+```
+
+Key properties:
+- **It's an expression** — it evaluates to a value, like `if/else` but for structural dispatch.
+- **Explicit subject** — the value being matched is written once before the `{`, then every pattern is tried against it in order.
+- **Local scope** — it dispatches at a specific point in the program flow. It doesn't define reusable behavior.
+
+In EYG's intermediate representation this is `ir.Case` (see `packages/gleam_ir/src/eyg/ir/tree.gleam:142`), and it maps directly to Erlang's `case` expression, not function clauses. The EYG embedding guide (`guides/embedding_in_erlang.md`) shows this clearly:
+
+```erlang
+case eyg@parser:all_from_string(Code) of
+  {ok, Source} -> ...
+  {error, Reason} -> ...
+end
+```
+
+### Erlang function clause
+
+A function clause defines what a function does when **called with arguments matching a pattern**:
+
+```erlang
+func_name(Pattern1) -> Expr1;
+func_name(Pattern2) -> Expr2.
+```
+
+Key properties:
+- **It's a definition** — it declares the behavior of a function, not an expression that evaluates at a call site.
+- **Patterns are the parameters** — there's no separate subject; the patterns *are* the function's arguments.
+- **Global scope** — all clauses with the same name collectively define one function. The runtime walks them in order at the call site.
+
+Even Erlang anonymous functions use clause syntax:
+
+```erlang
+fun(Pattern1) -> Expr1; (Pattern2) -> Expr2 end
+```
+
+### The core distinction
+
+| | `case` expression | Function clause |
+|---|---|---|
+| **What it is** | An expression that dispatches a value | A definition of function behavior |
+| **Patterns match against** | A named subject expression | The function's arguments |
+| **Scope** | Local, at one point in code | Global, all clauses define one function |
+| **In EYG IR** | `ir.Case(label)` | Not used — EYG has no function-clause construct |
+| **Erlang equivalent** | `case Subject of ... end` | `Name(Pat) -> ...; Name(Pat) -> ...` |
+
+The critical insight: even though Erlang *compiles* `case` and function clauses to the same runtime dispatch mechanism (pattern-matching on the BEAM), they are semantically different. `case` says *"given this value, which shape is it?"*; function clauses say *"for this function, given these arguments, what should it do?"*
+
+In EYG specifically, `case` maps to Erlang's `case` (not function clauses) because EYG treats pattern dispatch as an expression form — consistent with its design principle that "everything is an expression." EYG does have a "function form" of `match` (without a subject, producing a function that takes a value to match on), but that is still built from `ir.Case` applied to a lambda, not from function clauses.

@@ -1,0 +1,48 @@
+Here's a clear comparison of the two constructs:
+
+## Erlang Function Clause
+
+A function clause is part of a **function definition**. A function can have multiple heads, each with its own pattern. When the function is called, its arguments are matched against the heads **in order**, and the first match wins.
+
+```erlang
+foo(0) -> zero;
+foo(N) when N > 0 -> positive;
+foo(N) -> negative.
+```
+
+Key traits:
+- **Definition-level** construct: it defines *how* a function dispatches on its arguments.
+- **Order-sensitive**: first matching clause is selected.
+- **Not exhaustive-checked** by default — a call with no matching clause raises a `FunctionClauseError` at runtime.
+- **Internally**, the Erlang compiler often rewrites multiple function heads into a single function body using a `case` expression anyway, so there is no practical difference in the generated code.
+
+## Gleam `case` Expression
+
+Gleam has **no multiple function heads**. All pattern matching is done through a `case` expression — a standalone, **value-level** expression that matches a value against patterns and evaluates to a result.
+
+```gleam
+case n {
+  0 -> "zero"
+  n if n > 0 -> "positive"
+  _ -> "negative"
+}
+```
+
+Key traits:
+- **Expression-level**: it appears anywhere a value can appear; it always evaluates to a value.
+- **Exhaustiveness is enforced** at compile time — the compiler rejects a `case` that doesn't cover all possible values.
+- **Dead-code detection**: patterns made unreachable by earlier branches produce compiler warnings/errors.
+- **Guards** use `if` expressions inside the branch, rather than a separate `when` keyword.
+
+## Summary of Differences
+
+| | Erlang Function Clause | Gleam `case` Expression |
+|---|---|---|
+| **Where** | Part of a function definition | Standalone expression |
+| **What is matched** | Function arguments | An arbitrary value |
+| **Exhaustiveness** | Not checked (runtime failure) | Checked at compile time |
+| **Order sensitivity** | Yes (first match wins) | Yes (with dead-code warnings) |
+| **Language support** | Multiple function heads are native | Multiple function heads are **not** supported — `case` is the only mechanism |
+| **Nature** | A definition (dispatch rule) | An expression (value producer) |
+
+The practical consequence: in Erlang, you *can* choose between function clauses or a `case` expression for dispatch (the compiler may even turn one into the other). In Gleam, `case` is the **only** option — and because of that, the language can give you stronger guarantees (exhaustiveness and reachability) at compile time.

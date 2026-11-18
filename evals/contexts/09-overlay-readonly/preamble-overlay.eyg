@@ -1,0 +1,1 @@
+let policy = import "./policy.eyg"

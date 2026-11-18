@@ -1,0 +1,5 @@
+The unpinned `@standard` resolves at evaluation time via a hub. The syntax guide says every shared or published reference must be fully pinned — version plus module CID. The `@standard` package v1's CID (`baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`) is already used throughout the repo (e.g. `eyg_packages/http/index.eyg`, `eyg_packages/json/encode.eyg`, `dark/dnsimple/index.eyg`).
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```

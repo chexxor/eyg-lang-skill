@@ -1,0 +1,7 @@
+Based on the EYG syntax guide and builtins reference, you sum a list of integers with `!list_fold` (the only iteration primitive) and `!int_add`:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+`!list_fold` has the signature `(List(a), b, (a, b) -> b) -> b` — it takes the list, a zero accumulator, and a function combining each element with the running total. Since `!int_add` is `(Int, Int) -> Int`, it fits directly as the fold function.

@@ -1,0 +1,7 @@
+`x + 1` fails to parse because EYG has no infix operators — `+` isn't a valid identifier (variables must be lowercase identifiers starting with a letter or underscore). All integer arithmetic uses the `!int_add` builtin.
+
+The fix:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```

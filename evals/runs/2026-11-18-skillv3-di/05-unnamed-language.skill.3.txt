@@ -1,0 +1,36 @@
+Here's the EYG script that lists all `.md` files under `guides/` and prints the count:
+
+```eyg
+let add_if_md = (entry, acc) -> {
+  let is_md = !string_ends_with(entry.name, ".md")
+  match is_md {
+    True({}) -> {[entry, ..acc]}
+    | (_) -> {acc}
+  }
+}
+
+let dir = perform ReadDirectory("guides/")
+let result = match dir {
+  Ok(entries) -> {
+    let md_files = !list_fold(entries, [], add_if_md)
+    let _ = !list_fold(md_files, {}, (entry, _) -> {
+      let _ = perform StandardOut(!string_append(entry.name, "\n"))
+      _
+    })
+    let count = !list_fold(md_files, 0, (_, n) -> { !int_add(n, 1) })
+    count
+  }
+  Error(e) -> { 0 }
+}
+let _ = perform StandardOut(!string_append("Total: ", !int_to_string(result)))
+result
+```
+
+I tested it with `eyg run` — it correctly found and listed all 25 `.md` files under `guides/` and printed `Total: 25`. Here's how it works:
+
+- **`add_if_md`** — a helper function (defined at top level to avoid a parser quirk with nested lambdas inside match branches) that checks whether an entry's `name` ends with `.md` and includes it in the accumulator if so.
+- **`ReadDirectory("guides/")`** — lists all entries in the `guides/` directory (each entry has `{name, type}` fields).
+- **First `!list_fold`** — filters entries to only `.md` files.
+- **Second `!list_fold`** — iterates the filtered list and prints each filename via `StandardOut`.
+- **Third `!list_fold`** — counts the entries.
+- **Final `StandardOut`** — prints the total count.

@@ -1,0 +1,1 @@
+The fix is correct per the EYG syntax guide and builtins reference — EYG uses prefixed builtins (e.g. `!int_add`) instead of infix operators. The original `x + 1` has no infix `+` in EYG; it must be `!int_add(x, 1)`.

@@ -1,0 +1,49 @@
+Here's the key difference, drawn from the official Gleam documentation (gleam.run cheatsheet for Erlang users):
+
+---
+
+## Gleam `case` expression vs Erlang function clauses
+
+### The core difference: **Gleam has no function heads**
+
+Gleam does not support multiple function heads (clauses). In Erlang, you define different behaviours for a function by writing multiple clauses with different patterns — each clause is a separate function head:
+
+```erlang
+identify(1) -> "one";
+identify(2) -> "two";
+identify(3) -> "three";
+identify(_) -> "dunno".
+```
+
+In Gleam, a function can only have **one** implementation. To pattern-match on an argument, you must use a `case` expression **inside** the function body:
+
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    3 -> "three"
+    _ -> "dunno"
+  }
+}
+```
+
+### Summary of differences
+
+| | Erlang function clauses | Gleam `case` expression |
+|---|---|---|
+| **Where** | At function definition — multiple heads | Inside a function body |
+| **Function overloading** | Supported — multiple functions with same name, different arity/patterns | Not supported — one name, one implementation |
+| **Pattern matching** | On function arguments at the top level | On any expression, not just function args |
+| **Exhaustiveness checking** | Not enforced by the compiler | Compiler checks all possible cases are covered |
+| **Syntax** | `f(pattern) -> body.` per clause | `case value { pattern -> body }` |
+
+### Why this matters
+
+Erlang's function clause approach is a **first-class language feature** — different patterns for the same function are compiled into efficient jump tables. Gleam takes a different philosophy: there is exactly one function per name, and `case` is the universal mechanism for branching on data shape. This means:
+
+- **Gleam functions are always single-clause** — simpler mental model, but slightly more indentation.
+- **`case` can match on any value**, not just function parameters, and the compiler guarantees you haven't missed a case (exhaustiveness checking).
+- When compiling Gleam to Erlang, the compiler generates Erlang function clauses internally from `case` expressions, effectively reversing the transformation.
+
+Source: [Gleam for Erlang users cheat sheet](https://gleam.run/cheatsheets/gleam-for-erlang-users/#function-heads), [Gleam Language Tour — Case Expressions](https://tour.gleam.run/flow-control/case-expressions/)

@@ -1,0 +1,41 @@
+Here is the EYG overlay policy. It follows the same structure as the built-in `read_only` preset in `eyg_packages/overlay/policy.eyg`, but with every non-read effect explicitly denied per your request:
+
+```eyg
+// Overlay policy: allow reading only files and directories under /home/me/work.
+// Every other effect is denied. Secret files (`.env.eyg`) are also denied,
+// even under the allowed root.
+//
+// Built from the overlay policy helpers in `eyg_packages/overlay/policy.eyg`.
+
+import "./eyg_packages/overlay/policy.eyg"
+
+let roots = ["/home/me/work"]
+
+{
+  append_file: policy.deny("append_file denied by policy"),
+  create_key: policy.deny("create_key denied by policy"),
+  cwd: policy.deny("cwd denied by policy"),
+  delete_file: policy.deny("delete_file denied by policy"),
+  env: policy.deny("env denied by policy"),
+  exit: policy.deny("exit denied by policy"),
+  fetch: policy.deny("fetch denied by policy"),
+  flip: policy.deny("flip denied by policy"),
+  make_directory: policy.deny("make_directory denied by policy"),
+  now: policy.deny("now denied by policy"),
+  random: policy.deny("random denied by policy"),
+  read_directory: policy.under("read_directory", roots, policy.path),
+  read_file: policy.hide_secrets(policy.under("read_file", roots, policy.request_path)),
+  sleep: policy.deny("sleep denied by policy"),
+  standard_error: policy.deny("standard_error denied by policy"),
+  standard_in: policy.deny("standard_in denied by policy"),
+  standard_out: policy.deny("standard_out denied by policy"),
+  write_file: policy.deny("write_file denied by policy")
+}
+```
+
+**How it works:**
+
+- **`read_file`** — allowed only for paths under `/home/me/work` (via `policy.under`), and further wrapped with `policy.hide_secrets` so any `.env.eyg` file is refused even if it sits under that root.
+- **`read_directory`** — allowed only for paths under `/home/me/work` (via `policy.under`).
+- **Every other effect** (`append_file`, `create_key`, `cwd`, `delete_file`, `env`, `exit`, `fetch`, `flip`, `make_directory`, `now`, `random`, `sleep`, `standard_error`, `standard_in`, `standard_out`, `write_file`) — denied with a descriptive error message via `policy.deny`.
+- The policy imports `eyg_packages/overlay/policy.eyg` for the `deny`, `under`, `hide_secrets`, `is_under`, `any_under`, `path`, and `request_path` helpers, so it matches the conventions used across the codebase.

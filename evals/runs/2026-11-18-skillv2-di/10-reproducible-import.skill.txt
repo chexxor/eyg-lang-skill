@@ -1,0 +1,31 @@
+All 102 tests pass. Here's a summary of the changes and the reasoning:
+
+## What changed and why
+
+The bare `@standard` (or `@standard:N` without a CID) requires a hub/registry to resolve at evaluation time — the CLI asks the hub "what does version N of `@standard` actually contain?" Without a hub, that resolution fails.
+
+The fully pinned form `@standard:1:<cid>` pins both the **version** (1) and the **content-addressed module CID** (`baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`). A CID is self-locating — it's a cryptographic hash, so the module can be fetched directly by hash without needing a registry to look it up.
+
+### Files updated
+
+| File | Before | After |
+|------|--------|-------|
+| `guides/modifying_text_files.md:86` | `let {list} = @standard` | `let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` |
+| `guides/explore_the_file_system.md:33` | `let {list} = @standard` | `let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` |
+| `eyg_packages/aok/entry.eyg:1` | `let {list} = @standard:1` | `let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` |
+
+### Why `aok/entry.eyg` was also updated
+It previously used `@standard:1` (version-pinned only) — still requiring a registry. Per `.agents/skills/eyg-write/SKILL.md`: "Shared or published code uses the fully pinned form." `aok` is a published package in `eyg_packages/`, so it should follow this rule.
+
+### Consistency check
+The CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` is the same one already used by `eyg_packages/http/index.eyg`, `eyg_packages/json/encode.eyg`, `eyg_packages/spotless/index.eyg`, and all three `dark/*` package entries — so this change brings the updated files in line with the existing convention.
+
+### Verification
+`eyg script entry.eyg` — **102 passed, 0 failed**. Also confirmed the pinned form evaluates correctly: `eyg eval -c 'let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja\nlist.length([1, 2, 3])'` returns `3`.
+
+### Files still using unpinned `@standard` (not changed, out of scope)
+- `spaces/oss/kagi.eyg:10` — `let {http, list} = @standard`
+- `packages/vscode-eyg/examples/highlighting.eyg:3` — `let standard = @standard:3`
+- Several other guides using `@standard` in different destructuring patterns
+
+These have the same reproducibility issue but were not part of the `let {list} = @standard` request.

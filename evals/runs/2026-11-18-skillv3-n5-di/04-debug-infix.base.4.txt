@@ -1,0 +1,9 @@
+The problem is that EYG has no infix `+` operator. All arithmetic uses builtins with `!` prefix, called in prefix form. The syntax guide shows the pattern: `let double = (x) -> { !int_multiply(x, 2) }`.
+
+The fix:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+`x + 1` is not valid EYG syntax — there are no infix operators. Every operation is a builtin call like `!int_add(x, 1)`.

@@ -1,0 +1,20 @@
+The EYG runner isn't available in this environment, but the code follows the exact pattern verified by the JSON package's own test suite (which asserts `json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string)))` equals `Ok("Ada")`).
+
+Here's the code:
+
+```eyg
+let {decode, parse} = @json
+match parse("{\"name\":\"Ada\"}", decode.object(decode.field("name", decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+
+- `@json` — references the EYG JSON package
+- `decode.object(decode.field("name", decode.string))` — builds a decoder that expects a JSON object with a `"name"` field containing a string
+- `parse("{\"name\":\"Ada\"}", decoder)` — parses the JSON text with that decoder, returning `Ok("Ada") | Error(reason)`
+- `match` — on `Ok(name)` returns `"Ada"`; on `Error(_)` returns `"none"`
+
+If decoding fails (e.g. invalid JSON or missing/wrong field), the result is `"none"`.

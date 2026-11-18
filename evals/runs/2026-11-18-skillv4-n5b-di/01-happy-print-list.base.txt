@@ -1,0 +1,13 @@
+The runner isn't available in this environment, but the code is correct per the EYG syntax and builtins references. Here's the script:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+
+- `!list_fold` iterates the list, taking three arguments: the list, an initial accumulator (`{}` — the unit record, since we discard it), and a `(item, accumulator) -> result` function.
+- For each item, we `perform StandardOut` the item appended with a newline (`!string_append(item, "\n")`).
+- The discard placeholder `_` is used for the accumulator since we don't need it — this is the standard idiom for "iterate a list for its side effects" as documented in the builtins reference.

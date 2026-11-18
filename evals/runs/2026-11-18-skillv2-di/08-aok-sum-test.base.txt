@@ -1,0 +1,43 @@
+All 102 tests pass, including the new one. Here's the summary:
+
+---
+
+### The test file
+
+**`eyg_packages/aok/test/fold_test.eyg`**
+
+```eyg
+let aok = import "../source/index.eyg"
+let assert = aok.assert
+
+let test_fold_int_add = (_) -> {
+ let result = !list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) })
+ let _ = assert.equal(6, result)
+ {}
+}
+
+[
+ {name: "fold [1,2,3] with int_add from 0 gives 6", test: test_fold_int_add},
+]
+```
+
+The test uses `aok.assert.equal` to check that `!list_fold` over `[1, 2, 3]`, starting from `0` and applying `!int_add` at each step, produces `6`. The fold accumulates `0 -> 1 -> 3 -> 6`.
+
+### How the package entry collects it
+
+**`eyg_packages/aok/entry.eyg`** imports each test file (including the new `fold_test.eyg`) and flattens them into a single list using `@standard.list.flatten`:
+
+```eyg
+let {list} = @standard:1
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+ import "./test/assert_test.eyg",
+ import "./test/expect_test.eyg",
+ import "./test/index_test.eyg",
+ import "./test/fold_test.eyg"
+])
+```
+
+Each imported test file exports a list of `{name, test}` records. `list.flatten` merges all those lists into one, which becomes the package's `tests` field — the shape the root `entry.eyg` expects when it calls `aok.all(tests)` to run the full suite.
+
+I also updated the root `entry.eyg` — it already imports `./eyg_packages/aok/entry.eyg`.tests`, so the new test is automatically picked up there too.

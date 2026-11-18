@@ -1,0 +1,52 @@
+Here's an EYG overlay policy that allows reading files only under `/home/me/work` and denies every other effect. This follows the same pattern as the existing `strict_read_only_policy.eyg` test fixture in the repository.
+
+```eyg
+// Overlay policy: read files only under /home/me/work, deny everything else.
+//
+// File paths given to a policy are absolute.
+
+let {pass, deny, under, request_path} = import "@overlay.policy"
+
+let append = (a, b) -> {
+  !string_append(a, b)
+}
+
+// Deny an effect, naming it in the error.
+let refuse = (effect) -> {
+  deny(append(effect, " denied by policy"))
+}
+
+let policy = {
+  // The only allowed effect: read files under /home/me/work.
+  read_file: under("read_file", ["/home/me/work"], request_path),
+
+  // Every other effect is denied.
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: deny("cwd denied by policy"),
+  delete_file: refuse("delete_file"),
+  env: deny("env denied by policy"),
+  exit: pass,
+  fetch: refuse("fetch"),
+  flip: deny("flip denied by policy"),
+  make_directory: refuse("make_directory"),
+  now: deny("now denied by policy"),
+  random: deny("random denied by policy"),
+  read_directory: refuse("read_directory"),
+  sleep: deny("sleep denied by policy"),
+  standard_error: deny("standard_error denied by policy"),
+  standard_in: refuse("standard_in"),
+  standard_out: deny("standard_out"),
+  write_file: refuse("write_file"),
+}
+
+{ policy: policy }
+```
+
+**How it works:**
+
+- **`read_file`** uses `under("read_file", ["/home/me/work"], request_path)` — the `under` helper checks whether the file's path is equal to or inside `/home/me/work`. If yes, the read is allowed (`Pass`); otherwise it is denied with a `Mock(Error(...))`.
+- **All other effects** are wrapped in `refuse(effect)` (which returns `deny(append(effect, " denied by policy"))`) or `deny(reason)` directly, so every non-read-file effect is blocked with an error naming the effect.
+- **`exit: pass`** is the one exception among the "denied" effects — `Exit` has no return value, so its policy transforms the status with `Pass` (not `Mock`), allowing the program to terminate normally.
+
+This matches the test fixture at `eyg_packages/overlay/test/strict_read_only_policy.eyg` in this repository.

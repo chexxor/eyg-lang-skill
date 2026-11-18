@@ -1,0 +1,21 @@
+Both forms work. Here's the answer:
+
+To sum the integers in a list, use `!list_fold` with `0` as the initial value and `!int_add` as the folding function:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, !int_add)
+// => 15
+```
+
+**How it works:**
+
+- `!list_fold` has signature `(List(a), b, (a, b) -> b) -> b` — it takes a list, a starting accumulator, and a function that combines each element with the accumulator.
+- `!int_add` has signature `(Int, Int) -> Int`, which fits the `(a, b) -> b` role perfectly (element + accumulator → new accumulator).
+- The fold starts at `0` and adds each list element to the running total.
+
+If you prefer an explicit lambda instead of passing `!int_add` directly:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, (x, acc) -> { !int_add(x, acc) })
+// => 15
+```

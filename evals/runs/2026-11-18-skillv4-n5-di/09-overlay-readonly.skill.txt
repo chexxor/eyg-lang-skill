@@ -1,0 +1,60 @@
+Now I have a clear picture of the overlay policy machinery. The `eyg_packages/overlay/policy.eyg` module provides helpers like `under`, `deny`, `pass`, and `hide_secrets`, and the CLI requires a field for every gated effect. Here's the policy:
+
+```eyg
+// Overlay policy: read files only under /home/me/work, deny every other effect.
+//
+// The agent may read files whose absolute path is /home/me/work or inside it.
+// Every other effect — writes, directory reads, network, env, process control,
+// output, randomness, and so on — is denied with a policy reason.
+
+let {pass, deny, under} = import "@overlay.policy"
+
+let request_path = (request) -> {
+  request.path
+}
+
+let append = (a, b) -> {
+  !string_append(a, b)
+}
+
+// Deny an effect, naming it in the error.
+let refuse = (effect) -> {
+  deny(append(effect, " denied by policy"))
+}
+
+let policy = {
+  // The only allowed effect: read files under /home/me/work.
+  read_file: under("read_file", ["/home/me/work"], request_path),
+
+  // Every other effect is denied.
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: deny("cwd denied by policy"),
+  delete_file: refuse("delete_file"),
+  env: deny("env denied by policy"),
+  exit: pass,
+  fetch: refuse("fetch"),
+  flip: deny("flip denied by policy"),
+  make_directory: refuse("make_directory"),
+  now: deny("now denied by policy"),
+  random: deny("random denied by policy"),
+  read_directory: refuse("read_directory"),
+  sleep: deny("sleep denied by policy"),
+  standard_error: deny("standard_error denied by policy"),
+  standard_in: refuse("standard_in"),
+  standard_out: deny("standard_out denied by policy"),
+  write_file: refuse("write_file"),
+}
+
+{ policy: policy }
+```
+
+**How it works:**
+
+- **`under("read_file", ["/home/me/work"], request_path)`** — this is the key line. It uses the `under` helper from `@overlay.policy`, which checks whether the file's absolute path is equal to or inside any of the given roots (`["/home/me/work"]`). If so, the `read_file` effect passes through; otherwise it returns `Mock(Error("read_file denied by policy: <path>"))`.
+
+- **`refuse(effect)`** — a small helper that wraps `deny` with a descriptive error string naming the blocked effect (e.g. `"write_file denied by policy"`).
+
+- **`exit: pass`** — `exit` has no return value and can't fail, so it's passed through (same convention as the built-in `deny_all` baseline in `eyg_packages/overlay/policy.eyg`).
+
+- Every other effect gets an explicit `deny` or `refuse`, ensuring the CLI's requirement — a field for every gated effect — is met while blocking everything except the targeted read.

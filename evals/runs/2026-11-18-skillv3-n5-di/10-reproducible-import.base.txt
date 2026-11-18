@@ -1,0 +1,7 @@
+The unqualified `@standard` is a floating reference — it asks a hub for the latest published version at evaluation time. To make it reproducible without a hub, pin it to a specific content-addressed CID. The codebase uses this form consistently (e.g. in `eyg_packages/http/index.eyg`, `dark/netlify/index.eyg`, `packages/spotless/index.eyg`).
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+The `:1` is a version label (compatibility marker); the `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` CID is the actual content address, so the module resolves directly without contacting a registry or hub.

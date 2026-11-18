@@ -1,0 +1,37 @@
+ M dark/api_clients.md
+ M entry.eyg
+ M eyg_packages/aok/entry.eyg
+ M eyg_packages/codemode_policy/entry.eyg
+ M eyg_packages/codemode_policy/test/security_test.eyg
+ M eyg_packages/edit/index.eyg
+ M eyg_packages/eyg/ast.eyg
+ M eyg_packages/eyg/base64.eyg
+ M eyg_packages/eyg/client.eyg
+ M eyg_packages/eyg/entry.eyg
+ M eyg_packages/eyg/json.eyg
+ M eyg_packages/eyg/test/base64_test.eyg
+ M eyg_packages/fs/index.eyg
+ M eyg_packages/overlay/README.md
+ M eyg_packages/overlay/entry.eyg
+ M eyg_packages/overlay/policy.eyg
+ M eyg_packages/overlay/test/policy_test.eyg
+ M eyg_packages/standard/README.md
+ M eyg_packages/standard/test.eyg
+ M guides/explore_the_file_system.md
+ M guides/http_fetch.md
+ M guides/locate_me.md
+ M guides/modifying_text_files.md
+ M guides/syntax.md
+ M guides/tavily.md
+ M packages/overlay/README.md
+ M packages/vscode-eyg/examples/highlighting.eyg
+ M spaces/oss/kagi.eyg
+?? bin/list_guides_md.sh
+?? eyg_packages/aok/test/int_add_fold_test.eyg
+?? eyg_packages/aok/test/list_fold_test.eyg
+?? eyg_packages/overlay/debug_entry.eyg
+?? eyg_packages/overlay/test/debug_test.eyg
+?? list_guides_md.sh
+?? print_list.eyg
+?? scripts/list_guides.sh
+?? scripts/print_list.eyg

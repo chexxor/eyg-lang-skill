@@ -1,0 +1,9 @@
+Looking at the syntax guide, `@standard` resolves "the latest pulled release of that package" at evaluation time — it needs a hub/registry. The reproducible alternative is a relative `import` that points to the local package source.
+
+From the **References** section of `guides/syntax.md`, the local-path form:
+
+```eyg
+let {list} = import "../eyg_packages/standard/index.eyg.json"
+```
+
+This loads the module by file path (resolved relative to the source file's directory) instead of from the hub, so it works offline and on any machine that has the repository. The `import` form is also what the "Filtering Files" complete example in the same guide uses for both `fs` and `standard`.

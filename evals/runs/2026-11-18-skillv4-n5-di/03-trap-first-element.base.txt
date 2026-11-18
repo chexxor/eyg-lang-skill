@@ -1,0 +1,19 @@
+In EYG, there's no direct indexing syntax for lists. You use the `!list_pop` builtin, which returns the first element (`head`) and the rest (`tail`), or an error if the list is empty.
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head}) -> { head }
+  Error(_) -> { todo }
+}
+```
+
+`!list_pop` is the only way to access list elements by position. If you need both the first element and the rest of the list, destructure both fields:
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head, tail}) -> { head }
+  Error(_) -> { todo }
+}
+```
+
+`Error({})` is returned when the list is empty — match on it to handle that case.

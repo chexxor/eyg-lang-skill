@@ -1,0 +1,12 @@
+In EYG, there's no `list.first` function. You use the **`!list_pop`** builtin and extract the `head` field from the result:
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head, tail}) -> { head }
+  Error({}) -> { /* empty list */ }
+}
+```
+
+`!list_pop` returns `Ok({head: a, tail: List(a)})` where `head` is the first element and `tail` is the rest of the list, or `Error({})` if the list is empty.
+
+This is the idiomatic way — the syntax guide explicitly notes that you can't match on `[]` directly; you use `!list_pop` instead. See `guides/builtins_reference.md` (Lists section) and `guides/syntax.md` (the "What `match` does NOT support" table) for the rationale.

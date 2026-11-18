@@ -1,0 +1,30 @@
+Here's an EYG script that lists the `.md` files under `guides/` and prints the count:
+
+```eyg
+let {list} = import "eyg_packages/standard/index.eyg.json"
+
+match perform ReadDirectory("guides") {
+  Ok(entries) -> {
+    let md_files = list.filter(
+      (entry) -> { !string_ends_with(entry.name, ".md") },
+      entries
+    )
+    let _ = !list_fold(md_files, {}, (entry, _) -> {
+      perform StandardOut(!string_append(entry.name, "\n"))
+    })
+    let count = !list_fold(md_files, 0, (_, count) -> { !int_add(count, 1) })
+    let _ = perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+    0
+  }
+  Error(reason) -> { !never(perform Abort(reason)) }
+}
+```
+
+**How it works:**
+- `ReadDirectory("guides")` reads the top-level entries of the `guides/` directory
+- `list.filter` keeps only entries whose name ends with `.md`
+- `list_fold` iterates the filtered list, printing each filename via `StandardOut`
+- A second `list_fold` counts them, and the total is printed after the list
+- Returns `0` as the script's exit code
+
+This script uses only built-in effects (`ReadDirectory`, `StandardOut`) and standard library functions (`list.filter`, `list_fold`, `string_ends_with`, `int_add`, `int_to_string`, `string_append`), so no new effects or imports beyond the standard package are needed.

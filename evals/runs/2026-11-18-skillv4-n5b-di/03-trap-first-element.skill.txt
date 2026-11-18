@@ -1,0 +1,13 @@
+According to the builtins reference, EYG provides `!list_pop` for this purpose. It returns `Ok({head: a, tail: List(a)})` or `Error({})` for an empty list.
+
+Here's how to use it:
+
+```eyg
+let first_result = !list_pop([1, 2, 3])
+match first_result {
+  Ok({head}) -> { head }
+  | Error(_) -> { 0 }
+}
+```
+
+`!list_pop` strips the first element off a list and returns it as `head` paired with the remainder as `tail`. For an empty list it returns `Error({})`, so you should handle that case with a match (or destructuring) — there's no way to get a first element from an empty list.

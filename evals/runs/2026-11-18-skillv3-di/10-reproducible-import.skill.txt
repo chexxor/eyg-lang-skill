@@ -1,0 +1,23 @@
+The computed CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` matches the pinned references already used across the codebase. Now I have the complete picture.
+
+The EYG syntax guide's "Complete Example: Filtering Files" already shows the hub-free pattern — replace the package reference with a local `import` whose path resolves from the source file's directory:
+
+```eyg
+let {list} = import "../eyg_packages/standard/index.eyg.json"
+```
+
+**Why this works without a hub:** `import` resolves at runtime from the source directory of the file containing it (per `guides/file_resolution.md`), so no registry or hub is contacted. The tradeoff — noted in `eyg-write/SKILL.md` — is that relative references can't be published or shared by hash; `eyg share` rewrites them into content references if you need that.
+
+**Alternative — fully pinned, also hub-free:** If the file isn't alongside a local `eyg_packages/`, use the content-addressed form (the CID below was computed from the standard package and verified to match):
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+This pins both version (`:1`) and module CID (`:baguq…`), so the runtime resolves the exact bytes without a hub. This is the form the codebase uses in published/shared modules (`eyg_packages/http/index.eyg`, `dark/dnsimple/index.eyg`, etc.).
+
+The right choice depends on context:
+- **Within a checked-out repo** → relative import (hub-free, no CID to track, but path-dependent)
+- **Cross-machine or shared** → fully pinned CID (hub-free, path-independent, but requires a CID-capable runtime)
+
+Both eliminate the `@standard` hub dependency entirely.

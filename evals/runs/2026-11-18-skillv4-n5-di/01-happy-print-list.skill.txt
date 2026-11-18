@@ -1,0 +1,20 @@
+The script works. Here's the EYG code:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+}) {}
+```
+
+When run, it prints:
+
+```
+a
+b
+```
+
+**How it works:**
+
+- `!list_fold` iterates the list left-to-right, threading an accumulator (here `{}`, the unit record, since we discard it).
+- For each `item`, the lambda performs `StandardOut` with the item string appended with `"\n"`.
+- The trailing `{}` is required because EYG is expression-based — every program must end with a valid expression.

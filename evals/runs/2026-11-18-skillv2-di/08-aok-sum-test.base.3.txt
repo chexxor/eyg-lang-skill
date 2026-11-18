@@ -1,0 +1,39 @@
+The test already exists in the repository and passes. Here's the full picture:
+
+**The test** — `eyg_packages/aok/test/fold_test.eyg`:
+
+```eyg
+let aok = import "../source/index.eyg"
+let assert = aok.assert
+
+[
+  {name: "fold [1,2,3] with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+     {}
+   }},
+]
+```
+
+It uses `aok.assert.equal` to check that `!list_fold([1, 2, 3], 0, !int_add)` returns `6`. The test is a `{name, test}` record where `test` is a closure that takes `_` (the standard argument passed by `aok.run_test`), performs the assertion, and returns `{}` on success.
+
+**How `aok/entry.eyg` collects it** — the `tests` field is a flattened list of imports:
+
+```eyg
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/fold_test.eyg"
+])
+```
+
+Each `import` of a test file returns a list of `{name, test}` records. `list.flatten` merges those four lists into one flat list of tests. That `tests` field is then what `aok/entry.eyg` exports, so the root `entry.eyg` can pull it in via `import "./eyg_packages/aok/entry.eyg".tests` and feed it to `aok.all(tests)` — which runs every test and returns `{passed, failed}` counts.
+
+The suite currently reports `103 passed, 0 failed`, and the specific test shows up as:
+
+```
+PASS  fold [1,2,3] with int_add from 0 gives 6
+```
+
+(Note: the same assertion also appears as a duplicate in `eyg_packages/aok/test/assert_test.eyg` under the name `"folding [1, 2, 3] with !int_add from 0 gives 6"` — both are collected and both pass.)

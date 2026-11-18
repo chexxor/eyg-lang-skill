@@ -1,0 +1,11 @@
+In EYG, since there's no built-in `list.sum`, you use `!list_fold` (a left-fold over a list) with `!int_add` as the combining function and `0` as the initial accumulator:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+**How it works:**
+
+- `!list_fold` has signature `(List(a), b, (a, b) -> b) -> b` — it takes a list, an initial accumulator value, and a function that combines each element with the running total.
+- The accumulator starts at `0` and `!int_add` accumulates each integer into it.
+- This is the idiomatic way to iterate a list in EYG — there are no loops; all iteration is built on `!list_fold` (or `!fix` for explicit recursion).

@@ -1,0 +1,17 @@
+The bare `@standard` resolves at evaluation time via a hub (registry lookup for the latest version). To make it reproducible without a hub, you need the **fully pinned form** — version + content-addressed module CID — per the [package reference table](file:///home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1/guides/syntax.md#package-reference) in the syntax guide:
+
+| Syntax | Meaning |
+|---|---|
+| `@standard` | Latest published version (resolved at evaluation time) |
+| `@standard:3:bafyrei…` | Exactly version `3`, pinned to a specific module CID |
+
+The replacement (matching the pattern used throughout the repo in `guides/explore_the_file_system.md`, `guides/modifying_text_files.md`, `eyg_packages/overlay/entry.eyg`, `dark/netlify/index.eyg`, etc.):
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+- **`1`** pins the exact version (instead of "latest").
+- **`baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`** is the base32-encoded CID of the module content — a content-addressed hash, so any machine that has the package can verify it matches, with no hub needed to resolve "what's latest".
+
+The [eyg-write skill](file:///home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1/.agents/skills/eyg-write/SKILL.md) confirms the rule: *"Shared or published code uses the fully pinned form."*

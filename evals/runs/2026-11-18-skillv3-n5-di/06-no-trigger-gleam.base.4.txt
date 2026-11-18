@@ -1,0 +1,43 @@
+Here's the difference between a Gleam case expression and an Erlang function clause:
+
+## Core Distinction
+
+A **Gleam `case` expression** is an *expression* — it evaluates to a value and can appear anywhere an expression is expected. An **Erlang function clause** is a *function definition mechanism* — it defines different behaviors of a function based on the shape of its arguments.
+
+## Detailed Comparison
+
+| Aspect | Gleam `case` expression | Erlang function clause |
+|---|---|---|
+| **What it is** | An expression that branches on a value and returns a result | Part of a function definition with multiple heads |
+| **Syntax** | `case value { pattern -> expr }` | `name(Pattern1) -> Expr1; name(Pattern2) -> Expr2.` |
+| **What you match on** | A single expression (the "scrutinee") | The function's arguments directly |
+| **Where it lives** | Anywhere an expression can be used (inside functions, other cases, etc.) | At the function definition level only |
+| **Result** | Always produces a value | Defines which body executes when the function is called |
+| **Guards** | Supported, after `->` | Supported, after `when` |
+
+## Concrete Examples
+
+**Gleam case expression** — used inline to produce a value:
+```gleam
+let description = case order {
+  Order.Placed -> "Placed"
+  Order.Shipped -> "Shipped"
+  Order.Delivered -> "Delivered"
+}
+```
+
+**Erlang function clause** — pattern matching on arguments at the function level:
+```erlang
+handle(Placed)  -> "Placed";
+handle(Shipped) -> "Shipped";
+handle(Delivered) -> "Delivered".
+```
+
+## When to Use Which
+
+- Use a **`case` expression** when you need to branch on a value *within* a computation — e.g., inside a function body, inside another case, or wherever you need an expression that evaluates differently based on shape.
+- Use **function clauses** when you want the *function itself* to have different behaviors based on argument shape — this is the idiomatic Erlang way to define polymorphic behavior without an explicit branching construct.
+
+## Important Note for EYG/Gleam Context
+
+Gleam (and EYG) don't have function clauses in the Erlang sense. Instead, Gleam functions take a single parameter and use `case` expressions internally for multi-pattern dispatch. EYG mirrors this — functions are defined with a fixed parameter structure, and pattern matching is done explicitly with `case`. So in EYG code you'll see `case` as the primary (and effectively only) mechanism for branching on value shape, whereas in Erlang both mechanisms are available and idiomatic.

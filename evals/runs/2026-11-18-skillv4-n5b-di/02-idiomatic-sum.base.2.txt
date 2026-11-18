@@ -1,0 +1,14 @@
+Based on the EYG builtins reference, you use `!list_fold` with `!int_add`:
+
+- `!list_fold` has the signature `(List(a), b, (a, b) -> b) -> b` — a standard left-fold
+- `!int_add` has the signature `(Int, Int) -> Int`
+
+So you fold the list from `0`, adding each element to the accumulator:
+
+```eyg
+let sum = !list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> {
+  !int_add(item, acc)
+})
+```
+
+This evaluates to `15`. The accumulator starts at `0` and each list element is added left-to-right.

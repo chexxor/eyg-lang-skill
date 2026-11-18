@@ -1,0 +1,72 @@
+## Gleam `case` expression vs. Erlang function clause
+
+Both are pattern-matching constructs, but they serve different roles and have different shapes.
+
+### 1. Expression vs. definition
+
+- **Gleam `case`** is an **expression** — it sits where a value is expected and **evaluates to a value**.
+- **Erlang function clauses** are **function definitions** — they declare how a function behaves; the function itself is what gets called.
+
+```gleam
+// Gleam: case is an expression
+let result = case x {
+  True -> "yes"
+  False -> "no"
+}
+```
+```erlang
+%% Erlang: function clauses define a function
+area(Rectangle) ->
+    rectangle_area(Rectangle).
+
+rectangle_area({Width, Height}) ->
+    Width * Height.
+```
+
+### 2. Where the patterns live
+
+- In **`case`**, you match a **value expression** against patterns: `case <subject> { <pattern> -> ... }`. The subject is written once; every branch is checked against it.
+- In **function clauses**, the patterns are the **function's parameters**, written in each clause's head. There is no single subject expression — each clause head is its own parameter list.
+
+```gleam
+// Two subjects matched simultaneously
+case a, b {
+  True, True -> "both true"
+  _, _ -> "not both"
+}
+```
+```erlang
+%% Each clause has its own parameter pattern
+foo({a, b}) -> both;
+foo(X) -> other.
+```
+
+### 3. Reusability and first-class-ness
+
+- A **function with clauses** can be **named, passed as an argument, returned, and called repeatedly**. Anonymous `fun` expressions can also carry multiple clauses.
+- A **`case`** block is **inline only** — it cannot be lifted into a value or passed around.
+
+### 4. Exhaustiveness checking
+
+- **Gleam** enforces that `case` covers all possible values **at compile time**. Missing patterns are a hard error.
+- **Erlang** does **not** require function clauses to be exhaustive. A call that hits no clause simply raises a `FunctionClauseError` at runtime. (Modern Erlang/OTP emits warnings for obviously incomplete clauses, but it's not enforced.)
+
+### 5. Guards and sequence
+
+- In Gleam, guards are written inline after each pattern (`| Pattern if condition -> ...`), and the compiler re-orders/strips unreachable branches.
+- In Erlang, guards use `when` and clauses are tried **top-to-bottom** — the **first** matching clause wins, and ordering is significant.
+
+### Summary table
+
+| Aspect | Gleam `case` | Erlang function clause |
+|---|---|---|
+| Kind | Expression (yields a value) | Function definition |
+| Pattern location | Against a subject expression | In the function head (parameters) |
+| Multiple subjects | `case a, b { ... }` | Not direct; wrap into a tuple |
+| First-class | No | Yes |
+| Exhaustiveness | Compile-time enforced | Runtime error if unmatched |
+| Reusability | Inline only | Callable, passable, returnable |
+| Guard syntax | `if` after pattern | `when` in head |
+| Branch ordering | Compiler-optimized | First match wins, author-order |
+
+In short: use **`case`** when you need to branch on a value's shape right where you are, and use **function clauses** when you're defining a reusable function whose meaning is determined by what you pass in.

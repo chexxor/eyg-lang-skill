@@ -1,0 +1,44 @@
+All 102 tests pass. Here is the test and how it is collected.
+
+## Test source
+
+```eyg
+let aok = @aok
+let assert = aok.assert
+
+[
+  {name: "fold [1, 2, 3] with !int_add from 0 gives 6", test: (_) -> {
+    let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+    {}
+  }}
+]
+```
+
+This test lives at `eyg_packages/standard/test/int_fold_test.eyg`. It imports the `aok` package, pulls its `assert` module, and asserts that folding `[1, 2, 3]` with `!int_add` starting from `0` produces `6`.
+
+## How the package entry collects it
+
+The collection chain has three links:
+
+1. **The test file** exports a list of `{name, test}` records — the standard aok test shape.
+
+2. **The package test entry** (`eyg_packages/standard/test.eyg`) imports the file and flattens it into a single `tests` value:
+   ```eyg
+   @standard.list.flatten([
+     import "string_test.eyg",
+     import "test/int_fold_test.eyg"
+   ])
+   ```
+
+3. **The repository root entry** (`entry.eyg`) imports the package entry's `tests` field and runs all packages' tests together through `aok.all(tests)`:
+   ```eyg
+   import "./eyg_packages/standard/test.eyg"   // provides the tests field
+   ...
+   let tests = list.flatten([
+     ...,
+     import "./eyg_packages/standard/test.eyg",
+     ...
+   ])
+   ```
+
+The root `entry.eyg` flattens every package's `tests` field into one list, then `aok.all(tests)` runs them all and reports `102 passed, 0 failed`.

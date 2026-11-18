@@ -1,0 +1,49 @@
+## Gleam `case` Expression vs. Erlang Function Clause
+
+### Gleam `case` expression
+
+A `case` is a **single expression** that matches one subject value against multiple patterns:
+
+```gleam
+case x {
+  True -> "yes"
+  False -> "no"
+}
+```
+
+Key properties:
+- **One subject**: All clauses match against the same expression (`x` here).
+- **Expression, not definition**: It produces a value and can be embedded anywhere an expression is expected (e.g., inside another function body, as an argument, etc.).
+- **Single value**: It pattern-matches against exactly one value.
+- **Lexical scoping**: Variables bound in a pattern are only available in the result expression of that clause.
+
+### Erlang function clause
+
+A function clause is one head of a **multi-clause function definition**:
+
+```erlang
+foo(1) -> "one";
+foo(2) -> "two";
+foo(X) -> "other".
+```
+
+Key properties:
+- **Multiple parameters per clause**: Each clause declares its own arguments, and clauses can differ in **arity** (number of arguments).
+- **Definition-level construct**: Function clauses together define a function at the top level; you don't "call" a clause — you call the function and the runtime picks the first matching clause.
+- **First-match wins**: Clauses are evaluated top-to-bottom; the first clause whose patterns bind successfully is used.
+- **Variables bound in a clause's patterns** are available throughout that clause's body.
+
+### The core difference
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **Kind** | Expression (produces a value) | Part of a function definition |
+| **Subject** | One explicit subject expression | The function's arguments (each clause declares its own) |
+| **Arity** | Matches a single value | Different clauses can have different arities |
+| **Where used** | Anywhere expressions are allowed | Top-level function definitions |
+
+### How they relate
+
+A Gleam `case` is the direct equivalent of an Erlang `case` expression — both match one subject against multiple patterns. Erlang function clauses are a different mechanism entirely: they distribute pattern matching across the heads of a function, allowing the same function name to handle different argument counts and shapes. In Gleam, where functions don't support multiple clauses directly (at least in the current syntax), the `case` expression is the idiomatic way to route on value shape.
+
+In short: **Erlang function clauses distribute matching across function definitions by arity and pattern; a Gleam (or Erlang) `case` concentrates matching on a single subject within one expression.**

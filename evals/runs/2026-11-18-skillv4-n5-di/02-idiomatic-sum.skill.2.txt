@@ -1,0 +1,21 @@
+The key is `!list_fold` with `!int_add` as the folding function and `0` as the initial accumulator — this is confirmed by the test suite (see `aok/test/fold_test.eyg`).
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, !int_add)
+```
+
+This folds the list left-to-right, adding each element to an accumulator that starts at `0`. The expression evaluates to `15`.
+
+For a variable list:
+
+```eyg
+let numbers = [10, 20, 30]
+let total = !list_fold(numbers, 0, !int_add)
+total
+```
+
+**How it works:**
+
+- `!list_fold` has signature `(List(a), b, (a, b) -> b) -> b` — it takes the list, an initial accumulator, and a combining function.
+- `!int_add` has signature `(Int, Int) -> Int`, which fits perfectly as the combining function when the accumulator type `b` is also `Int`.
+- The accumulator starts at `0` and each element is added to it in turn.

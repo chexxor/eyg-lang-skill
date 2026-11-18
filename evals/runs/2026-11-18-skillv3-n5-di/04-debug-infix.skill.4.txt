@@ -1,0 +1,7 @@
+The issue is that EYG has no `+` operator — arithmetic is done via builtins that start with `!`. According to the syntax guide, addition is `!int_add(x, 1)`.
+
+Here's the fixed code:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```

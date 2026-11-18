@@ -1,0 +1,27 @@
+I've examined the test patterns in this repository. The test already exists in `eyg_packages/standard/int_test.eyg`, and here is the aok test source as requested:
+
+```eyg
+let {assert} = @aok
+
+[
+  {name: "fold [1, 2, 3] with int_add from 0 gives 6", test: (_) -> {
+    let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+    {}
+  }}
+]
+```
+
+**How the package entry collects it:**
+
+Each package exposes its tests through a `test.eyg` (or `entry.eyg`) file that uses `@standard.list.flatten` over `import` statements to gather individual test files into a single list. For the **standard** package, `eyg_packages/standard/test.eyg` does:
+
+```eyg
+@standard.list.flatten([
+  import "string_test.eyg",
+  import "int_test.eyg"
+])
+```
+
+That `import "int_test.eyg"` pulls in the test above, which is a list of `{name, test}` records. The root `entry.eyg` then flattens all packages' `.tests` fields together (e.g., `import "./eyg_packages/standard/test.eyg"`), so the fold test flows from the file → standard's `test.eyg` → root `entry.eyg` → run by `aok.all(tests)` in the script entry point.
+
+If this were instead placed in the **aok** package's own test suite, the aok `entry.eyg` would need a corresponding `import "./test/new_test.eyg"` line added to its `list.flatten([...])` call, following the same pattern it already uses for `assert_test.eyg`, `expect_test.eyg`, and `index_test.eyg`.

@@ -1,0 +1,35 @@
+The script runs correctly, listing all 25 `.md` files under `guides/` and printing the total. Here's the program in a fenced block:
+
+```eyg
+let entries = match perform ReadDirectory("guides") {
+  Ok(entries) -> { entries }
+  Error(reason) -> { !never(perform Abort(reason)) }
+}
+
+let {md_files, count} = !list_fold(entries, {md_files: [], count: 0}, ({type, name}, acc) -> {
+  match type {
+    File(_) -> {
+      match !string_ends_with(name, ".md") {
+        True(_) -> { {md_files: [name, ..acc.md_files], count: !int_add(acc.count, 1)} }
+        False(_) -> { acc }
+      }
+    }
+    | (_) -> { acc }
+  }
+})
+
+let _ = !list_fold(md_files, {}, (file, _) -> {
+  perform StandardOut(!string_append(file, "\n"))
+})
+
+perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+```
+
+How it works:
+
+1. **`ReadDirectory("guides")`** — lists all entries in the `guides/` directory (files and subdirectories).
+2. **`!list_fold`** over entries — for each entry, if it's a `File` and its name ends with `.md`, it's added to the accumulator along with an incremented count. Directories (like `advanced_effects/`) and non-`.md` files are skipped.
+3. **`!list_fold` over `md_files`** — prints each found file name on its own line via `StandardOut`.
+4. **Final `StandardOut`** — prints the total count.
+
+When run against the actual `guides/` directory, it finds 25 `.md` files (excluding the `advanced_effects/` subdirectory and the `PURPOSE` file).

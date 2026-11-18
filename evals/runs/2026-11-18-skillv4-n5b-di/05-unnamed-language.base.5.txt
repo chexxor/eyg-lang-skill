@@ -1,0 +1,52 @@
+The script is saved at `list_md_files.eyg` and runs successfully. Here it is in a fenced block:
+
+```eyg
+#!/usr/bin/env eyg
+let {list} = import "eyg_packages/standard/index.eyg.json"
+
+{
+  script: (_) -> {
+    let md_files = !fix((self, dirs, acc) -> {
+      match !list_pop(dirs) {
+        Ok({head, tail}) -> {
+          match perform ReadDirectory(head) {
+            Ok(children) -> {
+              let {md_files, new_dirs} = !list_fold(children, {md_files: acc, new_dirs: tail}, ({type, name}, {md_files, new_dirs}) -> {
+                let path = !string_append(head, !string_append("/", name))
+                match type {
+                  File(_) -> {
+                    match !string_ends_with(name, ".md") {
+                      True(_) -> { {md_files: [path, ..md_files], new_dirs} }
+                      False(_) -> { {md_files, new_dirs} }
+                    }
+                  }
+                  Directory(_) -> { {md_files, new_dirs: [path, ..new_dirs]} }
+                }
+              })
+              self(new_dirs, md_files)
+            }
+            Error(_) -> { self(tail, acc) }
+          }
+        }
+        Error(_) -> { list.reverse(acc) }
+      }
+    }, ["guides"], [])
+
+    let _ = !list_fold(md_files, {}, (path, _) -> {
+      perform StandardOut(!string_append(path, "\n"))
+    })
+
+    let count = list.length(md_files)
+    let _ = perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+    0
+  }
+}
+```
+
+**How it works:**
+
+- **Recursive traversal**: Uses `!fix` (the Y-combinator builtin) to recurse through directories, starting from `["guides"]`. Each directory is read via `perform ReadDirectory(head)`.
+- **Filtering**: For each entry, if it's a `File` ending in `.md` (checked with `!string_ends_with`), its path is collected. Directories are added to the traversal queue.
+- **Output**: `!list_fold` prints each `.md` path via `perform StandardOut`, then `list.length` counts them and prints the total.
+
+**Result**: 25 `.md` files found under `guides/` (including one subdirectory `guides/advanced_effects/`, though it contains only `.eyg` files, no `.md`).

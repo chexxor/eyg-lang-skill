@@ -1,0 +1,41 @@
+Here's the aok test and how the package entry collects it.
+
+**Test source** (goes in `eyg_packages/aok/test/fold_test.eyg`):
+
+```eyg
+let aok = @aok
+let assert = aok.assert
+
+[
+  {name: "fold [1,2,3] with int_add from 0 gives 6", test: (_) -> {
+    let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+    {}
+  }}
+]
+```
+
+**How the aok package entry collects it** — `eyg_packages/aok/entry.eyg` imports the test files from its `test/` directory, flattens them into a single list, and exposes that list as the `tests` field:
+
+```eyg
+let {list} = @standard:1
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg"
+])
+
+{
+  tests,
+  script: (_) -> {
+    match !equal(aok.all(tests).failed, 0) {
+      True({}) -> { 0 }
+      False({}) -> { 1 }
+    }
+  }
+}
+```
+
+The key step is `list.flatten` (from `@standard:1`): each imported test file returns a list of `{name, test}` records, and `list.flatten` concatenates those lists into one flat list. A new file like `fold_test.eyg` would be added to that `list.flatten([...])` call via `import "./test/fold_test.eyg"`. The root `entry.eyg` then runs `aok.all(tests)` on the collected tests.
+
+Note: `!int_add` can be passed directly to `!list_fold` because its signature `(Int, Int) -> Int` matches the fold's accumulator function `(a, b) -> b` — the element comes first, the accumulator second, and `!int_add` already adds in that order (`el + acc`).

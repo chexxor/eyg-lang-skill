@@ -1,0 +1,53 @@
+Here's a clear breakdown of the two mechanisms:
+
+## Case expression (Gleam / EYG)
+
+A `case` (Gleam) or `match` (EYG) expression is an **expression** — it takes a single subject value and branches on it:
+
+```gleam
+case reason {
+  MissingSignature -> 401
+  DecodeError(_) -> 400
+  InvalidSequence -> 400
+}
+```
+
+Key properties:
+- It's a **value-producing expression**: you can assign its result, pass it as an argument, or return it.
+- There's always an **explicit subject** — the value being deconstructed appears once, before the `do`/`{`.
+- Branches are **exhaustive over one value at a time**; to match on multiple values you nest cases or use a multi-subject match (as in EYG's `case a, b { ... }`).
+- Guards appear **inside branches**: `pattern if condition -> body`.
+- It exists as a single syntactic construct within a function body (or anywhere an expression is needed).
+
+## Erlang function clause
+
+An Erlang function clause distributes pattern matching across the **function head itself**. Multiple clauses define one function, and the runtime selects the first whose patterns match the arguments:
+
+```erlang
+run(Code) when is_binary(Code) ->
+  case eyg@parser:all_from_string(Code) of
+    {ok, Source} -> ...;
+    {error, Reason} -> ...
+  end;
+run(Code) when is_list(Code) ->
+  run(unicode:characters_to_binary(Code)).
+```
+
+Key properties:
+- **The arguments are the patterns** — matching happens in the function head, not inside the body.
+- Multiple clauses **coalesce into one function**; there's no single "subject" expression being matched.
+- Guards appear **on the head** with `when`: `Name(Pattern) when Guard -> Body`.
+- Clauses can match on **multiple arguments simultaneously** through currying (e.g., `f(A, B)` is one clause matching two values at once).
+- It's a **definition-time** mechanism — it defines what the function *is*, not a value you compute.
+
+## Summary of differences
+
+| Aspect | Case expression | Function clause |
+|---|---|---|
+| **Kind** | Expression (produces a value) | Function definition syntax |
+| **Where matching occurs** | On an explicit subject value | In the function head (on arguments) |
+| **Number of values matched** | One (natively); multiple via nesting | Multiple (curried args), each in its own position |
+| **Guard placement** | Inside the branch (`if`) | On the head (`when`) |
+| **Can it be passed around?** | Yes — it's a first-class expression | No — it defines a function, not a value |
+
+In practice, the Erlang code in this repo uses both: function clauses to dispatch on the shape of a function's *inputs* (like `run/1` accepting binary vs. list), and `case` expressions inside the body to branch on *intermediate results* (like matching on `{ok, Source}` vs. `{error, Reason}`).

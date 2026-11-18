@@ -1,0 +1,99 @@
+Now I have a clear understanding of the EYG policy structure. Let me write a self-contained overlay policy that allows reading files only under `/home/me/work` and denies everything else.
+
+An EYG overlay policy is a record where each field is an effect handler that returns `Pass(value)` to allow or `Mock(Error(reason))` to deny. The existing `eyg_packages/overlay/policy.eyg` provides the helpers (`under`, `hide_secrets`, `deny_all`, etc.), but since you asked for a standalone policy, here it is with the required helpers included:
+
+```eyg
+// Overlay policy: read files under /home/me/work only, deny every other effect.
+//
+// File paths given to a policy are absolute.
+
+let append = (a, b) -> {
+  !string_append(a, b)
+}
+
+// Is the absolute path equal to or inside the absolute root.
+let is_under = (root, path) -> {
+  let root = match !string_ends_with(root, "/") {
+    True(_) -> { root }
+    False(_) -> { append(root, "/") }
+  }
+  match !equal(append(path, "/"), root) {
+    True(_) -> { True({}) }
+    False(_) -> { !string_starts_with(path, root) }
+  }
+}
+
+let any_under = (roots, path) -> {
+  !list_fold(roots, False({}), (root, found) -> {
+    match found {
+      True(_) -> { True({}) }
+      False(_) -> { is_under(root, path) }
+    }
+  })
+}
+
+let deny = (reason) -> {
+  (_) -> { Mock(Error(reason)) }
+}
+
+let refuse = (effect) -> {
+  deny(append(effect, " denied by policy"))
+}
+
+// Allow a file effect only for paths under one of the absolute roots.
+let under = (effect, roots, path_of) -> {
+  (value) -> {
+    let path = path_of(value)
+    match any_under(roots, path) {
+      True(_) -> { Pass(value) }
+      False(_) -> { Mock(Error(append(effect, " denied by policy: ", path))) }
+    }
+  }
+}
+
+let request_path = (request) -> {
+  request.path
+}
+
+// Files under .env.eyg are never readable.
+let is_secret = (path) -> {
+  !string_ends_with(path, ".env.eyg")
+}
+
+let hide_secrets = (read_file) -> {
+  (request) -> {
+    match is_secret(request.path) {
+      True(_) -> { Mock(Error(append("read_file denied by policy: ", request.path))) }
+      False(_) -> { read_file(request) }
+    }
+  }
+}
+
+{
+  read_file: hide_secrets(under("read_file", ["/home/me/work"], request_path)),
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: refuse("cwd"),
+  delete_file: refuse("delete_file"),
+  env: refuse("env"),
+  exit: refuse("exit"),
+  fetch: refuse("fetch"),
+  flip: refuse("flip"),
+  make_directory: refuse("make_directory"),
+  now: refuse("now"),
+  random: refuse("random"),
+  read_directory: refuse("read_directory"),
+  sleep: refuse("sleep"),
+  standard_error: refuse("standard_error"),
+  standard_in: refuse("standard_in"),
+  standard_out: refuse("standard_out"),
+  write_file: refuse("write_file"),
+}
+```
+
+**How it works:**
+
+- **`read_file`** — the only allowed effect. It uses `under` to check that the requested path is inside `/home/me/work`, and `hide_secrets` to additionally block any `.env.eyg` file even if it sits under that root. A path like `/home/me/work/report.txt` passes; `/home/me/other/file.txt` or `/etc/passwd` is denied.
+- **Every other effect** — denied with an `Error("... denied by policy")`. This includes write effects (`write_file`, `append_file`, `delete_file`, `make_directory`), information leak effects (`env`, `standard_in`, `read_directory`, `cwd`), side effects (`fetch`, `create_key`), and even benign ones (`now`, `random`, `sleep`, `flip`, `standard_out`, `standard_error`, `exit`).
+
+The pattern `hide_secrets(under("read_file", ["/home/me/work"], request_path))` is the same composition used in the built-in `read_only` helper from `eyg_packages/overlay/policy.eyg`, just with the deny-all fallback applied explicitly to every effect rather than inheriting the permissive ones.

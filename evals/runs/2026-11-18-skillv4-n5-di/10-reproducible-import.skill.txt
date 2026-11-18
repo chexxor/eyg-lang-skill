@@ -1,0 +1,7 @@
+The `@standard` package reference resolves at evaluation time via the hub, so it won't work offline. To make it reproducible without a hub, replace it with a local `import` of the standard package's index file:
+
+```eyg
+let {list} = import "./eyg_packages/standard/index.eyg.json"
+```
+
+The `import` loads the module by path from the filesystem, so no hub or registry is needed. This is the same pattern used in `eyg_packages/aok/entry.eyg` (`let {list} = import "../standard/index.eyg.json"`) and the syntax guide's complete examples.

@@ -1,0 +1,24 @@
+In EYG there is no dedicated `sum` builtin — you use `!list_fold` with `!int_add`:
+
+```eyg
+!list_fold([1, 2, 3], 0, !int_add)
+```
+
+This evaluates to `6`.
+
+**How it works:**
+
+- `!list_fold` has signature `(List(a), b, (a, b) -> b) -> b` — it takes a list, an initial accumulator, and a combining function.
+- `!int_add` has signature `(Int, Int) -> Int` — it adds two integers.
+- Starting from `0`, each element of the list is added to the accumulator left-to-right.
+
+This pattern is confirmed by the compiler's own test suite (`packages/gleam_compiler/test/eyg/compile/js_test.gleam:323`) which asserts that `!list_fold([1, 2, 3], 0, !int_add)` evaluates to `6`.
+
+If you need it as a reusable function, you can define one with `!fix`:
+
+```eyg
+let sum = !fix((self, xs) -> {
+  !list_fold(xs, 0, !int_add)
+})
+sum([1, 2, 3])
+```

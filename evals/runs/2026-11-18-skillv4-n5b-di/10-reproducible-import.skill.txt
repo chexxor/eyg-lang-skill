@@ -1,0 +1,19 @@
+The diff is clean — exactly the two `let {list} = @standard` lines changed, nothing else.
+
+---
+
+**What was done:** Replaced the unpinned `@standard` import with the fully pinned form, which resolves the module by content hash rather than by querying a hub at evaluation time.
+
+**Why it works:** Per the syntax guide, `@standard` resolves to "latest published version (resolved at evaluation time)" — it needs a hub. `@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` pins both the version (`1`) and the module CID (`baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`), making it content-addressed and hub-independent. This same CID is already used across `dark/`, `eyg_packages/`, and `packages/` sources in this repo.
+
+**Replacement source** (as requested, in a fenced ```eyg block):
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+**Files modified:**
+- `guides/explore_the_file_system.md:33`
+- `guides/modifying_text_files.md:86`
+
+Note: the test suite (`eyg script entry.eyg`) could not be run — the `eyg` CLI is not installed on this host. The change is a reference-string replacement only; the destructured `{list}` field name and the surrounding code are unchanged.

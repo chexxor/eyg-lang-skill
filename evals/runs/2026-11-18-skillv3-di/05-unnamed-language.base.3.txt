@@ -1,0 +1,70 @@
+Here is the script, which lists all `.md` files under `guides/` and prints the count. It ran successfully and found 25 files.
+
+```eyg
+// List .md files under guides/ and print how many there are
+let result = perform ReadDirectory("/home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1/guides")
+
+match result {
+  Ok(entries) -> {
+    let md_files = !list_fold(entries, [], (entry, acc) -> {
+      match entry.type {
+        File(_) -> {
+          match !string_ends_with(entry.name, ".md") {
+            True(_) -> { [entry.name, ..acc] }
+            False(_) -> { acc }
+          }
+        }
+        Directory(_) -> { acc }
+      }
+    })
+    let count = !list_fold(md_files, 0, (_, acc) -> { !int_add(acc, 1) })
+    let _ = !list_fold(md_files, 0, (name, _) -> {
+      perform StandardOut(!string_append(name, "\n"))
+    })
+    perform StandardOut(!string_append(!string_append("Total: ", !int_to_string(count)), "\n"))
+  }
+  Error(reason) -> {
+    perform StandardOut(!string_append(!string_append("Error: ", reason), "\n"))
+  }
+}
+```
+
+**How it works:**
+
+1. **`ReadDirectory`** lists all entries in `guides/` (returns `{name, type}` pairs).
+2. **First `!list_fold`** filters entries: keeps only `File` types whose name ends with `.md`, accumulating them into a list.
+3. **Second `!list_fold`** prints each `.md` filename via `StandardOut`.
+4. **Third `!list_fold`** counts the entries by folding with `!int_add`.
+5. **Final `StandardOut`** prints `Total: 25`.
+
+**Key EYG constraint discovered during development:** match branch bodies and lambda bodies can only contain a **single expression** — so printing and counting had to be split into separate `!list_fold` calls rather than combined in one lambda (which would require two expressions).
+
+The script is saved at `/home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1/list_guides.eyg` and produces this output:
+
+```
+writing_tests_with_aok.md
+writing_scripts.md
+workspace_modules.md
+vimeo.md
+tavily.md
+syntax.md
+pi_codemode_agent.md
+ollama.md
+netlify.md
+modifying_text_files.md
+managing_signatories.md
+locate_me.md
+json.md
+install_prebuilt.md
+install_from_source.md
+http_fetch.md
+github.md
+file_resolution.md
+embedding_in_gleam.md
+embedding_in_erlang.md
+dnsimple.md
+cli_effects_reference.md
+builtins_reference.md
+advanced_effects.md
+Total: 25
+```

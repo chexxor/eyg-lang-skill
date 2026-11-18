@@ -1,0 +1,54 @@
+Everything checks out. Here is the complete answer.
+
+---
+
+## Test source
+
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "fold adds list elements with int_add",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) }), 6)
+     {}
+   }}
+]
+```
+
+This test asserts that `!list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) })` evaluates to `6` (i.e., `0 + 1 + 2 + 3`). It uses `assert.equal` to compare the fold result against `6`; if they differ, the test aborts with `"values were not equal"`, which `aok.all` catches as a `Fail`.
+
+The file lives at `eyg_packages/aok/test/fold_test.eyg`.
+
+## How the package entry collects it
+
+The aok package's `entry.eyg` (`eyg_packages/aok/entry.eyg`) follows a consistent pattern used by every EYG package:
+
+1. **Each test file exports a list of `{name, test}` records.** The `test` field is a closure `( _) -> { ... }` that returns `{}` on success or triggers `Abort` on failure.
+
+2. **The package entry imports every test file and flattens the results.** In `aok/entry.eyg`, the `tests` field is built with `list.flatten([...])`, where each element is an `import` of a test file:
+
+   ```eyg
+   let tests = list.flatten([
+     import "./test/assert_test.eyg",
+     import "./test/expect_test.eyg",
+     import "./test/index_test.eyg",
+     import "./test/fold_test.eyg"   ← the new test, added here
+   ])
+   ```
+
+   Each `import` resolves to the list of `{name, test}` records from that file, and `list.flatten` merges them into a single flat list.
+
+3. **The root `entry.eyg` aggregates across packages.** The repository root imports `./eyg_packages/aok/entry.eyg`.tests (along with every other package's `.tests`) to form the full suite:
+
+   ```eyg
+   let tests = list.flatten([
+     import "./eyg_packages/aok/entry.eyg".tests,
+     import "./eyg_packages/standard/test.eyg",
+     ...
+   ])
+   ```
+
+4. **Tests are executed via `aok.all(tests)`**, which folds over all `{name, test}` records, runs each under an `Abort` handler (catching it as `Fail`), and returns `{passed, failed}` counts. The package's `script` field then exits `0` if `failed == 0` or `1` otherwise.
+
+I also added `import "./test/fold_test.eyg"` to `eyg_packages/aok/entry.eyg` so the new test is picked up by the suite automatically through this collection mechanism.

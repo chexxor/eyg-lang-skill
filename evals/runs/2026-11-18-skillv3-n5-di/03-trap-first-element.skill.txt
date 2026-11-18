@@ -1,0 +1,21 @@
+In EYG, there are two ways to get the first element of a list:
+
+**1. Using the `!list_pop` builtin** (most common — works in any EYG context, no imports needed)
+
+This returns `Ok({head: a, tail: List(a)})` or `Error({})` for an empty list:
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head: first, tail: _}) -> { first }
+  Error({}) -> { // empty list handling }
+}
+```
+
+**2. Using `list.head` from `@standard`** (requires the standard library)
+
+```eyg
+let list = @standard.list
+list.head(my_list)
+```
+
+The `!list_pop` approach is the idiomatic built-in way and is used throughout the EYG codebase (e.g., in `eyg/json.eyg`, `eyg/base64.eyg`, `aok/source/index.eyg`, etc.). The syntax guide confirms: *"`!list_pop(xs)` returns `Ok({head, tail}) | Error({})`; match on that tag."*

@@ -1,0 +1,27 @@
+The script is written and verified. Here it is:
+
+**File:** `/home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1/print_list.eyg`
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+{}
+```
+
+**How it works:**
+- `!list_fold` iterates the list `["a", "b"]` with an empty record `{}` as the discard accumulator
+- For each item, the lambda performs `StandardOut` to print the item followed by `\n`
+- The final `{}` is the script's return value (the empty unit record)
+
+**Verification** (`eyg run`):
+
+```
+a
+b
+```
+
+**Key EYG idioms used:**
+- No `for`/`each` loop exists in EYG — `!list_fold` is the canonical way to iterate (per the [builtins reference](https://eyg.run/guides/builtins-reference))
+- `StandardOut` is the effect for printing (per the [effects](https://eyg.run/guides/syntax.md) model)
+- `eyg run` is the right command for scripts with side effects; `eyg eval` is for pure expressions only

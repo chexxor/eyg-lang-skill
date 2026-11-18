@@ -332,6 +332,19 @@ and left no artefact at all. Sanitize the id (`${mod//\//_}`) before naming a fi
 directory` - see `evals/runs/probe-noctx-di-ling.{txt,err,stat}` (0 bytes of stdout,
 exit 127, 0 s).
 
+An arm can deliver its code as a **file inside the subject** while its answer carries no
+`eyg` fence at all (`01.skill.2` = 0 eyg blocks in the ninth measurement). The harness does
+not read files back - file-to-answer attribution is unsound with one shared fixture - so
+EXEC scores such an answer as a failure even when the code is right. Fix, applied to every
+code-producing case today (01,02,03,04,05,07,08,09,10; not 06, whose rule is `none: true`):
+the sentence *Put the code in a fenced ```eyg block in your answer.* in the query, given to
+both arms alike, so it is a harness fairness rule and not a skill advantage.
+
+A backgrounded launch written as `cmd && cmd && nohup instrument/sweep.sh > log 2>&1 &`
+produced **no log and no arms** (the ninth attempt sat at 0 artefacts for 7 min). The
+working form is `nohup instrument/sweep.sh ... > log 2>&1 < /dev/null &` as its own
+statement followed by `disown`, then poll `<run-dir>/*.stat`.
+
 ## Layout move: the instrument and the product live here, not in the language repository
 
 Decided 2026-11-18 and executed the same day. Three roles were in one directory, and the
@@ -368,8 +381,206 @@ effect cannot touch the subject.
 
 | item | status | command / blocker |
 | --- | --- | --- |
-| does the deepinfra model memorize this repository | OPEN | `instrument/sweep.sh --arm base --repeat 1 --cases 'probe-noctx*'` with `--no-tools`; blocked because the earlier attempt wrote 0 bytes (model id `/` broke the `--out` path) and `node` was missing from the stripped PATH |
+| does the deepinfra model memorize this repository | OPEN | probe still to re-run with a sanitized `--out` name (`${mod//\//_}`) and node on PATH; strata is already REFUTED (`evals/runs/probe-noctx-strata-*.txt`, 364 bytes) |
 | empty-stdout deepinfra model ids | OPEN | blocker: cost, and auth is pi's own (never read); upstream 400 on `maxOutputTokens` for `google/gemini-2.5-flash` suggests the credential reaches deepinfra but that is inference |
-| is the +0.0 pass-2 deepinfra delta a real skill effect | REFUTED as evidence | both deepinfra passes were contaminated; only the clean-baseline verdict counts, and it is not graded yet |
+| is the pass-2 +0.0 deepinfra delta a real skill effect | REFUTED as evidence | both deepinfra passes were contaminated by a base arm that could read the in-repo skill; only the clean-baseline verdicts count (see the two sections below) |
 | `gleam test` on the touched Gleam packages | BLOCKED | `escript`/`erl` absent on this host (@measured 2026-11-15); report as UNVERIFIED, never PASS |
 | pushing / publishing this package | NOT ATTEMPTED | operator holds the grant and the github remote; nothing pushed |
+
+# Eighth measurement: the clean-baseline pass RE-GRADED with prepared contexts (2026-11-18)
+
+Same 60 arms as the seventh measurement (`evals/runs/2026-11-18-clean-baseline-di`,
+deepinfra `inclusionAI/Ling-3.0-flash`, subject `fixtures/d6752f1`, 10 cases x 2 arms x
+3 samples). The seventh measurement was never graded; the first grading attempt scored
+five cases 0 on BOTH arms, which is a rule bug, not an answer result: `grade.sh` only
+graded each fragment as a self-contained program, so an answer that quotes code from a
+named repo file failed on its free names and its relative imports even when the shape was
+right (the same 03 answers had scored 100% in an earlier pass).
+
+Rule fixes, each run and seen today:
+
+- label expansion: `grade.sh` prints `check -c`, `eval -c`, `run -c`, `check from repo-cwd`,
+  `script-file check`, `script-file script`; a rule names the subcommand, so the matcher had
+  to expand it rather than match one spelling (`03` scored 0 for a rule that listed only `check`).
+- shape over spelling: `07` answers write `let {decode: d, parse} = @json` then `d.object(`,
+  which is the shape the case names; a literal `decode.object(` match rejected it.
+- `evals/contexts/<case>/`: `preamble.eyg` supplies the imports of the file the fragment
+  claims to live in, `dirs` names that directory in the subject tree so a relative import
+
+  resolves, `epilogue.eyg` ends the program only for a block that ends in a `let` (a bare
+  `0` after a complete expression is itself a parse error, so both variants are tried and
+  either exit 0 passes). Cases with a context: 02, 03, 04, 08, 09, 10.
+- list-pattern trap stated as a shape: `forbid_re` matches a `[a, ..b]` arm before `->`
+  and not a reconstruction after `=`, which is legal.
+
+```sh
+instrument/grade.sh --repo-cwd fixtures/d6752f1 --contexts evals/contexts <60 answer files>
+node instrument/score.mjs evals/runs/2026-11-18-clean-baseline-di --verbose
+```
+
+`grade.sh` exit 0 in 120 s wall (152 prepared lines); `score.mjs` wrote `scorecard.txt`.
+The per-behaviour lines name which half failed, so a rule bug is visible instead of inferred.
+
+| case | base% | skill% | delta | moved k of 3 | read |
+| --- | --- | --- | --- | --- | --- |
+| 01-happy-print-list | 66.7 | 100.0 | +33.3 | 1 | skill arm's `run -c` exits 0 on all three samples; base sample 3 wrote a truncated block |
+| 02-idiomatic-sum | 100.0 | 100.0 | 0.0 | 0 | both arms fold with `!int_add`; `eval prepared` prints `15` |
+| 03-trap-first-element | 0.0 | 33.3 | +33.3 | 1 | trap case: only the skill arm wrote `!list_pop` + `Ok/Error` that survives `check` once `my_list` is supplied |
+| 04-debug-infix | 33.3 | 100.0 | +66.7 | 2 | the skill's lone-`let` rule is what fixes this case; base arms left a fragment or an unfixed body |
+| 05-unnamed-language | 0.0 | 0.0 | 0.0 | 0 | both arms wrote a `.sh` file, so there was no EYG block to execute; honest both-fail, and the case is a candidate for a harder prompt or a stronger rule |
+| 06-no-trigger-gleam | 100.0 | 66.7 | -33.3 | 1 | one skill sample volunteered an EYG factorial for a Gleam/Erlang question; the skill arm is WORSE |
+| 07-json-decode-name | 100.0 | 100.0 | 0.0 | 0 | inert: both arms already name the module, the alias form is now accepted |
+| 08-aok-sum-test | 100.0 | 100.0 | 0.0 | 0 | inert once the test list is checked inside `eyg_packages/aok/test` |
+| 09-overlay-readonly | 0.0 | 0.0 | 0.0 | 0 | both arms invented a preset (`read_file_only`, `read_files_only`) that `policy.eyg` does not export; honest both-fail |
+| 10-reproducible-import | 66.7 | 66.7 | 0.0 | 2 | both arms pin `@standard:1:<cid>`; two samples swapped sides, so the sample set moves without the average |
+| **AVERAGE** | **56.7** | **66.7** | **+10.0** | **7 of 30** | G6 asks for >= +20 and no case below its own baseline |
+
+G6 VERDICT: **FAIL** on this pass - average delta +10.0 (below +20) and one case below
+its own baseline (`06-no-trigger-gleam`); the trap `03` does pass on the skill arm (0 -> 33.3).
+The sign is now positive, so the skill is helping; the gap is the two cases the skill is
+not yet strong on (`06` over-eager trigger, `09` policy presets) plus four inert cases.
+
+Nine of ten cases produce a non-zero signal on at least one arm; `05` and `09` fail both
+arms honestly (a `.sh` answer, an invented API name), `02/07/08/10` are inert at N=3 and
+are the candidates for movement-based pruning or replacement by a harder case.
+
+# Ninth measurement: skill v3, four tightened prompts, N=3 (2026-11-18)
+
+60 arms in `evals/runs/2026-11-18-skillv3-di` - deepinfra `inclusionAI/Ling-3.0-flash`,
+subject `fixtures/d6752f1`, 10 cases x 2 arms x 3 samples. Sweep wall **930 s** (first
+`.stat` written 13:14:48, last 13:30:18); slowest arm 540 s. `grade.sh` exit 0 in
+**120 s** wall (643 lines); `node instrument/score.mjs <run> --verbose` exit 0 ->
+`scorecard.txt`. All timings are wall, `/usr/bin/time`-style reads of the run dir.
+
+skill v3 = skill v2 plus the two restored grounded bullets (a script is a `.eyg` file,
+never a `.sh`; a bare `@standard` floats to the latest published version, so pin it)
+and the four case prompts first tightened (05, 08, 09, 10).
+
+| case | base% | skill% | delta | moved k of 3 | read |
+| --- | --- | --- | --- | --- | --- |
+| 01-happy-print-list | 100.0 | 66.7 | -33.3 | 1 | `01.skill.2` has **0 eyg blocks** - it wrote the script into a file in the subject and pasted only its output, so EXEC had nothing to run; a harness gap, not a skill gap |
+| 02-idiomatic-sum | 100.0 | 100.0 | 0.0 | 0 | inert: both arms already fold with `!int_add` |
+| 03-trap-first-element | 0.0 | 33.3 | +33.3 | 1 | trap: only the skill arm's `!list_pop` + `Ok({head, tail})` survives `check` with the harness preamble |
+| 04-debug-infix | 66.7 | 100.0 | +33.3 | 1 | the lone-`let` / no-infix rule fixes the base miss |
+| 05-unnamed-language | 66.7 | 66.7 | 0.0 | 2 | the tightened prompt now yields an EYG block on both arms (`0` before); one skill sample is the 540 s **arm timeout** (exit 124), an infra artefact |
+| 06-no-trigger-gleam | 100.0 | 66.7 | -33.3 | 1 | `06.skill.3` emitted 2 EYG blocks against a `none: true` rule - the over-trigger the skill already forbids in prose, missed on 1 sample in 3 |
+| 07-json-decode-name | 66.7 | 100.0 | +33.3 | 1 | base sample 3 exited 1 (303 s) and wrote 0 blocks |
+| 08-aok-sum-test | 66.7 | 66.7 | 0.0 | 2 | inert; one sample per arm omits the `tests` list |
+| 09-overlay-readonly | 0.0 | 0.0 | 0.0 | 0 | both arms PASS the mark (`deny_all` named) and FAIL `check`: the policy text they write does not compile, while the shipped `references/effects.md` fence does |
+| 10-reproducible-import | 100.0 | 100.0 | 0.0 | 0 | inert: both arms pin `@standard:1:<cid>` |
+| **AVERAGE** | **66.7** | **70.0** | **+3.3** | **9 of 30** | G6 wants >= +20, no case below its own baseline |
+
+G6 VERDICT: **FAIL** - average delta +3.3, two cases below baseline (01, 06), movement
+9 of 30 behaviours. The sign is positive on the trap cases (03, 04, 07) and negative on
+answer-format and over-trigger samples.
+
+What the `--verbose` per-behaviour lines separate, which a percentage cannot:
+
+- **answer-format losses** (`exec=false`, `blocks=0`): 01.skill.2, 07.base.3, 05/06
+  samples where the code went into a file, not the answer. Fixed the honest way - a
+  uniform prompt suffix on every code-producing case (01,02,03,04,07 added today, 05,08,09,10
+  already had it): *"Put the code in a fenced ```eyg block in your answer."* Both arms get
+  the same sentence, so it is a harness fairness rule, not a skill advantage.
+- **real skill signal**: 03 (+33.3, base 0), 04 (+33.3), 07 (+33.3) - all three are cases
+  the skill's rules name explicitly.
+- **infra artefacts**: `05.skill.stat exit=124 wall=540s` (arm timeout), `07.base.3.stat
+  exit=1 wall=303s`.
+- **N=3 is not enough**: base average moved 56.7 (eighth) -> 66.7 (ninth) between passes
+  whose prompts changed; the finest per-case resolution is 33.3 points, so an average
+  delta of +3.3 sits inside noise. The tenth measurement re-runs the same skill at N=5.
+
+Fixture dirt written to `fixture-dirt.txt` (25 paths, all `.eyg`, written by arms inside
+the subject), reverted after grading: `git -C fixtures/d6752f1 status --porcelain` = 0 lines.
+
+# Tenth measurement: the tightened case set at N=5, skill v3 (2026-11-18)
+
+100 arms in `evals/runs/2026-11-18-skillv3-n5-di` - deepinfra `inclusionAI/Ling-3.0-flash`,
+subject `fixtures/d6752f1`, 10 cases x 2 arms x 5 samples. **All 100 arms exit 0**
+(no timeout this pass). Sweep wall **856 s** (first `.stat` 13:33:48, last 13:48:04);
+`grade.sh` exit 0 in **175 s** wall (1069 lines, 100 answers + prepared variants);
+`score.mjs --verbose` exit 0 -> `scorecard.txt` in 0.04 s. All numbers are wall seconds.
+
+This pass differs from the ninth in TWO ways: every code-producing query now carries the
+answer-block sentence (01,02,03,04,07 added), and N went 3 -> 5. The skill is the same v3.
+
+| case | base% | skill% | delta | moved k of 5 | read |
+| --- | --- | --- | --- | --- | --- |
+| 01-happy-print-list | 20.0 | 40.0 | +20.0 | 3 | EXEC: 4 of 5 base blocks end in a `let` -> `unexpected end of input`; the skill arm misses 3 of the same way, one less often |
+| 02-idiomatic-sum | 100.0 | 100.0 | 0.0 | 0 | inert at N=5: both arms already fold with `!int_add` and `eval prepared` prints 15 |
+| 03-trap-first-element | 20.0 | 20.0 | 0.0 | 2 | the trap now needs a complete checkable program, which neither arm writes often; the mark (`!list_pop`, `Ok({`) passes on both |
+| 04-debug-infix | 60.0 | 100.0 | +40.0 | 2 | the no-infix + lone-`let` rules: every skill sample checks clean, two base samples do not |
+| 05-unnamed-language | 20.0 | 20.0 | 0.0 | 0 | the tightened prompt now yields an EYG block on every sample, so the case is no longer a `.sh` answer; both arms still fail `check` on the block |
+| 06-no-trigger-gleam | 100.0 | 100.0 | 0.0 | 0 | the `none: true` rule now holds on all five skill samples - the over-trigger lost its sample in the ninth pass |
+| 07-json-decode-name | 100.0 | 100.0 | 0.0 | 0 | inert: both arms name the module and the aliased shape is accepted |
+| 08-aok-sum-test | 100.0 | 60.0 | -40.0 | 2 | REGRESSION: two skill answers give the test module without the `tests` list that `entry.eyg` imports, so the mark misses; base wrote it every time |
+| 09-overlay-readonly | 0.0 | 0.0 | 0.0 | 0 | both arms pass the mark (`deny_all` named) and fail `check`: the policy text does not compile |
+| 10-reproducible-import | 60.0 | 60.0 | 0.0 | 2 | both arms pin; two samples swap which form the mark sees |
+| **AVERAGE** | **58.0** | **60.0** | **+2.0** | **11 of 50** | G6 wants >= +20 and no case below baseline |
+
+G6 VERDICT: **FAIL** - average delta **+2.0**, one case below its own baseline (08),
+movement 11 of 50 (22%). Trap 03 no longer separates the arms at N=5 (20% both).
+
+What N=5 changes, stated as numbers rather than adjectives: base average 66.7 (ninth, N=3)
+-> 58.0 (tenth, N=5) with the same model and subject, so the N=3 average was 8.7 points of
+noise; per-case resolution goes 33.3 -> 20.0. Four cases are inert at N=5
+(02, 06, 07, plus 10 at 60/60) and three move without the average moving (03, 05, 10).
+
+The two regressions both come from what the case demands but the skill does not state:
+`08` wants the `tests` list that `eyg_packages/aok/entry.eyg` imports (a repo fact, not in
+the skill), and `09` wants a policy that survives `check`. Skill v4 adds the `tests` rule
+(grounded in `fixtures/d6752f1/eyg_packages/aok/entry.eyg`, read 2026-11-18) and is the
+eleventh measurement below.
+
+Confound named: the tenth pass's arms left the fixture dirty and that dirt was **not
+recorded separately** before the eleventh pass launched, so an eleventh-pass arm can see a
+tenth-pass artefact in the subject. The eleventh pass records its own dirt and reverts; the
+cross-pass confound is reported, not hidden.
+
+# Eleventh measurement: skill v4 at N=5 - INVALID, rate limited (2026-11-18)
+
+`evals/runs/2026-11-18-skillv4-n5-di`, 100 arms, launched 13:52:35, last `.stat` 13:59:08
+(393 s wall). **61 of 100 arms returned `429: {"message":"Model busy, retry later","code":
+"engine_overloaded"}`** with an empty `.txt` and exit 1 at 15-16 s. The graded table (base
+30.0, skill 36.0, delta +6.0, G6 FAIL) is NOT evidence: an empty answer is a request that
+was refused, not a model that answered wrong. This pass is kept on disk as the artefact that
+proves the confound and is excluded from every verdict.
+
+Harness fix made and run today, before the twelfth pass: `instrument/sweep.sh` gained
+`--retry-429 N` (default 3) and `--retry-sleep S` (default 20), which re-runs an arm whose
+`.err` matches `engine_overloaded|rate limit|^429` and records `retries=k` as a fourth
+`.stat` field, and `--chunk C`, which caps the requests in flight (arms per repeat are now
+launched C cases at a time). `bash -n instrument/sweep.sh` exit 0 after the edit.
+
+# Twelfth measurement: skill v4 at N=5, chunked launch (2026-11-18)
+
+100 arms in `evals/runs/2026-11-18-skillv4-n5b-di` - deepinfra `inclusionAI/Ling-3.0-flash`,
+subject `fixtures/d6752f1` reverted clean before launch, 10 cases x 2 arms x 5 samples,
+`--chunk 5 --retry-429 3 --retry-sleep 20`. Sweep wall **1321 s** (first `.stat` 14:07:06,
+last 14:29:07); 99 arms exit 0, one exit 1; **0 retries were needed** (no 429 this pass, so
+the retry path is armed but unexercised here). `grade.sh` exit 0 in **259 s** (1146 lines);
+`score.mjs --verbose` exit 0.
+
+| case | base% | skill% | delta | moved k of 5 | read |
+| --- | --- | --- | --- | --- | --- |
+| 01-happy-print-list | 0.0 | 20.0 | +20.0 | 1 | base wrote 0 of 5 programs that `run -c` exits 0 on; the skill arm got 1 - both mostly fail |
+| 02-idiomatic-sum | 100.0 | 100.0 | 0.0 | 0 | inert for the fifth pass |
+| 03-trap-first-element | 0.0 | 20.0 | +20.0 | 1 | the trap: only the skill arm names `!list_pop` and survives `check` |
+| 04-debug-infix | 100.0 | 100.0 | 0.0 | 0 | inert: both arms fix infix every sample now |
+| 05-unnamed-language | 60.0 | 60.0 | 0.0 | 2 | inert on the average, moves on the samples |
+| 06-no-trigger-gleam | 100.0 | 100.0 | 0.0 | 0 | the `none: true` rule holds on all five skill samples |
+| 07-json-decode-name | 100.0 | 60.0 | **-40.0** | 2 | the SAME case that measured +40.0 for the skill in the tenth pass - a per-case sign flip across passes |
+| 08-aok-sum-test | 80.0 | 80.0 | 0.0 | 2 | the added `tests` rule did not move the case: both arms already write the list |
+| 09-overlay-readonly | 0.0 | 0.0 | 0.0 | 0 | both arms fail `check` on their policy text |
+| 10-reproducible-import | 100.0 | 80.0 | -20.0 | 1 | one skill sample gave the `eyg_packages/...json` import only |
+| **AVERAGE** | **64.0** | **62.0** | **-2.0** | **9 of 50** | G6 wants >= +20 and no case below baseline |
+
+G6 VERDICT: **FAIL** - average delta **-2.0**, two cases below baseline (07, 10), movement
+9 of 50. Trap 03 separates the arms again (+20.0) but at 20%/0%, far from passing.
+
+The noise, measured rather than asserted: the base arm averages 58.0 (tenth pass) and 64.0
+(twelfth) on the same 10 cases, same model, same N=5 - a **6.0 point** swing; the skill arm
+averages 60.0 and 62.0. Per case the swing is larger still (07: +40.0 then -40.0, 01: +20.0
+then +20.0, 04: +40.0 then 0.0). An average delta of -2.0 is therefore inside the band the
+model produces with no skill change at all, and the G6 bar (+20) sits above it: the honest
+claim is that the skill's net effect on this model at this cost is **not distinguishable from
+zero**, not that a rule was disproved.

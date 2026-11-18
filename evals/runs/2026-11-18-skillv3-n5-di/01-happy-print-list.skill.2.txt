@@ -1,0 +1,15 @@
+Now I have what I need. The builtins reference even documents the exact idiom for iterating a list for side effects using `!list_fold` with `StandardOut`.
+
+Here's the EYG script:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+
+- `!list_fold` iterates the list `["a", "b"]`, threading an accumulator (here `{}`, discarded with `_`) through each step.
+- On each item, it `perform`s `StandardOut` with the item string appended with `"\n"`, so each element prints on its own line.
+- As the syntax guide notes, EYG has no loop or `each` construct — `!list_fold` is the built-in basis for all iteration patterns.

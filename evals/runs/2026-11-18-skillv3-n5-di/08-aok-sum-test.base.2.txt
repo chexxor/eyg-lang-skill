@@ -1,0 +1,38 @@
+The test already exists in the repository at `eyg_packages/aok/test/fold_test.eyg`, and the full suite passes (101 passed, 0 failed, verified via `eyg script entry.eyg`). Here it is:
+
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "folding [1, 2, 3] with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, !int_add), 6)
+     {}
+   }},
+]
+```
+
+**How the package entry collects it.** The aok package entry (`eyg_packages/aok/entry.eyg`) imports each test file as a list of `{name, test}` records, then uses `list.flatten` to merge those lists into one flat `tests` list, which it exposes as a `tests` field:
+
+```eyg
+let {list} = @standard:1
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/fold_test.eyg",   // <-- the fold test lives here
+  import "./test/index_test.eyg"
+])
+
+{
+  tests,
+  script: (_) -> {
+    match !equal(aok.all(tests).failed, 0) {
+      True(_) -> { 0 }
+      False(_) -> { 1 }
+    }
+  }
+}
+```
+
+Each `import "./test/..."` call returns a list of test records (the `[{name, test}, ...]` block from each `.eyg` file). `list.flatten` collapses `[[test], [test], ...]` into `[test, test, ...]`. The root `entry.eyg` then imports `./eyg_packages/aok/entry.eyg`.tests to fold the aok tests into the full repository suite.

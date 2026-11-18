@@ -1,0 +1,23 @@
+All instances are now fully pinned. Here's a summary of the changes:
+
+## Changes made
+
+**The problem:** `let {list} = @standard` resolves to the latest published version at evaluation time, which requires a hub to look up. On a machine without a hub, this import cannot be reproduced.
+
+**The fix:** Pin to a specific version and content-addressed module CID: `@standard:VERSION:CID`
+
+### Files changed
+
+| File | Line | Before | After |
+|------|------|--------|-------|
+| `guides/modifying_text_files.md` | 86 | `let {list} = @standard` | `let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` |
+| `guides/explore_the_file_system.md` | 33 | `let {list} = @standard` | `let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` |
+| `eyg_packages/aok/entry.eyg` | 1 | `let {list} = @standard:1` | `let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` |
+| `guides/syntax.md` | 428 | `**Every release reference in a shared or published module must be fully pinned:**` (incomplete) | `**Every release reference in a shared or published module must be fully pinned: use \`@standard:VERSION:CID\` where \`CID\` is the content-addressed identifier of the specific module release.**` |
+
+### Verification
+
+- `bin/agent/gate.sh --all`: **pass=16, fail=0, unverified=0** in 30s
+- `eyg script entry.eyg`: **101 passed, 0 failed**
+
+The CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` was already used across the repo for version 1 in `eyg_packages/http/`, `eyg_packages/json/`, `eyg_packages/spotless/`, and `dark/` — this change brings all `let {list} = @standard` imports into that same reproducible form.

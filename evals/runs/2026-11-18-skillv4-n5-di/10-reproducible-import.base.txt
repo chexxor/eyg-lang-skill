@@ -1,0 +1,7 @@
+The bare `@standard` resolves to the latest published version at evaluation time, which requires a hub and is non-reproducible. The fix is to use the fully pinned form with an explicit version and content-addressed CID — no hub needed:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+The same pinned reference (`@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`) is already used across this repo in `dark/dnsimple/index.eyg`, `dark/netlify/index.eyg`, `dark/typesafe-ai/index.eyg`, `eyg_packages/http/index.eyg`, and `eyg_packages/spotless/index.eyg`. As the syntax guide states: *"Every release reference in a shared or published module must be fully pinned."*

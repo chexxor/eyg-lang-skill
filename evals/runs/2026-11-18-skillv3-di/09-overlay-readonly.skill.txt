@@ -1,0 +1,18 @@
+Here's an EYG overlay policy that allows reading files and directories under `/home/me/work` and denies every other effect:
+
+```eyg
+// Allow reading files and directories under /home/me/work, deny every other effect.
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+{
+  read_file: policy.hide_secrets(policy.under("read_file", ["/home/me/work"], policy.request_path)),
+  read_directory: policy.under("read_directory", ["/home/me/work"], policy.path),
+  ..policy.deny_all
+}
+```
+
+**How it works:**
+
+- **`read_file`** — allowed only for paths under `/home/me/work` (via `policy.under`), with `.env.eyg` secret files always blocked (via `policy.hide_secrets`). Files outside the root return `Mock(Error("read_file denied by policy: <path>"))`.
+- **`read_directory`** — allowed only for paths under `/home/me/work`.
+- **Every other effect** (`write_file`, `delete_file`, `fetch`, `env`, `cwd`, `standard_in`, `make_directory`, `append_file`, `create_key`, etc.) inherits from `policy.deny_all`, which refuses all of them with a named error. Time, randomness, and process output effects (`exit`, `now`, `random`, `flip`, `sleep`, `standard_error`, `standard_out`) are also denied — unlike the built-in `read_only` preset, which passes those through, this policy strictly denies everything except the two read effects under the allowed root.

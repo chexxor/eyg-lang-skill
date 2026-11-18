@@ -1,0 +1,29 @@
+Here's the EYG script that lists all `.md` files under `guides/` and prints the count:
+
+```eyg
+let fs = import "../eyg_packages/fs/index.eyg"
+let {list, string} = @standard
+
+let all_files = fs.list_files({root: "guides", ignore: []})
+let md_files = list.filter((path) -> { string.ends_with(path, ".md") }, all_files)
+
+let counted = !list_fold(
+  md_files,
+  0,
+  (file, count) -> {
+    perform StandardOut(!string_append(file, "\n"))
+    !int_add(count, 1)
+  }
+)
+
+perform StandardOut(!string_append("Total: ", !string_append(!int_to_string(counted), "\n")))
+```
+
+**How it works:**
+
+1. **`fs.list_files({root: "guides", ignore: []})`** — recursively lists all file paths under `guides/`
+2. **`list.filter`** with **`string.ends_with(path, ".md")`** — keeps only `.md` files
+3. **`!list_fold`** — iterates the filtered list, printing each path via `StandardOut` and accumulating a count using `!int_add`
+4. **Final `StandardOut`** — prints the total using `!int_to_string` to convert the count
+
+This uses the same `fs` package and `@standard` imports shown in the [explore the file system guide](guides/explore_the_file_system.md), and the `!list_fold` iteration idiom from the [builtins reference](guides/builtins_reference.md).

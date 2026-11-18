@@ -1,0 +1,24 @@
+# checker proof, run 2026-11-18: the shipped check-snippet.sh resolves the CLI with eyg hidden from PATH
+## complete program (must exit 0)
+/usr/bin:/bin
+cli=/home/chexxor/.local/bin/eyg
+snippet check=0 eval=1 run=0
+check: {}
+eval: error: unhandled effect StandardOut("hi\n")
+hint: handle this effect or run the program in a runtime that supports it
+
+→ in <inline>:1
+ 1 | perform StandardOut("hi\n")
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+run: hi
+exit=0
+## fragment (must exit 1)
+cli=/home/chexxor/.local/bin/eyg
+snippet check=1 eval=1 run=1
+check: error: unexpected end of input
+hint: program must end with valid expression
+eval: error: unexpected end of input
+hint: program must end with valid expression
+run: error: unexpected end of input
+hint: program must end with valid expression
+exit=1

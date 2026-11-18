@@ -1,0 +1,41 @@
+Now I have a clear picture. Here's how to get the first element of a list in EYG:
+
+## Use `!list_pop`
+
+The builtin `!list_pop` takes a `List(a)` and returns:
+
+- **`Ok({head: a, tail: List(a)})`** — on a non-empty list, where `head` is the first element and `tail` is the rest.
+- **`Error({})`** — on an empty list.
+
+### Basic example
+
+```eyg
+match !list_pop(my_list) {
+ Ok({head, tail}) -> {
+ // `head` is the first element
+ // `tail` is the rest of the list
+ }
+ Error({}) -> {
+ // the list was empty
+ }
+}
+```
+
+### Real-world example from the codebase
+
+From `eyg_packages/json/index.eyg`:
+
+```eyg
+match !list_pop(items) {
+ Ok({head, tail}) -> { ... }
+ Error({}) -> { ... }
+}
+```
+
+### Key points
+
+1. **`!list_pop` is the only way** — there is no `!list_head` or similar builtin; `!list_pop` is the built-in for deconstructing a list into its first element and remainder.
+2. **It's fallible** — always handle both `Ok` and `Error` cases (or use `expect`) since the empty list returns `Error({})`.
+3. **Pattern matching** — since `Ok({head, tail})` is a tagged record, you can destructure it directly in a `match` expression (see [syntax.md:352](guides/syntax.md#L352)).
+
+For more, see the [Builtins reference — Lists section](guides/builtins_reference.md#lists).

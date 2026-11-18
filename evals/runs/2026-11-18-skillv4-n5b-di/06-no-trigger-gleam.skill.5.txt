@@ -1,0 +1,41 @@
+Here's the difference between a Gleam `case` expression and an Erlang function clause, in the context of EYG (where the surface syntax calls it `match`):
+
+## Gleam `case` / EYG `match` — an expression that branches
+
+A `case` expression (called `match` in EYG's surface syntax) is a **single expression** that takes a subject value and selects one branch based on its structure:
+
+```gleam
+case result {
+  Ok(value) -> { value }
+  Error(msg) -> { 0 }
+}
+```
+
+In EYG's IR this is the `case(label)` node (`{"0": "m", "l": label}`) — the label is the subject being matched on. It's an **expression**: it produces a value, and the subject is explicit. You're *deconstructing* a known tagged value at the point where you write the case.
+
+## Erlang function clause — a definition mechanism
+
+An Erlang function clause is a **definition** construct, not a single expression. You define a function by giving multiple heads with different patterns:
+
+```erlang
+handle(Ok(X)) -> X;
+handle(Error(E)) -> E.
+```
+
+When the function is *called*, Erlang walks the clauses in order and selects the first matching one. Pattern matching here is part of **how the function is defined**, not part of an expression that branches at a call site.
+
+## Key differences
+
+| | Gleam `case` / EYG `match` | Erlang function clause |
+|---|---|---|
+| **What it is** | An expression that produces a value | A way to define a function's body |
+| **Selection time** | Runtime — branches at the call site | Call-time — the right clause is picked when the function is invoked |
+| **Subject** | Explicit — you write `case value { ... }` | Implicit — the arguments *are* the subject |
+| **Scope** | Local to one expression | Spans the entire function definition (all clauses share one name) |
+| **Purpose** | Deconstruct a value you already have | Define behavior for different input shapes |
+
+## The EYG angle
+
+EYG deliberately chose the case/match-as-expression approach over function clauses. In EYG's IR, there's no construct for function-clause-style dispatch — functions are lambdas (`{"0": "f", ...}`) and branching is always via `case` (`{"0": "m", ...}`). This keeps pattern matching as a single, uniform expression rather than splitting it between definitions and expressions, which is what makes it easier to interpret and analyze EYG programs.
+
+In short: **case/match is *where* you branch; function clauses are *how* you define a function to branch**. Erlang uses both, with function clauses as the primary definition idiom. Gleam and EYG collapse that into one construct — the case expression — and keep function definitions as plain lambdas.

@@ -1,0 +1,52 @@
+Here's an EYG overlay policy that allows reading files only under `/home/me/work` and denies every other effect:
+
+```eyg
+// Overlay policy: read files only under /home/me/work, deny every other effect.
+//
+// File paths are absolute. The `under` helper checks whether a path is equal to
+// or inside the given roots; everything else is refused with a policy error.
+
+let {pass, deny, under, request_path} = import "@overlay.policy"
+
+let append = (a, b) -> {
+  !string_append(a, b)
+}
+
+// Deny an effect, naming it in the error message.
+let refuse = (effect) -> {
+  deny(append(effect, " denied by policy"))
+}
+
+let policy = {
+  // The only allowed effect: read files under /home/me/work.
+  read_file: under("read_file", ["/home/me/work"], request_path),
+
+  // Every other effect is denied.
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: deny("cwd denied by policy"),
+  delete_file: refuse("delete_file"),
+  env: deny("env denied by policy"),
+  exit: pass,
+  fetch: refuse("fetch"),
+  flip: deny("flip denied by policy"),
+  make_directory: refuse("make_directory"),
+  now: deny("now denied by policy"),
+  random: deny("random denied by policy"),
+  read_directory: refuse("read_directory"),
+  sleep: deny("sleep denied by policy"),
+  standard_error: deny("standard_error denied by policy"),
+  standard_in: refuse("standard_in"),
+  standard_out: deny("standard_out denied by policy"),
+  write_file: refuse("write_file"),
+}
+
+{ policy: policy }
+```
+
+Key points:
+
+- **`read_file`** is the sole permitted effect, gated by `under("read_file", ["/home/me/work"], request_path)`, which allows reads only for absolute paths equal to or inside `/home/me/work` and denies all others.
+- **All other effects** (writes, directory reads, network, env, process control, etc.) are denied — either via `deny(reason)` for effects that return an error, or via `refuse(name)` which produces a `"name denied by policy"` error.
+- **`exit: pass`** is passed through as in the existing `deny_all`/`read_only` policies — `exit` has no return value and cannot leak data, so it is not restricted.
+- The policy imports helpers (`pass`, `deny`, `under`, `request_path`) from `@overlay.policy`, the standard policy vocabulary that maps to `eyg_packages/overlay/policy.eyg`.

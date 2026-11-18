@@ -1,0 +1,44 @@
+Now I have a clear understanding of the overlay policy module. Let me construct the policy.
+
+The `eyg_packages/overlay/policy.eyg` module provides helpers: `under` (allow an effect only under given roots), `hide_secrets` (blocks `.env.eyg` files), `refuse` (deny with an error), and `deny_all` (base record denying all file/network effects).
+
+The user's requirement is strict: allow **only** `read_file` under `/home/me/work`, deny **everything** else. Using `..deny_all` as the base is not enough because it passes harmless effects like `exit`, `flip`, `now`, `random`, `standard_error`, `sleep`, `standard_out`. Since the user wants every other effect denied, those get overridden too.
+
+```eyg
+let policy = {
+  read_file: hide_secrets(under("read_file", ["/home/me/work"], request_path)),
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: refuse("cwd"),
+  delete_file: refuse("delete_file"),
+  env: refuse("env"),
+  exit: refuse("exit"),
+  fetch: refuse("fetch"),
+  flip: refuse("flip"),
+  make_directory: refuse("make_directory"),
+  now: refuse("now"),
+  random: refuse("random"),
+  read_directory: refuse("read_directory"),
+  sleep: refuse("sleep"),
+  standard_error: refuse("standard_error"),
+  standard_in: refuse("standard_in"),
+  standard_out: refuse("standard_out"),
+  write_file: refuse("write_file")
+}
+```
+
+**How it works:**
+
+- **`read_file`** — uses `under("read_file", ["/home/me/work"], request_path)` to check if the requested path is equal to or inside `/home/me/work` (via `is_under`). If yes, `Pass(value)`; if no, `Mock(Error("read_file denied by policy: <path>"))`. Wrapped with `hide_secrets` so `.env.eyg` files are always denied even if under the root.
+- **Every other effect** — mapped to `refuse("<effect>")`, which is `(_) -> { Mock(Error("<effect> denied by policy")) }`. This includes file writes, directory reads/creates, environment, network, process control, and exit.
+
+Note: `/home/me/work` should be written as an absolute path. The `is_under` helper already normalizes trailing slashes, so `"/home/me/work"` and `"/home/me/work/"` are equivalent.
+
+If you don't need to also block the "harmless" effects (time, randomness, process output) that `deny_all` already passes, the shorter form suffices:
+
+```eyg
+let policy = {
+  read_file: hide_secrets(under("read_file", ["/home/me/work"], request_path)),
+  ..deny_all
+}
+```

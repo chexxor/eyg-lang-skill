@@ -1,0 +1,13 @@
+The runner isn't available in this fixture, but the code follows the exact idiom documented in the builtins reference ("Iterate a list for its side effects"). Here it is:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+
+- `!list_fold` is the only iteration primitive in EYG (no loops or `each`). It takes the list, an initial accumulator (`{}` — the unit record, since we discard it), and a function that receives each item and the accumulator.
+- For each item, `perform StandardOut(!string_append(item, "\n"))` prints the item followed by a newline.
+- The result of `!list_fold` (the final accumulator `{}`) is bound to `_` since we don't need it.

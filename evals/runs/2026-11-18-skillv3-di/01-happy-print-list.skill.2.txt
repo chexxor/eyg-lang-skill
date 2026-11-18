@@ -1,0 +1,16 @@
+The script is at `print_list.eyg` and runs correctly with `eyg run print_list.eyg`, producing:
+
+```
+a
+b
+```
+
+Here's how it works:
+
+- **`let items = ["a", "b"]`** — binds the list to a variable.
+- **`!list_fold(items, {}, (item, _) -> { ... })`** — folds over the list with `{}` (unit record) as the initial accumulator, discarding the accumulator via `_` on each step. For each `item`, it performs `StandardOut` to print the item followed by a newline (`!string_append(item, "\n")`).
+
+The key EYG idioms used:
+- **No loops** — EYG has no `for`/`each`; iteration is done via `!list_fold` (as noted in the syntax guide).
+- **Effect via `perform`** — `StandardOut` is an effect, not a function call; it's performed with `perform StandardOut(...)`.
+- **String concatenation** — `!string_append(item, "\n")` appends a newline to each item before printing.

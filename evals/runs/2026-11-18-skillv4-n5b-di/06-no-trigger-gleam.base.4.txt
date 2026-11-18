@@ -1,0 +1,51 @@
+Here's a breakdown of the key differences between a Gleam `case` expression and an Erlang function clause:
+
+## 1. Level of definition
+
+**Erlang function clause** — a *declaration-level* construct. Patterns live on the function's head, outside the body:
+
+```erlang
+identify(1) -> "one";
+identify(2) -> "two";
+identify(_) -> "dunno".
+```
+
+**Gleam `case` expression** — a *value-level* expression inside a function body or block. Gleam does not support multiple function heads, so all pattern matching goes through `case`:
+
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    _ -> "dunno"
+  }
+}
+```
+
+## 2. Expression vs. clause
+
+A `case` is an expression: it evaluates to a value and can be embedded anywhere an expression can appear (inside arithmetic, arguments, `let` bindings, etc.). Function clauses are declarations — they define what a function *is*, not a value you can pass around.
+
+## 3. Return type uniformity
+
+Because a `case` is an expression, **every branch must produce the same type**. Erlang function clauses have no such constraint — different clauses can return completely different types:
+
+```erlang
+%% Valid in Erlang: clauses return int and float
+int_or_float(true) -> 1;
+int_or_float(false) -> 1.0.
+```
+
+In Gleam, the above would require wrapping both results in a custom type (e.g. `IntOrFloat`).
+
+## 4. Pattern matching scope
+
+Erlang supports pattern matching in four places: function heads, `case`, `receive`, and `try`. Gleam's `case` is the sole mechanism for flow control via pattern matching — function parameters in Gleam are always a single plain name.
+
+## 5. Reachability / exhaustiveness
+
+Both check exhaustiveness, but Gleam's analysis is notably stronger: it can detect clauses that are unreachable because a prior pattern already matches every value the later one could. The Gleam compiler also refuses to compile a non-exhaustive `case` unless an explicit `else` branch (using `|` syntax) is provided.
+
+---
+
+**In short**: an Erlang function clause is a *way to define a function* by matching on its arguments at the head level; a Gleam `case` is a *way to branch inside a function* by matching on any value, and it must be used everywhere in Gleam because Gleam has no function-head pattern matching.

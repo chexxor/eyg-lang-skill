@@ -1,0 +1,9 @@
+The builtins reference has the exact idiom for this — fold over the list and `perform StandardOut` for each item.
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+`!list_fold` walks the list left-to-right, and the fold discards its accumulator (`{}`) — it exists only to thread through each iteration. Inside the fold body, `!string_append(item, "\n")` appends a newline to each item, and `perform StandardOut` writes it to stdout, so `a` and `b` each land on their own line.

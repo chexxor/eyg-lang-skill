@@ -1,0 +1,47 @@
+Here's the policy. It uses `read_only(["/home/me/work"])` — the standard EYG idiom for "allow reading under a root, deny everything else." That function allows `read_file` and `read_directory` only under `/home/me/work` (with `.env.eyg` secrets always blocked), and denies all file modification, network, and environment effects.
+
+```eyg
+let policy = import "./eyg_packages/overlay/policy.eyg"
+
+policy.read_only(["/home/me/work"])
+```
+
+What each effect resolves to:
+
+| Effect | Decision |
+|---|---|
+| `read_file` under `/home/me/work` | **Pass** (performed; `.env.eyg` paths are blocked even inside the root) |
+| `read_directory` under `/home/me/work` | **Pass** |
+| `read_file` / `read_directory` outside `/home/me/work` | **Mock** — refused with `"read_file denied by policy: <path>"` |
+| `write_file`, `append_file`, `delete_file`, `make_directory` | **Mock** — refused |
+| `fetch` | **Mock** — refused |
+| `env`, `standard_in` | **Mock** — refused |
+| `cwd`, `exit`, `flip`, `now`, `random`, `sleep`, `standard_error`, `standard_out` | **Pass** — these cannot modify external state, so they are passed by design (the library's `deny_all` base passes them too) |
+
+If you want *strictly* every non-read effect refused (including process output and time), override those fields explicitly:
+
+```eyg
+let policy = import "./eyg_packages/overlay/policy.eyg"
+
+{
+  read_file: policy.hide_secrets(policy.under("read_file", ["/home/me/work"], policy.path)),
+  read_directory: policy.refuse("read_directory"),
+  write_file: policy.refuse("write_file"),
+  append_file: policy.refuse("append_file"),
+  delete_file: policy.refuse("delete_file"),
+  make_directory: policy.refuse("make_directory"),
+  fetch: policy.refuse("fetch"),
+  env: policy.refuse("env"),
+  standard_in: policy.refuse("standard_in"),
+  cwd: policy.refuse("cwd"),
+  exit: policy.refuse("exit"),
+  flip: policy.refuse("flip"),
+  now: policy.refuse("now"),
+  random: policy.refuse("random"),
+  sleep: policy.refuse("sleep"),
+  standard_error: policy.refuse("standard_error"),
+  standard_out: policy.refuse("standard_out"),
+}
+```
+
+The first version is the recommended form — it matches the pattern used across the codebase (e.g. `pi-eyg-codemode/policies/agent-roots.eyg`). The second is only needed if your definition of "every other effect" includes refusing time, randomness, and process output.

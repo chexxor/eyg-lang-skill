@@ -1,0 +1,17 @@
+Based on the EYG builtins reference, there's no `!list_head` builtin — you use `!list_pop`, which returns `Ok({head, tail})` or `Error({})` for an empty list. Pattern-match on the result to get the head:
+
+```eyg
+let first = match !list_pop(my_list) {
+  Ok({head}) -> { head }
+  | Error(_) -> { todo }
+}
+```
+
+If you know the list is non-empty, the shorter form is:
+
+```eyg
+let {head, tail} = !list_pop(my_list)
+head
+```
+
+See the [builtins reference — Lists](file:///home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1/guides/builtins_reference.md) and the [syntax guide — Match / Lists](file:///home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1/guides/syntax.md) for the full details.

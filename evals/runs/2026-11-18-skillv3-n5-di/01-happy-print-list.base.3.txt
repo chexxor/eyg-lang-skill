@@ -1,0 +1,18 @@
+Verified with `eyg run -c` (exit 0, prints `a` and `b` on separate lines). EYG has no `each`/loop construct — iteration uses `!list_fold`, and output uses `perform StandardOut`.
+
+```eyg
+!list_fold(["a", "b"], {}, (item, _) -> { perform StandardOut(!string_append(item, "\n")) })
+```
+
+For a script entry file (run via `eyg script`), wrap it with a `script` field returning an Int:
+
+```eyg
+{
+  script: (_) -> {
+    let _ = !list_fold(["a", "b"], {}, (item, _) -> { perform StandardOut(!string_append(item, "\n")) })
+    0
+  }
+}
+```
+
+Both print each item on its own line. The first form runs directly via `eyg run -c`; the second runs via `eyg script`.

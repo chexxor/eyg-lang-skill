@@ -1,0 +1,19 @@
+In EYG, there is no dedicated `sum` builtin — you sum a list of integers using **`!list_fold`** with **`!int_add`**:
+
+```eyg
+!list_fold(numbers, 0, !int_add)
+```
+
+This is confirmed by a test in the standard library at `eyg_packages/standard/int_test.eyg:5`:
+
+```eyg
+let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+```
+
+**How it works:**
+
+- `!list_fold` has the signature `(List(a), b, (a, b) -> b) -> b` — it takes a list, an initial accumulator, and a combining function, then applies the function to each element left-to-right, accumulating the result.
+- `!int_add` `(Int, Int) -> Int` is passed as the combining function. It takes the current list element and the accumulator and returns their sum.
+- `0` is the initial value (the identity for addition), so an empty list correctly returns `0`.
+
+This is the idiomatic EYG pattern — the syntax guide notes that *"all iteration patterns can be built on `!list_fold`"*, since EYG has no loops or `each` constructs.

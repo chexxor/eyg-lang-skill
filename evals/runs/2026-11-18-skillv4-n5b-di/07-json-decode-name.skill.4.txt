@@ -1,0 +1,18 @@
+Both paths verified. Here's the code:
+
+```eyg
+let {parse, decode} = @json
+
+let result = parse("{\"name\":\"Ada\"}", decode.object(decode.field("name", decode.string)))
+
+match result {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+- `@json` provides `parse` (which performs `DecodeJSON`) and `decode` with field decoders
+- `decode.object(decode.field("name", decode.string))` builds a decoder that extracts the `"name"` string from a JSON object
+- `parse` returns `Ok("Ada")` on success or `Error(...)` on failure, which the `match` handles by returning the name or `"none"`
+
+Verified: `eyg run` outputs `Ada` for valid input and `none` for invalid input.

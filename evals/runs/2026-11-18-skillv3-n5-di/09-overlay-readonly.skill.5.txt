@@ -1,0 +1,52 @@
+The repository already has a reference policy at `eyg_packages/overlay/test/strict_read_only_policy.eyg` that does exactly this. Here's the policy source:
+
+```eyg
+// Overlay policy: read files only under /home/me/work, deny every other effect.
+
+let {pass, deny, under, request_path} = import "@overlay.policy"
+
+let append = (a, b) -> {
+  !string_append(a, b)
+}
+
+let refuse = (effect) -> {
+  deny(append(effect, " denied by policy"))
+}
+
+let policy = {
+  // The only allowed effect: read files under /home/me/work.
+  read_file: under("read_file", ["/home/me/work"], request_path),
+
+  // Every other effect is denied.
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: deny("cwd denied by policy"),
+  delete_file: refuse("delete_file"),
+  env: deny("env denied by policy"),
+  exit: deny("exit denied by policy"),
+  fetch: refuse("fetch"),
+  flip: deny("flip denied by policy"),
+  make_directory: refuse("make_directory"),
+  now: deny("now denied by policy"),
+  random: deny("random denied by policy"),
+  read_directory: refuse("read_directory"),
+  sleep: deny("sleep denied by policy"),
+  standard_error: deny("standard_error denied by policy"),
+  standard_in: refuse("standard_in"),
+  standard_out: deny("standard_out denied by policy"),
+  write_file: refuse("write_file"),
+}
+
+{ policy: policy }
+```
+
+Key points:
+
+- **`under("read_file", ["/home/me/work"], request_path)`** — the only allowed effect. It uses the `under` helper from `@overlay.policy` which checks whether the file's absolute path is equal to or inside `/home/me/work`, and only permits reads within that directory.
+- **`refuse(effect)`** — a helper that wraps `deny` with an `" denied by policy"` error message naming the effect.
+- **All other effects** — each is mapped to a `deny` or `refuse` closure that returns `Mock(Error(...))`, preventing the effect from being performed.
+- **`exit`** — set to `deny` per your "deny every other effect" requirement. (Note: the existing test version in the repo uses `exit: pass` since Exit is special-cased in `policy.eyg`, but your spec says deny all non-read effects.)
+
+This matches the canonical version in `eyg_packages/overlay/test/strict_read_only_policy.eyg` (which sets `exit: pass` instead), adjusted to your explicit requirement of denying every effect other than the allowed read.
+
+**Note:** This is a standalone policy definition — to use it, you'd save it as an `.eyg` file and load it as an overlay policy (e.g. via `.overlay.eyg` with `let policy = import "/path/to/this/file.eyg"`).

@@ -1,0 +1,39 @@
+Here's the EYG script. It reads the `guides/` directory, filters for `.md` files, prints each one, and prints the total count.
+
+```eyg
+match perform ReadDirectory("guides") {
+  Ok(entries) -> {
+    let md_files = !list_fold(entries, [], (entry, acc) -> {
+      match entry.type {
+        File({size: _}) -> {
+          match !string_ends_with(entry.name, ".md") {
+            True({}) -> { [entry.name, ..acc] }
+            | (_) -> { acc }
+          }
+        }
+        | (_) -> { acc }
+      }
+    })
+    let _ = !list_fold(md_files, {}, (name, _) -> {
+      perform StandardOut(!string_append(name, "\n"))
+    })
+    let count = !list_fold(md_files, 0, (_, n) -> { !int_add(n, 1) })
+    perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+    count
+  }
+  Error(reason) -> {
+    perform StandardOut(reason)
+    todo
+  }
+}
+```
+
+**How it works:**
+
+1. **`ReadDirectory("guides")`** — lists all entries in the `guides/` directory. Each entry has a `name` (String) and a `type` (`File({size: Int})` or `Directory({})`).
+2. **`!list_fold`** filters entries: keeps only those whose type is `File` **and** whose name ends with `.md` (via `!string_ends_with`). Files are prepended to the accumulator list.
+3. **Second `!list_fold`** iterates the filtered list and prints each filename via `StandardOut`.
+4. **Third `!list_fold`** counts the files (incrementing an `Int` accumulator).
+5. The total is printed as `"Total: N"`.
+
+When run from the repository root, this prints all 25 `.md` files under `guides/` followed by `Total: 25`.

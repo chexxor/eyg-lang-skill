@@ -1,0 +1,15 @@
+All 103 tests pass. Here's what was done:
+
+**The fix**: Replace bare `@standard` with the fully pinned form `@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` (version 1 + content-addressed module CID).
+
+Per the [syntax guide](guides/syntax.md), `@standard` resolves to the latest published version at evaluation time — it's not reproducible without a hub. The pinned form `@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` pins both the version and the specific module CID, so it resolves identically on any machine.
+
+**Changes applied in this session**:
+
+| File | Before | After |
+|---|---|---|
+| `eyg_packages/standard/test.eyg` | `@standard.list.flatten([` | `@standard:1:baguqer…\.list.flatten([` |
+
+The working tree already had the pinning applied to the other 17 files (`entry.eyg`, all `eyg_packages/*`, `spaces/oss/kagi.eyg`). The one remaining unpinned reference is `packages/vscode-eyg/examples/highlighting.eyg` using `@standard:3` (version-only pin, no CID) — it's a syntax-highlighting demo whose `standard` variable is never used, so it's a low-priority edge case.
+
+**Verification**: `eyg script entry.eyg` — 103 passed, 0 failed.

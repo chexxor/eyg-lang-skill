@@ -1,0 +1,13 @@
+Confirmed: `eyg run` prints `a` and `b` on separate lines with no errors. Here is the script:
+
+```eyg
+!list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+- `!list_fold` iterates the list `["a", "b"]` (signature: `(List(a), b, (a, b) -> b) -> b`).
+- The accumulator is `{}` (the unit record) — a discard value since we only care about side effects, not a return value.
+- Each iteration receives the current `item` and the unused accumulator `_`, then performs `StandardOut` to print the item followed by a newline (`!string_append(item, "\n")`).
+- This is the idiomatic EYG pattern for iterating a list for its side effects, as documented in the builtins reference ("There is no dedicated `each` builtin — fold with a discard accumulator").

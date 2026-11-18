@@ -1,0 +1,39 @@
+Here's the difference between a Gleam `case` expression and an Erlang function clause:
+
+## Structure
+
+**Gleam case expression** — a standalone expression that takes a single subject and matches it against multiple branches:
+
+```gleam
+case x {
+  True -> "yes"
+  False -> "no"
+}
+```
+
+**Erlang function clause** — multiple function heads, each with its own pattern, bound to a function name:
+
+```erlang
+describe(True) -> "yes";
+describe(False) -> "no".
+```
+
+## Key differences
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **How many subjects** | One subject expression matched against all branches | Function argument(s) matched across clause heads |
+| **Where it lives** | Anywhere an expression is valid (inside functions, other patterns, etc.) | Must be a named function or `fun` expression at the module level |
+| **Exhaustiveness** | Compiler checks that all possible values are covered; warns on gaps | No compile-time check — unmatched patterns raise a `MatchError` at runtime |
+| **Guards** | `case x { True if condition -> ... }` (inline) | `describe(True) when condition -> ...` (after the pattern) |
+| **Returns** | Always an expression — the branch bodies form a single value | Each clause body is an expression, but the whole construct defines a function |
+
+## Compilation perspective
+
+Both compile to similar BEAM bytecode. A Gleam `case` on a simple value typically becomes an Erlang `case` expression; when Gleam compiles a function with multiple clauses, it may use `select_val` / `select_tuple_val` (jump tables) for efficiency. But the **Gleam case expression** always has one subject that is evaluated once and checked against each branch, while **Erlang function clauses** distribute across function heads, each independently matching the arguments.
+
+## Practical implication
+
+In Gleam you use `case` for branching within a function body. Function clause-style pattern matching (multiple function heads) is available in Gleam too — it's just the outer function definition that has multiple clauses, not a `case`. In Erlang the distinction is less sharp: a function clause *is* the primary pattern-matching construct, and `case` is used when you want to match a value that isn't a function argument.
+
+In short: **Gleam `case` = single subject, exhaustive, expression-oriented**. **Erlang function clause = multi-head, non-exhaustive (runtime failure on no match), function-defining**.

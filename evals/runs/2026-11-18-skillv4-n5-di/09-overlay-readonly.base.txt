@@ -1,0 +1,52 @@
+Here is an EYG overlay policy that allows reading files only under `/home/me/work` and denies every other effect:
+
+```eyg
+// Overlay policy: read files under /home/me/work, deny everything else.
+//
+// Uses the vocabulary from @overlay.policy:
+//   - under(effect, roots, path_of) allows an effect only for paths under the given roots
+//   - deny(reason) returns a handler that always refuses with an error
+//   - pass allows the effect unchanged
+
+let {pass, deny, under, request_path} = import "@overlay.policy"
+
+let append = (a, b) -> {
+  !string_append(a, b)
+}
+
+let refuse = (effect) -> {
+  deny(append(effect, " denied by policy"))
+}
+
+let policy = {
+  // The only allowed effect: read files under /home/me/work.
+  read_file: under("read_file", ["/home/me/work"], request_path),
+
+  // Every other effect is denied.
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: deny("cwd denied by policy"),
+  delete_file: refuse("delete_file"),
+  env: deny("env denied by policy"),
+  exit: pass,
+  fetch: refuse("fetch"),
+  flip: deny("flip denied by policy"),
+  make_directory: refuse("make_directory"),
+  now: deny("now denied by policy"),
+  random: deny("random denied by policy"),
+  read_directory: refuse("read_directory"),
+  sleep: deny("sleep denied by policy"),
+  standard_error: deny("standard_error denied by policy"),
+  standard_in: refuse("standard_in"),
+  standard_out: deny("standard_out denied by policy"),
+  write_file: refuse("write_file"),
+}
+
+{ policy: policy }
+```
+
+**How it works:**
+
+- **`read_file`** — uses `under("read_file", ["/home/me/work"], request_path)`, which extracts the path from the `ReadFile` effect value via `request_path`, checks whether it is equal to or inside `/home/me/work` (using the `is_under` helper from the policy vocabulary), and either passes the effect through or mocks it with an error like `read_file denied by policy: /etc/hostname`.
+
+- **All other effects** — each is denied. `refuse(name)` is a convenience that denies with `"name denied by policy"`; `deny(reason)` is the underlying primitive that always returns `Mock(Error(reason))`. Effects like `exit`, `flip`, `random`, `now`, `standard_out`, and `standard_error` that have no harmful side effect are still denied per the requirement to deny every other effect, though in practice the built-in presets (`deny_all`, `allow_all`, `read_only`, `read_write`) leave those without error results passed through.

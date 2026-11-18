@@ -1,0 +1,46 @@
+All 18 tests pass, including the int fold test. Here is the answer.
+
+## Test source
+
+```eyg
+let aok = import "../source/index.eyg"
+let assert = aok.assert
+
+[
+  {name: "folding [1, 2, 3] with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, !int_add), 6)
+     {}
+   }},
+]
+```
+
+This file lives at `eyg_packages/aok/test/int_fold_test.eyg`. It returns a list of `{name, test}` records — the standard aok test record shape. The test body uses `!list_fold` (the builtin left-fold) over `[1, 2, 3]`, starting from `0`, applying `!int_add` as the combining function, then asserts the result equals `6`.
+
+## How the package entry collects it
+
+`eyg_packages/aok/entry.eyg` imports every test module and flattens the results into a single `tests` field:
+
+```eyg
+let {list} = @standard:1
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/fold_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/int_fold_test.eyg"
+])
+
+{
+  tests,
+  script: (_) -> {
+    match !equal(aok.all(tests).failed, 0) {
+      True(_) -> { 0 }
+      False(_) -> { 1 }
+    }
+  }
+}
+```
+
+Each test module (including `int_fold_test.eyg`) returns its own `[{name, test}, ...]` list. `list.flatten` merges all five lists into one flat `tests` list exposed as the `tests` field of the package's return value. That `tests` field is then what the root `entry.eyg` picks up via `import "./eyg_packages/aok/entry.eyg".tests`, where all package test suites are flattened again and run together by `aok.all(tests)`.

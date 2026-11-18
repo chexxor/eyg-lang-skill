@@ -1,0 +1,15 @@
+Here's the EYG script, using `!list_fold` to iterate the list and `StandardOut` to print each item:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+{}
+```
+
+**How it works:**
+- `!list_fold` folds over the list `["a", "b"]` with an empty record `{}` as the accumulator (discarded with `_` since we only care about side effects).
+- For each `item`, it performs `StandardOut`, appending a newline (`\n`) via `!string_append` so each item prints on its own line.
+- The final `{}` is the expression value (the accumulator after the fold).
+
+This matches the "iterate a list for its side effects" idiom from the builtins reference.

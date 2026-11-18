@@ -1,0 +1,34 @@
+Script saved to `list_md_files.eyg` at the repo root. Here it is:
+
+```eyg
+#!/usr/bin/env eyg
+let fs = import "./eyg_packages/fs/index.eyg"
+let list = @standard.list
+
+let files = fs.list_files({root: "guides", ignore: []})
+let md_files = list.filter(
+  (path) -> { !string_ends_with(path, ".md") },
+  files
+)
+
+let _ = !list_fold(md_files, {}, (path, _) -> {
+  perform StandardOut(!string_append(path, "\n"))
+})
+
+let count = list.length(md_files)
+let _ = perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+let _ = perform StandardOut("\n")
+
+count
+```
+
+**How it works:**
+
+1. **Import fs** — pulls in `list_files` from `./eyg_packages/fs/index.eyg`
+2. **List all files** — `fs.list_files({root: "guides", ignore: []})` walks the `guides/` directory recursively
+3. **Filter for `.md`** — `list.filter` keeps only paths ending in `.md`
+4. **Print each path** — `!list_fold` iterates and prints each file via `StandardOut`
+5. **Print the count** — `list.length` gets the total, printed after a `"Total: "` prefix
+6. **Return value** — the count (`Int`) is the script's exit-code return value, matching the `{script: (List(String)) -> Int}` type
+
+Run it with `eyg script list_md_files.eyg` (or `chmod +x list_md_files.eyg && ./list_md_files.eyg`).

@@ -1,0 +1,58 @@
+## Gleam `case` expression vs Erlang function clause
+
+They serve different roles, though both use pattern matching.
+
+### Gleam `case` expression
+
+A `case` is an **expression** that takes a value and branches on its shape:
+
+```gleam
+case some_value {
+  True -> "yes"
+  False -> "no"
+}
+```
+
+Key properties:
+- It **evaluates an expression** and matches it against patterns.
+- It **returns a value** (it's an expression, not a statement).
+- All arms must return the same type.
+- It compiles directly to Erlang's `case ... of ... end` construct.
+
+### Erlang function clause
+
+A function clause is one **head** of a function definition — the function is defined by giving it multiple matching heads:
+
+```erlang
+greet({name, Name}) -> "Hello, " ++ Name;
+greet(other) -> "Hello, stranger".
+```
+
+Key properties:
+- Patterns match on the **function's arguments**, not on a separately supplied expression.
+- Multiple clauses together define a single function; they're tried in order.
+- A clause is not a standalone "switch" — it only exists as part of a function.
+
+### The core difference
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **What is matched** | A runtime value you provide | The arguments passed to a function |
+| **Syntax position** | Standalone expression | Part of a function definition |
+| **Number of branches** | All in one expression | Spread across multiple function heads |
+| **Erlang equivalent** | `case Value of ... end` | `Fun(Pat) -> ...` (multiple heads) |
+
+### Where they meet
+
+Gleam's `case` compiles to Erlang's `case` expression, **not** to function clauses. So when Gleam `case` is compiled, the generated Erlang looks like:
+
+```erlang
+case SomeValue of
+  'true' -> <<"yes">>;
+  'false' -> <<"no">>
+end
+```
+
+Function clauses in Erlang are a separate mechanism used for dispatching on function arguments — Gleam achieves the same thing differently: via multiple function clauses in its own syntax (a Gleam function with multiple heads) or via `case` on the argument inside a single body.
+
+**TL;DR**: Gleam's `case` is an inline value-dispatch expression (≈ Erlang `case`). Erlang function clauses are a function-definition technique where each head matches on the arguments. They solve similar pattern-matching needs but at different levels of the language.

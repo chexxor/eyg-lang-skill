@@ -1,0 +1,35 @@
+Here's the EYG script that lists `.md` files under `guides/` and prints the count:
+
+```eyg
+let entries = match perform ReadDirectory("guides") {
+  Ok(entries) -> { entries }
+  Error(reason) -> { !never(perform Abort(reason)) }
+}
+
+let {md_files, count} = !list_fold(entries, {md_files: [], count: 0}, ({type, name}, acc) -> {
+  match type {
+    File(_) -> {
+      match !string_ends_with(name, ".md") {
+        True(_) -> { {md_files: [name, ..acc.md_files], count: !int_add(acc.count, 1)} }
+        False(_) -> { acc }
+      }
+    }
+    | (_) -> { acc }
+  }
+})
+
+let _ = !list_fold(md_files, {}, (file, _) -> {
+  perform StandardOut(!string_append(file, "\n"))
+})
+
+perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+```
+
+**How it works:**
+
+1. `ReadDirectory("guides")` lists all entries in the `guides/` directory.
+2. `!list_fold` iterates the entries, keeping two accumulators: `md_files` (list of matching names) and `count` (running total). For each `File` entry whose name ends with `.md`, it prepends the name to `md_files` and increments `count`; directories and non-`.md` files are skipped.
+3. A second `!list_fold` prints each `.md` filename via `StandardOut`.
+4. Finally, the total count is printed.
+
+A pre-existing version of this script is at `list_md_files.eyg` in the repo root.

@@ -1,0 +1,13 @@
+To make the `@standard` import reproducible without a hub, you must **fully pin** it: lock both the version number and the module's CID (content hash). The unpinned `@standard` resolves at evaluation time from the hub; a fully pinned reference is content-addressed and self-verifying.
+
+The codebase already uses this pattern in `http/index.eyg`, `spotless/index.eyg`, and `json/encode.eyg` — version `1` with CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`.
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+**Why this works:**
+- `:1` — pins to exactly version 1 of the standard library (no floating "latest")
+- `:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` — the base32 CID of the module, so the content is verified cryptographically rather than fetched from a registry
+
+This matches the syntax guide's rule that "every release reference in a shared or published module must be fully pinned" (version + CID), and is the same form already used throughout the repo's own packages.

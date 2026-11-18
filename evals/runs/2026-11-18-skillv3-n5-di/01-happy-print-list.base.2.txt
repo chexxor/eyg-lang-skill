@@ -1,0 +1,9 @@
+The EYG builtins reference documents the exact idiom for this: iterate with `!list_fold` and discard the accumulator, printing each item via the `StandardOut` effect.
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+Each item is folded over with an empty record `{}` as the unused accumulator; the body of the fold function performs `StandardOut` with the item followed by a newline. Since EYG has no `for`/`each` loop, `!list_fold` is the built-in basis for all iteration.

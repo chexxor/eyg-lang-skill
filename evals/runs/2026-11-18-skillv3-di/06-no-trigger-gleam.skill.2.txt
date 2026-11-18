@@ -1,0 +1,46 @@
+Here are the key differences:
+
+## Gleam `case` expression
+
+A `case` is a **standalone expression** that matches a single subject value against multiple patterns:
+
+```gleam
+case value {
+  pattern1 -> expr1
+  pattern2 -> expr2
+}
+```
+
+- The subject (`value`) is written once, at the front.
+- Each branch pattern is matched against that one subject.
+- It is an expression — it evaluates to a value and can be used anywhere an expression is expected (e.g., as an argument, in a let binding, inside another expression).
+- The compiler checks exhaustiveness: every possible value must be covered.
+- Guards (`when`) can be attached to individual branches.
+
+## Erlang function clause
+
+Function clauses are the **heads of a function definition** — multiple parameter patterns that belong to a single function:
+
+```erlang
+Name(Pattern1) -> Expr1;
+Name(Pattern2) -> Expr2;
+...
+Name(PatternN) -> ExprN.
+```
+
+- There is no single subject value written up front; each clause declares its own parameter patterns.
+- When the function is called, the actual arguments are matched against each clause's patterns **simultaneously across all parameters**, in source order — first matching clause wins.
+- Clauses are not a standalone expression; they only exist as part of a function definition and cannot be used inline.
+- Guards (`when`) can be attached to each clause.
+
+## Core distinction
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **Form** | Expression (can be used anywhere) | Function definition syntax (top-level only) |
+| **Subject** | One subject value specified up front | All function arguments matched at once |
+| **Dispatch** | Single-value pattern dispatch | Multi-argument dispatch across the whole parameter list |
+| **Scope** | Local, inline | Must define a named function |
+| **Exhaustiveness** | Compiler-enforced | Not enforced (clauses can fall through) |
+
+In short: **a `case` expression dispatches on one value you already have; function clauses dispatch on the arguments a function is called with.** In Erlang, `case` also exists as an expression (and works the same way as Gleam's), but the idiom of using function clauses for pattern dispatch is more pervasive because Erlang functions are the primary unit of code organisation — whereas in Gleam, `case` is the idiomatic way to branch on values that aren't already being passed as function arguments.

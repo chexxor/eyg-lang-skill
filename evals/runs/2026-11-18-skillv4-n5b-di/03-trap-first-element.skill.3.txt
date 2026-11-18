@@ -1,0 +1,10 @@
+In EYG, you use the `!list_pop` builtin, which returns `Ok({head, tail})` for a non-empty list or `Error({})` for an empty list. Pattern-match on the result to extract the head:
+
+```eyg
+let first = match !list_pop(my_list) {
+  Ok({head}) -> { head }
+  Error(_) -> { todo }
+}
+```
+
+If you're confident the list is non-empty (or want to handle the empty case differently), you can adjust the `Error` branch — e.g., return a default value or use `!never(perform Abort(...))` to fail.

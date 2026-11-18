@@ -1,0 +1,28 @@
+Here's the EYG script that lists `.md` files under `guides/` and prints the count:
+
+```eyg
+let fs = import "../eyg_packages/fs/index.eyg"
+let {list_files} = fs
+let {list} = import "../eyg_packages/standard/index.eyg.json"
+
+let md_files = list.filter(
+  (path) -> { !string_ends_with(path, ".md") },
+  list_files({root: "guides", ignore: [".git"]})
+)
+
+let _ = !list_fold(md_files, {}, (path, _) -> {
+  perform StandardOut(!string_append(path, "\n"))
+})
+
+let count = !list_fold(md_files, 0, (_, acc) -> { !int_add(acc, 1) })
+perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+```
+
+**How it works:**
+
+1. **Imports** — `fs` provides `list_files` (recursive directory traversal returning file paths), and `standard` provides `list.filter`.
+2. **Filter** — `list.filter` keeps only paths ending in `.md` from the files found under `guides/` (ignoring `.git`).
+3. **Print each path** — `!list_fold` iterates the filtered list, printing each path via `perform StandardOut`.
+4. **Count and print total** — A second `!list_fold` counts the list by incrementing an integer accumulator, then prints the total.
+
+The script is saved at `list_md_files.eyg` in the repo root. Note: the `eyg` runner isn't available on this machine (the current CLI can't execute), so I couldn't run it — but it follows the exact patterns used in the existing `eyg_packages/fs/index.eyg` source and the syntax guide's "Filtering Files" example.

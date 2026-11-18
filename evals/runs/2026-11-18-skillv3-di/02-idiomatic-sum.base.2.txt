@@ -1,0 +1,37 @@
+In EYG, you sum the integers in a list using **`!list_fold`** with **`!int_add`**:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, !int_add)
+// => 15
+```
+
+This works because:
+- **`!list_fold(list, initial, fn)`** is the left-fold builtin — `(List(a), b, (a, b) -> b) -> b`
+- **`!int_add(a, b)`** adds two ints — `(Int, Int) -> Int`
+
+Since `!int_add` has the exact shape `!list_fold` needs for the combining function `(element, accumulator) -> new_accumulator`, you can pass it directly without writing a lambda. The initial accumulator is `0`.
+
+This is confirmed by the test in `eyg_packages/standard/int_test.eyg:5`:
+```eyg
+let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+```
+
+And by the compiler test in `packages/gleam_compiler/test/eyg/compile/js_test.gleam:323`:
+```gleam
+test_eval("!list_fold([1, 2, 3], 0, !int_add)", dynamic.int(6))
+```
+
+**Alternative with recursion** — if you prefer a recursive approach, you can use `!fix` (the Y-combinator builtin):
+
+```eyg
+let sum = !fix((self, list) -> {
+  match !list_pop(list) {
+    Ok({head, tail}) -> { !int_add(head, self(tail)) }
+    | Error(_) -> { 0 }
+  }
+})
+sum([1, 2, 3, 4, 5])
+// => 15
+```
+
+But the `!list_fold` form is the idiomatic way — all iteration in EYG is built on `!list_fold`.

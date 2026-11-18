@@ -1,0 +1,16 @@
+In EYG, you use the `!list_pop` builtin. It returns `Ok({head, tail})` for a non-empty list or `Error({})` for an empty list, and you match on the result to extract the first element.
+
+```eyg
+let result = !list_pop(my_list)
+match result {
+  Ok({head, tail}) -> {
+    head
+  }
+  Error({}) -> {
+    // empty list case
+    Nil({})
+  }
+}
+```
+
+The `head` field holds the first element, and `tail` holds the rest of the list. See `builtins_reference.md` (the `!list_pop` row) and `syntax.md` §"Recursion"/the `match` examples for the full pattern.

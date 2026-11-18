@@ -1,0 +1,58 @@
+ M dark/api_clients.md
+ M docs/world/00-map.md
+ M docs/world/decisions/ADR-000-world-model.md
+ M docs/world/decisions/ADR-001-world-model-import.md
+ M docs/world/entities/agent.tooling.md
+ M docs/world/entities/ci.workflows.md
+ M docs/world/entities/cli.prebuilt-binary.md
+ M docs/world/entities/cli.run-effect-path.md
+ M docs/world/entities/codemode.effect-surface.md
+ M docs/world/entities/eyg-packages.layout.md
+ M docs/world/entities/guides.index.md
+ M docs/world/entities/notes.format.md
+ M docs/world/entities/overlay.policy-gate.md
+ M docs/world/entities/packages.loam-effects.md
+ M docs/world/entities/pi.codemode-gate.md
+ M docs/world/entities/repo.entry-eyg.md
+ M docs/world/entities/spec.ir-suite.md
+ M docs/world/entities/world-model.package.md
+ M docs/world/invariants.md
+ M docs/world/proposed/codemode-effect-surface.md
+ M docs/world/proposed/proposal.entry-suite-list.md
+ M docs/world/runbooks/runbook.check-a-change.md
+ M entry.eyg
+ M eyg_packages/aok/entry.eyg
+ M eyg_packages/codemode_policy/entry.eyg
+ M eyg_packages/codemode_policy/test/security_test.eyg
+ M eyg_packages/edit/index.eyg
+ M eyg_packages/eyg/ast.eyg
+ M eyg_packages/eyg/base64.eyg
+ M eyg_packages/eyg/client.eyg
+ M eyg_packages/eyg/entry.eyg
+ M eyg_packages/eyg/json.eyg
+ M eyg_packages/eyg/test/base64_test.eyg
+ M eyg_packages/fs/index.eyg
+ M eyg_packages/overlay/README.md
+ M eyg_packages/overlay/entry.eyg
+ M eyg_packages/overlay/policy.eyg
+ M eyg_packages/overlay/test/policy_test.eyg
+ M eyg_packages/standard/README.md
+ M eyg_packages/standard/test.eyg
+ M guides/explore_the_file_system.md
+ M guides/http_fetch.md
+ M guides/locate_me.md
+ M guides/modifying_text_files.md
+ M guides/tavily.md
+ M packages/overlay/README.md
+ M packages/vscode-eyg/examples/highlighting.eyg
+ M spaces/oss/README.md
+ M spaces/oss/kagi.eyg
+?? eyg_packages/aok/test/fold_test.eyg
+?? pi-eyg-codemode/policies/work-only.eyg
+?? pi-eyg-codemode/policies/work-read-only.eyg
+?? print_list.eyg
+?? scripts/list_guides.sh
+?? scripts/list_guides_md.sh
+?? spaces/policy.eyg
+?? test_decode.eyg
+?? test_decode_error.eyg

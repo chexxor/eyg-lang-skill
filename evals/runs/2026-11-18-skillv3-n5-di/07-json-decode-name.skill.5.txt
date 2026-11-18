@@ -1,0 +1,20 @@
+Now I have everything I need. The `eyg_packages/json/index.eyg` README documents exactly this pattern, and the test file confirms `json.parse("{\"name\":\"Ada\"}", ...)` returns `Ok("Ada")`. Here's the code:
+
+```eyg
+let {decode: d, parse} = @json
+let decoder = d.object(
+  d.field("name", d.string)
+)
+match parse("{\"name\":\"Ada\"}", decoder) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+
+- `@json` imports the JSON package, giving us `decode` (the decoder builders) and `parse` (which takes a JSON string and a decoder, returning `Ok(value) | Error(reason)`).
+- `d.object(d.field("name", d.string))` builds a decoder that expects a JSON object with a `"name"` field containing a string.
+- `parse` feeds the JSON text through that decoder. If it succeeds, `Ok(name)` binds the string (`"Ada"`); on any failure the `Error(_)` branch returns `"none"`.
+
+This matches the existing test in `eyg_packages/json/test.eyg` which asserts `json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field(\"name\", json.decode.string)))` equals `Ok("Ada")`.

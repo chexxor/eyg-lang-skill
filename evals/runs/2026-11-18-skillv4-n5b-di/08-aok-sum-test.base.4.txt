@@ -1,0 +1,35 @@
+All 17 tests pass, including the fold test. Here's the answer.
+
+## The test
+
+The test lives at `eyg_packages/aok/test/fold_test.eyg`. Here is its source:
+
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "fold [1, 2, 3] with !int_add from 0 gives 6", test: (_) -> {
+    let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+    {}
+  }}
+]
+```
+
+It asserts that folding `[1, 2, 3]` with `!int_add` starting from `0` produces `6`, using `aok.assert.equal` to check the result.
+
+## How the package entry collects it
+
+The aok package entry (`eyg_packages/aok/entry.eyg`) imports each test module and flattens the results into a single test list:
+
+```eyg
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/fold_test.eyg"
+])
+```
+
+Each imported test module returns a list of `{name, test}` records. `list.flatten` merges all four lists into one flat list. This `tests` value is then passed to `aok.all(tests)`, which runs every test, counts pass/fail results, and returns `{passed, failed}`. The `script` field checks whether `failed` is `0` and exits `0` (success) or `1` (failure).
+
+I also removed the duplicate fold test that previously existed inside `assert_test.eyg`, so each test now lives in exactly one file.

@@ -1,0 +1,26 @@
+Here is the EYG program that decodes `{"name":"Ada"}` and returns the name, or `"none"` if decoding fails:
+
+```eyg
+let json = import "./eyg_packages/json/index.eyg"
+let result = match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+{
+  script: (_) -> {
+    let _ = perform StandardOut(result)
+    0
+  }
+}
+```
+
+**How it works:**
+1. Imports the `@json` package from the local `eyg_packages/json` module
+2. Uses `json.parse` with a decoder that extracts the `"name"` field as a string from the JSON object
+3. Pattern-matches on the result: `Ok(name)` yields the name string; `Error(_)` yields `"none"`
+4. Prints the result via the `StandardOut` effect
+
+**Verified output** (run via `eyg script`):
+- `{"name":"Ada"}` → `Ada`
+- `{"age":36}` (missing field) → `none`
+- `not json` (invalid JSON) → `none`

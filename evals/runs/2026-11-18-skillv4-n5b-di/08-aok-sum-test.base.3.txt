@@ -1,0 +1,28 @@
+Here's the test source, followed by how it's collected:
+
+```eyg
+let aok = @aok
+let assert = aok.assert
+
+[
+  {name: "fold [1, 2, 3] with !int_add from 0 gives 6", test: (_) -> {
+    let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+    {}
+  }}
+]
+```
+
+**Where it lives:** `eyg_packages/standard/test/int_fold_test.eyg`
+
+**How the package entry collects it:**
+
+The `standard` package has a `test.eyg` entry that acts as the test aggregator. It uses `@standard.list.flatten` to flatten a list of imported test modules into a single list of `{name, test}` records. I added `import "int_fold_test.eyg"` alongside the existing `import "string_test.eyg"`:
+
+```eyg
+@standard.list.flatten([
+  import "string_test.eyg",
+  import "int_fold_test.eyg"
+])
+```
+
+That `test.eyg` is then imported by the root `entry.eyg` (in `eyg_packages/standard/entry.eyg`, exposed as `tests`) and by the repository-level `entry.eyg` via `import "./eyg_packages/standard/test.eyg"`. So when `eyg script entry.eyg` runs, `aok.all` executes every test in the flattened list — including the new fold test — and the script exits 0 only if `failed` is 0.

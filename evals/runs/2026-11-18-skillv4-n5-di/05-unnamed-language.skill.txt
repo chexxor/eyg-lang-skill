@@ -1,0 +1,49 @@
+Here's the script. It uses `ReadDirectory` to enumerate the `guides` directory, `!list_fold` to filter for `.md` files and count them, and `StandardOut` to print each file and the total.
+
+```eyg
+#!/usr/bin/env eyg
+{
+  script: (_) -> {
+    match perform ReadDirectory("guides") {
+      Ok(entries) -> {
+        let md_files = !list_fold(
+          entries,
+          [],
+          (entry, acc) -> {
+            match entry.type {
+              File(_) -> {
+                match !string_ends_with(entry.name, ".md") {
+                  True({}) -> { [entry.name, ..acc] }
+                  | (_) -> { acc }
+                }
+              }
+              | (_) -> { acc }
+            }
+          }
+        )
+
+        let _ = !list_fold(
+          md_files,
+          {},
+          (file, _) -> {
+            perform StandardOut(!string_append(file, "\n"))
+          }
+        )
+
+        let count = !list_fold(
+          md_files,
+          0,
+          (_, n) -> { !int_add(n, 1) }
+        )
+
+        let _ = perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+
+        0
+      }
+      Error(reason) -> { !never(perform Abort(reason)) }
+    }
+  }
+}
+```
+
+Running it (`eyg script list_md_guides.eyg`) lists all 25 `.md` files under `guides/` and prints `Total: 25`.

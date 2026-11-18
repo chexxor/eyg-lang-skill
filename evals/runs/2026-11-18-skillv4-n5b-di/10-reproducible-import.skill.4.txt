@@ -1,0 +1,7 @@
+The fix is to replace the bare `@standard` (which resolves at evaluation time via a hub) with the fully pinned form using the content-addressed CID already used throughout this repository.
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+**Why this is reproducible:** The bare `@standard` form resolves to the latest published version at evaluation time, requiring a hub/registry to fetch. The pinned form `@standard:1:<cid>` pins both the version (`1`) and the exact module content hash (`baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`), so the same `list` module is loaded deterministically on any machine without contacting a hub. This is the same CID already used for `@standard` imports in `eyg_packages/spotless/index.eyg`, `dark/typesafe-ai/index.eyg`, `guides/modifying_text_files.md`, `guides/explore_the_file_system.md`, and elsewhere in this repo.

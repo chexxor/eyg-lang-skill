@@ -1,0 +1,14 @@
+In EYG there is no dedicated `sum` builtin — you fold over the list with `!int_add` starting from `0`, using the `!list_fold` builtin:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, !int_add)
+// => 15
+```
+
+`!list_fold` has the signature `(List(a), b, (a, b) -> b) -> b` — a standard left-fold. Pass the list, an initial accumulator of `0`, and `!int_add` (which has signature `(Int, Int) -> Int`) as the combining function.
+
+This is the same pattern used in the EYG test suite itself, e.g. in `eyg_packages/aok/test/int_fold_test.eyg`:
+
+```eyg
+let _ = assert.equal(!list_fold([1, 2, 3], 0, !int_add), 6)
+```

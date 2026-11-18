@@ -1,0 +1,21 @@
+The script works correctly, printing `a` and `b` each on their own line.
+
+Here's the EYG script written at `print_items.eyg`:
+
+```eyg
+#!/usr/bin/env eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+{}
+```
+
+**How it works:**
+
+- **`!list_fold`** iterates the list `["a", "b"]`. Per the EYG syntax guide, EYG has no loop/each construct — `!list_fold` is the way to iterate.
+- **`{}`** is the initial accumulator (a discard value — we don't need to collect results).
+- **`(item, _) -> { ... }`** is the fold function: `item` is the current list element, `_` is the accumulator (ignored).
+- **`perform StandardOut(!string_append(item, "\n"))`** prints each item followed by a newline.
+- **`{}`** at the end is the final expression (the fold returns `{}` since the accumulator started as `{}` and we never modify it).
+
+The output confirms it: `a` on one line, `b` on the next.

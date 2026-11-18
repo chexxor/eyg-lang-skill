@@ -1,0 +1,20 @@
+Now I have a clear picture. The bare `@standard` reference resolves to the latest published version at evaluation time, requiring a hub. The syntax guide documents two hub-free alternatives: a relative import from a local file, or a content-addressed reference. Since the standard package's IR JSON (`index.eyg.json`) lives in this repo, the relative import is the direct replacement.
+
+The replacement source:
+
+```eyg
+let {list} = import "../eyg_packages/standard/index.eyg.json"
+```
+
+**Why this works without a hub:**
+
+| Form | Needs hub? | Reproducible? |
+|---|---|---|
+| `@standard` | Yes — resolves latest at eval time | No |
+| `@standard:3` | Yes — still fetches from registry | Version-only |
+| `@standard:3:CID` | Yes — still downloads module content | Pinned but needs hub |
+| `import "../eyg_packages/standard/index.eyg.json"` | **No** — local filesystem path | **Yes**, if the repo is present |
+
+The path is relative to the directory containing the source file (so `../` goes up one level from the file's directory, then into `eyg_packages/standard/`). This is the same pattern the syntax guide's own complete example uses. Since `eyg_packages/standard/index.eyg.json` ships with the repository, any machine that has the repo can resolve the import directly — no hub or registry involved.
+
+If you need the path adjusted for a different source-file location, the rule from the syntax guide is: *"Relative paths are resolved from the directory of the source file that contains the import."*

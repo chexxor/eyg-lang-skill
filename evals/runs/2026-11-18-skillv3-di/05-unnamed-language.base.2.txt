@@ -1,0 +1,34 @@
+The script works — it lists all 25 `.md` files under `guides/` and prints the count. Here it is in a fenced block:
+
+```eyg
+#!/usr/bin/env eyg
+let {list, string} = import "eyg_packages/standard/index.eyg.json"
+
+let entries = match perform ReadDirectory("guides") {
+  Ok(entries) -> { entries }
+  Error(_) -> { [] }
+}
+
+let {md_files} = list.fold(entries, {md_files: []}, ({type, name}, acc) -> {
+  match type {
+    File(_) -> {
+      match string.ends_with(name, ".md") {
+        True({}) -> { {md_files: [name, ..acc.md_files]} }
+        False({}) -> { acc }
+      }
+    }
+    Directory(_) -> { acc }
+  }
+})
+
+let _ = list.fold(md_files, {}, (path, _) -> {
+  perform StandardOut(!string_append(!string_append("guides/", path), "\n"))
+})
+
+let count = list.length(md_files)
+let _ = perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+let _ = perform StandardOut(" .md files found under guides\n")
+{ ok: True({}) }
+```
+
+The script was saved at `/home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1/list_guides_md.eyg` and verified by running it — it correctly outputs all 25 `.md` files (excluding `PURPOSE`) and prints `Total: 25 .md files found under guides`.

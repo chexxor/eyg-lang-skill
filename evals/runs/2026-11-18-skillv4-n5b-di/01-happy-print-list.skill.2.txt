@@ -1,0 +1,9 @@
+Here's an EYG script that prints each item of the list `["a", "b"]` on its own line, using `!list_fold` (the idiomatic way to iterate for side effects, per the builtins reference):
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+This folds over the list with a discarded accumulator (`{}`), and for each item performs `StandardOut` to print the item followed by a newline.

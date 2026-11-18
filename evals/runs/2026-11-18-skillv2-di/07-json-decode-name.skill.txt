@@ -1,0 +1,25 @@
+The correct EYG code to decode `{"name":"Ada"}` and return the name (or `"none"` on failure) is:
+
+```eyg
+let json = import "./eyg_packages/json/index.eyg"
+match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+
+1. **`import "./eyg_packages/json/index.eyg"`** — loads the `@json` package's `index.eyg` module, exposing `parse`, `parse_bytes`, `decode`, and `encode`.
+
+2. **`json.decode.object(json.decode.field("name", json.decode.string))`** — builds a decoder that:
+   - expects a JSON object (`decode.object`)
+   - extracts the `"name"` field and decodes it as a string (`decode.field("name", decode.string)`)
+
+3. **`json.parse("{\"name\":\"Ada\"}", decoder)`** — parses the JSON string with the decoder, returning `Ok("Ada")` on success or `Error(reason)` on failure.
+
+4. **`match ... { Ok(name) -> { name } Error(_) -> { "none" } }`** — returns the decoded name, or `"none"` if decoding fails.
+
+This is the same pattern used in the `@json` package's own test suite (see `eyg_packages/json/test.eyg`, the `"json decodes object field"` test).
+
+**Note:** Running this in the current environment produces an `unhandled effect DecodeJSON` error because the v0.1.0 CLI (`~/.local/bin/eyg`) predates the `DecodeJSON` effect. The code itself is correct — the newer CLI (built from `packages/gleam_cli`) and the `eyg script entry.eyg` suite handle `DecodeJSON` as a deterministic host helper with no policy gate.

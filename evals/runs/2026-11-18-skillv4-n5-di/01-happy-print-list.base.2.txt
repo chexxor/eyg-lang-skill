@@ -1,0 +1,9 @@
+Works. Here's the script:
+
+```eyg
+!list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+Since EYG has no loop construct, `!list_fold` is used to iterate the list. For each item it performs `StandardOut` with the item plus a newline (`!string_append(item, "\n")`), using `{}` as a throwaway accumulator to discard the result. The fold expression is the program's final line so it ends with a valid expression.

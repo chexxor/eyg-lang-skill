@@ -1,0 +1,6 @@
+Both scripts already exist and do exactly what you asked:
+
+- **`scripts/list_guides.sh`** — lists all `.md` files under `guides/` and prints the count.
+- **`scripts/list_guides_md.sh`** — nearly identical (minor comment/output formatting differences).
+
+Running `bash scripts/list_guides.sh` finds **25 `.md` files** under `guides/`. Both are already executable and working — no new script needed.

@@ -1,0 +1,5 @@
+The `@standard` shorthand resolves at evaluation time, so it can't be reproduced offline. Pin it with a version and module CID:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
