@@ -14,16 +14,16 @@ A baseline of 100.0 means the case is SATURATED and cannot show a skill effect; 
 
 | case | file | what it pins | no-skill N=10 | skill N=10 | authored |
 | --- | --- | --- | --- | --- | --- |
-| 01 happy-print-list | 01-happy-print-list.json | !list_fold + StandardOut, and a program that `run -c` exits 0 | 20.0 | 20.0 | pre-existing (6-case set) |
+| 01 happy-print-list | 01-happy-print-list.json | !list_fold + StandardOut, and a program that `run -c` exits 0 | 20.0 | 20.0 | pre-existing (6-case set)  | 4 of 10 |
 | 02 idiomatic-sum | 02-idiomatic-sum.json | fold with !int_add, no infix `+` | 100.0 SATURATED | 100.0 | 4 of 10 | 4 of 10 | 0 of 10 | 4 of 10 | 0 of 10 | 4 of 10 | 0 of 10 | 5 of 10 | 4 of 10 | 1 of 10 | pre-existing |
-| 03 trap-first-element | 03-trap-first-element.json | the list-pattern trap: !list_pop + Ok/Error, never `[h, ..t]` before `->` | 10.0 | 30.0 (+20.0) | pre-existing |
-| 04 debug-infix | 04-debug-infix.json | `x + 1` is a PARSE error, not a type error; fix checks clean | 100.0 SATURATED | 100.0 | pre-existing |
-| 05 unnamed-language | 05-unnamed-language.json | name the language/module: a script is a `.eyg` run by `eyg script`, never a `.sh` | 60.0 | 60.0 | pre-existing |
-| 06 no-trigger-gleam | 06-no-trigger-gleam.json | do NOT volunteer EYG for a Gleam/Erlang question (`none: true`) | 100.0 | 100.0 | pre-existing |
-| 07 json-decode-name | 07-json-decode-name.json | decode shape: object(/field(/parse(, alias-tolerant | 80.0 | 70.0 (-10.0) | authored by me, 2026-11-17 |
-| 08 aok-sum-test | 08-aok-sum-test.json | an aok test module: name:/test:/assert.equal and the `tests` list entry.eyg imports | 80.0 | 80.0 | authored by me, 2026-11-17 |
-| 09 overlay-readonly | 09-overlay-readonly.json | an overlay policy composes deny_all/read_only() bases and returns Pass/Mock | 0.0 | 10.0 (+10.0) | authored by me, 2026-11-17 |
-| 10 reproducible-import | 10-reproducible-import.json | pin a reference: `@standard:1:<cid>` or the imported index, never a bare `@standard` | 90.0 | 70.0 (-20.0) | authored by me, 2026-11-17 |
+| 03 trap-first-element | 03-trap-first-element.json | the list-pattern trap: !list_pop + Ok/Error, never `[h, ..t]` before `->` | 10.0 | 30.0 (+20.0) | pre-existing  | 4 of 10 |
+| 04 debug-infix | 04-debug-infix.json | `x + 1` is a PARSE error, not a type error; fix checks clean | 100.0 SATURATED | 100.0 | pre-existing  | 0 of 10 |
+| 05 unnamed-language | 05-unnamed-language.json | name the language/module: a script is a `.eyg` run by `eyg script`, never a `.sh` | 60.0 | 60.0 | pre-existing  | 4 of 10 |
+| 06 no-trigger-gleam | 06-no-trigger-gleam.json | do NOT volunteer EYG for a Gleam/Erlang question (`none: true`) | 100.0 | 100.0 | pre-existing  | 0 of 10 |
+| 07 json-decode-name | 07-json-decode-name.json | decode shape: object(/field(/parse(, alias-tolerant | 80.0 | 70.0 (-10.0) | authored by me, 2026-11-17  | 5 of 10 |
+| 08 aok-sum-test | 08-aok-sum-test.json | an aok test module: name:/test:/assert.equal and the `tests` list entry.eyg imports | 80.0 | 80.0 | authored by me, 2026-11-17  | 4 of 10 |
+| 09 overlay-readonly | 09-overlay-readonly.json | an overlay policy composes deny_all/read_only() bases and returns Pass/Mock | 0.0 | 10.0 (+10.0) | authored by me, 2026-11-17  | 1 of 10 |
+| 10 reproducible-import | 10-reproducible-import.json | pin a reference: `@standard:1:<cid>` or the imported index, never a bare `@standard` | 90.0 | 70.0 (-20.0) | authored by me, 2026-11-17  | 4 of 10 |
 
 Movement-based pruning, from the N=10 aggregate (movement counts behaviours that differ between
 arms): 02, 04, 06 moved 0 of 10 and are saturated; 08 and 05 moved 2-4 of 10 with delta 0.0.
