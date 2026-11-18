@@ -1,0 +1,51 @@
+Here's the difference between a Gleam `case` expression and an Erlang function clause:
+
+## Erlang function clause (function head)
+
+An Erlang function can have **multiple clauses**, each with its own pattern:
+
+```erlang
+identify(1) -> "one";
+identify(2) -> "two";
+identify(_) -> "dunno".
+```
+
+- Lives at the **function definition level** — multiple named clauses form one function.
+- The Erlang compiler internally **rewrites** multiple function heads into a single function with a `case` expression anyway (so at the BEAM level there's no meaningful distinction).
+- **No exhaustiveness check**: the compiler won't warn if patterns are incomplete or unreachable.
+- Pattern matching is restricted to the function's **argument(s)** at call time.
+
+## Gleam `case` expression
+
+Gleam **does not support multiple function heads** (similar to Core Erlang, but unlike Erlang). All pattern matching happens through `case` expressions *inside* the function body:
+
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    _ -> "dunno"
+  }
+}
+```
+
+- An **expression** (returns a value), used wherever expressions are valid, not just at function entry.
+- Must be **exhaustive**: the compiler rejects a `case` that doesn't cover all possible inputs for the scrutinee's type.
+- Performs **reachability analysis**: a clause that can only match values already covered by an earlier clause is flagged as unreachable.
+- Can pattern-match on **any value**, not just function arguments (results, tuples, custom types, etc.).
+- Gleam also forbids function overloading — only one implementation per name — which is why dispatch is pushed into a `case`.
+
+## Summary of key differences
+
+| | Erlang function clause | Gleam `case` |
+|---|---|---|
+| Position | Function definition level | Expression inside function body |
+| Supported in Gleam? | **No** | **Yes** — the only way to dispatch on shape |
+| Supported in Erlang? | **Yes** | **Yes** |
+| Exhaustiveness check | No | Yes (compile error if incomplete) |
+| Reachability check | No | Yes (compile warning/error) |
+| Dispatch target | Function arguments only | Any value |
+
+**Bottom line:** A Gleam `case` expression is essentially the *runtime construct* that Erlang's function clauses compile down to — but Gleam exposes it explicitly as the only dispatch mechanism, and adds static exhaustiveness and reachability guarantees that Erlang's function heads lack.
+
+Sources: [Gleam for Erlang users cheat sheet — Function heads section](https://gleam.run/cheatsheets/gleam-for-erlang-users/); [Reddit r/gleamlang on pattern matching](https://www.reddit.com/r/gleamlang/comments/1drsfy2/); [Erlang expressions documentation](https://www.erlang.org/doc/system/expressions.html).

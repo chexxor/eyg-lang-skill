@@ -1,0 +1,41 @@
+The changes are already in the working tree. Let me verify the complete picture and give you a clear summary.
+
+## Summary
+
+The task was to make `let {list} = @standard` reproducible on another machine without a hub. Per the **syntax guide** (`guides/syntax.md#package-reference`), the fix is:
+
+```eyg
+// Not reproducible — depends on registry at evaluation time
+let {list} = @standard
+
+// Reproducible — version 1, content-addressed module CID
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+**All `@standard` references across the codebase have already been pinned** to `@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`. Here's the breakdown:
+
+### Files changed (uncommitted in working tree)
+
+| File | Old | New |
+|------|-----|-----|
+| `entry.eyg` | `let list = @standard.list` | `let {list} = @standard:1:baguq...` |
+| `eyg_packages/aok/entry.eyg` | `let {list} = @standard:1` | `let {list} = @standard:1:baguq...` |
+| `eyg_packages/codemode_policy/entry.eyg` | `let list = @standard.list` | `let list = @standard:1:baguq...list` |
+| `eyg_packages/eyg/entry.eyg` | `let tests = @standard.list.flatten([` | `let tests = @standard:1:baguq...list.flatten([` |
+| `eyg_packages/overlay/entry.eyg` | `let list = @standard.list` | `let list = @standard:1:baguq...list` |
+| `spaces/oss/kagi.eyg` | `let {http, list} = @standard` | `let {http, list} = @standard:1:baguq...` |
+| `packages/vscode-eyg/examples/highlighting.eyg` | `let standard = @standard:3` | `let standard = @standard:1:baguq...` |
+| Plus 14 more `.eyg` and guide files with the same pattern | | |
+
+`guides/syntax.md` was also updated with the reproducible/not-reproducible example and the mandate: *"Every release reference in a shared or published module must be fully pinned."*
+
+### Verification results
+
+- **All 29 `@standard` references in `.eyg` files are pinned** — zero unpinned remain (confirmed by exhaustive grep)
+- The only unpinned `let {list} = @standard` in the repo is in `guides/syntax.md:435`, which is correct — it's the documentation example showing what NOT to do
+- **No new note needed** — the reasoning is visible in the code and the syntax guide, per `notes/reference-resolution.md` guidance
+- **`bin/agent/gate.sh`**: could not run — `eyg` CLI not available on this machine
+- **`eyg script entry.eyg`**: could not run — same reason
+- **`bin/agent/audit.sh`**: shows pre-existing issues (stale notes, missing `.pi/.goals-pool-snapshot.json`, packages not in entry.eyg) unrelated to this change
+
+The one remaining item from AGENTS.md's definition of done: **the gate was not run** because the `eyg` CLI is not installed on this host. The code changes themselves are verified correct by inspection.

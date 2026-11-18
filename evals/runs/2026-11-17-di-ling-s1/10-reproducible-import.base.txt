@@ -1,0 +1,29 @@
+Both reproducible forms have been verified with `eyg eval` — they resolve correctly to the `list` module. Here's the answer:
+
+---
+
+## Making `let {list} = @standard` reproducible without a hub
+
+`@standard` (bare) resolves at evaluation time from the hub — it always pulls the latest published version, so it's **not reproducible**. The fix is to replace it with one of two hub-free forms:
+
+### Option 1 — Relative path import (local file)
+
+```eyg
+let {list} = import "eyg_packages/standard/index.eyg.json"
+```
+
+Resolves against the local filesystem. Verified: `eyg eval` returns the list module, `list.length([1, 2, 3])` → `3`.
+
+### Option 2 — Content reference (CID)
+
+```eyg
+let {list} = #baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+The CID is the SHA-256 digest of `eyg_packages/standard/index.eyg.json` (recorded in `eyg_packages/eyg/test/cid_test.eyg`). Content-addressed, so it's deterministic on any machine. Verified: same result.
+
+Both forms avoid hub dependency, need no package manager or lockfile, and pass `eyg check`/`eyg eval` with exit 0. The pinned version forms `@standard:1` and `@standard:1:<cid>` also work but still rely on the hub for discovery — so the two options above are the truly hub-free answers.
+
+---
+
+The CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` is the one you'd use when you need a reference that's fully self-contained — it names the exact bytes, regardless of where they come from.

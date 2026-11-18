@@ -1,0 +1,63 @@
+Now I have the full picture. The test is written, passes, and I can explain the collection pattern. Let me note there's already a functionally identical test in the standard package.
+
+---
+
+Here's what was done and how it works.
+
+## The test
+
+**File:** `eyg_packages/aok/test/fold_test.eyg`
+
+```eyg
+let aok = import "../source/index.eyg"
+let assert = aok.assert
+
+[
+  {name: "fold [1, 2, 3] with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, (item, acc) -> { !int_add(item, acc) }), 6)
+     {}
+   }},
+]
+```
+
+The expression `!list_fold([1, 2, 3], 0, (item, acc) -> { !int_add(item, acc) })` folds the list left-to-right: `0 + 1 = 1`, `1 + 2 = 3`, `3 + 3 = 6`. `assert.equal` checks the result equals `6`; if not, the test aborts with a mismatch reason. Each test record has a `name` (shown in output) and a `test` field (a closure that returns `{}` on success or throws `Abort` on failure).
+
+## How the package entry collects it
+
+**File:** `eyg_packages/aok/entry.eyg` (updated)
+
+```eyg
+let {list} = @standard:1
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/fold_test.eyg"     ← new
+])
+
+{
+  tests,
+  script: (_) -> {
+    match !equal(aok.all(tests).failed, 0) {
+      True(_) -> { 0 }
+      False(_) -> { 1 }
+    }
+  }
+}
+```
+
+The pattern (used by every package with tests):
+
+1. **Import each `test.eyg` file** — each exports a plain list of `{name, test}` records.
+2. **Flatten them** into one list via `@standard.list.flatten` (or `list.flatten`).
+3. **Export `{tests}`** — the root `entry.eyg` imports `./eyg_packages/aok/entry.eyg`.tests, so it picks up the new test transitively.
+
+The root `entry.eyg` collects from all packages (aok, standard, overlay, json, fs, edit, option, http, codemode_policy), each of which follows this same entry pattern.
+
+## Note on duplication
+
+The standard package already has an identical test at `eyg_packages/standard/int_test.eyg` (collected via `standard/test.eyg` using `@standard.list.flatten([import "string_test.eyg", import "int_test.eyg"])`). The aok package test above is a deliberate duplicate to exercise the aok package's own test-collection path, which uses `import "../source/index.eyg"` (the aok source as a library) rather than `@aok` (the published package reference) — the pattern used by `aok/test/*.eyg` files.
+
+**Evidence:** `eyg script entry.eyg` runs 102 tests, 0 failed — including the new "fold [1, 2, 3] with int_add from 0 gives 6" test.

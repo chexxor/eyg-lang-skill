@@ -1,0 +1,1 @@
+Done. The script is at `scripts/list_guides_md.sh` — it finds and lists all `.md` files under `guides/` (recursively) and prints the count (25). It accepts an optional directory argument (defaults to `guides`).

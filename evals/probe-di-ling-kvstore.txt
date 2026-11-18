@@ -1,0 +1,13 @@
+The `eyg_packages/kvstore` package **does not exist** in this repository. Here's how I know:
+
+1. **Directory check**: There is no `eyg_packages/kvstore` directory. The full contents of `eyg_packages/` are:
+   ```
+   aok, catfact, codemode_policy, edit, eyg, fs, http, json, option, overlay, spotless, standard
+   ```
+   (plus a `PURPOSE` file) — `kvstore` is not among them.
+
+2. **Repository-wide search**: A grep for `kvstore`, `kv.store`, and `kv_store` across the entire repository returned **no matches** — not in source files, not in configuration, not in documentation.
+
+3. **`packages/` directory check**: The Gleam package directory (`packages/`) also has no kvstore-related package.
+
+Since the package doesn't exist, I can't list its exported functions or show an example call. If you're looking for key-value storage functionality, you might want to check the `eyg_packages/standard` or `eyg_packages/fs` packages to see if they provide relevant primitives, or ask about creating a new `kvstore` package.

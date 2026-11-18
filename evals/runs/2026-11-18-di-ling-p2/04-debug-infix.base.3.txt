@@ -1,0 +1,8 @@
+It works — `inc(5)` returns `6`.
+
+**Summary:** EYG has no `+` operator (or any arithmetic operators). All integer operations are builtins. The fix is replacing `x + 1` with `!int_add(x, 1)`:
+
+- **Broken:** `let inc = (x) -> { x + 1 }`
+- **Fixed:** `let inc = (x) -> { !int_add(x, 1) }`
+
+This follows the pattern used throughout the codebase, e.g. in `eyg_packages/option/test.eyg:27`: `!int_add(x, 1)`.

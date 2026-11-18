@@ -1,0 +1,11 @@
+The fix is to replace `+` with the `!int_add` builtin. EYG has no infix operators — `+` is not a valid token in the lexer (it produces an `UnexpectedGrapheme`), which is why the parser reports a misleading "unclosed function body" error.
+
+**Fixed code:**
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+**Why:** EYG's arithmetic is done through builtins prefixed with `!` (see `builtins_reference.md`), not infix operators. The lexer doesn't recognize `+` at all — it tokenizes it as an `UnexpectedGrapheme`, which breaks the parser's function body tracking.
+
+**Verified:** `let inc = (x) -> { !int_add(x, 1) }` parses and evaluates correctly (e.g., `inc(5)` → `6`).

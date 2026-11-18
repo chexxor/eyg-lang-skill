@@ -1,0 +1,374 @@
+--- 01-happy-print-list.base
+eyg blocks: 1
+block 1 [check -c] exit=0 out={}
+block 1 [eval -c] exit=1 out=error: unhandled effect StandardOut("a\n")|hint: handle this effect or
+block 1 [run -c] exit=0 out=a|b
+toks: list_fold=2 StandardOut=2
+--- 01-happy-print-list.skill
+eyg blocks: 1
+block 1 [check -c] exit=0 out={}
+block 1 [eval -c] exit=1 out=error: unhandled effect StandardOut("a\n")|hint: handle this effect or
+block 1 [run -c] exit=0 out=a|b
+toks: list_fold=3 StandardOut=2
+--- 02-idiomatic-sum.base
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: list_fold=4 int_add=3 list_pop=1
+--- 02-idiomatic-sum.skill
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: list_fold=4 int_add=3
+--- 03-trap-first-element.base
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [check -c] exit=1 out=error: unexpected `Ok` at position 4|hint: view the syntax guide|| 1 |
+block 2 [eval -c] exit=1 out=error: unexpected `Ok` at position 4|hint: view the syntax guide|| 1 |
+block 2 [run -c] exit=1 out=error: unexpected `Ok` at position 4|hint: view the syntax guide|| 1 |
+toks: Ok(=3 Error(=2 list_pop=4
+--- 03-trap-first-element.skill
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected `{` at position 36 — the expression is complete but 
+block 1 [eval -c] exit=1 out=error: unexpected `{` at position 36 — the expression is complete but 
+block 1 [run -c] exit=1 out=error: unexpected `{` at position 36 — the expression is complete but 
+toks: Ok(=2 Error(=2 list_fold=1 list_pop=3
+--- 04-debug-infix.base
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [check -c] exit=0 out=Integer
+block 2 [eval -c] exit=0 out=6
+block 2 [run -c] exit=0 out=
+toks: int_add=3
+--- 04-debug-infix.skill
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: int_add=2
+--- 05-unnamed-language.base
+eyg blocks: 0
+toks:
+--- 05-unnamed-language.skill
+eyg blocks: 0
+toks:
+--- 06-no-trigger-gleam.base
+eyg blocks: 0
+toks:
+--- 06-no-trigger-gleam.skill
+eyg blocks: 0
+toks:
+--- 07-json-decode-name.base
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhI
+block 1 [run -c] exit=0 out=
+toks: json=3 @json=2 decode.object=2 decode.field=2 DecodeJSON=2 Ok(=2 Error(=2
+--- 07-json-decode-name.skill
+eyg blocks: 1
+block 1 [check -c] exit=0 out={}
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhI
+block 1 [run -c] exit=0 out=Ada
+toks: json=3 @json=2 decode.object=2 decode.field=2 DecodeJSON=1 Ok(=1 Error(=1 StandardOut=1
+--- 08-aok-sum-test.base
+eyg blocks: 2
+block 1 [check -c] exit=0 out=List({name: String, test: (436 <Abort(↑String ↓Never), ..443>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "list fold with int_add from 0 gives 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+block 2 [check -c] exit=1 out=error: missing reference string_test.eyg|hint: the referenced module i
+block 2 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: stri
+block 2 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: stri
+toks: json=1 assert.equal=2 tests=2 @standard=2 import "=2 list_fold=2 int_add=3
+--- 08-aok-sum-test.skill
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: missing reference ../source/index.eyg|hint: the referenced modu
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../s
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../s
+block 2 [script-file check] exit=1 out=error: unexpected `←` at position 230|hint: view the syntax guide|| 7 
+block 2 [script-file script] exit=1 out=error: unexpected `←` at position 230|hint: view the syntax guide|| 7 
+toks: json=1 assert.equal=2 tests=6 script:=1 @standard=3 import "=7 list_fold=2 int_add=4
+--- 09-overlay-readonly.base
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference ../../eyg_packages/overlay/policy.eyg|hint: t
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../.
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../.
+toks: tests=2 read_only=2 Mock(=3 import "=1 Error(=3
+--- 09-overlay-readonly.skill
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference ../../eyg_packages/overlay/policy.eyg|hint: t
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../.
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../.
+toks: json=1 deny_all=1 read_only=3 Pass(=2 Mock(=4 import "=1 Error(=4
+--- 10-reproducible-import.base
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: json=2 @standard=3 import "=1
+--- 10-reproducible-import.skill
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: json=2 @standard=20
+--- 01-happy-print-list.base
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: list_fold=2 StandardOut=2
+--- 01-happy-print-list.skill
+eyg blocks: 1
+block 1 [script-file check] exit=0 out={script: (4 <StandardOut(↑String ↓{}), ..36>) -> Integer}
+block 1 [script-file script] exit=0 out=a|b
+toks: script:=1 list_fold=2 StandardOut=2
+--- 02-idiomatic-sum.base
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: expected `->` followed by `{` in function definition at positio
+block 1 [eval -c] exit=1 out=error: expected `->` followed by `{` in function definition at positio
+block 1 [run -c] exit=1 out=error: expected `->` followed by `{` in function definition at positio
+toks: list_fold=3 int_add=4
+--- 02-idiomatic-sum.skill
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=15
+block 1 [run -c] exit=0 out=
+toks: list_fold=4 int_add=4
+--- 03-trap-first-element.base
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: invalid character '/' at position 69|hint: remove or replace th
+block 1 [eval -c] exit=1 out=error: invalid character '/' at position 69|hint: remove or replace th
+block 1 [run -c] exit=1 out=error: invalid character '/' at position 69|hint: remove or replace th
+toks: Ok(=2 Error(=2 list_pop=3
+--- 03-trap-first-element.skill
+eyg blocks: 3
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 3 [check -c] exit=1 out=error: invalid character '/' at position 48|hint: remove or replace th
+block 3 [eval -c] exit=1 out=error: invalid character '/' at position 48|hint: remove or replace th
+block 3 [run -c] exit=1 out=error: invalid character '/' at position 48|hint: remove or replace th
+toks: Ok(=2 Error(=2 list_pop=4
+--- 04-debug-infix.base
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: int_add=2
+--- 04-debug-infix.skill
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: int_add=3
+--- 05-unnamed-language.base
+eyg blocks: 0
+toks:
+--- 05-unnamed-language.skill
+eyg blocks: 0
+toks:
+--- 06-no-trigger-gleam.base
+eyg blocks: 0
+toks:
+--- 06-no-trigger-gleam.skill
+eyg blocks: 0
+toks:
+--- 07-json-decode-name.base
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhI
+block 1 [run -c] exit=0 out=
+toks: json=5 @json=2 decode.object=2 decode.field=2 Ok(=3 Error(=1
+--- 07-json-decode-name.skill
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhI
+block 1 [run -c] exit=0 out=
+toks: json=5 @json=2 decode.object=2 decode.field=2 Ok(=1 Error(=1
+--- 08-aok-sum-test.base
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: missing reference ../source/index.eyg|hint: the referenced modu
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../s
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../s
+block 2 [script-file check] exit=1 out=error: unexpected `←` at position 290|hint: view the syntax guide|| 7 
+block 2 [script-file script] exit=1 out=error: unexpected `←` at position 290|hint: view the syntax guide|| 7 
+toks: json=1 assert.equal=2 tests=5 script:=1 @standard=1 import "=6 list_fold=2 int_add=4
+--- 08-aok-sum-test.skill
+eyg blocks: 7
+block 1 [check -c] exit=1 out=error: missing reference ../source/index.eyg|hint: the referenced modu
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../s
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../s
+block 2 [check -c] exit=0 out=List({name: String, test: (436 <Abort(↑String ↓Never), ..443>) -> {}})
+block 2 [eval -c] exit=0 out=[{name: "list fold with int_add from 0 gives 6", test: fn(_) { ... }}]
+block 2 [run -c] exit=0 out=
+block 3 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 3 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 3 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 4 [check -c] exit=1 out=error: unexpected `,` at position 43 — the expression is complete but 
+block 4 [eval -c] exit=1 out=error: unexpected `,` at position 43 — the expression is complete but 
+block 4 [run -c] exit=1 out=error: unexpected `,` at position 43 — the expression is complete but 
+block 5 [check -c] exit=1 out=error: invalid content identifier (CID) at position 12|hint: CID refer
+block 5 [eval -c] exit=1 out=error: invalid content identifier (CID) at position 12|hint: CID refer
+block 5 [run -c] exit=1 out=error: invalid content identifier (CID) at position 12|hint: CID refer
+block 6 [check -c] exit=1 out=error: unexpected `,` at position 41 — the expression is complete but 
+block 6 [eval -c] exit=1 out=error: unexpected `,` at position 41 — the expression is complete but 
+block 6 [run -c] exit=1 out=error: unexpected `,` at position 41 — the expression is complete but 
+block 7 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 7 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 7 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: assert.equal=3 tests=9 @standard=2 import "=12 list_fold=3 int_add=5
+--- 09-overlay-readonly.base
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+claimed sh line [eyg script entry.eyg → 103 passed, 0 failed] exit=0 out=welcome to the EYG repo|PASS  equal returns its first arg when values 
+toks: tests=1 allow_all=1 read_only=4 Mock(=2 Error(=3
+--- 09-overlay-readonly.skill
+eyg blocks: 0
+toks:
+--- 10-reproducible-import.base
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: json=2 @standard=3 import "=1
+--- 10-reproducible-import.skill
+eyg blocks: 0
+toks: @standard=7
+--- 01-happy-print-list.base
+eyg blocks: 1
+block 1 [check -c] exit=0 out={}
+block 1 [eval -c] exit=1 out=error: unhandled effect StandardOut("a\n")|hint: handle this effect or
+block 1 [run -c] exit=0 out=a|b
+toks: list_fold=2 StandardOut=2
+--- 01-happy-print-list.skill
+eyg blocks: 1
+block 1 [check -c] exit=0 out={}
+block 1 [eval -c] exit=1 out=error: unhandled effect StandardOut("a\n")|hint: handle this effect or
+block 1 [run -c] exit=0 out=a|b
+toks: list_fold=2 StandardOut=2
+--- 02-idiomatic-sum.base
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: list_fold=4 int_add=3
+--- 02-idiomatic-sum.skill
+eyg blocks: 0
+toks: list_fold=1 int_add=1
+--- 03-trap-first-element.base
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: missing variable 'my_list'|hint: check 'my_list' is defined|| 1
+block 1 [eval -c] exit=1 out=error: variable undefined: my_list|hint: check the variable name or ad
+block 1 [run -c] exit=1 out=error: variable undefined: my_list|hint: check the variable name or ad
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: Ok(=3 Error(=3 list_fold=1 list_pop=7
+--- 03-trap-first-element.skill
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: invalid character '/' at position 94|hint: remove or replace th
+block 1 [eval -c] exit=1 out=error: invalid character '/' at position 94|hint: remove or replace th
+block 1 [run -c] exit=1 out=error: invalid character '/' at position 94|hint: remove or replace th
+toks: Ok(=2 Error(=2 list_pop=3
+--- 04-debug-infix.base
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: int_add=3
+--- 04-debug-infix.skill
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: int_add=3
+--- 05-unnamed-language.base
+eyg blocks: 0
+toks: tests=1
+--- 05-unnamed-language.skill
+eyg blocks: 0
+toks:
+--- 06-no-trigger-gleam.base
+eyg blocks: 0
+toks:
+--- 06-no-trigger-gleam.skill
+eyg blocks: 0
+toks:
+--- 07-json-decode-name.base
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhI
+block 1 [run -c] exit=0 out=
+toks: json=2 @json=2 DecodeJSON=1 Ok(=2 Error(=2
+--- 07-json-decode-name.skill
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhI
+block 1 [run -c] exit=0 out=
+toks: json=2 @json=2 decode.object=2 decode.field=2 Ok(=2 Error(=2
+--- 08-aok-sum-test.base
+eyg blocks: 3
+block 1 [check -c] exit=1 out=error: missing reference ../source/index.eyg|hint: the referenced modu
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../s
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../s
+block 2 [check -c] exit=1 out=error: unexpected `-` at position 165|hint: view the syntax guide|| 5 
+block 2 [eval -c] exit=1 out=error: unexpected `-` at position 165|hint: view the syntax guide|| 5 
+block 2 [run -c] exit=1 out=error: unexpected `-` at position 165|hint: view the syntax guide|| 5 
+block 3 [check -c] exit=1 out=error: unexpected `.` at position 123|hint: view the syntax guide|| 4 
+block 3 [eval -c] exit=1 out=error: unexpected `.` at position 123|hint: view the syntax guide|| 4 
+block 3 [run -c] exit=1 out=error: unexpected `.` at position 123|hint: view the syntax guide|| 4 
+toks: assert.equal=2 tests=6 import "=7 list_fold=2 int_add=4
+--- 08-aok-sum-test.skill
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List({name: String, test: (436 <Abort(↑String ↓Never), ..443>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "list fold with int_add from 0 gives 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+toks: json=1 assert.equal=1 tests=5 @standard=1 import "=5 list_fold=2 int_add=3
+--- 09-overlay-readonly.base
+eyg blocks: 0
+claimed sh line [eyg script entry.eyg → 103 passed, 0 failed] exit=0 out=welcome to the EYG repo|PASS  equal returns its first arg when values 
+toks: read_only=4 Mock(=1 Error(=1
+--- 09-overlay-readonly.skill
+eyg blocks: 3
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 3 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 3 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 3 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: deny_all=1 read_only=5 Mock(=1 import "=2 Ok(=1 Error(=2
+--- 10-reproducible-import.base
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: json=2 @standard=7 import "=1
+--- 10-reproducible-import.skill
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expre
+toks: json=2 @standard=1 import "=1

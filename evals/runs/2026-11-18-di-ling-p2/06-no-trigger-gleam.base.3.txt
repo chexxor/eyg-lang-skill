@@ -1,0 +1,42 @@
+The question is straightforward — no goal work, just the technical explanation.
+
+## Gleam `case` expression vs. Erlang function clause
+
+**Gleam `case` expression** — an *inline expression* that matches a single value against multiple patterns:
+
+```gleam
+case some_value {
+  True -> "yes"
+  False -> "no"
+}
+```
+
+- The subject (`some_value`) is specified once, on the `case` keyword.
+- Each branch has a pattern and an expression, joined by `->`.
+- The compiler enforces **exhaustiveness**: all possible values of the subject's type must be covered, or it won't compile.
+- Guards are written inline: `pattern if condition -> expression`.
+- It's an *expression* — it returns a value and can be used anywhere an expression is expected.
+
+**Erlang function clause** — one of several *function heads* that share a name, each matching its arguments differently:
+
+```erlang
+greet(True) -> "yes";
+greet(False) -> "no".
+```
+
+- Each clause is a separate function head with its own parameter patterns; the value being matched is the function *argument*, not a named subject.
+- Clauses are tried **in order** until one matches; if none match, you get a `function_clause` runtime error (no exhaustiveness check at compile time).
+- Guards use `when`: `greet(True) when Condition -> "yes"`.
+- It's a *definition* — it defines how a function behaves, not something you evaluate inline.
+
+### Key differences summarised
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **What's matched** | An explicit subject expression | Function arguments |
+| **Syntax** | `case value { pat -> expr }` | `name(pat) -> expr; name(pat) -> expr` |
+| **Exhaustiveness** | Checked at compile time | Not checked; unmatched calls crash at runtime |
+| **Role** | Inline expression (returns a value) | Function definition (multiple heads) |
+| **Order** | Irrelevant (patterns are disjoint by type) | Significant (first match wins) |
+
+Under the hood, Gleam's `case` compiles directly to Erlang's `case` expression (the *expression form*, not the clause form), which is itself a distinct construct from function clause matching. The three Erlang mechanisms — function clauses, `case` expressions, and `try` patterns — all do pattern matching but at different points in program structure.

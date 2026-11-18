@@ -1,0 +1,22 @@
+The script already exists at `bin/list_guides_md.sh` and does exactly what you asked. Running it gives:
+
+- **25 `.md` files** listed (alphabetically sorted) under `guides/`
+- A final line: `Total: 25 .md files under guides/`
+
+Here's the script for reference:
+
+```bash
+#!/usr/bin/env bash
+# Lists all .md files under guides/ and prints the count.
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(dirname "$SCRIPT_DIR")"
+
+find "$ROOT_DIR/guides" -name "*.md" -type f | sort
+
+count=$(find "$ROOT_DIR/guides" -name "*.md" -type f | wc -l)
+echo ""
+echo "Total: $count .md files under guides/"
+```
+
+It resolves paths relative to its own location so it works from any working directory.

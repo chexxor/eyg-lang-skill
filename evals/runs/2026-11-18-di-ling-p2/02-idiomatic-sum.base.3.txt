@@ -1,0 +1,28 @@
+There's no dedicated `sum` function in EYG — you sum a list of integers by folding with `!int_add` starting from `0`. There are two ways to do it:
+
+### 1. Using the `!list_fold` builtin directly
+
+```eyg
+!list_fold([1, 2, 3], 0, (item, acc) -> { !int_add(acc, item) })
+-- evaluates to 6
+```
+
+`!list_fold` has signature `(List(a), b, (a, b) -> b) -> b` — it takes a list, an initial accumulator, and a function that combines each element with the accumulator.
+
+### 2. Using `list.fold` from the standard library
+
+```eyg
+let list = @standard.list
+list.fold([1, 2, 3], 0, (item, acc) -> { !int_add(acc, item) })
+-- evaluates to 6
+```
+
+This is the same operation, just wrapped by the `@standard.list` module.
+
+Both approaches are identical in behaviour — the standard library's `list.fold` is a thin wrapper around `!list_fold`. The test suite already covers this exact pattern in `eyg_packages/standard/int_test.eyg`, which asserts that `list.fold([1, 2, 3], 0, ...)` gives `6`.
+
+If you need this frequently, you could define a helper:
+
+```eyg
+let sum = (numbers) -> { !list_fold(numbers, 0, (item, acc) -> { !int_add(acc, item) }) }
+```

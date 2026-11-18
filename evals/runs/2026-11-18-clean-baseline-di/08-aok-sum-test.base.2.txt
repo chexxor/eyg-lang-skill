@@ -1,0 +1,45 @@
+The test already exists at **`eyg_packages/aok/test/int_add_fold_test.eyg`** and passes. Here it is:
+
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "fold [1, 2, 3] with !int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+     {}
+   }},
+]
+```
+
+It uses `!list_fold` with `!int_add` as the binary folding function directly (not wrapped in a lambda), starting from `0`, on the list `[1, 2, 3]`, asserting the result equals `6`.
+
+### How the package entry collects it
+
+**`eyg_packages/aok/entry.eyg`** imports the `aok` source module, then uses `list.flatten` to merge every test file in `./test/` into a single test list — `int_add_fold_test.eyg` is one of five entries in that list:
+
+```eyg
+let {list} = @standard:1:...
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/list_fold_test.eyg",
+  import "./test/int_add_fold_test.eyg"   <-- the one we want
+])
+
+{
+  tests,
+  script: (_) -> {
+    match !equal(aok.all(tests).failed, 0) {
+      True(_) -> { 0 }
+      False(_) -> { 1 }
+    }
+  }
+}
+```
+
+The returned `{tests, script}` record is then picked up by the **root `entry.eyg`** via `import "./eyg_packages/aok/entry.eyg".tests` inside its own `list.flatten`, so the test runs as part of the repository-wide suite (`eyg script entry.eyg`).
+
+Verification: running `eyg script eyg_packages/aok/entry.eyg` produced **18 passed, 0 failed**, including the line `PASS  fold [1, 2, 3] with !int_add from 0 gives 6`.

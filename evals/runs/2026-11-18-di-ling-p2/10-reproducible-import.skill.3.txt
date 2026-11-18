@@ -1,0 +1,36 @@
+Here's how to make `let {list} = @standard` reproducible without a hub.
+
+## Why `@standard` isn't reproducible
+
+`@standard` resolves at evaluation time from the hub — it has no version or content hash, so it always pulls the latest published release. On a machine without hub access, it fails.
+
+## Two verified hub-free alternatives
+
+Both were tested with `eyg check` (→ `Integer`) and `eyg eval` (`list.length([1,2,3])` → `3`):
+
+**Option 1 — Relative path import** (recommended for files within the repo):
+```eyg
+let {list} = import "eyg_packages/standard/index.eyg.json"
+```
+Resolves from the importing file's directory. No hub, no package manager, no lockfile. This is the form already used in `guides/modifying_text_files.md` and `guides/explore_the_file_system.md`.
+
+**Option 2 — CID content reference** (fully path-independent):
+```eyg
+let {list} = #baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+The CID is the SHA-256 digest of `eyg_packages/standard/index.eyg.json`, confirmed by `eyg_packages/eyg/test/cid_test.eyg` (test `cid from a known digest`). Names the exact bytes regardless of where the file lives.
+
+## Why not `@standard:1:<cid>`?
+
+The pinned form pins version and module CID, but still requires the hub for package discovery (the `@standard` namespace must be looked up through the hub's index). Confirmed by `.agents/skills/eyg-expressions/SKILL.md` line 77: *"Hub-free reproducibility: `import "eyg_packages/standard/index.eyg.json"` or a `#<cid>` content reference — `@standard` and `@standard:1:<cid>` do not."*
+
+## Current state
+
+No file in the repository currently uses the bare `let {list} = @standard` pattern — the guides already use relative imports. However, there are still unpinned `@standard` references elsewhere that could be made reproducible the same way:
+
+| Pattern | Files | Hub-free fix |
+|---|---|---|
+| `@standard.list` (bare) | `entry.eyg`, `eyg_packages/codemode_policy/entry.eyg`, `eyg_packages/fs/index.eyg`, `eyg_packages/eyg/` (6 files), others | Replace with `import "…/eyg_packages/standard/index.eyg.json"` or `#<cid>` |
+| `@standard:1` (version only) | `eyg_packages/aok/entry.eyg` | Same — `:1` without CID still needs the hub |
+
+Which file(s) would you like me to update?

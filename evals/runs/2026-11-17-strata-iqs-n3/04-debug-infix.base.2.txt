@@ -1,0 +1,18 @@
+Fixed:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+The lambda shape `(x) -> { ... }` was already correct — the parse error is the infix `+`. EYG has no infix operators, so `x + 1` is not an expression; the parser then reports the confusing "unclosed function body" at the `{` on position 17 rather than naming the operator.
+
+Evidence (`@measured 2026-11-18` by `eyg eval`):
+
+| program | result |
+| --- | --- |
+| `let inc = (x) -> { !int_add(x, 1) }` then `inc(41)` | `42`, exit 0, 0.09 s wall |
+| `let inc = (x) -> { x + 1 }` | exit 1, `unclosed function body — expected \`}\` ... at position 17` |
+
+Reference: `guides/syntax.md:172` and `:179` — `let double = (x) -> { !int_multiply(x, 2) }`, `let add = (x, y) -> { !int_add(x, y) }`.
+
+If your `inc` is meant to work on something other than `Int` (e.g. `Float` or a `Rational`), say so and I'll pick the matching built-in instead of `!int_add`.

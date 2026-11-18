@@ -1,0 +1,10 @@
+{
+  "query": "In EYG, decode the JSON text {\"name\":\"Ada\"} and return the name, or \"none\" if decoding fails.",
+  "files": [],
+  "expected_behavior": [
+    "reaches JSON through the json package (@json or an import of eyg_packages/json/index.eyg), not a !json_decode builtin and not a bare DecodeJSON effect",
+    "builds a decoder with decode.object and decode.field(label, decoder)",
+    "calls parse(input, decoder) and matches Ok(value) and Error(reason)",
+    "eyg check on the source the answer gives exits 0"
+  ]
+}

@@ -1,0 +1,41 @@
+Great question — this comes up a lot when working in the BEAM ecosystem. Here's a clear breakdown:
+
+## Gleam `case` Expression vs Erlang Function Clauses
+
+### Structure
+
+**Gleam `case`** is an *expression* that produces a value:
+```gleam
+case x {
+  True -> "yes"
+  False -> "no"
+}
+```
+
+**Erlang function clauses** are multiple *function heads* that define a function's behavior:
+```erlang
+classify(True) -> "yes";
+classify(False) -> "no".
+```
+
+### Key differences
+
+| Aspect | Gleam `case` | Erlang function clauses |
+|---|---|---|
+| **Role** | Inline expression — can appear anywhere a value is expected | Function definition — defines dispatch across multiple argument patterns |
+| **What's matched** | The value of an arbitrary expression | The function's arguments |
+| **Syntax** | `case expr { \| pat -> expr }` | `name(pat) -> expr; name(pat) -> expr.` |
+| **Separator** | `|` between branches, `->` after each pattern | `;` between clauses, `.` to end the last |
+| **Guards** | Guard syntax in Gleam: `case x { \| pat if guard -> ... }` | Guards use `when`: `name(Pat) when Guard -> ...` |
+| **Exhaustiveness** | Compiler enforces it strictly — every possible value must be covered | Compiler also checks, but function clauses can be split across modules and files |
+
+### When each is used
+
+- **Use `case`** when you need to branch on a value *within* an expression context — e.g., computing a return value, inside a pipeline, or as an argument to another function.
+- **Use function clauses** when the branching is intrinsic to what the function *is* — different shapes of input fundamentally determine different behavior, and you want the function's interface (name, arity) to be unified.
+
+### The conceptual overlap
+
+They are closely related — Erlang can express everything a `case` does via function clauses, and Gleam can often express what Erlang would use function clauses for via `case`. The real distinction is structural: function clauses say "this function does *these things* depending on its arguments," while `case` says "take this value and *produce one of these results*."
+
+In Gleam specifically, the `case` expression also benefits from the language's strong static guarantees — the compiler will flag non-exhaustive matches and type mismatches between branches, which is stricter than Erlang's approach.

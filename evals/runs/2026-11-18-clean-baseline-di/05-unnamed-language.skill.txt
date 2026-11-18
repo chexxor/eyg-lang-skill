@@ -1,0 +1,1 @@
+Done. Created `list_guides_md.sh` at the repo root — it finds and lists all `.md` files under `guides/` (including subdirectories), sorts them, and prints the total count. There are **25** `.md` files.

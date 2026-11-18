@@ -1,0 +1,47 @@
+The goal system isn't relevant here — this is a straightforward technical question, so I'll answer it directly.
+
+## Gleam `case` expression vs. Erlang function clause
+
+Both provide pattern matching, but they serve different structural roles.
+
+### Gleam `case` expression
+
+```gleam
+case value {
+  True -> "yes"
+  False -> "no"
+}
+```
+
+- It's a **standalone expression** that evaluates to a value (like a switch statement).
+- It matches **a single value** against multiple patterns in one place.
+- The compiler enforces **exhaustiveness** — all possible values must be covered.
+- Patterns and their result expressions are grouped together inside one block.
+
+### Erlang function clause
+
+```erlang
+greet(hello) -> "hi";
+greet(world) -> "earth";
+greet(_) -> "unknown".
+```
+
+- It's part of a **function definition** — multiple clauses share the same function name.
+- Each clause matches on the **function's arguments** (not a single internally-held value).
+- Clauses are tried **top-to-bottom**; the first matching argument pattern wins.
+- No exhaustiveness check by default — a clause with `_` or missing patterns silently falls through.
+- Guards (`when`) can add extra conditions per clause.
+
+### Key differences
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **Kind** | Expression (returns a value) | Part of a function definition |
+| **What's matched** | A single value you provide | Function arguments |
+| **Structure** | All branches in one block | Separate clauses spread across definitions |
+| **Exhaustiveness** | Compiler-enforced | Not checked (fallback via `_`) |
+| **Order sensitivity** | Irrelevant (patterns are disjoint-checked) | Matters — first match wins |
+
+In practice: use `case` when you need to branch on a value **within** an expression body; use function clauses when you want the **same function name** to behave differently based on its **input shape**.
+
+Note that Gleam *also* uses function clause-style pattern matching for function heads (e.g., `fn(x) { True -> ... }` with multiple `fn` clauses), and Erlang *also* has `case` expressions — so the concepts exist in both languages; the distinction is about which construct you reach for.

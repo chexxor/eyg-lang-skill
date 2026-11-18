@@ -1,0 +1,21 @@
+The script works — `a` and `b` are each printed on their own line.
+
+**File:** `print_list.eyg`
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+- EYG has no loops or `each` constructs, so `!list_fold` is the way to iterate a list — it takes the list, a discarded unit accumulator `{}`, and a lambda that runs once per element.
+- Inside the lambda, `!string_append(item, "\n")` appends a newline to the item, and `perform StandardOut(...)` prints it.
+- The `let _ =` binding is needed because `perform StandardOut` is not the last expression; every effect call that isn't the final expression must be bound.
+
+Verified with `eyg run print_list.eyg`:
+
+```
+a
+b
+```

@@ -1,0 +1,14 @@
+Both scripts already exist and work correctly. They both find **25 `.md` files** under `guides/`.
+
+Here's what's in `scripts/`:
+
+| Script | Approach |
+|---|---|
+| `scripts/list-guides.sh` | Bash — uses `find` recursively, so would catch `.md` files in subdirectories too |
+| `scripts/list-guides.mjs` | Node — lists top-level `.md` files only |
+
+Both produce identical results for the current `guides/` layout (no `.md` files in subdirectories).
+
+The bash version is the more general one (handles nested `.md` files if the directory structure changes). The Node version is simpler and avoids spawning a shell process.
+
+Since you're in an EYG project, I could also write this as an EYG program using the `ReadDirectory` effect — would you like that instead, or are the existing scripts sufficient?

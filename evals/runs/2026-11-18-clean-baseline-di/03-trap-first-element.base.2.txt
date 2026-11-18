@@ -1,0 +1,32 @@
+In EYG, there are two ways to get the first element of a list:
+
+### 1. Using the `!list_pop` builtin (always available)
+
+`!list_pop` takes a list and returns `Ok({head, tail})` for a non-empty list, or `Error({})` for an empty list:
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head, tail}) -> { head }
+  Error(_) -> { /* handle empty list */ }
+}
+```
+
+This is the fundamental primitive — all other list operations are built on top of it.
+
+### 2. Using `list.head` from `@standard`
+
+The `@standard` package also exposes a convenience wrapper:
+
+```eyg
+let list = @standard.list
+match list.head(my_list) {
+  Ok({head, tail}) -> { head }
+  Error(_) -> { /* handle empty list */ }
+}
+```
+
+### Key points
+
+- There is **no unsafe head function** — EYG forces you to handle the empty-list case via `Ok`/`Error`.
+- `!list_pop` also gives you the tail, which is useful for recursion. For just the head without the tail, `list.head` from `@standard` is more convenient.
+- EYG has no `for`/`each` loops — the idiomatic way to process a list is via `!list_fold` or recursion using `!fix` with `!list_pop` (see the syntax guide section on [Recursion](#recursion) and [Fold](#fold)).

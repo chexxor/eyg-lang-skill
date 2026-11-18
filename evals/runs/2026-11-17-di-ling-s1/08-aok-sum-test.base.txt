@@ -1,0 +1,36 @@
+The suite passes with all 102 tests green, including the new one. The gate script doesn't recognize EYG packages (it looks in `packages/`, not `eyg_packages/`), so the meaningful verification is the full suite run.
+
+Here's what was done and how collection works:
+
+---
+
+### The test: `eyg_packages/standard/int_test.eyg`
+
+```eyg
+let {assert} = @aok
+
+[
+  {name: "list fold with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, (item, acc) -> { !int_add(item, acc) }), 6)
+     {}
+   }},
+]
+```
+
+It uses `aok.assert.equal` to check that `!list_fold` over `[1, 2, 3]`, starting at `0` and combining each element with `!int_add`, yields `6` (0+1=1, 1+2=3, 3+3=6).
+
+---
+
+### How the package entry collects it: `eyg_packages/standard/test.eyg`
+
+```eyg
+@standard.list.flatten([
+  import "string_test.eyg",
+  import "int_test.eyg"
+])
+```
+
+The standard package ships as IR JSON (`index.eyg.json`) rather than a source `entry.eyg`, so its test collection lives in `test.eyg`. It uses `@standard.list.flatten` to import each individual test file (`string_test.eyg`, `int_test.eyg`). Each test file exports a list of `{name, test}` records. `flatten` merges them into a single flat list, which the standard package then returns as its `tests` value.
+
+The root `entry.eyg` then imports `standard/test.eyg` directly and folds it together with all other packages' test lists via `list.flatten`, producing the full 102-test suite.

@@ -1,0 +1,7 @@
+The function body syntax `(x) -> { ... }` is correct. The problem is `x + 1` — EYG has no infix operators. Arithmetic uses builtins like `!int_add`. The fix:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+This evaluates correctly (e.g. `inc(5)` → `6`). The original error — "unclosed function body" — occurred because the parser couldn't make sense of `x + 1` inside the block and failed to match the closing `}`, even though it was syntactically present.

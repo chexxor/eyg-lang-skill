@@ -1,0 +1,18 @@
+In EYG, you sum a list of integers with `!list_fold` and `!int_add`, starting from `0`:
+
+```eyg
+let sum = !list_fold(numbers, 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+Here's the breakdown:
+- `!list_fold(list, initial_accumulator, function)` — standard left fold over a list
+- `0` — the starting value (empty list returns 0)
+- `(item, acc) -> { !int_add(item, acc) }` — adds each element to the running total
+
+Since EYG has no loop or `each` construct, `!list_fold` is the built-in way to iterate. Everything from `!list_pop` to `!list_fold` is built on fold.
+
+If you find yourself doing this often, a `list.sum` helper in a standard library would be a nice addition — but the fold primitive is the canonical approach.
+
+---
+
+Regarding the **open pi goals**: there are 2 unfocused goals in this session. Would you like me to run `/goal-list` to see them, or focus on your EYG question for now?

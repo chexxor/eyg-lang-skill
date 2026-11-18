@@ -1,0 +1,28 @@
+Wrote an EYG script (the repo's rule is "prefer EYG over bash", and `EYG` has no shell effect by design).
+
+**`scripts/list_guides.eyg`** — walks the tree with the `eyg_packages/fs` module, keeps `.md`, prints absolute paths, then the count:
+
+```eyg
+let fs = import "../eyg_packages/fs/index.eyg"
+...
+let relative = fs.list_files({root: root, ignore: [".git"]})
+let markdown = !list_fold(relative, [], (path, kept) -> {
+  match !string_ends_with(path, ".md") { True({}) -> { [path, ..kept] } False({}) -> { kept } }
+})
+```
+
+Evidence (each command run today):
+
+| check | command | result |
+| --- | --- | --- |
+| type check | `~/.local/bin/eyg check scripts/list_guides.eyg` | exit 0 |
+| run | `~/.local/bin/eyg script scripts/list_guides.eyg` | 25 paths + `count: 25`, exit 0 |
+| cross-check | `find guides -name '*.md' -type f \| wc -l` | `25` |
+| EYG suite | `~/.local/bin/eyg script entry.eyg` | `103 passed, 0 failed`, 5.8 s wall |
+| anti-rot | `bin/agent/audit.sh` | exit 0 (6 pre-existing warnings: 5 stale notes, 3 `eyg_packages` not in root `entry.eyg`) |
+
+It takes an optional directory argument (`guides` default), and builds an absolute root from `CWD` because relative filesystem paths resolve from the *source* directory of the expression performing the effect — inside `eyg_packages/fs`, not where you invoked the script.
+
+Two things I did **not** do, and why:
+- **No Gleam gate.** I touched no package under `packages/`, so `bin/agent/gate.sh` is not applicable; note also that `gleam build` is blocked on this host (`escript` missing), so a Gleam gate would report UNVERIFIED anyway.
+- **Did not delete the two pre-existing duplicates** I found while looking: `scripts/list_guides.sh` and `scripts/list_guides_md.sh` (both untracked, dated today, bash + `find`/`wc`). They do exactly this task and contradict the EYG-over-bash rule. Say which you want removed and I'll remove them — also worth knowing that `scripts/PURPOSE` describes `scripts/` as the home of mutation proofs, so a listing utility is a loose fit; the alternative is repo root, where `print_list.eyg` already sits.

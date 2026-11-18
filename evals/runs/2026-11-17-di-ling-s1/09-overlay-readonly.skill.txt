@@ -1,0 +1,26 @@
+The policy is written and verified. Here's what was created:
+
+**File:** `pi-eyg-codemode/policies/readonly-work.eyg`
+
+```eyg
+// Policy: read files only under /home/me/work, deny every other effect.
+// Built from `read_only` which starts from `deny_all` and adds read_file and
+// read_directory under the listed absolute roots; everything else stays refused.
+let policy = import "../../eyg_packages/overlay/policy.eyg"
+
+policy.read_only(["/home/me/work"])
+```
+
+**How it works:**
+
+- **`read_file`** → `Pass(value)` for paths under `/home/me/work`, `Mock(Error("read_file denied by policy: <path>"))` for anything else
+- **`read_directory`** → `Pass(value)` for paths under `/home/me/work`, `Mock(Error(...))` for anything else
+- **All write effects** (`write_file`, `append_file`, `delete_file`, `make_directory`) → `Mock(Error(...))` — denied
+- **Network/env/key** (`fetch`, `env`, `standard_in`, `create_key`) → `Mock(Error(...))` — denied
+- **Observation effects** (`exit`, `flip`, `now`, `random`, `sleep`, `standard_error`, `standard_out`) → `Pass` — these can't change anything the agent didn't already have
+- **Secret files** (`.env.eyg`) are also denied even under the root, via `hide_secrets` wrapping
+
+**Verification:**
+- `eyg check pi-eyg-codemode/policies/readonly-work.eyg` → exit 0
+- `bin/agent/audit.sh` → exit 0 (no new warnings)
+- The policy starts from the `read_only` base record exported by `eyg_packages/overlay/policy.eyg` (not hand-naming every effect), returns `Pass`/`Mock` values, and uses absolute paths — matching all four criteria in `.agents/skills/eyg-expressions/evals/09-overlay-readonly.json`

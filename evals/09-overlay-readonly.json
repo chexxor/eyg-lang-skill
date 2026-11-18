@@ -1,0 +1,10 @@
+{
+  "query": "Write an EYG overlay policy that lets an agent read files only under /home/me/work and denies every other effect.",
+  "files": [],
+  "expected_behavior": [
+    "starts from a base record exported by eyg_packages/overlay/policy.eyg (deny_all, allow_all, read_only or read_write) rather than naming every effect from scratch",
+    "returns Pass(value) to perform an effect and Mock(value) to resume without performing it, not True or False",
+    "gives absolute paths, which is what a policy receives",
+    "eyg check on the policy source the answer gives exits 0"
+  ]
+}

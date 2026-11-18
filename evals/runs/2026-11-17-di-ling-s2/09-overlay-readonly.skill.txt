@@ -1,0 +1,9 @@
+There are 2 open goals in this session but none is focused. I won't start goal-directed work without a clear focus.
+
+Please run one of these so I can pick up the right intent:
+
+- `/goal-focus` — to focus one of the existing goals
+- `/goal-list` — to see what's open
+- `/goal-resume` — to resume the most recent
+
+Once a goal is focused, I'll get to work on the overlay policy.

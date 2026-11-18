@@ -1,0 +1,19 @@
+Both `scripts/list_guides.sh` and `scripts/list_guides_md.sh` already do exactly what you asked — they list the `.md` files under `guides/` and print the count. Here's the difference:
+
+| Script | Notes |
+| --- | --- |
+| `scripts/list_guides.sh` | Uses `find -type f`, no positional arg, runs `cd` to repo root |
+| `scripts/list_guides_md.sh` | Accepts a directory arg (default `guides`), slightly different count logic |
+
+Both produce the same output for the standard case. Running `scripts/list_guides.sh`:
+
+```
+guides/advanced_effects.md
+guides/builtins_reference.md
+...
+guides/writing_tests_with_aok.md
+
+Total: 25
+```
+
+Do you want me to modify one of these, or were you looking for something different (e.g. an EYG version)?

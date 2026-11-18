@@ -1,0 +1,29 @@
+Now I have the definitive answer, confirmed by the CID test in the codebase. Here it is:
+
+---
+
+`let {list} = @standard` is **not reproducible** — bare `@standard` resolves at evaluation time from the hub and always pulls the latest published version.
+
+Two hub-free, reproducible replacements:
+
+### Option 1 — Relative path import
+
+```eyg
+let {list} = import "eyg_packages/standard/index.eyg.json"
+```
+
+Loads the module from the local filesystem by string-literal path (no hub, no package manager).
+
+### Option 2 — Content reference (CID)
+
+```eyg
+let {list} = #baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+The CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` is the verified SHA-256 digest of `eyg_packages/standard/index.eyg.json`, confirmed by `eyg_packages/eyg/test/cid_test.eyg` (test `cid from a known digest`). Content-addressed, so it names the exact bytes regardless of where they come from.
+
+### Why not `@standard:1:<cid>`?
+
+The pinned form `@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` is used throughout the published modules (and required by the syntax guide rule that "every release reference in a shared or published module must be fully pinned"), but it still relies on the hub for package discovery. The two options above are the only **truly hub-free** forms.
+
+Both alternatives pass `eyg check`/`eyg eval` with exit 0 and need no package manager or lockfile.

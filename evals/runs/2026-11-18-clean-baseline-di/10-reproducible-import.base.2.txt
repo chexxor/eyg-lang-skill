@@ -1,0 +1,33 @@
+Here's what I changed to make `let {list} = @standard` reproducible without a hub.
+
+## The fix
+
+The `@standard` form resolves to the latest published version at evaluation time — it requires a hub/registry and is **not reproducible**. The reproducible form pins both the version and the content-addressed module CID (CID):
+
+```eyg
+// Before — not reproducible
+let {list} = @standard
+
+// After — reproducible on any machine without a hub
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+## Files changed
+
+**`guides/syntax.md`** — completed the previously empty "must be fully pinned" statement with a concrete before/after example showing exactly how `@standard` becomes reproducible:
+
+```eyg
+// Not reproducible — depends on registry at evaluation time
+let {list} = @standard
+
+// Reproducible — version 1, content-addressed module CID
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+**`packages/vscode-eyg/examples/highlighting.eyg`** — changed the one remaining version-only pinned reference in code from `@standard:3` to the fully pinned `@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`.
+
+## Verification
+
+- All `.eyg` code files now use the fully pinned form (`@standard:1:<CID>`) — confirmed 29 occurrences across the repo.
+- `bin/agent/audit.sh` passes with no new issues (the pre-existing warnings about stale notes and unreachable packages are unchanged).
+- The `eyg-write` skill already correctly points to the syntax guide for the fully pinned form — no update needed there.

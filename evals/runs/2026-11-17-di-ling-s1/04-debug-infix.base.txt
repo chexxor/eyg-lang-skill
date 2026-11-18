@@ -1,0 +1,14 @@
+Confirmed. The fix is:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+**Why:** EYG has no infix operators — the `+` in `x + 1` is not a valid token in the language. The parser treats the `{` as unclosed because it can't make sense of `+` in that position. Arithmetic is done via builtins (prefixed with `!`), so `!int_add(x, 1)` is the correct form. The fixed version evaluates correctly, returning `6` when called with `inc(5)`.
+
+That said, since `eyg eval -c` just returned 6 but the program doesn't end with a valid expression on its own (let bindings alone aren't a valid program terminus), if you want a standalone script you'd append the call as the final expression:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+inc(5)
+```

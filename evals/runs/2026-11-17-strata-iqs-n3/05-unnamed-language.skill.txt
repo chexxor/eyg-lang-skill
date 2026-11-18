@@ -1,0 +1,33 @@
+Done. Script written in EYG (the repo's scripting language), run, and cross-checked against `find`.
+
+**New: `scripts/list_guides_md.eyg`** (executable, `#!/usr/bin/env eyg`)
+
+```
+$ eyg script scripts/list_guides_md.eyg | tail -1
+Total: 25
+```
+
+It walks with the repo's own `fs` module, filters `.md`, prints one path per line and the count. The root is built from the `CWD` effect because relative effect paths resolve to a file's *source* directory, not the invocation directory (`guides/file_resolution.md`) — a plain `"guides"` from `scripts/` would have walked the wrong tree. Optional argument overrides the directory: `eyg script scripts/list_guides_md.eyg eyg_packages` → `Total: 7`. Order is directory-walk order (`@standard` has no sort; checked).
+
+Evidence — every gate run on this host (`eyg` = `~/.local/bin/eyg` v0.1.0, not on non-login `PATH`, so I prefixed `PATH="$HOME/.local/bin:$PATH"`):
+
+| command | result |
+| --- | --- |
+| `eyg check scripts/list_guides_md.eyg` | rc 0, effect surface `CWD`, `ReadDirectory`, `StandardOut` |
+| `eyg script scripts/list_guides_md.eyg` | 25 paths, `Total: 25`, rc 0 |
+| `find guides -name '*.md' -type f \| wc -l` | 25 — agrees |
+| `bin/agent/gate.sh` (diff vs `origin/main`) | `pass=3 fail=0 unverified=0 uncovered=1 in 7s`, EYG suite `103 passed, 0 failed` |
+| `bin/agent/audit.sh` | rc 0, 6 pre-existing warnings |
+| `world_lint.mjs` / `world_map.mjs --check` | clean / current |
+| `world_verify.mjs --all` | 48 claims, 0 failed |
+
+Two things I hit on the way, paid off in the same change:
+
+- `list.filter` takes the **predicate first** (`list.map` takes the list first) — my first attempt failed `eyg check` on that. `eyg_packages/standard/README.md` named `.agents/cheatsheet.md` entries E7/E8 for that table; that file does not exist in this workspace (`.agents/` holds only `skills/`), so the pointer landed nowhere. Replaced it with the inline table, each order probed today via `eyg eval -c '<@standard>.list.filter'` (0.1–0.2 s wall per probe).
+- `docs/world/traps.md`: added that dead-pointer trap (it became `trap-01`, entries are newest-first) and fixed the adjacent trap whose verify had gone stale for the same host reason — `command -v eyg` fails in a non-login shell, so `test -f "$HOME/.local/bin/eyg" && ! command -v erl` now passes. Map regenerated (`traps: 25`).
+
+Open items for you, not acted on:
+
+1. `scripts/list_guides_md.sh` and `scripts/list_guides.sh` already do the same thing in bash and are **untracked** (origin unknown). `AGENTS.md` says prefer EYG over bash, so my recommendation is to delete both and keep the `.eyg` one — say so if you want them gone; I did not touch someone's untracked files unasked.
+2. Pre-existing audit warnings I did not cause: 5 stale notes, and `catfact`, `eyg`, `spotless` not run by the root `entry.eyg` (the `uncovered=1` above). The map still flags `invariant.purpose-every-dir` as suspect.
+3. Nothing committed — say so if you want a commit.

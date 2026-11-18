@@ -1,0 +1,32 @@
+Based on the EYG builtins reference, there is no dedicated "head" function — you use **`!list_pop`** and pattern-match the result:
+
+```eyg
+let result = !list_pop(my_list)
+match result {
+  Ok({head: first, tail}) -> { first }
+  Error(_) -> { todo }   // empty list
+}
+```
+
+`!list_pop` has the signature `(List(a)) -> Ok({head: a, tail: List(a)} | Error({})` — it returns the first element as `head` and the rest as `tail`, or `Error({})` for an empty list.
+
+### Notes
+- EYG has no `List.head` builtin by design; `!list_pop` is the primitive that decomposes a list, and all other list operations (map, filter, etc.) are built on `!list_fold`.
+- There is no `!!list_pop` or `expect` variant in the builtin reference — so you must handle the `Error` case explicitly rather than crashing on an empty list.
+
+If you need this frequently, you could define a helper in an EYG package:
+
+```eyg
+let first = (list) -> {
+  match !list_pop(list) {
+    Ok({head, tail}) -> { Ok(head) }
+    Error(_) -> { Error({}) }
+  }
+}
+```
+
+(Just a note that the existing `!list_pop` docs already cover this directly — nothing to add to the builtins reference.)
+
+---
+
+Also, a heads-up: there are 2 open PI goals in this session that are unfocused. If you'd like to work on one, run `/goal-focus`, `/goal-list`, or `/goal-resume` to pick one before proceeding.

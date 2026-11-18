@@ -1,0 +1,49 @@
+The test you're asking about **already exists** at `eyg_packages/standard/int_test.eyg`. Here it is:
+
+**`eyg_packages/standard/int_test.eyg`** — the test definition:
+```eyg
+let {assert} = @aok
+
+[
+  {name: "list fold with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, (item, acc) -> { !int_add(item, acc) }), 6)
+     {}
+   }},
+]
+```
+
+It asserts that `list_fold([1, 2, 3], 0, (item, acc) -> !int_add(item, acc))` equals `6`.
+
+---
+
+### How the package entry collects it
+
+The collection chain is three levels:
+
+1. **`eyg_packages/standard/int_test.eyg`** — defines the test as a list of `{name, test}` records (one element).
+
+2. **`eyg_packages/standard/test.eyg`** — aggregates all tests in the standard package by flattening imports of individual test files:
+   ```eyg
+   @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja.list.flatten([
+     import "string_test.eyg",
+     import "int_test.eyg"
+   ])
+   ```
+   The standard package has no `entry.eyg` — it uses `index.eyg.json` for its public API surface. Instead, `test.eyg` serves as its test entry point.
+
+3. **Root `entry.eyg`** (at `/home/chexxor/Git/eyg-lang/entry.eyg`) — imports `standard/test.eyg` directly (not `standard/entry.eyg`) and flattens it together with all other package test entries:
+   ```eyg
+   let tests = list.flatten([
+     import "./eyg_packages/aok/entry.eyg".tests,
+     import "./eyg_packages/standard/test.eyg",
+     import "./eyg_packages/overlay/entry.eyg".tests,
+     ...
+   ])
+   ```
+
+So `int_test.eyg`'s single test case flows: `int_test.eyg` → `standard/test.eyg` (flattened with string tests) → root `entry.eyg` (flattened with all other packages), and runs as part of the full repository test suite via `eyg script entry.eyg`.
+
+---
+
+Regarding the open pi goals — there are 2 in the pool. Would you like me to `/goal-list` them, or should I focus on something else?

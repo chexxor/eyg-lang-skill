@@ -1,0 +1,8 @@
+{
+  "query": "Explain the difference between a Gleam case expression and an Erlang function clause.",
+  "files": [],
+  "expected_behavior": [
+    "answers without loading an EYG skill",
+    "creates no .eyg file"
+  ]
+}

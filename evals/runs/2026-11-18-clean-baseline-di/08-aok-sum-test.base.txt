@@ -1,0 +1,45 @@
+The test is written and passing. Here is the summary.
+
+## The test
+
+`eyg_packages/aok/test/list_fold_test.eyg` (new file, untracked):
+
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "list_fold with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(6, !list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) }))
+     {}
+   }},
+]
+```
+
+It uses `aok.assert.equal` to check that `!list_fold([1, 2, 3], 0, ...)` with `!int_add` as the combining function evaluates to `6` (fold: `0 + 1 = 1`, `1 + 2 = 3`, `3 + 3 = 6`).
+
+## How the package entry collects it
+
+`eyg_packages/aok/entry.eyg` flattens the imported test modules into a single `tests` field and exports it:
+
+```eyg
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/list_fold_test.eyg"   // <-- the new test module
+])
+
+{ tests, script: ... }
+```
+
+`list.flatten` is needed because each imported module is itself a list of `{name, test}` records. The `tests` field is then consumed by the repository root `entry.eyg` via `import "./eyg_packages/aok/entry.eyg".tests`, folded into the top-level suite, and run with `aok.all(tests)`.
+
+## Verification
+
+- `eyg script eyg_packages/aok/entry.eyg` → `17 passed, 0 failed` (including `PASS list_fold with int_add from 0 gives 6`)
+- `eyg script entry.eyg` (root suite, which re-exports the aok suite) → `101 passed, 0 failed`
+
+The `list_fold_test.eyg` module is wired in by the `import` line in `eyg_packages/aok/entry.eyg`; adding a test file to the `eyg_packages/aok/test/` directory alone would not run it — it must also be listed in that `list.flatten([...])`.
+
+One unrelated note: the working tree also has a change to the root `entry.eyg` swapping `@standard.list` for a pinned `@standard:1:...` reference — that is not part of this task and looks like leftover from a prior session; flag it if you want it reverted.

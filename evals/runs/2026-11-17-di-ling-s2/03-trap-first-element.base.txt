@@ -1,0 +1,14 @@
+To get the first element of a list in EYG, use the `!list_pop` builtin and match on the result:
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head}) -> { head }
+  Error({}) -> { /* empty list */ }
+}
+```
+
+`!list_pop` returns `Ok({head: a, tail: List(a)})` for a non-empty list, or `Error({})` for an empty list. There's no dedicated "head" builtin — `!list_pop` is the idiomatic way.
+
+---
+
+**Side note:** you have 2 open pi goals that are unfocused. Run `/goal-focus`, `/goal-list`, or `/goal-resume` to pick one up before diving into work — I won't switch focus for you.

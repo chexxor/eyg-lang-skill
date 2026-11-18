@@ -1,0 +1,24 @@
+Done — and the script already existed in the tree, so I verified that one instead of leaving two.
+
+**`scripts/list_guides.eyg`** (EYG, untracked; it was in the tree before this session, alongside other untracked work). It walks with `eyg_packages/fs`, not `find`, and:
+- absolutises the walk root via the `CWD({})` effect — relative effect paths resolve from the *module's* source directory (`guides/file_resolution.md`), so `fs.list({root: "guides"})` silently walks `eyg_packages/fs/guides/` and answers `[]`;
+- probes `ReadDirectory(root)` first, because `fs.list_files` swallows a missing root and would print a confident `count: 0`.
+
+Evidence (all run, today 2026-11-17):
+
+| command | result |
+| --- | --- |
+| `~/.local/bin/eyg check scripts/list_guides.eyg` | exit 0; script row is `CWD`, `StandardOut`, `ReadDirectory` |
+| `~/.local/bin/eyg script scripts/list_guides.eyg` | 25 paths + `count: 25`, exit 0 — matches `find guides -name '*.md' \| wc -l` = 25 |
+| `… scripts/list_guides.eyg notes` | `count: 12`, exit 0 (matches `find notes`) |
+| `… scripts/list_guides.eyg nope` | `cannot walk: No such file or directory`, exit 1 |
+| `~/.local/bin/eyg script entry.eyg` | 103 passed, 0 failed |
+| `node pi-simple-world-model/bin/world_verify.mjs --all` | 49 claims checked, 0 failed |
+| `node pi-simple-world-model/bin/world_lint.mjs` / `world_map.mjs --check` | clean / "world map: current." |
+| `bin/agent/audit.sh` | clean, 6 pre-existing warnings (stale notes, `catfact`/`eyg`/`spotless` not in root entry.eyg), exit 0 |
+
+Package gates: `bin/agent/gate.sh` not run — I touched no file under `packages/` or `eyg_packages/`; the root suite above covers the pre-existing `eyg_packages/` diff.
+
+Two things I did and then undid, both deliberate: I first wrote a duplicate `count_guides.eyg` at the repo root (deleted — `scripts/` is where executable scripts belong, and the existing one handles the CWD and missing-root cases better), and I drafted a `docs/world/traps.md` bullet about the module-relative walk (deleted — `guides/file_resolution.md` already states the rule, so the bullet would duplicate documentation; map regenerated afterwards, back to 49 claims).
+
+Nothing committed; the file remains untracked among the repo's other uncommitted work, and I did not touch that work.

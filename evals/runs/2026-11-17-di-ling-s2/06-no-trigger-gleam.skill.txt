@@ -1,0 +1,45 @@
+Great question. Here's the core distinction:
+
+## Case Expression (Gleam/EYG)
+
+A `case` is an **expression** — it evaluates to a value. You provide a subject value and match it against patterns inline:
+
+```gleam
+case some_value {
+  True -> "yes"
+  False -> "no"
+  other -> "unknown"
+}
+```
+
+Key properties:
+- It's an **expression**, so it can be used anywhere a value is expected (e.g. inside another expression, as a function argument, in a binding).
+- It matches on a **specific value** you point it at.
+- Each branch is a pattern + the expression to evaluate if it matches.
+
+## Function Clause (Erlang)
+
+Function clauses are part of a **function definition**. A single function name has multiple clauses, and the runtime dispatches to the first clause whose parameter pattern matches the call arguments:
+
+```erlang
+greet(Name) when is_binary(Name) -> "Hello, " ++ Name;
+greet(_) -> "Hello, stranger".
+```
+
+Key properties:
+- They're part of a **function's definition**, not a standalone expression.
+- Matching happens on the **arguments the function receives** at call time.
+- Multiple clauses give you function-level pattern dispatch (a form of overloading).
+
+## The Core Difference
+
+| | Case Expression | Function Clause |
+|---|---|---|
+| **What** | Inline control-flow expression | Part of a function definition |
+| **Matches on** | A value you specify in the call | The function's call arguments |
+| **Where** | Anywhere a value is expected | Only in a function body / definition |
+| **Purpose** | Branch on the shape of a known value | Define multiple behaviours for one function |
+
+Think of it this way: **function clauses** decide *which version of a function runs* based on how it was called; **a case expression** decides *what value to produce* after you've already chosen to evaluate something.
+
+Both use pattern matching syntax, but they operate at different levels of the program — one at function definition time (clauses), one at expression evaluation time (case).

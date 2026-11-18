@@ -1,0 +1,39 @@
+Great question — here's the core distinction:
+
+## Gleam `case` expression
+
+- **It's an expression**, meaning it evaluates to a value and can be used anywhere an expression is expected (inside another function, in a let binding, etc.).
+- It has a **subject**: `case subject { pattern -> expression }` — all patterns are matched against the one value held by the subject.
+- The compiler enforces **exhaustiveness**: every possible value of the subject's type must be covered, or the program won't compile.
+- Branches are separated by `->`, and each branch's body is a single expression.
+
+```gleam
+case x {
+  True -> "yes"
+  False -> "no"
+}
+```
+
+## Erlang function clause
+
+- **It's not an expression** — it's a way to define multiple entry points for a function. Each clause has its own parameter patterns and body.
+- Clauses are tried **in order**: the first clause whose patterns match the arguments is executed.
+- There is **no exhaustiveness check** at compile time. If no clause matches, you get a runtime `CaseClauseError`.
+- Each clause uses `->` to separate the head (patterns) from the body, and multiple clauses are defined by repetition, not by being inside a single construct.
+
+```erlang
+my_fun(True) -> "yes";
+my_fun(False) -> "no".
+```
+
+## Key differences summarized
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **Kind** | Expression (returns a value) | Part of a function definition |
+| **Subject** | Single subject matched by all branches | No subject — each clause has its own parameters |
+| **Exhaustiveness** | Checked at compile time | Not checked — runtime error on miss |
+| **Order dependence** | Less important (all branches checked) | Critical (first match wins) |
+| **Where used** | Anywhere an expression is valid | Only as function definitions |
+
+In practice, Gleam's `case` is closer to Erlang's `case` expression (`case value of Pattern -> ... end`) than to function clauses — both are single expressions with a subject, and both get exhaustiveness checking. Erlang function clauses are a distinct mechanism for defining a function's behaviour across multiple arities and patterns.

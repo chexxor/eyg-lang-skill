@@ -1,0 +1,11 @@
+In EYG, use the **`!list_pop`** builtin. It returns `Ok({head: a, tail: List(a)})` where `head` is the first element, or `Error({})` for an empty list.
+
+```eyg
+let result = !list_pop(my_list)
+match result {
+  Ok({head, tail}) -> { head }
+  Error({}) -> { /* empty list handling */ }
+}
+```
+
+There is no simpler "head" builtin — `!list_pop` is the intended way, and the `Error({})` case forces you to handle the empty list safely.

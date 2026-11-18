@@ -1,0 +1,30 @@
+Based on the syntax guide and the repo's existing patterns, here are the three approaches to make `let {list} = @standard` reproducible, ordered by how "hub-free" they are:
+
+---
+
+### Option 1: Fully pinned package reference (codebase convention)
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+This pins both version (`1`) and the module CID. Every `.eyg` file in the repo already uses this exact CID (confirmed by `eyg_packages/eyg/test/cid_test.eyg`). However, it still needs the hub for package discovery.
+
+### Option 2: Relative path import (truly hub-free)
+```eyg
+let {list} = import "../../eyg_packages/standard/index.eyg.json"
+```
+Loads the module from the local filesystem — no hub, no package manager. The relative path depends on where your file lives. From the syntax guide's own examples:
+```eyg
+let {list} = import "../eyg_packages/standard/index.eyg.json"
+```
+
+### Option 3: Content reference (hub-free, content-addressed)
+```eyg
+let {list} = #baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+Names the exact bytes by CID — no hub, no path.
+
+---
+
+**Recommendation**: Option 2 (relative import) is the only form that works completely offline, since `@standard:1:<cid>` still requires the hub for package discovery (as noted in the repo's eval runs).
+
+Which file should I apply this to? The pattern `let {list} = @standard` appears in `spaces/oss/kagi.eyg`, `guides/modifying_text_files.md`, and `guides/explore_the_file_system.md`.

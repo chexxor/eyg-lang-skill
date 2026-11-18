@@ -1,0 +1,11 @@
+All 104 tests pass and there are no unpinned `@standard` references in the codebase.
+
+To make `let {list} = @standard` reproducible on another machine without a hub, replace it with the fully pinned form:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+This pins both the version (`1`) and the content-addressed module CID (`baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`). Per the [syntax guide §Package reference](https://github.com/CrowdHailer/eyg-lang/blob/main/guides/syntax.md#package-reference), a bare `@standard` resolves to whatever the registry currently serves — it is not reproducible. Pinning both the version and the module CID ensures the same value on every machine, no hub required.
+
+This is already the pattern used throughout the codebase — every one of the ~30 references to `@standard` in `eyg_packages/`, `packages/`, and `entry.eyg` uses the fully pinned form, and the root `entry.eyg` itself starts with `let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`. No code changes are needed.

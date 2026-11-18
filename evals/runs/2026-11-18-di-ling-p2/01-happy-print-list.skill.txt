@@ -1,0 +1,18 @@
+All verified. Here's the EYG script that prints each item of `["a", "b"]` on its own line:
+
+```eyg
+!list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+- `!list_fold` iterates the list — EYG has no loop/`each` construct, so fold is the way to iterate (as the syntax guide and builtins reference both state)
+- The accumulator is `{}` (unit record) — a discard, since we only care about side effects
+- For each `item`, we perform `StandardOut` with the item plus a newline (`!string_append(item, "\n")`)
+
+**Verification results:**
+- `eyg run -c '...'` → prints `a` and `b` on separate lines, exit 0
+- `eyg check print_list.eyg` → pass, exit 0
+
+Note: `eyg script print_list.eyg` exits non-zero because that subcommand expects a production script exposing a `{script: (List(String)) -> Int}` field — it's the wrong command for this kind of one-off script. Use `eyg run -c` or put the same expression in a file and run it via `eyg run`.

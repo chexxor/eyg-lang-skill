@@ -1,0 +1,29 @@
+Based on the repository's own conventions, eval evidence, and `eyg_packages/eyg/test/cid_test.eyg`, here's the answer:
+
+## The problem
+
+`let {list} = @standard` is **not reproducible** — bare `@standard` resolves at evaluation time from the package hub and always pulls the latest published version. No version or content hash is captured.
+
+## The fix (hub-free, verified)
+
+Replace it with a **relative string-literal import**:
+
+```eyg
+let {list} = import "../eyg_packages/standard/index.eyg.json"
+```
+
+This resolves from the importing file's directory, requires no hub, and is fully reproducible on any machine with the repo checked out. The path adjusts relative to the importing file's location.
+
+**Alternative** — a content reference (also hub-free):
+
+```eyg
+let {list} = import "#baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja"
+```
+
+The CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` is the SHA-256 digest of `eyg_packages/standard/index.eyg.json`, confirmed by `eyg_packages/eyg/test/cid_test.eyg` (test "cid from a known digest").
+
+## Why not `@standard:1:<cid>`?
+
+The pinned form (`@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`) pins both version and module CID, but still requires the hub for package discovery — so it is **not** hub-free. This was verified empirically (~1.1 s with hub vs ~0.10 s local, per `.agents/skills/eyg-expressions/evals/probe-di-ling-kvstore.txt`).
+
+This is already the convention in the repo: `guides/modifying_text_files.md:86` and `guides/explore_the_file_system.md:33` use the relative import form, and `.agents/skills/eyg-expressions/SKILL.md` (line 76–77) documents it as the hub-free reproducibility pattern.

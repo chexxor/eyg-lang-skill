@@ -1,0 +1,24 @@
+All three cases verified. Here's the EYG program:
+
+```eyg
+let json = @json:1:baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka
+match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {
+  Ok(name) -> { name }
+  | (_) -> { "none" }
+}
+```
+
+**How it works:**
+
+- `@json` provides `parse(string, decoder)` which returns `Ok(value) | Error(reason)`
+- `json.decode.object(json.decode.field("name", json.decode.string))` builds a decoder that expects a JSON object with a `"name"` field containing a string
+- On success (`Ok(name)`), the matched `name` value is returned — `"Ada"`
+- On any failure (invalid JSON, missing field, wrong type), the catch-all `| (_) -> { "none" }` returns `"none"`
+
+**Verified outputs:**
+
+| Input | Result |
+|---|---|
+| `{"name":"Ada"}` | `Ada` |
+| `{"age":30}` (missing field) | `none` |
+| `not json` (invalid JSON) | `none` |

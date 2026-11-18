@@ -1,0 +1,49 @@
+All 103 tests pass, including the new "home read only policy" test. Here's a summary of what was created:
+
+---
+
+## Created files
+
+| file | purpose |
+|---|---|
+| `eyg_packages/overlay/home_read_only.eyg` | The policy |
+| `eyg_packages/overlay/test/home_read_only_test.eyg` | Tests |
+| `eyg_packages/overlay/entry.eyg` (edited) | Wires in the new test |
+
+## The policy (`home_read_only.eyg`)
+
+```eyg
+let policy = import "./policy.eyg"
+
+let request_path = (request) -> { request.path }
+
+{
+  read_file: policy.hide_secrets(
+    policy.under("read_file", ["/home/me/work"], request_path)
+  ),
+  ..policy.deny_all
+}
+```
+
+**How it works:**
+
+- **`read_file`** — allowed only for paths under `/home/me/work`, via `policy.under`. `policy.hide_secrets` additionally blocks `.env.eyg` files even inside the root.
+- **Every other effect** — inherited from `policy.deny_all`, which uses `refuse` (returning `Mock(Error(...))`) for all state-changing effects: `write_file`, `append_file`, `delete_file`, `make_directory`, `read_directory`, `create_key`, `cwd`, `env`, `fetch`, `standard_in`.
+- **Non-state-changing effects** (`exit`, `flip`, `now`, `random`, `sleep`, `standard_out`, `standard_error`) are passed through, following the convention in `policy.deny_all`. To deny those too, replace them with `refuse` from `policy.eyg`.
+
+## Test results
+
+```
+103 passed, 0 failed
+```
+
+The new test verifies:
+- Reading inside `/home/me/work` is allowed
+- Reading outside the root is denied (with the effect name and path in the error)
+- Reading `.env.eyg` files is denied even inside the root
+- Every state-changing effect (`write_file`, `append_file`, `delete_file`, `make_directory`, `read_directory`, `create_key`, `cwd`, `env`, `fetch`, `standard_in`) is denied
+- Non-state-changing effects (`exit`, `flip`, `now`, `random`, `sleep`, `standard_out`, `standard_error`) pass through
+
+## Note
+
+Similar policies already exist in the repo — `spaces/me/.overlay.eyg` (your user context, identical in behavior) and `eyg_packages/overlay/work_read_only.eyg` (the same pattern in the standard library). The new `home_read_only.eyg` is a standalone, self-documented version with its own test suite.

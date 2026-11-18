@@ -1,0 +1,12 @@
+Those scripts already exist and work — both output **25 .md files** under `guides/`. You have two options:
+
+| script | path | how it works |
+| --- | --- | --- |
+| bash | `scripts/list-guides.sh` | Uses `find` (recursive), prints absolute paths |
+| node | `scripts/list-guides.mjs` | Uses `readdirSync` (top-level only), prints relative names |
+
+Both are already in the repo and produce identical results since all 25 `.md` files sit directly in `guides/` (no subdirectory `.md` files).
+
+- Run with: `scripts/list-guides.sh` or `scripts/list-guides.mjs`
+
+No new script needed — just use one of these.

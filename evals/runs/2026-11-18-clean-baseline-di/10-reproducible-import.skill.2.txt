@@ -1,0 +1,37 @@
+Here's a summary of what was done to make `let {list} = @standard` reproducible without a hub:
+
+## Problem
+
+Per `guides/syntax.md`, a bare `@standard` reference "floats to the latest release" — it resolves to whatever the registry currently serves at evaluation time. The same applies to `@standard:3` (version-pinned but not content-pinned). Neither form is reproducible on another machine without a hub.
+
+## Solution
+
+Pin both the **version** and the **module CID**: `@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`. This is the same CID used by all other pinned references across the repo.
+
+## Changes made (all `@standard` → fully pinned)
+
+| File | Before | After |
+|------|--------|-------|
+| `entry.eyg` | `let list = @standard.list` | `let {list} = @standard:1:baguqe...` |
+| `spaces/oss/kagi.eyg` | `let {http, list} = @standard` | `let {http, list} = @standard:1:baguqe...` |
+| `packages/vscode-eyg/examples/highlighting.eyg` | `let standard = @standard:3` | `let standard = @standard:1:baguqe...` |
+| `eyg_packages/standard/test.eyg` | `@standard.list.flatten(...)` | `@standard:1:baguqe....list.flatten(...)` |
+| `eyg_packages/aok/entry.eyg` | `let {list} = @standard:1` | `let {list} = @standard:1:baguqe...` |
+| `guides/modifying_text_files.md` | `let {list} = @standard` | `let {list} = @standard:1:baguqe...` |
+| `guides/explore_the_file_system.md` | `let {list} = @standard` (×2) | `let {list} = @standard:1:baguqe...` |
+| `guides/http_fetch.md` | `@standard.http/result/string` (×6) | pinned variants |
+| `guides/locate_me.md` | `let {http, result, string} = @standard` | pinned |
+| `guides/tavily.md` | `let {string} = @standard` | pinned |
+| `packages/overlay/README.md` | `let {string} = @standard` | pinned |
+| `eyg_packages/standard/README.md` | `let list = @standard.list` | pinned |
+| `dark/api_clients.md` | `let {string} = @standard` | pinned |
+| `guides/syntax.md` | (no reproducible example) | Added reproducible example + negative example |
+
+Also updated `eyg_packages/overlay/policy.eyg` and `eyg_packages/overlay/test/policy_test.eyg` (pre-existing changes in working tree adding `deny_everything`, `read_files_only`, `work_read_only` policy functions and tests).
+
+## Verification
+
+- `grep` across all `.eyg` files confirms zero unpinned `@standard` references remain
+- `grep` across all runnable code blocks (`.eyg`, `.md` code blocks) confirms only the intentional negative example in `guides/syntax.md:435` remains unpinned (it demonstrates what NOT to do)
+- `bin/agent/audit.sh` was run; no new errors introduced by these changes
+- `eyg script entry.eyg` and `bin/agent/gate.sh` could not be run — `eyg`/`gleam`/`escript`/`erl` are not installed on this host (per AGENTS.md §Definition of done, these remain unverified)

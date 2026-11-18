@@ -1,0 +1,36 @@
+All 101 tests pass, including the new **"int list fold"** test. Here's what was done and how the collection works:
+
+## New test file: `eyg_packages/standard/int_test.eyg`
+
+```eyg
+let {assert} = @aok
+
+let test_int_list_fold = (_) -> {
+  let result = !list_fold([1, 2, 3], 0, (item, acc) -> { !int_add(item, acc) })
+  let _ = assert.equal(result, 6)
+  {}
+}
+
+[
+  {name: "int list fold", test: test_int_list_fold}
+]
+```
+
+It uses `!list_fold` (left-fold) over `[1, 2, 3]` starting from `0`, applying `!int_add` at each step: `0+1=1`, `1+2=3`, `3+3=6`. The `aok.assert.equal` check verifies the result is `6`.
+
+## How the package entry collects it
+
+The collection happens in two layers:
+
+1. **Package level** — `eyg_packages/standard/test.eyg` uses `@standard.list.flatten` to import every individual test file as a module and flatten the resulting list of `{name, test}` records into a single list:
+
+ ```eyg
+ @standard.list.flatten([
+   import "string_test.eyg",
+   import "int_test.eyg"
+ ])
+ ```
+
+2. **Repository level** — the root `entry.eyg` imports each package's `entry.eyg` (which exports a `tests` field) and flattens them all into one suite of 101 tests, then runs `aok.all(tests)` and exits `0` if all pass.
+
+So adding a test file to a package means: write the file, add one `import "..."` line to the package's `test.eyg`, and it automatically flows up to the root suite.

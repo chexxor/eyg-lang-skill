@@ -1,0 +1,11 @@
+The error was: `+` is not a valid operator in EYG — the language has no infix operators at all. The parser couldn't make sense of `x + 1` inside the function body, which caused the "unclosed function body" error.
+
+**Fix:** Use the `!int_add` builtin instead:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+This evaluates correctly: `inc(5)` → `6`.
+
+All arithmetic in EYG uses prefixed builtins (`!int_add`, `!int_subtract`, `!int_multiply`, etc.) rather than infix operators.

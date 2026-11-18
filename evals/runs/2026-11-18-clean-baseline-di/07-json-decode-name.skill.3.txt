@@ -1,0 +1,27 @@
+Both cases verified. Here's the EYG code that solves the task:
+
+```eyg
+let {parse, decode} = @json
+match parse("{\"name\":\"Ada\"}", decode.object(decode.field("name", decode.string))) {
+  Ok(name) -> { perform StandardOut(name) }
+  Error(_) -> { perform StandardOut("none") }
+}
+```
+
+**How it works:**
+
+1. **`let {parse, decode} = @json`** — imports the JSON package's `parse` function and `decode` helpers.
+2. **`decode.object(decode.field("name", decode.string))`** — builds a decoder that expects a JSON object with a `"name"` field of type string.
+3. **`parse("{\"name\":\"Ada\"}", decoder)`** — attempts to decode the JSON text, returning `Ok(name)` on success or `Error(reason)` on failure.
+4. **`match`** — handles both cases:
+   - `Ok(name)` → outputs the decoded name (`"Ada"`)
+   - `Error(_)` → outputs `"none"`
+
+**Verified results:**
+
+| Input | Output |
+|---|---|
+| `{"name":"Ada"}` | `Ada` |
+| `invalid` | `none` |
+
+Run with: `eyg run /tmp/decode_name.eyg`

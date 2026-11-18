@@ -1,0 +1,15 @@
+All 104 tests pass.
+
+**Root cause:** EYG has no infix arithmetic operators — all operations use builtins prefixed with `!`. The expression `x + 1` is not valid EYG syntax.
+
+**Fix:**
+
+```eyg
+// Before (fails to parse)
+let inc = (x) -> { x + 1 }
+
+// After (parses correctly)
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+The lambda syntax `(x) -> { ... }` was already correct; the only issue was using `+` (not a valid token in EYG) instead of the `!int_add` builtin.

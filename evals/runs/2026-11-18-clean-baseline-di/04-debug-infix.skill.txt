@@ -1,0 +1,20 @@
+The parse error is caused by using the infix `+` operator, which EYG doesn't support. EYG uses builtins instead.
+
+**The fix:**
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+**What was wrong and why:**
+
+1. **`x + 1` → `!int_add(x, 1)`** — EYG has no infix operators (no `+`, `-`, `*`, etc.). All operations are performed via builtins that start with `!`. The parser doesn't recognize `+` as a token at all — it reports "unclosed function body" because it can't make sense of the tokens after `x`. The parser's own error hint says it plainly: *"EYG uses function calls for operations (e.g. `!int_add(a, b)`), not infix operators"* (see `packages/gleam_parser/birdie_snapshots/infix_plus_is_not_valid_eyg_syntax.accepted`).
+
+2. **Trailing `.`** — if it was part of the code (not just a sentence period), it also fails: `unexpected '.'`. EYG uses `.` only for field access (e.g. `person.name`), so a trailing `.` after a closing `}` has no meaning.
+
+**Verification:**
+
+```
+$ eyg eval -c 'let inc = (x) -> { !int_add(x, 1) }\ninc(5)'
+6
+```

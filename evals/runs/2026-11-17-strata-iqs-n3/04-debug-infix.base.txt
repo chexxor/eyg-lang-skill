@@ -1,0 +1,17 @@
+Fixed. The lambda shape was fine — the body was the problem: **EYG has no infix operators**, so `x + 1` never parses (the parser blames the unclosed `{` because `+` is not a term there).
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+Evidence, run today with this repo's CLI (`$HOME/.local/bin/eyg`):
+
+| command | result |
+| --- | --- |
+| `check -c 'let inc = (x) -> { x + 1 }\ninc(41)'` | exit 1 — `unclosed function body — expected } to close the { opened at position 17` |
+| `check -c 'let inc = (x) -> { !int_add(x, 1) }\ninc(41)'` | exit 0, prints `Integer` |
+| `eval -c '...\ninc(41)'` | exit 0, prints `42` |
+
+One more trap worth knowing: the `let` alone is not a program either. `check -c 'let inc = (x) -> { !int_add(x, 1) }'` exits 1 with `unexpected end of input / program must end with valid expression` — a snippet must end with a bare expression such as `inc(41)`.
+
+I did not touch any file: the exact broken line does not occur in the tree (`grep -rn 'let inc = '` only hits `.agents/skills/eyg-expressions/`, which already carries the `!int_add` form). Say the path if you want it applied somewhere specific.

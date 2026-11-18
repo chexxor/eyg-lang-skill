@@ -1,0 +1,24 @@
+I traced through the lexer and parser to identify both issues. There are **two problems** in this snippet:
+
+---
+
+### Issue 1: `+` is not a valid operator in EYG
+
+The lexer has no token for `+`. It produces an `UnexpectedGrapheme("+")` → `InvalidCharacter` error. EYG has no infix arithmetic — all arithmetic uses builtins. The parser test `unexpected_plus_test` explicitly confirms `"5 + 3"` is expected to fail with the message "infix plus is not valid EYG syntax".
+
+### Issue 2: Trailing `.` with no field name
+
+A `.` token in EYG denotes field access (e.g. `person.name`). In `after_expression`, a `Dot` must be followed by a `Name`. A dangling `.` at the end leaves an incomplete token, causing a parse error.
+
+---
+
+### Fixed code
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+- `x + 1` → `!int_add(x, 1)` (the builtin for integer addition, per the [builtins reference](guides/builtins_reference.md))
+- Removed the trailing `.` (no field access was intended)
+
+This now follows the lambda syntax from the [syntax guide](guides/syntax.md): `(x) -> { body }` with a valid builtin call as the body.

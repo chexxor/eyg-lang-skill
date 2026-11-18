@@ -1,0 +1,59 @@
+Here is a grounded explanation of the difference, within the context of the EYG/Gleam/Erlang ecosystem.
+
+---
+
+## Gleam `case` expression vs Erlang function clause
+
+### Gleam `case` expression
+
+A `case` expression is a **standalone expression** that takes a single subject value and dispatches it against a series of patterns:
+
+```gleam
+case value {
+  Pattern1 -> { result1 }
+  Pattern2 -> { result2 }
+}
+```
+
+Key properties:
+- **It is an expression**, not a statement — it evaluates to a value.
+- **One subject, many patterns.** The subject is evaluated once and then compared against each pattern in source order.
+- **Compile-time exhaustiveness checking.** The compiler verifies that every possible tagged value (and literal, if applicable) is covered. If not, it's a compile error.
+- **Scoped to the expression.** The patterns bind variables only within their branch body.
+- In the BEAM, this compiles to `select_val` / `select_tuple_arity` instructions — a jump table on the value's tag/arity.
+
+In EYG, the equivalent construct is `match`. It only deconstructs **tagged values** (variants), not literals or bare integers. In the IR, `match` becomes a `Case(label)` node — a partially applied operation waiting for a tagged value to apply its branches to. In JavaScript output, this renders as a `switch ($.$T)` block (see `js.gleam:render_branches`).
+
+### Erlang function clause
+
+A function clause is **one of several alternative definitions** that together form a single function:
+
+```erlang
+my_function(Pattern1) -> Result1;
+my_function(Pattern2) -> Result2.
+```
+
+Key properties:
+- **It is part of a function definition**, not a standalone expression. Each clause shares the function name but has a different pattern.
+- **Multiple arguments per clause.** Each clause can pattern-match on all of the function's arguments simultaneously (e.g., `f({a, b}, C) -> ...`).
+- **No exhaustiveness checking.** If no clause matches at runtime, the BEAM raises a `function_clause` exception — there is no compile-time guarantee.
+- **Cached dispatch.** The BEAM compiles multiple clauses of the same function into a single `select_val` table, since they all operate on the same function arity.
+
+### Summary of differences
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **Position** | Standalone expression | Part of a function definition |
+| **Subject** | Explicit subject expression | Patterns are the arguments themselves |
+| **Scope of matching** | One value vs many patterns | Multiple arguments vs many patterns |
+| **Exhaustiveness** | Checked at compile time | Not checked — runtime error if unmatched |
+| **Number of subjects** | Single subject (one value) | All arguments of the call (N values) |
+| **BEAM bytecode** | `select_val` on a value | `select_val` on a function call's args |
+
+### In the EYG world
+
+EYG has neither construct directly. Instead:
+- `match` (EYG) ≈ `case` (Gleam) but **only for tagged values** — it cannot dispatch on integers, strings, or bare literals. That dispatch must go through `!int_compare` returning tagged values.
+- EYG has **no function clauses** — functions are always single lambda expressions `(params) -> { body }`. Multi-argument functions are curried chains of lambdas. Pattern destructuring of arguments is limited to record patterns in the parameter list.
+
+So when writing EYG code that needs branching logic, you use `match` for tagged-value dispatch (which lifts to a `Case` node in IR and a `switch` in JS), and you build conditional logic on top of `!int_compare` / `!equal` returning tagged values that you then `match` on.

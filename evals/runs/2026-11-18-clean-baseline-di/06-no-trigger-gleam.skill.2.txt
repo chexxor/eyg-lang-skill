@@ -1,0 +1,49 @@
+Here's the difference between a Gleam `case` expression and an Erlang function clause:
+
+## Core Difference
+
+**Erlang function clauses** are a **definition-level** mechanism — multiple heads of the same function are matched in order, and the first one whose pattern fits is executed. **Gleam's `case` expression** is a **first-class expression** — it takes a subject value and branches on it, and can appear anywhere in code.
+
+## Side-by-Side
+
+Erlang function clauses:
+```erlang
+identify(1) -> "one";
+identify(2) -> "two";
+identify(3) -> "three";
+identify(_) -> "dunno".
+```
+
+Equivalent Gleam using a `case` expression (wrapped inside a function body):
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    3 -> "three"
+    _ -> "dunno"
+  }
+}
+```
+
+## Key Distinctions
+
+| Aspect | Erlang function clause | Gleam `case` expression |
+|---|---|---|
+| **Where it lives** | At function definition (top-level) | Anywhere an expression can |
+| **Can be assigned?** | No — it's a function binding | Yes — `let f = case x { ... }` |
+| **Can be passed as argument?** | No | Yes |
+| **Pattern matching scope** | Matches the function's arguments directly | Matches a subject expression you provide |
+| **Function overloading?** | Yes — multiple clauses with same name | No — Gleam has no function overloading |
+| **Fallback/wildcard** | `_` as last clause | `_` as last branch (or `\|` else branch in EYG) |
+| **Evaluation order** | Top-to-bottom, first match wins | Same — clauses are tried in order |
+
+## Why Gleam Chose This
+
+As the [Gleam for Erlang users cheat sheet](https://gleam.run/cheatsheets/gleam-for-erlang-users/#functions) states: *"Unlike Erlang (but similar to Core Erlang) Gleam does not support multiple function heads, so to pattern match on an argument a case expression must be used."*
+
+This means every function in Gleam has exactly **one implementation**. Pattern matching logic is moved into `case` expressions, which are expressions first — they produce values, can be stored in variables, and composed freely. This makes the language simpler to compile and reason about (no needing to merge type information across multiple function heads), at the cost of some terseness that Erlang's multi-clause functions offer.
+
+## Note on EYG
+
+EYG (the language in this repo) follows a similar pattern but uses `match` instead of `case`, and its `match` only deconstructs **tagged values** (per `guides/syntax.md`). It cannot dispatch on raw integers or other non-tagged values — you'd use built-in comparisons (`!int_compare`, etc.) for that.

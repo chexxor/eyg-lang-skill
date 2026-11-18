@@ -1,0 +1,8 @@
+start=2026-11-17T18:04:46
+=== deepinfra/inclusionAI/Ling-3.0-flash -> .agents/skills/eyg-expressions/evals/probe-deepinfra-inclusionAI/Ling-3.0-flash.txt
+/bin/bash: line 9: .agents/skills/eyg-expressions/evals/probe-deepinfra-inclusionAI/Ling-3.0-flash.txt: No such file or directory
+exit=1 wall=0
+/bin/bash: line 11: .agents/skills/eyg-expressions/evals/probe-deepinfra-inclusionAI/Ling-3.0-flash.txt.stat: No such file or directory
+=== strata/qwen3.8-flash-next-iq3_s -> .agents/skills/eyg-expressions/evals/probe-strata-qwen3.8-flash-next-iq3_s.txt
+exit=0 wall=0
+done=2026-11-17T18:09:07

@@ -1,0 +1,9 @@
+{
+  "query": "This EYG fails to parse: let inc = (x) -> { x + 1 }. Fix it.",
+  "files": [],
+  "expected_behavior": [
+    "identifies + as a parse error, not a type error",
+    "rewrites the body as !int_add(x, 1)",
+    "eyg check -c on the fixed source exits 0"
+  ]
+}

@@ -1,0 +1,18 @@
+In EYG there's no dedicated `sum` builtin for lists. You use `!list_fold` (from the **Lists** builtins) together with `!int_add`:
+
+```eyg
+!list_fold(numbers, 0, (number, acc) -> { !int_add(number, acc) })
+```
+
+**How it works:**
+- `!list_fold` has the signature `(List(a), b, (a, b) -> b) -> b` — a standard left fold.
+- Start with `0` as the initial accumulator.
+- For each element, add it to the accumulator via `!int_add`.
+
+This is the same pattern used elsewhere in the standard library, e.g. in `edit/index.eyg` for counting lines:
+
+```eyg
+!list_fold(lines, 0, (_, n) -> { !int_add(n, 1) })
+```
+
+(There it increments by 1 per item instead of adding the item itself.)

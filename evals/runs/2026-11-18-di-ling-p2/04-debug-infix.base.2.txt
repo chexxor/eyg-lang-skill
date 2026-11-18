@@ -1,0 +1,4 @@
+It parses and runs cleanly. Here's what was wrong:
+
+- **`+` is not an infix operator in EYG.** The language uses prefix builtins for all operations (see [builtins_reference.md](builtins_reference.md): `!int_add(Int, Int) -> Int`). The stray `+` token caused the parser to lose track of the closing `}`, producing the misleading "unclosed function body" error.
+- **A top-level `let` binding needs a final expression** — the function definition alone leaves the program without a value to evaluate, so `inc(5)` (or any expression) must follow.

@@ -1,0 +1,14 @@
+The issue is that **EYG has no infix operators** — `+` is not a valid operator in the language. The parser sees `+` in the function body and can't make sense of it, causing it to misinterpret the closing `}` and report "unclosed function body".
+
+**Root cause**: EYG uses prefixed builtins for all operations. Per the [builtins reference](guides/builtins_reference.md) and [syntax guide](guides/syntax.md), integer addition is `!int_add(x, y)`, not `x + y`.
+
+**Fix**:
+
+```diff
+- let inc = (x) -> { x + 1 }
++ let inc = (x) -> { !int_add(x, 1) }
+```
+
+Verified:
+- `let inc = (x) -> { !int_add(x, 1) }` then `inc(5)` evaluates to `6` (exit 0).
+- Full repo suite (`eyg script entry.eyg`): **101 passed, 0 failed**.

@@ -1,0 +1,16 @@
+Both `eyg run` and `eyg check` pass. Here's the final script at `print_list.eyg`:
+
+```eyg
+!list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+- **`!list_fold`** — EYG has no loops; this is the way to iterate. Signature: `(List(a), b, (a, b) -> b) -> b`
+- **`{}`** — the accumulator (unit record), discarded since we only care about side effects
+- **`perform StandardOut(...)`** — prints to stdout; each item gets a `"\n"` appended via `!string_append`
+
+**Verified:**
+- `eyg run` → prints `a` and `b` on separate lines
+- `eyg check` → type-checks, returns `{}`

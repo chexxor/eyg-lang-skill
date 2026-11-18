@@ -1,0 +1,59 @@
+The `work_read_only` policy in `eyg_packages/overlay/policy.eyg` does exactly this. Here's how it works and how to use it:
+
+**The policy** (lines 167-185 of `policy.eyg`):
+
+```eyg
+// Read files and directories under the absolute roots only.
+// Every other effect is denied; Exit is Pass-only because it terminates
+// the process and cannot be Mocked.
+let work_read_only = {
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: (_) -> { Mock(Error({})) },
+  delete_file: refuse("delete_file"),
+  env: refuse("env"),
+  exit: pass,
+  fetch: refuse("fetch"),
+  flip: refuse("flip"),
+  make_directory: refuse("make_directory"),
+  now: refuse("now"),
+  random: refuse("random"),
+  read_directory: under("read_directory", ["/home/me/work"], path),
+  read_file: hide_secrets(under("read_file", ["/home/me/work"], request_path)),
+  sleep: refuse("sleep"),
+  standard_error: refuse("standard_error"),
+  standard_in: refuse("standard_in"),
+  standard_out: refuse("standard_out"),
+  write_file: refuse("write_file")
+}
+```
+
+**How to use it** in an `.overlay.eyg`:
+
+```eyg
+let {policy} = import "<path>/eyg_packages/overlay/index.eyg"
+let root = match perform CWD({}) { Ok(cwd) -> { cwd } Error(_) -> { "/" } }
+// Only read files/directories under /home/me/work. Everything else is denied.
+let rules = {
+  read_file: policy.under("read_file", ["/home/me/work"], policy.request_path),
+  read_directory: policy.under("read_directory", ["/home/me/work"], policy.path),
+  ..policy.deny_all
+}
+```
+
+Or simply use the pre-built `work_read_only` directly:
+
+```eyg
+let {policy} = import "<path>/eyg_packages/overlay/index.eyg"
+let rules = policy.work_read_only
+```
+
+**Key behaviors**:
+- `read_file` and `read_directory` are allowed only under `/home/me/work` (inclusive)
+- `.env.eyg` files are always denied (secret protection via `hide_secrets`)
+- All other effects (`write_file`, `append_file`, `delete_file`, `make_directory`, `fetch`, `env`, `random`, `now`, `sleep`, `standard_in`, `standard_out`, `standard_error`, `create_key`, `flip`, `cwd`) are denied
+- `exit` is `Pass`-only (it terminates the process and cannot be Mocked)
+
+**Tests** already exist in `eyg_packages/overlay/test/policy_test.eyg` (`test_work_read_only`), covering: allowed reads under `/home/me/work`, denied reads outside, denied secret files, and denial of every other effect.
+
+Would you like me to run the test suite to confirm it passes, or did you want a different variation of this policy?

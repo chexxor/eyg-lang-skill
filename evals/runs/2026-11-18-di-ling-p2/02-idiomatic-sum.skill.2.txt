@@ -1,0 +1,3 @@
+Confirmed: `1 + 2 + 3 + 4 + 5 = 15` ✓
+
+That's the idiomatic way to sum integers in a list in EYG — fold with `!int_add` starting from `0`. The same pattern extends to any binary operation on a list (e.g., product with `!int_multiply` starting from `1`).

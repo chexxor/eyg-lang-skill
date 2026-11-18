@@ -1,0 +1,32 @@
+Based on the EYG docs, you sum a list of integers with **`!list_fold`** and **`!int_add`**. Here's how:
+
+```eyg
+let sum = !list_fold(numbers, 0, (item, acc) -> {
+  !int_add(item, acc)
+})
+```
+
+**How it works:**
+
+- `!list_fold` has the signature `(List(a), b, (a, b) -> b) -> b` — a standard left-fold.
+- The first argument is your list of ints (e.g. `[1, 2, 3]`).
+- The second argument is the initial accumulator: `0` for summing.
+- The third argument is a function `(item, acc) -> acc'` that combines each element with the running total using `!int_add`.
+
+**Complete runnable example:**
+
+```eyg
+let numbers = [1, 2, 3, 4, 5]
+let sum = !list_fold(numbers, 0, (item, acc) -> {
+  !int_add(item, acc)
+})
+sum
+```
+
+This evaluates to `15`.
+
+---
+
+**Note:** There's also a concise equivalent using a partial application — since `!int_add` is `(Int, Int) -> Int`, you can write the fold body as `!int_add(item, acc)` directly, or even `!int_add(_, item)` if the argument order suits you (though here `!int_add(item, acc)` is the natural fit for the fold's `(a, b) -> b` signature).
+
+Also worth knowing: EYG has no `loop` or `each` construct — all iteration is built on `!list_fold` (or `!fix` for explicit recursion). The [syntax guide](guides/syntax.md) and [builtins reference](guides/builtins_reference.md) are the go-to docs for this.

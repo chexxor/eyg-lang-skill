@@ -1,0 +1,25 @@
+The code works correctly. Here's the EYG program that decodes `{"name":"Ada"}` and returns the name, or `"none"` if decoding fails:
+
+```eyg
+let {decode, parse} = @json
+
+let result = match parse("{\"name\":\"Ada\"}", decode.object(decode.field("name", decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+
+perform StandardOut(result)
+```
+
+**How it works:**
+- `@json` is the published JSON package, providing `decode` (decoders) and `parse` (parse a string with a decoder)
+- `decode.object(decode.field("name", decode.string))` builds a decoder that expects a JSON object with a `"name"` field containing a string
+- `parse` returns `Ok(name)` on success or `Error(reason)` on failure
+- The `match` extracts the name on success, or falls through to `"none"` on error
+
+**Verified:**
+- `{"name":"Ada"}` → `"Ada"`
+- Invalid JSON → `"none"`
+- Existing JSON test suite (`eyg_packages/json/entry.eyg`) and root suite (`entry.eyg`) both pass (exit 0)
+
+The file is saved at `decode_name.eyg`. Note: `eyg run` (not `eyg script`) is the correct command for running this file — `eyg script` hit a parse error on the match expression, while `eyg run` works as expected.

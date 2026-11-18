@@ -1,0 +1,10 @@
+The issue is that EYG has no infix operator syntax. Arithmetic uses builtins in `!name(args)` form — `+` is `!int_add`.
+
+**Fix:**
+
+```diff
+- let inc = (x) -> { x + 1 }
++ let inc = (x) -> { !int_add(x, 1) }
+```
+
+Per the [syntax guide](file:///home/chexxor/Git/eyg-lang/guides/syntax.md#functions-lambdas), lambda bodies are expressions, and per the [builtins reference](file:///home/chexxor/Git/eyg-lang/guides/builtins_reference.md), `!int_add` is the integer addition builtin with signature `(Int, Int) -> Int`. EYG has no `+`, `-`, etc. — every operation goes through a `!`-prefixed builtin.

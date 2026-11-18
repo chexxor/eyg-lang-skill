@@ -1,0 +1,48 @@
+The test already exists and passes. Here's the full picture:
+
+## The test — `eyg_packages/standard/int_test.eyg` (new, untracked)
+
+```eyg
+let {assert} = @aok
+
+let test_fold_list_int_add = (_) -> {
+  let list = @standard.list
+  let result = list.fold([1, 2, 3], 0, (item, acc) -> { !int_add(acc, item) })
+  let _ = assert.equal(result, 6)
+  {}
+}
+
+[
+  {name: "fold [1,2,3] with !int_add from 0 gives 6", test: test_fold_list_int_add}
+]
+```
+
+Verified: `aok.run_test(test_fold_list_int_add)` returns `Pass({})`.
+
+## How the package entry collects it
+
+The **standard package** has no `entry.eyg` (it uses `index.eyg.json` for its published interface). Instead, its tests are exposed through a separate `test.eyg` that was recently modified (also uncommitted) to flatten both test files:
+
+```eyg
+@standard.list.flatten([
+  import "string_test.eyg",
+  import "int_test.eyg"
+])
+```
+
+This returns a flat list of `{name, test}` records. The **repository root** `entry.eyg` then imports that list as one of nine test suites:
+
+```eyg
+let tests = list.flatten([
+  import "./eyg_packages/aok/entry.eyg".tests,
+  import "./eyg_packages/standard/test.eyg",   // ← standard package tests live here
+  import "./eyg_packages/overlay/entry.eyg".tests,
+  ...
+])
+```
+
+So the chain is: **`entry.eyg`** → imports **`standard/test.eyg`** → which flattens **`standard/int_test.eyg`** (plus `string_test.eyg`) into `{name, test}` records → collected into the `tests` list → run by `aok.all(tests)` in the root script.
+
+---
+
+Both files are currently **uncommitted** — `int_test.eyg` is new (untracked) and `test.eyg` was modified to import it. The test passes when run through `aok.run_test`.

@@ -1,0 +1,24 @@
+Here's the EYG code to decode `{"name":"Ada"}` and return the name, or `"none"` if decoding fails:
+
+```eyg
+let {parse, decode} = @json
+
+match parse("{\"name\":\"Ada\"}", decode.object(decode.field("name", decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+
+| Part | Purpose |
+|---|---|
+| `let {parse, decode} = @json` | Import the `@json` package's `parse` function and `decode` namespace |
+| `decode.field("name", decode.string)` | Creates a decoder that extracts the `"name"` field as a `String` |
+| `decode.object(...)` | Wraps the field decoder into an object decoder |
+| `parse("{\"name\":\"Ada\"}", decoder)` | Runs the decoder against the JSON string, returning `Ok("Ada")` or `Error(reason)` |
+| `match ... { Ok(name) -> name \| Error(_) -> "none" } | Extracts the name on success, falls back to `"none"` on failure |
+
+**Verified:** `eyg check` passes with exit 0, expression type `String` (verified 2026-11-18 via `/home/chexxor/.local/bin/eyg check`).
+
+Note: `eyg eval` cannot run this directly because it doesn't support the `DecodeJSON` effect (the host runtime must handle it). The pattern of `Ok(value) -> { value }` / `Error(_) -> { "none" }` follows the convention documented in the [JSON guide](https://eyg.run/guides/json) and the `@json` package's own test suite (`eyg_packages/json/test.eyg`, line: `json decodes object field`).

@@ -1,0 +1,32 @@
+All bare `@standard` import destructuring patterns are fixed across tracked source files. Here's a summary of the changes:
+
+## Summary
+
+Per the **syntax guide**, `@standard` (bare) resolves to the latest published version at evaluation time — it requires a hub and isn't reproducible. The fix is to use a reproducible form.
+
+### Changes made
+
+**Relative import form** (used in guides — consistent with their existing `import` patterns, works fully offline):
+
+| File | Before | After |
+|------|--------|-------|
+| `guides/modifying_text_files.md` | `let {list} = @standard` | `let {list} = import "../eyg_packages/standard/index.eyg.json"` |
+| `guides/explore_the_file_system.md` (×2) | `let {list} = @standard` / `let {list, string} = @standard` | Same relative import |
+| `guides/tavily.md` | `let {string: string} = @standard` | Same relative import |
+| `guides/locate_me.md` | `let {http: http, result: result, string: string} = @standard` | Same relative import |
+| `guides/http_fetch.md` (×2 blocks) | `let http = @standard.http` / `let result = @standard.result` | `let std = import "../eyg_packages/standard/index.eyg.json"` then `std.http`, `std.result`, `std.string` |
+| `dark/api_clients.md` | `let {string} = @standard` | Same relative import |
+| `packages/overlay/README.md` | `let {string} = @standard` | `let {string} = import "../../eyg_packages/standard/index.eyg.json"` |
+
+**Fully pinned form** (used in `spaces/oss/kagi.eyg` — a standalone package that already uses package references like `@json`, consistent with other `eyg_packages/` modules):
+
+| File | Before | After |
+|------|--------|-------|
+| `spaces/oss/kagi.eyg` | `let {http, list} = @standard` | `let {http, list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` |
+
+### Verification
+- `eyg script entry.eyg` → **103 passed, 0 failed**
+- `eyg check spaces/oss/kagi.eyg` → **succeeds** (pinned form resolves correctly)
+- `eyg check` on a test file using `import "../eyg_packages/standard/index.eyg.json"` → **succeeds** (relative import resolves correctly)
+
+The `@standard:1:<cid>` form was chosen for `kagi.eyg` (rather than relative import) because it's a standalone script in `spaces/oss/` that already references `@json` as a package — using the same pinned form as `eyg_packages/http/index.eyg`, `dark/typesafe-ai/index.eyg`, etc. keeps it consistent with the published-package convention.

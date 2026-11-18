@@ -1,0 +1,18 @@
+Done. Here's the script, saved at `print_list.eyg`:
+
+```eyg
+!list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+- `!list_fold` iterates the list `["a", "b"]`, threading an empty accumulator `{}` (discarded via `_`) through each iteration.
+- For each item, it appends a newline with `!string_append(item, "\n")` and prints it via `perform StandardOut`.
+- `!list_fold` is the idiomatic way to iterate lists in EYG — there is no `for`/`each` loop.
+
+**Verified** — running it prints:
+```
+a
+b
+```

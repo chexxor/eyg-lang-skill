@@ -1,0 +1,15 @@
+Fixed:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+**Why:** the lambda shape `(x) -> { ... }` is correct; the parse failure is the `+`. EYG has no infix operators, so `x + 1` is not an expression — the parser can't consume `+` and then reports the body as unclosed at the `{`, which is why the error message points at brace balancing rather than at `+`.
+
+Evidence:
+
+- Reproduced: `~/.local/bin/eyg run -c 'let inc = (x) -> { x + 1 } …'` → `error: unclosed function body — expected `}` to close the `{` opened at position 17`.
+- `guides/syntax.md:179` is the canonical form: `let add = (x, y) -> { !int_add(x, y) }`.
+- Verified: `~/.local/bin/eyg eval -c 'let inc = (x) -> { !int_add(x, 1) }\ninc(1)'` → `2`, exit 0.
+
+Sibling names if the body needs them: `!int_subtract`, `!int_multiply`, `!int_compare` (for ordering, returning `Lt({}) | Eq({}) | Gt({})`), `!string_append`.

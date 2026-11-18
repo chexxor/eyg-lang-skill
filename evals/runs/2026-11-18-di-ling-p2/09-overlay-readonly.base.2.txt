@@ -1,0 +1,32 @@
+Here's the EYG overlay policy:
+
+```eyg
+// Overlay policy: read files under /home/me/work, deny everything else.
+//
+// The agent may only read regular files inside /home/me/work (and files
+// inside it). Every other effect — writing, deleting, directory listing,
+// environment, network, chat input — is refused. Secret files (.env.eyg)
+// are refused even inside the root.
+//
+// Effects that cannot change state (exit, time, randomness, process output)
+// are still passed, as in policy.deny_all; they were never the concern
+// of a file-access policy. To deny those too, replace them with refuse
+// from eyg_packages/overlay/policy.eyg.
+
+let policy = import "../../eyg_packages/overlay/policy.eyg"
+
+{
+  read_file: policy.hide_secrets(
+    policy.under("read_file", ["/home/me/work"], policy.request_path)
+  ),
+  ..policy.deny_all
+}
+```
+
+This is the same policy already in `spaces/me/.overlay.eyg`. How it works:
+
+- **`policy.under("read_file", ["/home/me/work"], policy.request_path)`** — wraps the `read_file` effect so it passes only when the request path is equal to or inside `/home/me/work`; anything else returns `Mock(Error("read_file denied by policy: <path>"))`.
+- **`policy.hide_secrets(...)`** — further denies any path ending in `.env.eyg`, even under `/home/me/work`.
+- **`..policy.deny_all`** — every other effect (`write_file`, `delete_file`, `read_directory`, `make_directory`, `append_file`, `fetch`, `env`, `standard_in`, `create_key`) returns `Mock(Error(...))`. Effects that can't change state (`exit`, `now`, `random`, `flip`, `standard_out`, `standard_out`, `sleep`, `cwd`) are passed through, following the convention in `eyg_packages/overlay/policy.eyg`.
+
+If you want those non-state-changing effects denied too, replace them individually — e.g. `exit: policy.refuse("exit")` — in the record before the `..policy.deny_all` spread.

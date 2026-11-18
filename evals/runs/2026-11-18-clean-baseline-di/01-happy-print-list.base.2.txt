@@ -1,0 +1,21 @@
+The script works correctly — it prints each item on its own line and exits with code 0.
+
+The script is at `/tmp/eyg-lang-baseline-2026-11-18/print_list.eyg`:
+
+```eyg
+#!/usr/bin/env eyg
+{
+  script: (_) -> {
+    let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+      perform StandardOut(!string_append(item, "\n"))
+    })
+    0
+  }
+}
+```
+
+**How it works:**
+
+- EYG has no loop or `each` construct. The builtins reference recommends using `!list_fold` with a discard accumulator `{}` to iterate for side effects — this is the standard idiom.
+- For each `item`, it performs `StandardOut` by appending a `"\n"` via `!string_append`.
+- The script is wrapped in the required record shape with a `script` field (a `(List(String)) -> Int` function), returning `0` as the exit code.

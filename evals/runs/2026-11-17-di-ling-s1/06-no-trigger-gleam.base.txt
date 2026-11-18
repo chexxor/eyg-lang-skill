@@ -1,0 +1,41 @@
+Here's a concise comparison:
+
+## Gleam `case` expression
+
+- **An expression** — it evaluates to a value, so you can use it anywhere a value is expected (e.g., inside a function body, a let binding, or as an argument).
+- **Matches against a single subject**: `case value { pattern -> result ... }`.
+- **Exhaustiveness is enforced** by the compiler — all possible values must be covered.
+- All branches must produce the same type.
+- It's conceptually like a switch/switch expression in other languages, but with full pattern matching (not just equality).
+
+```gleam
+case x {
+  True -> "yes"
+  False -> "no"
+}
+```
+
+## Erlang function clause
+
+- **A function definition mechanism** — a function can be defined with multiple clauses, each with its own parameters and body.
+- **Pattern matching happens on the arguments**, not on an internal value. The first matching clause is selected.
+- Clauses can have **radically different shapes** — different numbers of arguments, different types, even different arities (though same-arity is conventional).
+- Guards add extra conditions to individual clauses.
+- Functions are the fundamental organizational unit in Erlang.
+
+```erlang
+greet(true) -> "yes";
+greet(false) -> "no".
+```
+
+## Key differences at a glance
+
+| Aspect | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **Kind** | Expression (produces a value) | Function definition |
+| **What's matched** | A value you choose to inspect | The function's arguments |
+| **Scope** | Inline, local | Top-level or local function definition |
+| **Exhaustiveness** | Compiler checks it | No such check — unmatched inputs crash at runtime |
+| **Uniform return type** | Required | Not required (different clauses can return different types) |
+
+In short: `case` is for **inspecting a value you already have** inside an expression, while function clauses are for **defining how a function behaves** for different shapes of input. In Gleam, `case` fills the role that Erlang often uses function clauses for, plus pattern matching in expression position (which Gleam doesn't have — function definitions there are single-clause). In Erlang, function clauses are the more general mechanism and are used where Gleam would use both a function definition and a `case` expression.

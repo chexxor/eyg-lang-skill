@@ -1,0 +1,1 @@
+Confirmed — it evaluates to `15`. That's the complete answer: **`!list_fold` with `!int_add`** is the way to sum a list of integers in EYG. There's no standalone `sum` builtin; fold is the primitive everything is built on.

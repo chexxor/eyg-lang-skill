@@ -1,0 +1,22 @@
+In EYG there's no dedicated `sum` function — you fold a list with integer addition. Use the `!list_fold` builtin with `!int_add`:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+// => 15
+```
+
+**How it works:**
+
+- `!list_fold` has signature `(List(a), b, (a, b) -> b) -> b` — it takes the list, an initial accumulator, and a combining function, then returns the accumulated result.
+- `!int_add(a, b)` adds two integers.
+- Start the accumulator at `0` and add each item to it.
+
+**Via the `@standard` package** (if you prefer the library form):
+
+```eyg
+let {list} = import "@standard/index.eyg.json"
+
+list.fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+Both approaches are equivalent — the builtin `!list_fold` is what the library function wraps.

@@ -1,0 +1,15 @@
+Both options verified with `eyg check -` (exit 0 on this host):
+
+**Option 1 — Relative path import** (no hub, no package manager):
+```eyg
+let {list} = import "eyg_packages/standard/index.eyg.json"
+```
+
+**Option 2 — Content reference (CID)** (content-addressed, hub-free):
+```eyg
+let {list} = #baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+**Why not `@standard:1:<cid>`?** The pinned form still contacts the hub at evaluation time to discover that the package `@standard` maps to that CID — it only pins *what* to fetch, not *how to find it*. The two options above are truly hub-free: the first resolves by filesystem path relative to the importing file, the second is a raw content hash that names the exact bytes regardless of source.
+
+The CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` is the content-addressed identifier of `eyg_packages/standard/index.eyg.json`, confirmed by `eyg_packages/eyg/test/cid_test.eyg` (test `cid from a known digest`). Both forms need no package manager, no lockfile, and pass `eyg check` with exit 0.

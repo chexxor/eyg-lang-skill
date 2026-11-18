@@ -1,0 +1,20 @@
+Done. The line `let {list} = @standard` resolves from the hub at evaluation time — it has no version or content hash, so it can't be reproduced offline. The fix is the fully pinned form described in `guides/syntax.md`:
+
+```
+@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+This pins both the version (`1`) and the module CID (`baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`), so any machine with the EYG runtime can resolve it without contacting a hub. Every other `@standard` reference in the codebase already used this exact CID; only a few stragglers were left unpinned.
+
+**Files changed** (all unpinned `@standard` → `@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`):
+
+| file | what changed |
+|---|---|
+| `spaces/oss/kagi.eyg` | `let {http, list} = @standard` → pinned (only unpinned `.eyg` in the repo) |
+| `guides/explore_the_file_system.md` | 2 occurrences (code examples) |
+| `guides/modifying_text_files.md` | 1 occurrence |
+| `guides/http_fetch.md` | 4 occurrences (`@standard.http`, `@standard.string`, `@standard.result`) |
+| `guides/tavily.md` | 1 occurrence |
+| `guides/locate_me.md` | 1 occurrence |
+
+**Verification**: `eyg script entry.eyg` → **102 passed, 0 failed**. A grep across all `.eyg` files confirms zero remaining unpinned `@standard` references. `guides/syntax.md` retains its unpinned forms only in the reference table that documents what the syntax means — not in runnable code.

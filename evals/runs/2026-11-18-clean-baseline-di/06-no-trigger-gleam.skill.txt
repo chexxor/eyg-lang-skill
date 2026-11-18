@@ -1,0 +1,75 @@
+Here's the difference, drawing on both the Gleam and Erlang languages (and noting how EYG's `match` relates):
+
+---
+
+## Erlang Function Clauses
+
+In Erlang, pattern matching is baked into the **function definition itself**. A function can have multiple *clauses*, each with its own pattern, and the runtime dispatches to the first clause whose pattern matches the arguments:
+
+```erlang
+identify(1) ->
+    "one";
+identify(2) ->
+    "two";
+identify(3) ->
+    "three";
+identify(_) ->
+    "dunno".
+```
+
+Key properties:
+- **Multiple heads per function name/arity** — each clause is a separate head of the same function.
+- **Pattern matching is the dispatch mechanism** — no `case` keyword is needed; the matching happens at the call site against the function's clauses.
+- **Clauses can match on any pattern** — integers, atoms, tuples, lists, binaries, record fields, etc.
+- **Order matters** — clauses are tried top-to-bottom; the first match wins.
+
+---
+
+## Gleam `case` Expression
+
+Gleam deliberately **does not support multiple function heads** (it is "uniquely typed" and prioritises readability/toolability over this Erlang feature). Instead, all pattern matching is done through the **`case` expression**, which is a first-class expression that can appear anywhere (not just in function bodies):
+
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    3 -> "three"
+    _ -> "dunno"
+  }
+}
+```
+
+Key properties:
+- **`case` is an expression, not a function feature** — it takes a *subject* expression and branches on it. It can be used inline, returned from functions, passed as arguments, etc.
+- **Functions have a single head** — a Gleam function always has exactly one parameter list and one body; pattern matching is delegated to `case` (or `match` in EYG).
+- **Exhaustiveness checking** — the compiler verifies that all possible values are covered (or a `_` catch-all is present). This is a stronger guarantee than Erlang, where unmatched patterns simply raise a `FunctionClauseError` at runtime.
+- **Redundancy detection** — the compiler also warns about unreachable clauses.
+
+---
+
+## Summary of Key Differences
+
+| | Erlang Function Clauses | Gleam `case` Expression |
+|---|---|---|
+| **Where matching lives** | In function heads (at definition site) | In a standalone expression (anywhere) |
+| **Multiple heads** | ✅ Yes | ❌ No (one function body) |
+| **Pattern scope** | Function arguments | A subject expression |
+| **Exhaustiveness check** | ❌ Runtime failure on no match | ✅ Compile-time enforced |
+| **Redundancy check** | ❌ No | ✅ Yes |
+| **Expression context** | Tied to function definition | First-class value |
+
+---
+
+## EYG `match` — A Further Distinction
+
+EYG takes a different approach from both: its `match` expression **only deconstructs tagged values** (algebraic data types / variants). It cannot match on integers, strings, booleans, or arbitrary patterns like Gleam's `case` can. For non-tag dispatch, EYG uses builtin effects like `!int_compare` to produce tags, then matches on those:
+
+```eyg
+match !int_compare(n, 0) {
+  Eq(_) -> { 1 }
+  | (_) -> { !int_multiply(n, self(!int_subtract(n, 1))) }
+}
+```
+
+So the hierarchy is: Erlang's function clauses are the most general (matching on any pattern at the function level), Gleam's `case` narrows it to a first-class expression with exhaustiveness checking, and EYG's `match` narrows it further to tag-only deconstruction as a deliberate design choice for a typed, effect-managed language.

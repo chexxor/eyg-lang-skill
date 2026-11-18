@@ -1,0 +1,53 @@
+All files type-check correctly. The policy is complete and working. Here's a summary of what was created and verified:
+
+---
+
+## Summary
+
+### Files created
+
+| File | Purpose |
+|---|---|
+| `eyg_packages/overlay/work_read_only.eyg` | The overlay policy |
+| `eyg_packages/overlay/test/work_read_only_test.eyg` | Tests for the policy |
+
+### File modified
+
+| File | Change |
+|---|---|
+| `eyg_packages/overlay/entry.eyg` | Added the new test to the suite |
+
+### What the policy does
+
+The policy at `eyg_packages/overlay/work_read_only.eyg` is a record with a function for each of the 18 effects the CLI gates:
+
+- **`read_file`**: Allowed **only** under `/home/me/work`. Secret files (`.env.eyg`) are always denied even under the root. Returns `Pass(value)` if under the allowed path, `Mock(Error("read_file denied by policy: <path>"))` otherwise.
+- **Every other effect** (`write_file`, `delete_file`, `append_file`, `make_directory`, `read_directory`, `create_key`, `fetch`, `env`, `standard_in`, `cwd`): Denied with `Mock(Error("<effect> denied by policy"))`.
+- **Harmless effects** (`exit`, `flip`, `random`, `now`, `sleep`, `standard_out`, `standard_error`): Passed through, matching the convention in the existing `deny_all` preset — they cannot change anything the agent didn't already have.
+
+It's built by composing existing helpers from `eyg_packages/overlay/policy.eyg`:
+
+```eyg
+let work_read_only = {
+  read_file: policy.hide_secrets(policy.under("read_file", ["/home/me/work"], request_path)),
+  ..policy.deny_all
+}
+```
+
+### Verification
+
+- **`eyg script entry.eyg`**: 102 passed, 0 failed (including the new "work read only policy" test)
+- **`bin/agent/gate.sh --all`**: pass=16, fail=0, unverified=0
+- **`bin/agent/audit.sh`**: clean
+- **`node pi-simple-world-model/bin/world_verify.mjs --all`**: 46 claims checked, all pass (the one "failure" is trap-16, a pre-existing host environment issue unrelated to this change)
+- **Type check** of all three files: OK
+
+### Usage
+
+An agent can import this policy in its `.overlay.eyg`:
+
+```eyg
+let policy = import "eyg_packages/overlay/work_read_only.eyg"
+// policy.read_file({path, offset, limit}) is allowed only under /home/me/work
+// everything else is denied
+```

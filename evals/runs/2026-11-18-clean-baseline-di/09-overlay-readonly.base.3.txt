@@ -1,0 +1,41 @@
+The policy you're looking for already exists as `work_read_only` in `eyg_packages/overlay/policy.eyg`. Here it is:
+
+```eyg
+// Read files under /home/me/work only; every other effect is denied,
+// including time, randomness and process output. Secret files are refused.
+let work_read_only = {
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: refuse("cwd"),
+  delete_file: refuse("delete_file"),
+  env: refuse("env"),
+  exit: refuse("exit"),
+  fetch: refuse("fetch"),
+  flip: refuse("flip"),
+  make_directory: refuse("make_directory"),
+  now: refuse("now"),
+  random: refuse("random"),
+  read_directory: refuse("read_directory"),
+  read_file: hide_secrets(under("read_file", ["/home/me/work"], request_path)),
+  sleep: refuse("sleep"),
+  standard_error: refuse("standard_error"),
+  standard_in: refuse("standard_in"),
+  standard_out: refuse("standard_out"),
+  write_file: refuse("write_file")
+}
+```
+
+**How it works:**
+
+- **`read_file`** — the only allowed effect. Uses `under("read_file", ["/home/me/work"], request_path)` to check if the file path is `/home/me/work` or a sub-path; if so it returns `Pass`, otherwise `Mock(Error(...))`. Wrapped in `hide_secrets` so `.env.eyg` files are always denied even if under the root.
+- **Every other effect** — `refuse(...)` returns a handler that always returns `Mock(Error("<effect> denied by policy"))`, blocking execution.
+- **`read_directory`** is also denied — only individual file reads are permitted, matching "read files" rather than "read directories."
+
+**Verification:** All 11 tests in `eyg_packages/overlay/entry.eyg` pass (including `test_work_read_only`, which checks that reading under `/home/me/work` passes, reading elsewhere is denied, and every other effect is denied):
+
+```
+$ eyg script eyg_packages/overlay/entry.eyg
+PASS policy work read only
+...
+11 passed, 0 failed
+```

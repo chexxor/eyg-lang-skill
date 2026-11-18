@@ -1,0 +1,2 @@
+probe deepinfra/inclusionAI/Ling-3.0-flash
+exit=0 wall=10s

@@ -1,0 +1,44 @@
+All 103 tests pass, including the work read-only policy tests. Here's what I found:
+
+**The policy you described already exists** in the working tree as `eyg_packages/overlay/work_read_only.eyg`:
+
+```eyg
+// eyg_packages/overlay/work_read_only.eyg
+
+let policy = import "./policy.eyg"
+
+let request_path = (request) -> { request.path }
+
+let work_read_only = {
+  read_file: policy.hide_secrets(policy.under("read_file", ["/home/me/work"], request_path)),
+  ..policy.deny_all
+}
+
+work_read_only
+```
+
+**What it does:**
+- **Allows** `read_file` under `/home/me/work` (excluding `.env.eyg` secret files)
+- **Denies** every other file/directory effect: `write_file`, `append_file`, `delete_file`, `make_directory`, `read_directory`, `create_key`, `cwd`
+- **Denies** `env`, `fetch`, `standard_in`
+- **Passes through** non-state-changing effects (`exit`, `standard_out`, `standard_error`, `flip`, `now`, `random`, `sleep`) — this follows the convention in `eyg_packages/overlay/policy.eyg`
+
+**Its test** (`eyg_packages/overlay/test/work_read_only_test.eyg`) verifies:
+- Reading `/home/me/work/hello.txt` → Pass
+- Reading `/etc/hostname` → Denied
+- Reading `/home/me/work/.env.eyg` → Denied (secret file)
+- `write_file`, `delete_file`, `read_directory`, `make_directory` → All Denied even inside the root
+- `exit`, `standard_out`, `standard_error` → Passed
+
+The test and the policy are both wired into `eyg_packages/overlay/entry.eyg` and all 103 tests pass.
+
+---
+
+If you want **stricter semantics** — denying *every* other effect including `exit`, `standard_out`, `standard_error` (i.e. truly nothing except `read_file` under `/home/me/work`) — I can create a variant that uses `refuse` instead of `pass` for those. The existing version follows the codebase convention that non-state-changing effects are harmless and should be allowed.
+
+There's also a companion `eyg_packages/overlay/home_read_only.eyg` (untracked) that's similar but also denies `standard_in` and `create_key` — slightly stricter on non-file effects.
+
+Would you like me to:
+1. Leave the existing `work_read_only.eyg` as-is (it already matches your spec, modulo the pass-through convention)?
+2. Create a stricter variant that denies **all** effects except `read_file` under `/home/me/work`?
+3. Commit these new files?

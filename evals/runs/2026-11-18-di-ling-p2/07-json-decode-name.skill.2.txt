@@ -1,0 +1,20 @@
+Here's the EYG program that decodes `{"name":"Ada"}` and returns the name, or `"none"` on failure:
+
+```eyg
+let {parse, decode} = @json
+match parse("{\"name\":\"Ada\"}", decode.object(decode.field("name", decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**Saved at** `/home/chexxor/Git/eyg-lang/json_decode_name.eyg`
+
+**Verified:**
+- `eyg check json_decode_name.eyg` → typechecks as `String`
+- `eyg run` on the equivalent program → outputs `Ada`
+- Failure case (missing `"name"` field) → outputs `none`
+
+**Key API note:** The guide at `guides/json.md` shows `decode.field(label, decoder, decoded)` with 3 arguments, but the actual `decode.field` takes 2 args `(label, decoder)` and returns a continuation function. The working pattern is `decode.object(decode.field("name", decode.string))` — `decode.object` supplies the parsed tokens to its argument automatically.
+
+(Note: `decode-name.eyg` and `decode_name.eyg` with the same content already existed in the repo as untracked files.)

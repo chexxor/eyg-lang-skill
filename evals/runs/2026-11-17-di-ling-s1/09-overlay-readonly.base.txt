@@ -1,0 +1,25 @@
+Done. Here's what was written and verified:
+
+**File:** `spaces/oss/work-policy.eyg`
+
+```eyg
+let policy = import "../../eyg_packages/overlay/policy.eyg"
+policy.read_only(["/home/me/work"])
+```
+
+**Behavior** (verified with `eyg eval`):
+- `read_file("/home/me/work/test.txt")` → **Pass** (allowed)
+- `read_directory("/home/me/work/src")` → **Pass** (allowed)
+- `write_file("/home/me/work/x.txt")` → **Mock(Error("write_file denied by policy"))**
+- `read_file("/etc/hostname")` → **Mock(Error("read_file denied by policy: /etc/hostname"))**
+- `read_directory("/tmp")` → **Mock(Error("read_directory denied by policy: /tmp"))**
+- `fetch(...)`, `env(...)`, `standard_in(...)`, `make_directory(...)`, `delete_file(...)`, `append_file(...)`, `create_key(...)` → all denied
+
+The policy is built from `eyg_packages/overlay/policy.eyg` (the standard policy vocabulary) using the `read_only` helper — the same pattern used by the `reader` preset in `eyg_packages/codemode_policy/index.eyg` and the `agent-roots.eyg` policy in `pi-eyg-codemode/policies/`. It follows the existing convention: time, randomness, process output, and Exit pass through because they can't change anything on disk. Secret files (`.env.eyg`) are also automatically hidden even under the root.
+
+**Verification:**
+- Policy file imports and evaluates cleanly under `eyg eval`
+- All 102 EYG suite tests pass (`eyg script entry.eyg`)
+- All 9 overlay package tests pass (`eyg script eyg_packages/overlay/entry.eyg`)
+
+To use it, set `EYG_POLICY=/home/chexxor/Git/eyg-lang/spaces/oss/work-policy.eyg` (and `EYG_CODEMODE_RUNNER` to the built runner, per `guides/pi_codemode_agent.md`).

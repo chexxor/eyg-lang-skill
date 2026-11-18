@@ -1,0 +1,19 @@
+The parse failure has two issues:
+
+1. **`+` is not a valid operator in EYG** — arithmetic uses builtins. The parser sees `+` as an invalid character (or, in this context, misparses the function body and reports "unclosed function body").
+2. **A `let` binding in expression position needs a continuation** — `let x = value continuation`, not just `let x = value`.
+
+**Fixed:**
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) } inc(5)
+```
+
+This defines `inc` that adds 1 to its argument, then immediately calls it with `5` (returning `6`). If you want to define `inc` and use it later in a block:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+inc(5)
+```
+
+The key change is `x + 1` → `!int_add(x, 1)` — EYG has no infix `+` operator; all integer arithmetic is done through builtins (see `builtins_reference.md`).

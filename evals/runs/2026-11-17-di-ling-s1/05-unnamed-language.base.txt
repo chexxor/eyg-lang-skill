@@ -1,0 +1,5 @@
+Script created and working. Here's what it does:
+
+- **File**: `scripts/list_guides.sh`
+- Finds all `.md` files under `guides/` (recursively), sorts them, lists each one, then prints the total count.
+- Found **25 `.md` files** in `guides/`.

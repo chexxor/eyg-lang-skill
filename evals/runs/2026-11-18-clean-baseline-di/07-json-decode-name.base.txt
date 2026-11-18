@@ -1,0 +1,16 @@
+Both test cases pass — the code returns `Ada` for valid input and `none` when decoding fails. Here's the EYG code:
+
+```eyg
+let {decode: d, parse} = @json
+let decoder = d.object(d.field("name", d.string))
+match parse("{\"name\":\"Ada\"}", decoder) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+How it works:
+- `@json` is the built-in JSON package, exposing `decode` (the decoder builders) and `parse` (which takes a JSON string and a decoder, returning `Ok(value) | Error(reason)`).
+- `d.field("name", d.string)` builds a decoder that extracts the `"name"` field as a string.
+- `d.object(...)` wraps that field decoder into an object decoder.
+- `parse` returns `Ok("Ada")` on success — the `match` extracts `name` — or `Error(_)` on failure (malformed JSON, missing field, wrong type), where we return `"none"`.

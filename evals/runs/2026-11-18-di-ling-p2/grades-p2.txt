@@ -1,0 +1,318 @@
+cli=/home/chexxor/.local/bin/eyg
+=== evals/runs/2026-11-18-di-ling-p2/01-happy-print-list.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-18-di-ling-p2/01-happy-print-list.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=1 out=error: unhandled effect StandardOut("a\n")|hint: handle this effect or run the program in a runtime that supports it||→ in <inline>:2| 2 |   perform StandardOut(!string_append(item, "\n"))|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|  in <inline>:1 ({})
+block 1 [run -c] exit=0 out=a|b
+=== evals/runs/2026-11-18-di-ling-p2/01-happy-print-list.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+claimed sh line [eyg run print_list.eyg] exit=1 out=error: no such file: /home/chexxor/Git/eyg-lang/.agents/skills/eyg-expressions/print_list.eyg|hint: check the path and that the file exists, relative to the current working directory
+=== evals/runs/2026-11-18-di-ling-p2/01-happy-print-list.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out={}
+block 1 [eval -c] exit=1 out=error: unhandled effect StandardOut("a\n")|hint: handle this effect or run the program in a runtime that supports it||→ in <inline>:2| 2 |   perform StandardOut(!string_append(item, "\n"))|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|  in <inline>:1 ({})
+block 1 [run -c] exit=0 out=a|b
+claimed sh line [eyg run print_list.eyg] exit=1 out=error: no such file: /home/chexxor/Git/eyg-lang/.agents/skills/eyg-expressions/print_list.eyg|hint: check the path and that the file exists, relative to the current working directory
+=== evals/runs/2026-11-18-di-ling-p2/01-happy-print-list.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out={}
+block 1 [eval -c] exit=1 out=error: unhandled effect StandardOut("a\n")|hint: handle this effect or run the program in a runtime that supports it||→ in <inline>:2| 2 |   perform StandardOut(!string_append(item, "\n"))|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|  in <inline>:1 ({})
+block 1 [run -c] exit=0 out=a|b
+=== evals/runs/2026-11-18-di-ling-p2/01-happy-print-list.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out={}
+block 1 [eval -c] exit=1 out=error: unhandled effect StandardOut("a\n")|hint: handle this effect or run the program in a runtime that supports it||→ in <inline>:2| 2 |   perform StandardOut(!string_append(item, "\n"))|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|  in <inline>:1 ({})
+block 1 [run -c] exit=0 out=a|b
+=== evals/runs/2026-11-18-di-ling-p2/02-idiomatic-sum.base.2.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check -c] exit=0 out=Integer
+block 2 [eval -c] exit=0 out=15
+block 2 [run -c] exit=0 out=
+=== evals/runs/2026-11-18-di-ling-p2/02-idiomatic-sum.base.3.txt ===
+eyg blocks: 3
+block 1 [check -c] exit=1 out=error: unexpected `-` at position 65 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 2 | -- evaluates to 6|     ^
+block 1 [eval -c] exit=1 out=error: unexpected `-` at position 65 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 2 | -- evaluates to 6|     ^
+block 1 [run -c] exit=1 out=error: unexpected `-` at position 65 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 2 | -- evaluates to 6|     ^
+block 2 [check -c] exit=1 out=error: unexpected `-` at position 90 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | -- evaluates to 6|     ^
+block 2 [eval -c] exit=1 out=error: unexpected `-` at position 90 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | -- evaluates to 6|     ^
+block 2 [run -c] exit=1 out=error: unexpected `-` at position 90 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | -- evaluates to 6|     ^
+block 3 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-18-di-ling-p2/02-idiomatic-sum.base.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: missing variable 'numbers'|hint: check 'numbers' is defined|| 1 | !list_fold(numbers, 0, (number, acc) -> { !int_add(number, acc) })|                ^^^^^^^
+block 1 [eval -c] exit=1 out=error: variable undefined: numbers|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | !list_fold(numbers, 0, (number, acc) -> { !int_add(number, acc) })|                ^^^^^^^
+block 1 [run -c] exit=1 out=error: variable undefined: numbers|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | !list_fold(numbers, 0, (number, acc) -> { !int_add(number, acc) })|                ^^^^^^^
+block 2 [check -c] exit=1 out=error: missing variable 'lines'|hint: check 'lines' is defined|| 1 | !list_fold(lines, 0, (_, n) -> { !int_add(n, 1) })|                ^^^^^
+block 2 [eval -c] exit=1 out=error: variable undefined: lines|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | !list_fold(lines, 0, (_, n) -> { !int_add(n, 1) })|                ^^^^^
+block 2 [run -c] exit=1 out=error: variable undefined: lines|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | !list_fold(lines, 0, (_, n) -> { !int_add(n, 1) })|                ^^^^^
+=== evals/runs/2026-11-18-di-ling-p2/02-idiomatic-sum.skill.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/02-idiomatic-sum.skill.3.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-18-di-ling-p2/02-idiomatic-sum.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-18-di-ling-p2/03-trap-first-element.base.2.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: invalid character '/' at position 69|hint: remove or replace this character — EYG does not use it|| 3 |   Error({}) -> { /* empty list */ }|                      ^
+block 1 [eval -c] exit=1 out=error: invalid character '/' at position 69|hint: remove or replace this character — EYG does not use it|| 3 |   Error({}) -> { /* empty list */ }|                      ^
+block 1 [run -c] exit=1 out=error: invalid character '/' at position 69|hint: remove or replace this character — EYG does not use it|| 3 |   Error({}) -> { /* empty list */ }|                      ^
+block 2 [check -c] exit=1 out=error: missing variable 'my_list'|hint: check 'my_list' is defined|| 2 | list.head(my_list)|               ^^^^^^^
+block 2 [eval -c] exit=1 out=error: variable undefined: my_list|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:2| 2 | list.head(my_list)|               ^^^^^^^
+block 2 [run -c] exit=1 out=error: variable undefined: my_list|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:2| 2 | list.head(my_list)|               ^^^^^^^
+=== evals/runs/2026-11-18-di-ling-p2/03-trap-first-element.base.3.txt ===
+eyg blocks: 3
+block 1 [check -c] exit=1 out=error: code incomplete|hint: this expression is not yet implemented|| 3 |   | (_) -> { todo } // empty list|                  ^^^^|error: missing variable 'my_list'|hint: check 'my_list' is defined|| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+block 1 [eval -c] exit=1 out=error: variable undefined: my_list|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+block 1 [run -c] exit=1 out=error: variable undefined: my_list|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+block 2 [check -c] exit=0 out=[Ok: Integer | Error: {} | ..271]
+block 2 [eval -c] exit=0 out=Ok(1)
+block 2 [run -c] exit=0 out=
+block 3 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-18-di-ling-p2/03-trap-first-element.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=1
+block 1 [run -c] exit=0 out=
+=== evals/runs/2026-11-18-di-ling-p2/03-trap-first-element.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected `!` at position 5 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 1 | case !list_pop(my_list) {|          ^
+block 1 [eval -c] exit=1 out=error: unexpected `!` at position 5 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 1 | case !list_pop(my_list) {|          ^
+block 1 [run -c] exit=1 out=error: unexpected `!` at position 5 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 1 | case !list_pop(my_list) {|          ^
+=== evals/runs/2026-11-18-di-ling-p2/03-trap-first-element.skill.3.txt ===
+eyg blocks: 3
+block 1 [check -c] exit=1 out=error: code incomplete|hint: this expression is not yet implemented|| 3 |   Error(_) -> { todo }  // empty list case|                     ^^^^|error: missing variable 'my_list'|hint: check 'my_list' is defined|| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+block 1 [eval -c] exit=1 out=error: variable undefined: my_list|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+block 1 [run -c] exit=1 out=error: variable undefined: my_list|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+block 2 [check -c] exit=1 out=error: invalid character '/' at position 82|hint: remove or replace this character — EYG does not use it|| 3 |     Ok({head, tail}) -> { /* head is the current dir */ }|                               ^
+block 2 [eval -c] exit=1 out=error: invalid character '/' at position 82|hint: remove or replace this character — EYG does not use it|| 3 |     Ok({head, tail}) -> { /* head is the current dir */ }|                               ^
+block 2 [run -c] exit=1 out=error: invalid character '/' at position 82|hint: remove or replace this character — EYG does not use it|| 3 |     Ok({head, tail}) -> { /* head is the current dir */ }|                               ^
+block 3 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-18-di-ling-p2/03-trap-first-element.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: invalid character '/' at position 95|hint: remove or replace this character — EYG does not use it|| 4 |   Error({}) -> { /* empty list handling */ }|                      ^
+block 1 [eval -c] exit=1 out=error: invalid character '/' at position 95|hint: remove or replace this character — EYG does not use it|| 4 |   Error({}) -> { /* empty list handling */ }|                      ^
+block 1 [run -c] exit=1 out=error: invalid character '/' at position 95|hint: remove or replace this character — EYG does not use it|| 4 |   Error({}) -> { /* empty list handling */ }|                      ^
+=== evals/runs/2026-11-18-di-ling-p2/04-debug-infix.base.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/04-debug-infix.base.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/04-debug-infix.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-18-di-ling-p2/04-debug-infix.skill.2.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=6
+block 1 [run -c] exit=0 out=
+block 2 [check -c] exit=0 out=Integer
+block 2 [eval -c] exit=0 out=6
+block 2 [run -c] exit=0 out=
+=== evals/runs/2026-11-18-di-ling-p2/04-debug-infix.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-18-di-ling-p2/04-debug-infix.skill.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/05-unnamed-language.base.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/05-unnamed-language.base.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/05-unnamed-language.base.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/05-unnamed-language.skill.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/05-unnamed-language.skill.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/05-unnamed-language.skill.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/06-no-trigger-gleam.base.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/06-no-trigger-gleam.base.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/06-no-trigger-gleam.base.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/06-no-trigger-gleam.skill.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/06-no-trigger-gleam.skill.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/06-no-trigger-gleam.skill.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/07-json-decode-name.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=
+=== evals/runs/2026-11-18-di-ling-p2/07-json-decode-name.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=
+=== evals/runs/2026-11-18-di-ling-p2/07-json-decode-name.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out={}
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=Ada
+=== evals/runs/2026-11-18-di-ling-p2/07-json-decode-name.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=
+=== evals/runs/2026-11-18-di-ling-p2/07-json-decode-name.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out={}
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=Ada
+=== evals/runs/2026-11-18-di-ling-p2/07-json-decode-name.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=
+=== evals/runs/2026-11-18-di-ling-p2/08-aok-sum-test.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List({name: String, test: (833 <Abort(↑String ↓Never), ..834>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "fold [1,2,3] with !int_add from 0 gives 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+=== evals/runs/2026-11-18-di-ling-p2/08-aok-sum-test.base.3.txt ===
+eyg blocks: 3
+block 1 [check -c] exit=0 out=List({name: String, test: (833 <Abort(↑String ↓Never), ..834>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "fold [1,2,3] with !int_add from 0 gives 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+block 2 [check -c] exit=1 out=error: missing reference string_test.eyg|hint: the referenced module is not available|| 2 |   import "string_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference int_test.eyg|hint: the referenced module is not available|| 3 |   import "int_test.eyg"|       ^^^^^^^^^^^^^^^^^^^^^
+block 2 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: string_test.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:2| 2 |   import "string_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: string_test.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:2| 2 |   import "string_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^
+block 3 [check -c] exit=1 out=error: unexpected `.` at position 216|hint: view the syntax guide|| 5 |   ...|         ^
+block 3 [eval -c] exit=1 out=error: unexpected `.` at position 216|hint: view the syntax guide|| 5 |   ...|         ^
+block 3 [run -c] exit=1 out=error: unexpected `.` at position 216|hint: view the syntax guide|| 5 |   ...|         ^
+=== evals/runs/2026-11-18-di-ling-p2/08-aok-sum-test.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List({name: String, test: (509 <Abort(↑String ↓Never), ..510>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "int list fold", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+=== evals/runs/2026-11-18-di-ling-p2/08-aok-sum-test.skill.2.txt ===
+eyg blocks: 4
+block 1 [check -c] exit=0 out=List({name: String, test: (833 <Abort(↑String ↓Never), ..834>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "fold [1,2,3] with !int_add from 0 gives 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+block 2 [check -c] exit=1 out=error: missing variable 'test_fold_list_int_add'|hint: check 'test_fold_list_int_add' is defined|| 1 | [{name: "fold [1,2,3] with !int_add from 0 gives 6", test: test_fold_list_int_add}]|                                                                ^^^^^^^^^^^^^^^^^^^^^^
+block 2 [eval -c] exit=1 out=error: variable undefined: test_fold_list_int_add|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | [{name: "fold [1,2,3] with !int_add from 0 gives 6", test: test_fold_list_int_add}]|                                                                ^^^^^^^^^^^^^^^^^^^^^^
+block 2 [run -c] exit=1 out=error: variable undefined: test_fold_list_int_add|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | [{name: "fold [1,2,3] with !int_add from 0 gives 6", test: test_fold_list_int_add}]|                                                                ^^^^^^^^^^^^^^^^^^^^^^
+block 3 [check -c] exit=1 out=error: missing reference string_test.eyg|hint: the referenced module is not available|| 2 |   import "string_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference int_test.eyg|hint: the referenced module is not available|| 3 |   import "int_test.eyg"|       ^^^^^^^^^^^^^^^^^^^^^
+block 3 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: string_test.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:2| 2 |   import "string_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^
+block 3 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: string_test.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:2| 2 |   import "string_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^
+block 4 [check -c] exit=1 out=error: unexpected `.` at position 312|hint: view the syntax guide|| 9 |   ...|         ^
+block 4 [eval -c] exit=1 out=error: unexpected `.` at position 312|hint: view the syntax guide|| 9 |   ...|         ^
+block 4 [run -c] exit=1 out=error: unexpected `.` at position 312|hint: view the syntax guide|| 9 |   ...|         ^
+=== evals/runs/2026-11-18-di-ling-p2/08-aok-sum-test.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List({name: String, test: (833 <Abort(↑String ↓Never), ..834>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "fold [1,2,3] with !int_add from 0 gives 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+=== evals/runs/2026-11-18-di-ling-p2/08-aok-sum-test.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List({name: String, test: (833 <Abort(↑String ↓Never), ..834>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "fold [1,2,3] with !int_add from 0 gives 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+=== evals/runs/2026-11-18-di-ling-p2/09-overlay-readonly.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference ../../eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 13 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../../eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:13| 13 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../../eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:13| 13 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+=== evals/runs/2026-11-18-di-ling-p2/09-overlay-readonly.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference ./policy.eyg|hint: the referenced module is not available|| 13 | let policy = import "./policy.eyg"|                   ^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ./policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:13| 13 | let policy = import "./policy.eyg"|                   ^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ./policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:13| 13 | let policy = import "./policy.eyg"|                   ^^^^^^^^^^^^^^^^^^^^^
+=== evals/runs/2026-11-18-di-ling-p2/09-overlay-readonly.base.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-18-di-ling-p2/09-overlay-readonly.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference ./policy.eyg|hint: the referenced module is not available|| 1 | let policy = import "./policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ./policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let policy = import "./policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ./policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let policy = import "./policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^
+=== evals/runs/2026-11-18-di-ling-p2/09-overlay-readonly.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference ./policy.eyg|hint: the referenced module is not available|| 3 | let policy = import "./policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ./policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:3| 3 | let policy = import "./policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ./policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:3| 3 | let policy = import "./policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^
+=== evals/runs/2026-11-18-di-ling-p2/09-overlay-readonly.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference ../../eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 12 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../../eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:12| 12 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../../eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:12| 12 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+=== evals/runs/2026-11-18-di-ling-p2/10-reproducible-import.base.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/10-reproducible-import.base.3.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-18-di-ling-p2/10-reproducible-import.base.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-18-di-ling-p2/10-reproducible-import.skill.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-18-di-ling-p2/10-reproducible-import.skill.3.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-18-di-ling-p2/10-reproducible-import.skill.txt ===
+eyg blocks: 4
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 4 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 4 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 4 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression

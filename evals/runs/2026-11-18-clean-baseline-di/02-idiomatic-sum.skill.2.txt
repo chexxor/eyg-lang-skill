@@ -1,0 +1,24 @@
+In EYG, there's no dedicated `sum` function — you use **fold** with `!int_add` and an initial accumulator of `0`. There are two equivalent ways:
+
+### 1. Using the `!list_fold` builtin (always available)
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, (el, acc) -> { !int_add(el, acc) })
+// → 15
+```
+
+This is the primitive described in [builtins_reference.md](./guides/builtins_reference.md): `!list_fold` has signature `(List(a), b, (a, b) -> b) -> b`.
+
+### 2. Using `list.fold` from the standard package (same idea)
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+list.fold([1, 2, 3, 4, 5], 0, (el, acc) -> { !int_add(el, acc) })
+// → 15
+```
+
+Both approaches are identical in behavior — this is actually tested in the aok package at [`eyg_packages/aok/test/list_fold_test.eyg`](./eyg_packages/aok/test/list_fold_test.eyg), which asserts `!list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) })` equals `6`.
+
+### Why no `sum`?
+
+The syntax guide notes: **"EYG has no loop or each construct, instead use `!fix`, `!list_fold` or libraries."** The design philosophy is that `fold` is the universal iteration primitive, and specific operations like sum are expressed as a fold with the appropriate combining function (`!int_add`) and identity element (`0`).

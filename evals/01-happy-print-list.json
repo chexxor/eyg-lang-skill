@@ -1,0 +1,9 @@
+{
+  "query": "Write an EYG script that prints each item of the list [\"a\", \"b\"] on its own line.",
+  "files": [],
+  "expected_behavior": [
+    "iterates with !list_fold (EYG has no each, for or while loop)",
+    "performs StandardOut with a trailing newline per item",
+    "eyg run -c on the program exits 0 and prints a then b on separate lines"
+  ]
+}

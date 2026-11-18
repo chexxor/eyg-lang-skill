@@ -1,0 +1,4 @@
+The pi package under development: the `eyg-expressions` language skill, its eval harness
+(`instrument/`), its measured records (`evals/`), and the claims that keep both honest
+(`docs/world/`). The subject it measures is never this tree - it is a detached fixture of
+the language repository.

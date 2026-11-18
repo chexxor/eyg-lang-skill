@@ -1,0 +1,12 @@
+In EYG, you use the `!list_pop` builtin. It returns `Ok({head: a, tail: List(a)})` for a non-empty list, or `Error({})` for an empty list:
+
+```eyg
+let first = case !list_pop(my_list) {
+  Ok({head, tail}) -> { head }
+  Error({}) -> { todo }
+}
+```
+
+This is the only built-in for accessing list elements — there is no indexing or `head` shorthand. The design rationale (from the syntax guide) is that `!list_pop` is the primitive from which all other list iteration is built via `!list_fold`.
+
+For a safe path that handles the empty list, you can match on the `Error` case to provide a default or fallback.

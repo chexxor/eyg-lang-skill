@@ -1,0 +1,49 @@
+The test you're looking for already exists in the repository (as an untracked file). Let me verify it's correct and trace the full collection chain.
+
+The file is at **`eyg_packages/standard/int_test.eyg`**:
+
+```eyg
+let {assert} = @aok
+
+let test_fold_list_int_add = (_) -> {
+  let list = @standard.list
+  let result = list.fold([1, 2, 3], 0, (item, acc) -> { !int_add(acc, item) })
+  let _ = assert.equal(result, 6)
+  {}
+}
+
+[
+  {name: "fold [1,2,3] with !int_add from 0 gives 6", test: test_fold_list_int_add}
+]
+```
+
+The logic is correct: fold `[1,2,3]` with `!int_add` starting from `0` → `0+1=1`, `1+2=3`, `3+3=6`.
+
+**How the package entry collects it** — the collection chain runs through three files:
+
+1. **`eyg_packages/standard/int_test.eyg`** — exports the test as a list of `{name, test}` records (one element).
+
+2. **`eyg_packages/standard/test.eyg`** — the package's test entry, which flattens all test files into one list:
+   ```eyg
+   @standard.list.flatten([
+     import "string_test.eyg",
+     import "int_test.eyg"
+   ])
+   ```
+   It imports each test file (each returning a list of test records) and flattens them into a single list of tests.
+
+3. **Root `entry.eyg`** — imports the standard package's test entry and merges it with all other packages:
+   ```eyg
+   let list = @standard.list
+   let aok = @aok
+   let tests = list.flatten([
+     import "./eyg_packages/aok/entry.eyg".tests,
+     import "./eyg_packages/standard/test.eyg",
+     import "./eyg_packages/overlay/entry.eyg".tests,
+     import "./eyg_packages/json/entry.eyg".tests,
+     ...
+   ])
+   ```
+   The script field then runs `aok.all(tests)` — which iterates every test, catches aborts per test, and returns `{passed, failed}` counts. The script exits `0` if all pass, `1` otherwise.
+
+The file is currently **untracked** (never committed). Would you like me to verify it compiles/runs, or stage it into the suite?

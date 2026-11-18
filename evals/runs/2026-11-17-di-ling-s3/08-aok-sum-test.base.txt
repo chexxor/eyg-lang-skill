@@ -1,0 +1,54 @@
+Both the test and the collection machinery are in place and verified working. Here's the full picture:
+
+---
+
+### The test: `eyg_packages/aok/test/fold_test.eyg`
+
+```eyg
+let aok = import "../source/index.eyg"
+let assert = aok.assert
+
+[
+  {name: "fold [1, 2, 3] with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, (item, acc) -> { !int_add(item, acc) }), 6)
+     {}
+   }},
+]
+```
+
+Per the [aok test guide](guides/writing_tests_with_aok.md): each test is a record with a `name` and a `test` field. The `test` field is a closure that returns `{}` on success or throws `Abort` on failure. Here, `aok.assert.equal` checks that `!list_fold` over `[1, 2, 3]`, starting at `0` and combining each element with `!int_add` (0+1=1, 1+2=3, 3+3=6), yields `6`; if not, it aborts.
+
+---
+
+### How the package entry collects it: `eyg_packages/aok/entry.eyg`
+
+```eyg
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/fold_test.eyg"   -- the new test, included here
+])
+```
+
+The `entry.eyg` imports each test file (which returns a list of `{name, test}` records), flattens them into a single list via `list.flatten`, and exposes that list as the `tests` field in its return record. The `script` field runs `aok.all(tests)` and exits `0` if `failed == 0`.
+
+### How the root entry collects it: `entry.eyg`
+
+```eyg
+let tests = list.flatten([
+  import "./eyg_packages/aok/entry.eyg".tests,
+  import "./eyg_packages/standard/test.eyg",
+  ...
+])
+```
+
+The root `entry.eyg` pulls the `tests` field from the aok package's `entry.eyg` (which already includes the fold test), flattens it together with all other packages' tests, and runs them via `aok.all(tests)`.
+
+---
+
+### Verification results
+
+- `eyg script eyg_packages/aok/entry.eyg` → **17 passed, 0 failed** (including `PASS fold [1, 2, 3] with int_add from 0 gives 6`)
+- `eyg script entry.eyg` → **103 passed, 0 failed** (including the fold test, now part of the full suite)

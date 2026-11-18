@@ -1,0 +1,20 @@
+The script is at `scripts/print_list.eyg` and it works — running it produces `a` and `b` on separate lines:
+
+```
+a
+b
+```
+
+Here's how it works:
+
+```eyg
+let items = ["a", "b"]
+let _ = !list_fold(items, {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+{}
+```
+
+- **`!list_fold`** iterates the list — EYG has no `for`/`each` loop, so folding is the idiomatic way to repeat side effects. The accumulator is `{}` (unit record) since we only care about the side effects, and the fold result is discarded with `let _`.
+- **`perform StandardOut(...)`** sends a string to stdout. `!string_append(item, "\n")` appends a newline to each item so they print on separate lines.
+- **`{}`** at the end is required because EYG is expression-based — every script must end with a valid expression.

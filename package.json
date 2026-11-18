@@ -1,0 +1,16 @@
+{
+  "name": "eyg-expressions-skill",
+  "version": "0.1.0",
+  "description": "EYG language skill for coding agents: no infix operators, import-by-name not dot paths, one recommended way per task, and a script that executes every snippet before it is quoted. Ships the eval harness (instrument/) and the measured baseline-vs-with-skill records (evals/) that prove the skill helps.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "pi-package",
+    "skill",
+    "eyg",
+    "evals"
+  ],
+  "pi": {
+    "changelogPath": "./CHANGELOG.md",
+    "skills": ["./skills"]
+  }
+}

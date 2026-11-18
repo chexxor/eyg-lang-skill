@@ -1,0 +1,20 @@
+Done. There was already a working script for this in the tree, and three untracked near-duplicates of it — I verified all four, kept one, deleted the rest.
+
+**The script:** `scripts/list_guides_md.eyg` (EYG, not bash — the repo rule is to prefer EYG, and EYG has no shell effect).
+
+```
+$ ~/.local/bin/eyg script scripts/list_guides_md.eyg
+guides/advanced_effects.md
+...
+guides/writing_tests_with_aok.md
+Total: 25
+```
+
+**Answer: 25 `.md` files under `guides/`** (exit 0). Cross-checked against `find guides -name '*.md' -type f | wc -l` → 25.
+
+Details:
+- It walks `eyg_packages/fs` (`fs.list_files`) and filters on `.md`; the walk root is built absolute from `CWD`, so it resolves from the invocation directory, not the file's own directory (`guides/file_resolution.md`). Optional first argument overrides the default `guides`.
+- `eyg` is not on `PATH` in this shell; it resolves to `~/.local/bin/eyg` — already covered by `docs/world/traps.md` (the 2026-11-15 host-local toolchain entry), so no new trap.
+- Deleted three untracked duplicates that produced the same 25: `scripts/list_guides.eyg`, `scripts/list_guides.sh`, `scripts/list_guides_md.sh`. Kept the EYG one because it is the idiomatic copy (`list.filter` + `integer.to_string`; the other EYG copy hand-rolled folds). All three were untracked, so nothing was lost from history — say so if you wanted them kept.
+- `bin/agent/audit.sh` exit 0, 6 warnings, all pre-existing (5 stale notes, plus `catfact eyg spotless` not in the root `entry.eyg`) — untouched by this change.
+- Not committed; the kept script is still untracked. `git add scripts/list_guides_md.eyg` if you want it in the tree. No `eyg_packages/` or `packages/` line changed, so `gate.sh` and `entry.eyg` were not applicable.

@@ -1,0 +1,51 @@
+Here are the key differences between a Gleam `case` expression and an Erlang function clause:
+
+## 1. Context: definition vs. expression
+
+| | Erlang function clause | Gleam case expression |
+|---|---|---|
+| **Where it lives** | Part of a function *definition* (one of multiple heads for the same function name) | A standalone *expression* used inline inside any expression context |
+| **Syntax** | `name(Pat1) -> Expr1; name(Pat2) -> Expr2.` | `case value { Pat1 -> Expr1; Pat2 -> Expr2 }` |
+
+## 2. Subject of matching
+
+- **Erlang function clause**: Patterns appear in the function *head* and match against **all arguments simultaneously** (e.g. `f(A, B)` can pattern-match both `A` and `B` at once across multiple clauses).
+- **Gleam case expression**: Matches against **explicitly listed values** after the `case` keyword — one value, or multiple comma-separated values (e.g. `case x, y { ... }`).
+
+## 3. Availability across languages
+
+This is the critical practical difference (from [Gleam for Erlang users cheat sheet](https://gleam.run/cheatsheets/gleam-for-erlang-users/#function-heads)):
+
+> *"Unlike Erlang (but similar to Core Erlang) Gleam does not support multiple function heads, so to pattern match on an argument a case expression must be used."*
+
+Erlang's native dispatch mechanism is multiple function clauses. Gleam lacks this entirely — you **must** write a `case` inside a function body to do any pattern-matching dispatch.
+
+**Erlang example** (function clauses):
+```erlang
+identify(1) -> "one";
+identify(2) -> "two";
+identify(_) -> "dunno".
+```
+
+**Gleam equivalent** (case expression inside a single-headed function):
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    _ -> "dunno"
+  }
+}
+```
+
+## 4. They compile to the same thing
+
+As noted in the Gleam community: *"The Erlang compiler actually rewrites multiple function heads into a single function with a case expression, so there's no practical difference between the two"* at the BEAM level. Function clauses are syntactic sugar that the compiler desugars into a case expression internally.
+
+## 5. Exhaustiveness
+
+Gleam's `case` expressions are **exhaustive** — the compiler checks that all possible values are covered and rejects code with unreachable or missing patterns. Erlang function clauses have no such requirement (a catch-all `_` is optional, and no redundancy check is performed).
+
+## In the EYG context
+
+EYG takes a third approach: it uses `match` (not `case`) and it **only** deconstructs tagged/union values — you cannot dispatch on integers, strings, or other raw values with `match`. From the [EYG syntax guide](https://github.com/CrowdHailer/eyg-lang/blob/main/guides/syntax.md#match): *"`match` only deconstructs tagged values."* When EYG compiles to the BEAM target, this `match` on tagged types becomes a Gleam `case` (or Erlang function clause) under the hood.

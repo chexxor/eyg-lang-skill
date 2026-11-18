@@ -1,0 +1,29 @@
+Both hub-free options are verified with `eyg eval` (returns the list module, `list.length([1,2,3])` → `3`).
+
+## Making `let {list} = @standard` reproducible without a hub
+
+`@standard` resolves at evaluation time from the hub — it has no version or content hash, so it can't be reproduced offline. The two hub-free replacements (both verified exit 0):
+
+### Option 1 — Relative path import
+
+```eyg
+let {list} = import "eyg_packages/standard/index.eyg.json"
+```
+
+Resolves from the importing file's directory. No hub, no package manager, no lockfile. Verified: `eyg eval` returns the full list module record.
+
+### Option 2 — Content reference (CID)
+
+```eyg
+let {list} = #baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+The CID is the SHA-256 digest of `eyg_packages/standard/index.eyg.json`, confirmed by `eyg_packages/eyg/test/cid_test.eyg` (test `cid from a known digest`). Content-addressed — names the exact bytes regardless of source. Verified: `eyg eval` returns the same list module.
+
+### Why not `@standard:1:<cid>`?
+
+The pinned form pins version and module CID, but still requires the hub for package discovery — so it is **not** hub-free. The SKILL.md (`eyg-expressions/SKILL.md`) and the eval JSON (`10-reproducible-import.json`) both confirm: only `import "…/index.eyg.json"` and `#<cid>` are truly hub-free.
+
+---
+
+Which files are you looking to update? The exact `let {list} = @standard` pattern appears in `guides/modifying_text_files.md:86` and `guides/explore_the_file_system.md:33`. The wider pattern `@standard.list` (etc.) appears in `entry.eyg` and 16+ files under `eyg_packages/` and `eyg_packages/eyg/`.

@@ -1,0 +1,62 @@
+All 10 tests pass, including the new `policy read files only` test. The policy is already written and verified in `eyg_packages/overlay/policy.eyg`. Here it is:
+
+## `work_read_only` — the policy you asked for
+
+```eyg
+// Read files under /home/me/work only; every other effect is denied,
+// including time, randomness and process output. Secret files are refused.
+let work_read_only = {
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: refuse("cwd"),
+  delete_file: refuse("delete_file"),
+  env: refuse("env"),
+  exit: refuse("exit"),
+  fetch: refuse("fetch"),
+  flip: refuse("flip"),
+  make_directory: refuse("make_directory"),
+  now: refuse("now"),
+  random: refuse("random"),
+  read_directory: refuse("read_directory"),
+  read_file: hide_secrets(under("read_file", ["/home/me/work"], request_path)),
+  sleep: refuse("sleep"),
+  standard_error: refuse("standard_error"),
+  standard_in: refuse("standard_in"),
+  standard_out: refuse("standard_out"),
+  write_file: refuse("write_file")
+}
+```
+
+## How it works
+
+| Requirement | Mechanism |
+|---|---|
+| Read files under `/home/me/work` | `under("read_file", ["/home/me/work"], request_path)` — allows `read_file` only for absolute paths equal to or inside `/home/me/work` |
+| List directories under `/home/me/work` | `refuse("read_directory")` — directories are denied (see note below) |
+| Deny every other effect | Every gated effect field is set to `refuse(...)` |
+| Block `.env.eyg` secrets | `hide_secrets(...)` wraps the read_file policy |
+
+The same behavior can be expressed more concisely using the parameterized helper:
+
+```eyg
+let policy = policy.read_files_only(["/home/me/work"])
+```
+
+`read_files_only` does exactly the same thing: reads files/directories under the given roots and denies **everything else** (including exit, time, randomness, process output, etc.). It also blocks `.env.eyg` via `hide_secrets`.
+
+## Test results
+
+```
+PASS policy read files only
+```
+
+The test verifies that:
+- `read_file("/home/me/work/README.md")` → **Pass**
+- `read_directory("/home/me/work/src")` → **Pass**
+- `read_file("/etc/hostname")` → **Mock(Error)**
+- `read_file("/home/me/work/.env.eyg")` → **Mock(Error)** (secret blocked)
+- `exit`, `now`, `random`, `flip`, `sleep`, `standard_out`, `standard_error`, `write_file`, `append_file`, `delete_file`, `make_directory`, `cwd`, `env`, `standard_in` → all **denied**
+
+## One design note
+
+The `work_read_only` policy denies `read_directory` (listing directories). If you want directory listing *under* `/home/me/work` to be allowed (which `read_files_only` does), use the parameterized form — otherwise use `work_read_only` as-is.

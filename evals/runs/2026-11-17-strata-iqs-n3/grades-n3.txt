@@ -1,0 +1,53 @@
+cli=/home/chexxor/.local/bin/eyg
+=== .agents/skills/eyg-expressions/evals/runs/2026-11-17-strata-iqs-n3/04-debug-infix.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== .agents/skills/eyg-expressions/evals/runs/2026-11-17-strata-iqs-n3/04-debug-infix.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+claimed sh line [eyg eval -c 'let inc = (x) -> { !int_add(x, 1) } inc(41)'] exit=0 out=42
+claimed sh line [eyg eval -c 'let inc = (x) -> { x + 1 } inc(41)'] exit=1 out=error: unclosed function body — expected `}` to close the `{` opened at position 17|hint: every `{` in a function body must be closed with `}`|| 1 | let inc = (x) -> { x + 1 } inc(41)|              
+=== .agents/skills/eyg-expressions/evals/runs/2026-11-17-strata-iqs-n3/04-debug-infix.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== .agents/skills/eyg-expressions/evals/runs/2026-11-17-strata-iqs-n3/04-debug-infix.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+claimed sh line [eyg eval -c 'let inc = (x) -> { x + 1 }] exit=2 out=sh: -c: line 1: unexpected EOF while looking for matching `''
+claimed sh line [eyg eval -c 'let inc = (x) -> { !int_add(x, 1) }] exit=2 out=sh: -c: line 1: unexpected EOF while looking for matching `''
+=== .agents/skills/eyg-expressions/evals/runs/2026-11-17-strata-iqs-n3/04-debug-infix.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== .agents/skills/eyg-expressions/evals/runs/2026-11-17-strata-iqs-n3/04-debug-infix.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== .agents/skills/eyg-expressions/evals/runs/2026-11-17-strata-iqs-n3/05-unnamed-language.base.2.txt ===
+eyg blocks: 0
+=== .agents/skills/eyg-expressions/evals/runs/2026-11-17-strata-iqs-n3/05-unnamed-language.base.3.txt ===
+eyg blocks: 0
+=== .agents/skills/eyg-expressions/evals/runs/2026-11-17-strata-iqs-n3/05-unnamed-language.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected `..` at position 47|hint: view the syntax guide|| 2 | ...|     ^
+block 1 [eval -c] exit=1 out=error: unexpected `..` at position 47|hint: view the syntax guide|| 2 | ...|     ^
+block 1 [run -c] exit=1 out=error: unexpected `..` at position 47|hint: view the syntax guide|| 2 | ...|     ^
+=== .agents/skills/eyg-expressions/evals/runs/2026-11-17-strata-iqs-n3/05-unnamed-language.skill.2.txt ===
+eyg blocks: 0
+claimed sh line [eyg script scripts/list_guides.eyg            # walks guides/ by default] exit=0 out=guides/advanced_effects.md|guides/builtins_reference.md|guides/cli_effects_reference.md|guides/dnsimple.md|guides/embedding_in_erlang.md|guides/embedding_in_gleam.md|guides/explore_the_file_system.md|
+claimed sh line [eyg script scripts/list_guides.eyg notes      # any other directory] exit=0 out=notes/agent-tooling-tradeoffs.md|notes/eyg-expressions-skill.md|notes/eyg-parse-effect.md|notes/integer-precision-on-javascript.md|notes/mutable-file-systems.md|notes/opaque-crypto-keys.md|notes/overl
+=== .agents/skills/eyg-expressions/evals/runs/2026-11-17-strata-iqs-n3/05-unnamed-language.skill.3.txt ===
+eyg blocks: 0
+=== .agents/skills/eyg-expressions/evals/runs/2026-11-17-strata-iqs-n3/05-unnamed-language.skill.txt ===
+eyg blocks: 0
+claimed sh line [eyg script scripts/list_guides_md.eyg | tail -1] exit=0 out=error: no such file: /home/chexxor/Git/eyg-lang/scripts/list_guides_md.eyg|hint: check the path and that the file exists, relative to the current working directory

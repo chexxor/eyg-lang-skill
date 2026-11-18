@@ -1,0 +1,6 @@
+Done. The script is at `scripts/list_guides_md.sh` and works correctly:
+
+- **Lists** all `.md` files under `guides/` (sorted)
+- **Prints the count**: 25 files
+
+It resolves paths relative to the repo root (regardless of where it's invoked from), handles the case where `guides/` doesn't exist, and counts via a direct pipe to `wc -l` to avoid off-by-one issues from variable trailing newlines.

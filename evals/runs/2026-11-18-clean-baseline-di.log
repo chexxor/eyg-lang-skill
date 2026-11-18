@@ -1,0 +1,3 @@
+arms run in /tmp/eyg-lang-baseline-2026-11-18: that tree must not contain .agents/skills/eyg-expressions,
+otherwise a base arm can read the skill it is not supposed to have
+sweep: provider=deepinfra model=inclusionAI/Ling-3.0-flash cases=10 arms=both repeat=3 -> /home/chexxor/Git/eyg-lang/.agents/skills/eyg-expressions/evals/runs/2026-11-18-clean-baseline-di

@@ -1,0 +1,34 @@
+All 101 tests pass, including the new one. Here's what was created and how it's collected:
+
+### New test file: `eyg_packages/aok/test/list_fold_test.eyg`
+
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "list_fold with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(6, !list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) }))
+     {}
+   }},
+]
+```
+
+It uses `assert.equal` (from `aok.assert`) to check that `!list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) })` returns 6. The fold accumulates `1 + 2 + 3` starting from 0, and each step adds the current element to the accumulator via `!int_add`.
+
+### How the entry collects it
+
+`eyg_packages/aok/entry.eyg` uses `@standard:1`'s `list.flatten` to merge every per-topic test module into a single flat test list. Each test file exports a `[...]` list of `{name, test}` records. The entry imports all test files and flattens them:
+
+```eyg
+let {list} = @standard:1
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/list_fold_test.eyg"   // ← new
+])
+```
+
+The resulting `tests` value (along with a `script` that runs `aok.all(tests)` and exits 0 on zero failures) is what the root `entry.eyg` imports via `import "./eyg_packages/aok/entry.eyg".tests` and flattens into its own suite.

@@ -1,0 +1,24 @@
+The EYG code in `decode_name.eyg` does exactly that:
+
+```eyg
+let {decode: d, parse} = @json
+let decoder = d.object(
+  d.field("name", d.string)
+)
+match parse("{\"name\":\"Ada\"}", decoder) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+- `let {decode: d, parse} = @json` — imports the JSON package, binding `d` to the decode module and `parse` to the string parser
+- `d.object(d.field("name", d.string))` — builds a decoder expecting a JSON object with a `"name"` string field
+- `match parse(...) { Ok(name) -> name | Error(_) -> "none" }` — runs the decoder, returning the name on success or `"none"` on failure
+
+**Verification:**
+- `eyg check decode_name.eyg` → type is `String`, exit 0 ✓
+- `eyg run decode_name.eyg` → exit 0 ✓
+- `eyg run eyg_packages/json/entry.eyg` → exit 0 ✓ (JSON package's own test suite passes)
+
+For the input `{"name":"Ada"}`, the expression evaluates to `"Ada"`. For malformed JSON or a missing `"name"` field, it evaluates to `"none"`.

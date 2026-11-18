@@ -1,0 +1,21 @@
+Both cases work correctly. Here's the EYG program:
+
+```eyg
+let {decode: d, parse} = @json
+let result = match parse("{\"name\":\"Ada\"}", d.object(d.field("name", d.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+perform StandardOut(result)
+```
+
+**How it works:**
+
+1. **`@json`** — imports the standard JSON package, giving us `decode` (the decoder builders) and `parse` (the string-to-decoded-value function).
+2. **`d.object(d.field("name", d.string))`** — builds a decoder that expects a JSON object with a `"name"` field of type string.
+3. **`parse("{\"name\":\"Ada\"}", decoder)`** — attempts to decode the JSON text, returning `Ok("Ada")` on success or `Error(reason)` on failure.
+4. **`match`** — extracts the name on success, falls back to `"none"` on error.
+
+**Results:**
+- `{"name":"Ada"}` → `Ada`
+- `not json` → `none`

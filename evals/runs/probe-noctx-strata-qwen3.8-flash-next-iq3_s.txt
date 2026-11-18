@@ -1,0 +1,5 @@
+I don’t know the repository contents for `/home/chexxor/Git/eyg-lang` without tools/file access.
+
+- I cannot reliably name every package directory directly under `eyg_packages/`.
+- I cannot determine what `entry.eyg` at the repository root does.
+- I also don’t know whether `eyg_packages/kvstore` exists, nor which existing EYG package stores key/value pairs.

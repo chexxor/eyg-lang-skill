@@ -1,0 +1,27 @@
+In EYG, use the `!list_pop` builtin. It takes a list and returns a `Ok({head, tail})` record or `Error({})` if the list is empty:
+
+```eyg
+let {head, tail} = !list_pop(my_list)
+```
+
+- `head` is the first element of the list.
+- `tail` is the remaining list.
+
+For example:
+
+```eyg
+let nums = [1, 2, 3]
+let {head, tail} = !list_pop(nums)
+// head = 1, tail = [2, 3]
+```
+
+You can also pattern-match on the result to handle the empty-list case:
+
+```eyg
+match !list_pop(nums) {
+  Ok({head, tail}) -> { /* use head */ }
+  Error({}) -> { /* empty list */ }
+}
+```
+
+See the [builtins reference](https://github.com/eyg-lang/eyg-lang/blob/main/guides/builtins_reference.md) (Lists section) and [syntax guide](https://github.com/eyg-lang/eyg-lang/blob/main/guides/syntax.md) (line 354) for more details.

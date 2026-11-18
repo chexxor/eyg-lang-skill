@@ -1,0 +1,1 @@
+sweep: provider=deepinfra model=inclusionAI/Ling-3.0-flash cases=10 arms=both repeat=3 -> .agents/skills/eyg-expressions/evals/runs/2026-11-18-di-ling-p2

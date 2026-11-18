@@ -1,0 +1,47 @@
+Great question — this is a useful distinction when working across the two languages.
+
+## Gleam `case` expression
+
+A `case` expression is a **branching construct that evaluates a value and dispatches on its structure**. It's an expression (it produces a value), used inline wherever you need to choose between paths based on a value you already have:
+
+```gleam
+case x {
+  True -> "yes"
+  False -> "no"
+}
+```
+
+Key traits:
+- Matches against **a value you're evaluating**, not function arguments.
+- Every branch must return a value of the same type (it's an expression, not a statement).
+- No separate function definition needed — it's self-contained.
+- Variables bound in patterns are scoped to their branch.
+
+## Erlang function clause
+
+An Erlang function clause is **one of multiple heads of a function definition**. Each clause defines the function's name, arity, and a pattern to match on the arguments, plus an optional guard:
+
+```erlang
+flip(true, X) -> X;
+flip(false, X) -> X.
+```
+
+Key traits:
+- Matching happens on **the arguments passed to the function**, not on a value inside the body.
+- Clauses are tried top-down; the first matching one is executed.
+- Guards (`when ...`) add extra conditions per clause.
+- Multiple clauses together define one function — you can't use a function clause standalone.
+
+## The core difference
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **What it matches on** | A value (any expression) | Function arguments |
+| **Where it lives** | Anywhere an expression is valid | As part of a function definition |
+| **Relationship** | Standalone dispatch | Part of a multi-clause function |
+| **Guards** | No separate guards (pattern is the guard) | Optional `when` guards per clause |
+| **Ergonomics** | Use when you have a value to inspect inline | Use to define different behaviour per argument shape |
+
+**Practical takeaway**: In Gleam, `case` fills the role that Erlang's `case` expression fills (and Erlang *also* has a `case` expression — `case x of ... end` — which is the closer analogue). Erlang function clauses serve a different purpose entirely: they're how you define a function's behaviour across multiple argument shapes, which in Gleam would be expressed as multiple function clauses on the function itself (Gleam also supports multi-clause functions, but `case` is the explicit branching mechanism).
+
+In short: **Gleam's `case` dispatches on a value; Erlang's function clauses dispatch on what a function is called with.**

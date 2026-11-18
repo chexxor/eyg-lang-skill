@@ -1,0 +1,48 @@
+The full root suite confirms it: **104 passed, 0 failed**. The new test flows through the collection chain and passes.
+
+---
+
+## Summary
+
+### The test — `eyg_packages/aok/test/int_add_fold_test.eyg`
+
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "fold [1, 2, 3] with !int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+     {}
+   }},
+]
+```
+
+### How the package entry collects it
+
+The collection happens in three layers:
+
+1. **The test file** returns a list of `{name, test}` records: `[{name: "fold ...", test: ...}]`.
+
+2. **`eyg_packages/aok/entry.eyg`** imports it and flattens all test modules into one list:
+   ```eyg
+   let tests = list.flatten([
+     import "./test/assert_test.eyg",
+     import "./test/expect_test.eyg",
+     import "./test/index_test.eyg",
+     import "./test/list_fold_test.eyg",
+     import "./test/int_add_fold_test.eyg"
+   ])
+   ```
+   Each `import` returns a list; `list.flatten` collapses them into a single flat list of tests, exposed as the `tests` field.
+
+3. **Root `entry.eyg`** then imports the aok entry's tests via `import "./eyg_packages/aok/entry.eyg".tests` inside its own `list.flatten([...])`, combining all packages' tests into one suite.
+
+### Verification
+
+- `eyg script eyg_packages/aok/entry.eyg` → **18 passed, 0 failed** (including "fold [1, 2, 3] with !int_add from 0 gives 6")
+- `eyg script entry.eyg` (full repo suite) → **104 passed, 0 failed**
+
+Note: `!int_add` without parens parses as `Partial(Builtin2("int_add"))` — a partially applied builtin that returns a function awaiting its two integer arguments, which is exactly the shape `!list_fold`'s accumulator function parameter expects.
+
+The file is untracked in git; the corresponding `aok/entry.eyg` was modified (relative to HEAD) to pin the `@standard` reference to the full content-addressed CID and to add both this test and `list_fold_test.eyg` to the `list.flatten` collection.

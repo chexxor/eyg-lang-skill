@@ -1,0 +1,21 @@
+There are already three scripts that do exactly this in the repository:
+
+| Script | Location |
+|--------|----------|
+| `list_guides.sh` | `scripts/list_guides.sh` |
+| `list_guides_md.sh` | `bin/list_guides_md.sh` |
+| `list_guides_md.sh` | `list_guides_md.sh` (repo root) |
+
+All three list `.md` files under `guides/` and print the count. Here's an example of what one of them outputs:
+
+```
+.mf files under guides/:
+---
+/tmp/eyg-lang-baseline-2026-11-18/guides/advanced_effects.md
+/tmp/eyg-lang-baseline-2026-11-18/guides/builtins_reference.md
+... (24 more)
+---
+Total: 26
+```
+
+Since the scripts already exist and match your request, no new file is needed. Would you like me to run one of them, modify one, or create a separate script with different behavior (e.g., a different language, output format, or location)?

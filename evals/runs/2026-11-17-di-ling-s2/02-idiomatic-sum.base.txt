@@ -1,0 +1,15 @@
+Based on the builtins reference, EYG has no dedicated `sum` builtin — you use `!list_fold` with `!int_add`. Here's how:
+
+```eyg
+let total = !list_fold(numbers, 0, (num, acc) -> !int_add(num, acc))
+```
+
+**How it works:**
+
+| Piece | Role |
+|---|---|
+| `numbers` | The `List(Int)` to sum |
+| `0` | The initial accumulator (the starting total) |
+| `(num, acc) -> !int_add(num, acc)` | The combining function — adds each element to the running total |
+
+This follows EYG's general pattern: there's no loop or `each` construct, so all iteration is built on `!list_fold` (see [syntax.md §202](guides/syntax.md)). The same idiom generalises to other aggregations — for example, finding the max would use `!int_compare` instead of `!int_add`.

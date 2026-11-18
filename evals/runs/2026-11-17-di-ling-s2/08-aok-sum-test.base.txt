@@ -1,0 +1,49 @@
+The test already exists on disk (untracked) and passes. Here's the full picture:
+
+---
+
+### The test — `eyg_packages/aok/test/fold_test.eyg`
+
+```eyg
+let aok = import "../source/index.eyg"
+let assert = aok.assert
+
+[
+  {name: "fold [1, 2, 3] with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, (item, acc) -> { !int_add(item, acc) }), 6)
+     {}
+   }},
+]
+```
+
+It follows the aok test shape from `guides/writing_tests_with_aok.md`: a list of records, each with `name` and `test` fields. The test uses `!list_fold` (the fold builtin from the syntax guide) to walk `[1, 2, 3]`, threading an accumulator starting at `0`, combining each element with `!int_add`. `assert.equal` aborts if the result isn't `6`.
+
+### How the package entry collects it — `eyg_packages/aok/entry.eyg`
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/fold_test.eyg"   ← the new test, added here
+])
+{
+  tests,
+  script: (_) -> { ... }
+}
+```
+
+Two collection layers:
+
+1. **Package entry** (`eyg_packages/aok/entry.eyg`): imports every `test/*.eyg` file (including `fold_test.eyg`) and `list.flatten`s them into a single `tests` list. The `tests` field is what the root suite reads.
+
+2. **Root `entry.eyg`**: imports `./eyg_packages/aok/entry.eyg`.tests into its own `list.flatten([...])` call alongside the other packages (standard, overlay, json, fs, edit, option, http, codemode_policy). This is the invariant `invariant.entry-suite-list`: every published `eyg_packages/` package is collected by the root `entry.eyg`.
+
+### Verification
+
+Running `eyg script entry.eyg` produces `102 passed, 0 failed`, and `eyg script eyg_packages/aok/entry.eyg` shows 17 passed including `PASS fold [1, 2, 3] with int_add from 0 gives 6`.
+
+Everything is written and wired in — the test file just needs staging/committing since it's currently untracked.

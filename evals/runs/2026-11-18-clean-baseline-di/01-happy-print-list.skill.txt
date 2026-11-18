@@ -1,0 +1,22 @@
+The script is at `scripts/print_list.eyg` and runs with `eyg run scripts/print_list.eyg`:
+
+```eyg
+let items = ["a", "b"]
+let _ = !list_fold(items, {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+{}
+```
+
+**How it works:**
+- `let items = ["a", "b"]` — defines the list.
+- `!list_fold` iterates the list with a left-fold. The accumulator is `{}` (discarded, since we only care about side effects). For each item, it performs `StandardOut`, appending a newline to the item string.
+- The trailing `{}` is an empty record expression — EYG programs must end with a valid expression (a block of `let` bindings alone is not sufficient).
+
+**Output** (`eyg run scripts/print_list.eyg`):
+```
+a
+b
+```
+
+The idiom of folding with a discarded accumulator and `perform StandardOut` inside the body is the standard way to iterate a list for side effects in EYG, as documented in the builtins reference — there is no dedicated `each` construct.

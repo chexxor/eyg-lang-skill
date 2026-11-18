@@ -1,0 +1,17 @@
+In EYG, there's no `!list_first` builtin — you use **`!list_pop`**, which returns the head and tail of a list:
+
+```eyg
+let result = !list_pop(my_list)
+match result {
+  Ok({head, tail}) -> { head }
+  Error(_) -> { /* empty list — handle it */ }
+}
+```
+
+`!list_pop` has the signature `(List(a)) -> Ok({head: a, tail: List(a)} | Error({})`. It returns `Ok({head, tail})` for a non-empty list (where `head` is the first element), or `Error({})` for an empty list — so you **must** handle both cases with `match`.
+
+This is documented in the [builtins reference](file:///home/chexxor/Git/eyg-lang/guides/builtins_reference.md#lists) and the [syntax guide's match table](file:///home/chexxor/Git/eyg-lang/guides/syntax.md#match).
+
+---
+
+Separately: you have 2 open pi goals without a focused one. If you'd like to work on a goal, run `/goal-focus`, `/goal-list`, or `/goal-resume` first.

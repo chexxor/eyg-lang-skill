@@ -1,0 +1,19 @@
+date: 2026-11-17  host: this machine  PATH: /usr/bin:/bin (eyg hidden)
+
+----- $ env PATH=/usr/bin:/bin scripts/check-snippet.sh '<code>'
+cli=/home/chexxor/.local/bin/eyg
+snippet check=0 eval=0 run=0
+check: Integer
+eval: 3
+run: 
+exit=0
+----- $ env PATH=/usr/bin:/bin scripts/check-snippet.sh '<code>'
+cli=/home/chexxor/.local/bin/eyg
+snippet check=1 eval=1 run=1
+check: error: unexpected end of input
+hint: program must end with valid expression
+eval: error: unexpected end of input
+hint: program must end with valid expression
+run: error: unexpected end of input
+hint: program must end with valid expression
+exit=1

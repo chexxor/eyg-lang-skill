@@ -1,0 +1,32 @@
+According to the EYG docs, there are no loop constructs — you use `!list_fold` (a left-fold) with `!int_add` and `0` as the initial value. Here's how:
+
+```eyg
+let sum = !list_fold(numbers, 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+**Breakdown:**
+- `!list_fold` takes `(list, initial_accumulator, combining_function) -> result`
+- Start with `0` as the accumulator
+- At each step, add the current `item` to the `acc` using `!int_add`
+
+**Full working example:**
+
+```eyg
+let numbers = [1, 2, 3, 4, 5]
+let sum = !list_fold(numbers, 0, (item, acc) -> { !int_add(item, acc) })
+sum
+// Result: 15
+```
+
+**Alternative: using `!fix` for explicit recursion** (less idiomatic but instructive):
+
+```eyg
+let sum = !fix((self, lst) -> {
+  match !list_pop(lst) {
+    Ok({head, tail}) -> { !int_add(head, self(tail)) }
+    Error({}) -> { 0 }
+  }
+})
+```
+
+The `!list_fold` version is the idiomatic approach — the syntax guide notes that all iteration patterns are built on `!list_fold`.

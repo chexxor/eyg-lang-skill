@@ -1,0 +1,56 @@
+The implementation is complete. Here's a summary of what was done:
+
+## Changes
+
+### `eyg_packages/overlay/policy.eyg` (+24 lines)
+
+Added the `work_read_only` function and exported it in the module's record:
+
+```eyg
+// Read files and directories under the absolute roots only.
+// Every other effect is denied; Exit is Pass-only because it terminates
+// the process and cannot be Mocked.
+let work_read_only = {
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: (_) -> { Mock(Error({})) },
+  delete_file: refuse("delete_file"),
+  env: refuse("env"),
+  exit: pass,
+  fetch: refuse("fetch"),
+  flip: refuse("flip"),
+  make_directory: refuse("make_directory"),
+  now: refuse("now"),
+  random: refuse("random"),
+  read_directory: under("read_directory", ["/home/me/work"], path),
+  read_file: hide_secrets(under("read_file", ["/home/me/work"], request_path)),
+  sleep: refuse("sleep"),
+  standard_error: refuse("standard_error"),
+  standard_in: refuse("standard_in"),
+  standard_out: refuse("standard_out"),
+  write_file: refuse("write_file")
+}
+```
+
+Key design decisions:
+- **`read_file` and `read_directory`** use `under()` with root `/home/me/work` — they pass for paths under that root and deny everything else with `Error("read_file denied by policy: <path>")`.
+- **`read_file` wraps `hide_secrets()`** — `.env.eyg` files are denied even under the root (consistent with `read_only` and `allow_all` presets).
+- **All other effects** use `refuse()` which returns `Mock(Error("<effect> denied by policy"))`, resuming the agent's program with an error without touching the host.
+- **`exit` passes** — per the policy framework comment: "Exit has no return value: its policy can transform the status with Pass, not Mock." It cannot be denied in the Mock sense.
+
+### `eyg_packages/overlay/test/policy_test.eyg` (+61 lines)
+
+Added `test_work_read_only` covering:
+- Reads under `/home/me/work` pass (file and directory)
+- Reads outside `/home/me/work` are denied with the correct policy message
+- `.env.eyg` under the root is denied (secret file protection)
+- Every non-read effect is denied
+- Exit passes (special case)
+
+## Verification
+
+All **103 tests pass** — including the new test, existing overlay tests, and codemode policy tests that import from `policy.eyg`.
+
+```
+eyg script entry.eyg → 103 passed, 0 failed
+```

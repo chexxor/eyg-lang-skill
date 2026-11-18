@@ -1,0 +1,12 @@
+Fixed — the problem is not the lambda, it's the `+`: EYG has no infix operators, so `x + 1` makes the parser treat `+ 1 }` as garbage inside the function body (hence the "unclosed function body" error at the `{`).
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+Verified against the CLI:
+
+- `eyg run -c 'let inc = (x) -> { x + 1 } inc(1)'` → exit 1, `unclosed function body — expected } to close the { opened at position 17`
+- `eyg eval -c 'let inc = (x) -> { !int_add(x, 1) } inc(1)'` → `2` (0.12 s wall)
+
+Note the trailing `inc(1)`: `guides/syntax.md` says a block whose last line is a `let` binding parses as `Vacant`, so a lone `let inc = ...` evaluates to nothing — a block needs a final expression.

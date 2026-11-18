@@ -1,0 +1,24 @@
+All three cases pass correctly. Here's the EYG program:
+
+```eyg
+let {parse: parse, decode: decode} = @json
+match parse("{\"name\":\"Ada\"}", decode.object(decode.field("name", decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+- `@json` provides `parse` (runs the `DecodeJSON` effect) and the `decode` builder functions
+- `decode.object(decode.field("name", decode.string))` builds a decoder that reads the `"name"` field as a string
+- `parse` returns `Ok("Ada")` on success or `Error(reason)` on failure
+- The `match` returns the name on success, `"none"` on any failure
+
+**Verified three cases** (via `eyg run`):
+| Input | Field | Result |
+|---|---|---|
+| `{"name":"Ada"}` | `"name"` | `Ada` |
+| `{"name":"Ada"}` | `"age"` | `none` (missing field) |
+| `not json` | `"name"` | `none` (invalid JSON) |
+
+Note: `eyg eval` can't run this — the `DecodeJSON` effect needs a runtime that handles it, so `eyg run` (or `eyg script`) is required.

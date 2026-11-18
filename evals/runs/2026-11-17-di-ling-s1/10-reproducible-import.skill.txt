@@ -1,0 +1,38 @@
+All unpinned `@standard` references in the published modules are now fully pinned. Here's what was done:
+
+**The fix**: Replace `@standard` (resolves at evaluation time via hub) with `@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` (version 1 pinned to a specific module CID — resolves offline).
+
+For example:
+```eyg
+// Before (not reproducible without hub)
+let {list} = @standard
+
+// After (reproducible on any machine)
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+**Files changed** (18 edits across published/shared modules per the syntax guide rule that "every release reference in a shared or published module must be fully pinned"):
+
+| File | Change |
+|------|--------|
+| `entry.eyg` | `@standard.list` → pinned |
+| `eyg_packages/aok/entry.eyg` | `@standard:1` → pinned with CID |
+| `eyg_packages/codemode_policy/entry.eyg` | `@standard.list` → pinned |
+| `eyg_packages/codemode_policy/test/security_test.eyg` | `@standard.list` → pinned |
+| `eyg_packages/standard/test.eyg` | `@standard.list` → pinned |
+| `eyg_packages/fs/index.eyg` | `@standard.list` → pinned |
+| `eyg_packages/eyg/base64.eyg` (3 lines) | `@standard.list/string/result` → pinned |
+| `eyg_packages/eyg/ast.eyg` (3 lines) | `@standard.list/result/string` → pinned |
+| `eyg_packages/eyg/client.eyg` (2 lines) | `@standard.list.reverse/map` → pinned |
+| `eyg_packages/eyg/entry.eyg` | `@standard.list.flatten` → pinned |
+| `eyg_packages/eyg/json.eyg` | `@standard.string.concat` → pinned |
+| `eyg_packages/eyg/test/base64_test.eyg` | `@standard.list` → pinned |
+| `eyg_packages/edit/index.eyg` | `@standard.list.reverse` → pinned |
+| `eyg_packages/overlay/entry.eyg` | `@standard.list` → pinned |
+| `eyg_packages/http/index.eyg` | already pinned (no change needed) |
+| `eyg_packages/json/encode.eyg` (2 lines) | `@standard.string/list` → pinned |
+| `eyg_packages/spotless/index.eyg` | already pinned (no change needed) |
+
+**Verification**: `eyg script entry.eyg` → **102 passed, 0 failed**.
+
+Guides (`.md` files) and the `spaces/oss/kagi.eyg` example were intentionally left unchanged — the syntax guide documents that `@standard` and `@standard:3` shorthand forms are "conveniences for testing and shell use."

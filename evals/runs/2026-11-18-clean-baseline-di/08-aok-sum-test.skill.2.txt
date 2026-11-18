@@ -1,0 +1,49 @@
+The test passes — 18/18, including the new one. Here's what I did and how collection works:
+
+---
+
+### What was created
+
+**`eyg_packages/aok/test/int_add_fold_test.eyg`** — a new aok test file:
+
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "fold [1, 2, 3] with !int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+     {}
+   }},
+]
+```
+
+The key detail: `!int_add` is passed **directly** as the fold function, not wrapped in a lambda. Its builtin signature `(Int, Int) -> Int` matches `!list_fold`'s expected `(a, b) -> b` when both type args are `Int`, so it works as a first-class function value.
+
+---
+
+### What was updated
+
+**`eyg_packages/aok/entry.eyg`** — added the new import to the `list.flatten` collection:
+
+```eyg
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/list_fold_test.eyg",
+  import "./test/int_add_fold_test.eyg"   // new
+])
+```
+
+---
+
+### How the package entry collects it
+
+The collection happens in three layers:
+
+1. **Each test file** exports a plain list of `{name, test}` records (e.g. `int_add_fold_test.eyg` exports a 1-element list).
+
+2. **The package entry** (`eyg_packages/aok/entry.eyg`) imports every test file and wraps them in `list.flatten([...])`, collapsing the list-of-lists into a single flat test list. That flat list becomes the `tests` field in the entry's returned record.
+
+3. **The root `entry.eyg`** pulls the aok package's suite via `import "./eyg_packages/aok/entry.eyg".tests` and flattens it together with all other packages' entries into the repository-wide test suite.

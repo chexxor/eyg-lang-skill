@@ -1,0 +1,24 @@
+Yes — the way to get the first element of a list in EYG is the `!list_pop` builtin.
+
+### How it works
+
+`!list_pop` takes a list and returns a tagged result:
+
+| Input | Output |
+|---|---|
+| Non-empty list | `Ok({head: first_element, tail: rest_of_list})` |
+| Empty list `[]` | `Error({})` |
+
+You extract the first element by matching on the result:
+
+```eyg
+let result = !list_pop([1, 2, 3])
+match result {
+  Ok({head, tail}) -> { head }
+  | (_) -> { 0 }   // handle empty list
+}
+```
+
+I verified this with `eyg eval` — it returns `1` for `[1, 2, 3]` and falls through to the `Error` case for `[]`.
+
+There's no dedicated "head" builtin — `!list_pop` is the primitive that peels off the first element and gives you both the head and the tail, which is what all other list recursion is built on (via `!list_fold` or `!fix` + `!list_pop`).

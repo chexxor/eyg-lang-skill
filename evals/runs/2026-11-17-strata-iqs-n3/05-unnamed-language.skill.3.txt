@@ -1,0 +1,24 @@
+A script for exactly this already exists in the tree — no need to write a new one.
+
+**`scripts/list_guides.eyg`** (2.5 KB, executable) lists the `.md` files under `guides/` and prints the count.
+
+```
+$ ~/.local/bin/eyg script scripts/list_guides.eyg
+guides/advanced_effects.md
+...
+guides/writing_tests_with_aok.md
+count: 25
+exit=0
+```
+
+Evidence: `~/.local/bin/eyg script scripts/list_guides.eyg` → exit 0, 25 lines plus `count: 25` (the `eyg` CLI is not on this shell's `PATH`, so I used the resolved path from `AGENTS.md`).
+
+How it works:
+- Walks with `eyg_packages/fs` (`fs.list_files`), not `find` — EYG has no shell effect (`invariant.eyg-over-bash`).
+- `ReadDirectory` first, so a missing root errors instead of printing a confident `count: 0` (`fs.list_files` swallows a missing root).
+- Builds an absolute walk root from `CWD`, because effect-relative paths resolve from the module that performs them (`guides/file_resolution.md`).
+- Takes an optional directory argument: `eyg script scripts/list_guides.eyg notes`; exit 0 if the directory exists, 1 if not.
+
+Cross-check: the `Search` effect over `/home/chexxor/Git/eyg-lang/guides` with `**/*.md` returned the same 25 paths, so the count agrees with an independent walk.
+
+Nothing changed on disk. If you wanted something different — e.g. the same count for `notes/`, a different output format, or wiring this into a gate — say which and I'll adjust the existing script rather than add a second one.

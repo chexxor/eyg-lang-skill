@@ -1,0 +1,20 @@
+It works. The script at `print_list.eyg` prints each item on its own line:
+
+```
+a
+b
+```
+
+Here's what the script looks like:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+0
+```
+
+**How it works:**
+- `!list_fold` iterates the list `["a", "b"]` — this is the EYG idiom for iterating for side effects (no dedicated `each` builtin). The second argument `{}` is a throwaway accumulator, and the handler `(item, _) -> { ... }` runs per element.
+- `perform StandardOut(!string_append(item, "\n"))` prints each item followed by a newline.
+- `0` at the end is a valid expression satisfying the requirement that a program must end with one.

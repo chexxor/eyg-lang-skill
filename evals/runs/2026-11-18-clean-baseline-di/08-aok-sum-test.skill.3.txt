@@ -1,0 +1,38 @@
+The test already exists in the working tree at `eyg_packages/aok/test/int_add_fold_test.eyg` (it is untracked, not yet committed). Here it is:
+
+**File: `eyg_packages/aok/test/int_add_fold_test.eyg`**
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "fold [1, 2, 3] with !int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+     {}
+   }},
+]
+```
+
+It was verified by running `eyg script entry.eyg` — it reports `PASS fold [1, 2, 3] with !int_add from 0 gives 6` (104 passed, 0 failed).
+
+### How the package entry collects it
+
+Per the contributing guide: *"A package should expose its tests as the `tests` field of the entry module. The entry module will be in `entry.eyg` of the package directory."*
+
+The aok package's entry (`eyg_packages/aok/entry.eyg`) collects tests in two layers:
+
+**1. Package entry** — `eyg_packages/aok/entry.eyg` uses `list.flatten` to merge every test file's exported list into a single flat list of `{name, test}` records:
+
+```eyg
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/list_fold_test.eyg",
+  import "./test/int_add_fold_test.eyg"  // ← our test, imported here
+])
+```
+
+Each imported file returns a list of test records (the `[{name, test}, ...]` shape described in the aok guide). `list.flatten` collapses all those lists into one. The entry then exposes this as its `tests` field and also provides a `script` that runs `aok.all(tests)` and exits 0 if all pass.
+
+**2. Repository entry** — The top-level `entry.eyg` does the same thing across all packages, flattening each package's `tests` field (imported via `import "./eyg_packages/aok/entry.eyg".tests`, etc.) into one master list, then runs `aok.all(tests)` to produce a single pass/fail count for the whole suite.

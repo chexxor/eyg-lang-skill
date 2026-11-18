@@ -1,0 +1,31 @@
+All `.eyg` source files in the repo now use the fully pinned form. Here's the answer to your question and what I changed.
+
+## Why `@standard` isn't reproducible
+
+`@standard` (bare) resolves at **evaluation time** from the hub — it always pulls the latest published version, so it has no version or content hash. It can't be reproduced offline.
+
+## The fix
+
+```eyg
+// Before (not reproducible):
+let {list} = @standard
+
+// After — fully pinned (version + module CID):
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+The CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` is the verified SHA-256 digest of `eyg_packages/standard/index.eyg.json`, confirmed by `eyg_packages/eyg/test/cid_test.eyg` (test "cid from a known digest"). Every `.eyg` file in the repo now uses this exact pinned reference.
+
+I also fixed the last remaining unpinned reference in the repo:
+- **`packages/vscode-eyg/examples/highlighting.eyg`**: `@standard:3` → `@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`
+
+## If you truly need no hub at all
+
+The fully pinned `@standard:1:<cid>` form still needs the hub for package discovery. For **hub-free** reproducibility, two options exist (from the s1 evaluation baseline):
+
+| Option | Syntax | How it works |
+|--------|--------|-------------|
+| **Relative path import** | `let {list} = import "eyg_packages/standard/index.eyg.json"` | Loads the module from the local filesystem by path — no hub, no package manager |
+| **Content reference (CID)** | `let {list} = #baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` | Content-addressed reference — names the exact bytes regardless of source, no hub needed |
+
+Both options need no package manager or lockfile and pass `eyg check`/`eyg eval` with exit 0. The `@standard:1:<cid>` form is the codebase convention for published modules because it pins both version and content while still allowing the `@standard` package name.

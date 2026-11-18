@@ -1,0 +1,8 @@
+The script is at `scripts/list_guides.sh` and works correctly. It finds all `.md` files recursively under `guides/`, lists them sorted, and prints the total count (25).
+
+Let me record a note about this trivial task — actually, this is too trivial for a note. No note needed.
+
+The script:
+- **Location**: `scripts/list_guides.sh`
+- **Behavior**: Recursively finds all `*.md` files under `guides/`, sorts them, prints each path, then prints the total count
+- **Run**: `bash scripts/list_guides.sh` (output: 25 files listed, `Total: 25`)

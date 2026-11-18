@@ -1,0 +1,20 @@
+Based on the syntax guide, builtins reference, and CLI effects reference, here's the EYG script:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+
+- **`!list_fold`** iterates the list (the idiomatic way to loop in EYG — there's no `each`/`for`). It takes three arguments: the list, an empty accumulator `{}` (discarded), and a function `(item, acc) -> body`.
+- **`perform StandardOut(!string_append(item, "\n"))`** prints each item followed by a newline. `StandardOut` is the CLI's stdout effect (per `cli_effects_reference.md` — it writes a string with no automatic newline). `!string_append` is the builtin for concatenating strings.
+
+**Expected output** when run:
+```
+a
+b
+```
+
+You can run it with `eyg script <file>.eyg`. Let me know if you'd like me to save it as a file and run it to verify.

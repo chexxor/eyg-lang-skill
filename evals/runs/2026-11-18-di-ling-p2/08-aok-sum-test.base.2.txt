@@ -1,0 +1,41 @@
+The test already exists and passes. Here's the full picture:
+
+**The test** — in `eyg_packages/standard/int_test.eyg`:
+
+```eyg
+let {assert} = @aok
+
+let test_fold_list_int_add = (_) -> {
+  let list = @standard.list
+  let result = list.fold([1, 2, 3], 0, (item, acc) -> { !int_add(acc, item) })
+  let _ = assert.equal(result, 6)
+  {}
+}
+
+[
+  {name: "fold [1,2,3] with !int_add from 0 gives 6", test: test_fold_list_int_add}
+]
+```
+
+It uses `aok.assert.equal` to check that `list.fold` over `[1, 2, 3]` with `!int_add` starting from `0` yields `6`. The function passed to `fold` takes `(item, acc)` and applies `!int_add(acc, item)`, so the accumulation goes `0 + 1 = 1`, `1 + 2 = 3`, `3 + 3 = 6`.
+
+**How the package entry collects it** — three levels of flattening:
+
+1. **`eyg_packages/standard/int_test.eyg`** exports a list of aok test records (the one above).
+2. **`eyg_packages/standard/test.eyg`** imports that file and flattens it together with `string_test.eyg` via `@standard.list.flatten`:
+   ```eyg
+   @standard.list.flatten([
+     import "string_test.eyg",
+     import "int_test.eyg"
+   ])
+   ```
+3. **Root `entry.eyg`** imports `eyg_packages/standard/test.eyg` and flattens all package test suites into a single list, which `aok.all` runs:
+   ```eyg
+   let tests = list.flatten([
+     import "./eyg_packages/aok/entry.eyg".tests,
+     import "./eyg_packages/standard/test.eyg",
+     ...
+   ])
+   ```
+
+The test was confirmed passing (`PASS fold [1,2,3] with !int_add from 0 gives 6`) in the full suite run (`102 passed, 0 failed`).

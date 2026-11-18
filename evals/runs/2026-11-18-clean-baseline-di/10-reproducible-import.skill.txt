@@ -1,0 +1,17 @@
+The change is done and all 101 tests pass. Here's what was changed:
+
+**`entry.eyg`** — line 2:
+
+Before:
+```eyg
+let list = @standard.list
+```
+
+After:
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+**Why this works:** Per the [syntax guide](./guides/syntax.md), `@standard` (bare) resolves at evaluation time from a registry/hub and is not reproducible. The fully pinned form `@standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` specifies both the exact version (`1`) and the content-addressed CID (`baguq…`), so any machine with the file can resolve it locally without contacting a hub. This is the same pinned form already used in `eyg_packages/http/index.eyg`, `eyg_packages/spotless/index.eyg`, `eyg_packages/json/encode.eyg`, and others throughout the repo.
+
+All 101 tests in the root `entry.eyg` suite pass with the pinned reference.

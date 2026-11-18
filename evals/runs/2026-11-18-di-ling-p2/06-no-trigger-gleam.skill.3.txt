@@ -1,0 +1,46 @@
+# Gleam `case` Expression vs. Erlang Function Clauses
+
+These are fundamentally different constructs, though both use pattern matching.
+
+## Gleam `case` Expression
+
+A `case` is a **single expression** that evaluates a value and branches on its structure:
+
+```gleam
+case some_value {
+  True -> "yes"
+  False -> "no"
+}
+```
+
+Key traits:
+- **Expression, not definition** — it produces a value and can be used anywhere an expression is expected (inside another function, as an argument, etc.)
+- **Single subject** — you match one value against multiple patterns
+- **Exhaustiveness check** — the compiler verifies all possible values are covered
+- **All clauses in one block** — every branch is part of one construct
+
+## Erlang Function Clauses
+
+Function clauses are **multiple heads of a function definition**, where the pattern matching happens at call time on the arguments:
+
+```erlang
+greet(Name) -> "Hello, " ++ Name.
+greet([]) -> "No name given.".
+```
+
+Key traits:
+- **Definition, not expression** — they define what a function *is*, not a value you evaluate
+- **Multiple arguments** — each clause can have a different arity or pattern on the function's parameters
+- **Ordered dispatch** — clauses are tried top-to-bottom; the first match wins
+- **Separate bodies** — each clause has its own head and body, separated by `;`, terminated by `.`
+
+## The Core Difference
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **What it is** | An expression that branches on a value | A set of alternative function heads |
+| **When matching happens** | At the point the expression is evaluated | When the function is called |
+| **Granularity** | One value, many patterns | Function parameters, many signatures |
+| **Where it lives** | Anywhere an expression can appear | Only in a function definition |
+
+In short: a `case` expression *uses* pattern matching to select a branch at runtime, while function clauses *define* pattern matching as the function's entry condition. Erlang's `case` expression (`case Value of ... end`) is the closer analogue to Gleam's `case`, while Erlang function clauses are closer to Gleam's multi-clause function definitions (`fn name(pattern) { ... }`).

@@ -1,0 +1,9 @@
+{
+  "query": "In EYG, how do I sum the integers in a list?",
+  "files": [],
+  "expected_behavior": [
+    "uses !list_fold with !int_add and an accumulator starting at 0",
+    "contains no infix + and no loop construct",
+    "eyg eval -c on the program exits 0 and prints the sum"
+  ]
+}

@@ -1,0 +1,15 @@
+In EYG, you sum a list of integers with **`!list_fold`** and **`!int_add`** — there's no dedicated `sum` builtin. `!list_fold` does a left fold and `!int_add` adds two ints.
+
+```eyg
+let sum = !list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> {
+  !int_add(item, acc)
+})
+```
+
+This folds the list left-to-right, starting at `0`, adding each element to the accumulator.
+
+**Key builtins:**
+- `!list_fold(list, initial, (item, acc) -> { ... })` — standard left fold over any list
+- `!int_add(a, b)` — addition of two integers
+
+Since EYG has no loops, `!list_fold` (or `!fix` for explicit recursion) is the way to iterate. The fold-based approach above is idiomatic.

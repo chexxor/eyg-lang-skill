@@ -1,0 +1,9 @@
+The issue is that EYG has no infix operators — arithmetic uses builtins. The `+` should be `!int_add(x, 1)`.
+
+The fix:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+The lambda syntax `(x) -> { ... }` was correct; only `x + 1` needed to become `!int_add(x, 1)`.

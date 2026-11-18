@@ -1,0 +1,55 @@
+The policy you're asking for already exists in `eyg_packages/overlay/policy.eyg` as the `work_read_only` constant — it does exactly what you described. Here it is:
+
+```eyg
+// Read files under /home/me/work only; every other effect is denied,
+// including time, randomness and process output. Secret files are refused.
+let work_read_only = {
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: refuse("cwd"),
+  delete_file: refuse("delete_file"),
+  env: refuse("env"),
+  exit: refuse("exit"),
+  fetch: refuse("fetch"),
+  flip: refuse("flip"),
+  make_directory: refuse("make_directory"),
+  now: refuse("now"),
+  random: refuse("random"),
+  read_directory: refuse("read_directory"),
+  read_file: hide_secrets(under("read_file", ["/home/me/work"], request_path)),
+  sleep: refuse("sleep"),
+  standard_error: refuse("standard_error"),
+  standard_in: refuse("standard_in"),
+  standard_out: refuse("standard_out"),
+  write_file: refuse("write_file")
+}
+```
+
+And it's exported from the module:
+
+```eyg
+{
+  ...
+  work_read_only,
+  ...
+}
+```
+
+**How it works:**
+- `read_file` is the only allowed effect, restricted to paths under `/home/me/work` via the `under` helper (which uses `is_under` for prefix matching).
+- `read_file` is also wrapped with `hide_secrets`, so any `.env.eyg` file is denied even if it's under `/home/me/work`.
+- Every other effect — including `read_directory`, `write_file`, `append_file`, `delete_file`, `make_directory`, `cwd`, `env`, `fetch`, `flip`, `now`, `random`, `sleep`, `standard_error`, `standard_in`, `exit`, `create_key` — is refused.
+
+**It's already tested** in `eyg_packages/overlay/test/policy_test.eyg` (`test_work_read_only`), which verifies that:
+- Reading `/home/me/work/README.md` passes
+- Reading `/etc/hostname` or `/home/me/work/.env.eyg` is denied
+- All other effects (exit, standard_out, random, now, flip, sleep, standard_error, write_file, append_file, delete_file, make_directory, cwd, env, standard_in) are denied
+
+**Usage** from `eyg_packages/overlay/index.eyg`:
+
+```eyg
+let {policy} = import "<path>/eyg_packages/overlay/index.eyg"
+let rules = policy.work_read_only
+```
+
+No changes needed — this policy is already complete, exported, documented in the README, and has passing tests.

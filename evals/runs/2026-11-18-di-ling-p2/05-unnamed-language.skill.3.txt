@@ -1,0 +1,6 @@
+Done. The script is at `bin/list-guides-md.sh` and it:
+
+1. **Lists** all `.md` files under `guides/` (sorted alphabetically) — 25 files total.
+2. **Prints** the count at the end.
+
+It resolves the repo root relative to its own location, so it works regardless of the current working directory.

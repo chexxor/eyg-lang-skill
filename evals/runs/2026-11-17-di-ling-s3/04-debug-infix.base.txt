@@ -1,0 +1,11 @@
+The fix works — `inc(5)` correctly evaluates to `6`.
+
+**The problem:** EYG has no infix operators. Expressions like `x + 1` are not valid syntax. All operations use builtins prefixed with `!`.
+
+**The fix:** Replace `x + 1` with the `!int_add` builtin:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+This is consistent with the rest of the language — as shown in the syntax guide, arithmetic like `!int_add(x, 2)` and `!int_multiply(x, y)` uses the `!` builtin form, not infix operators.

@@ -1,0 +1,68 @@
+The test suite passes (102 passed, 0 failed), including the target test. Here's the complete answer.
+
+---
+
+## The test — `eyg_packages/standard/int_test.eyg`
+
+```eyg
+let {assert} = @aok
+
+let test_fold_list_int_add = (_) -> {
+  let list = @standard.list
+  let result = list.fold([1, 2, 3], 0, (item, acc) -> { !int_add(acc, item) })
+  let _ = assert.equal(result, 6)
+  {}
+}
+
+[
+  {name: "fold [1,2,3] with !int_add from 0 gives 6", test: test_fold_list_int_add}
+]
+```
+
+Key points:
+- `let {assert} = @aok` — pulls the `assert` builtin from the `aok` package.
+- `let list = @standard.list` — accesses the `list` sub-module of `@standard`.
+- `list.fold([1, 2, 3], 0, (item, acc) -> { !int_add(acc, item) })` — folds the literal list left-to-right starting from `0`, applying `!int_add` at each step (`!int_add` is the builtin integer addition effect).
+- `assert.equal(result, 6)` — the aok assertion that the result equals `6`.
+- The test body returns `{}` (the unit record), as required by the `{name, test}` shape.
+
+The file exports a **list of test records** — one record here, with `name` and a `test` closure that takes `(_)` and returns `{}`.
+
+---
+
+## How the package entry collects it — three layers
+
+**Layer 1: `eyg_packages/standard/int_test.eyg`** exports the test as a list:
+```eyg
+[{name: "fold [1,2,3] with !int_add from 0 gives 6", test: test_fold_list_int_add}]
+```
+
+**Layer 2: `eyg_packages/standard/test.eyg`** flattens all the standard package's test files into one list:
+```eyg
+@standard.list.flatten([
+  import "string_test.eyg",
+  import "int_test.eyg"
+])
+```
+It imports `int_test.eyg` (which carries the fold test) alongside `string_test.eyg`, then flattens the nested lists into a single flat list of `{name, test}` records.
+
+**Layer 3: Root `entry.eyg`** collects every package's tests into the full suite:
+```eyg
+let list = @standard.list
+let aok = @aok
+
+let tests = list.flatten([
+  import "./eyg_packages/aok/entry.eyg".tests,
+  import "./eyg_packages/standard/test.eyg",   // <-- the standard package's collected tests
+  import "./eyg_packages/overlay/entry.eyg".tests,
+  import "./eyg_packages/json/entry.eyg".tests,
+  ...
+])
+```
+It imports `eyg_packages/standard/test.eyg` (not `entry.eyg` — the standard package ships as IR JSON, so its collection entry is `test.eyg`). The root flattens all package test lists into one master list, then `aok.all(tests)` runs them all and returns `{passed, failed}` counts. The `script` field returns `0` if `failed == 0`, else `1`.
+
+The collection chain is: **`int_test.eyg` → `standard/test.eyg` (via `list.flatten`) → root `entry.eyg` (via `list.flatten` + `aok.all`)**.
+
+---
+
+**Verification**: `eyg script entry.eyg` — 102 passed, 0 failed, including `PASS fold [1,2,3] with !int_add from 0 gives 6`.

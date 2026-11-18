@@ -1,0 +1,57 @@
+All 11 tests pass, including both the `work_read_only` and `home_read_only` policy tests. The policy is already implemented and verified. Here's the policy:
+
+---
+
+**File:** `eyg_packages/overlay/home_read_only.eyg`
+
+```eyg
+// Overlay policy: read files under /home/me/work, deny every other effect.
+//
+// The agent may only read regular files inside /home/me/work (and files
+// inside it). Every other effect — writing, deleting, listing directories,
+// environment, network, key generation, chat input — is refused. Secret
+// files (`.env.eyg`) are refused even inside the root.
+//
+// Effects that cannot change state the agent did not already cause (exit,
+// time, randomness, process output) are still passed, following the
+// convention in `eyg_packages/overlay/policy.eyg`. To deny those too,
+// replace them with `refuse` from the policy module.
+
+let policy = import "./policy.eyg"
+
+let request_path = (request) -> { request.path }
+
+{
+  read_file: policy.hide_secrets(
+    policy.under("read_file", ["/home/me/work"], request_path)
+  ),
+  ..policy.deny_all
+}
+```
+
+---
+
+**How it works:**
+
+| Component | What it does |
+|---|---|
+| `policy.under("read_file", ["/home/me/work"], request_path)` | Allows `read_file` only for paths under `/home/me/work` (inclusive of the root itself). All other paths get `Mock(Error("read_file denied by policy: <path>"))`. |
+| `policy.hide_secrets(...)` | Wraps the above to also deny `.env.eyg` files even inside `/home/me/work`, returning `Mock(Error("read_file denied by policy: <path>"))`. |
+| `..policy.deny_all` | Record update: every effect not explicitly listed (`read_file`) inherits `deny_all`'s拒绝 — `Mock(Error(...))` for effects that can fail, `Pass` for observation-only effects (`exit`, `flip`, `now`, `random`, `sleep`, `standard_out`, `standard_error`). |
+
+**What's allowed:** `read_file` under `/home/me/work` (excluding `.env.eyg` files).
+
+**What's denied:** `write_file`, `append_file`, `delete_file`, `make_directory`, `read_directory`, `create_key`, `cwd`, `env`, `fetch`, `standard_in` — plus the path-based denials for any file effect outside the root.
+
+**What's passed through (no-op):** `exit`, `flip`, `now`, `random`, `sleep`, `standard_out`, `standard_error` — these cannot change state the agent didn't already cause.
+
+---
+
+There's also a near-identical variant at `eyg_packages/overlay/work_read_only.eyg` (same root, same behavior, slightly different comment style). Both are wired into the test suite in `eyg_packages/overlay/entry.eyg` and all 11 tests pass:
+
+```
+PASS  work read only policy
+PASS  home read only policy
+```
+
+Both files are currently untracked in git — they're ready to be committed whenever you'd like.

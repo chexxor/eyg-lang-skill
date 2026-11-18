@@ -1,0 +1,18 @@
+The lambda itself is fine — EYG has **no infix operators**, so `x + 1` never parses (the parser then reports an unclosed body at the `{`).
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+Proof, run today:
+
+```
+$ eyg eval -c 'let inc = (x) -> { !int_add(x, 1) } inc(41)'
+42
+$ eyg eval -c 'let inc = (x) -> { x + 1 } inc(41)'
+error: unclosed function body — expected `}` to close the `{` opened at position 17
+```
+
+Reference: `guides/syntax.md:179` (`let add = (x, y) -> { !int_add(x, y) }`) and the builtins section at `guides/syntax.md:392`.
+
+Other arithmetic builtins you'll need: `!int_subtract`, `!int_multiply`, `!int_divide`, `!int_compare` (returns `Lt({}) | Eq({}) | Gt({})`); strings use `!string_append`. A bare negative literal such as `-1` is allowed, but subtraction is not.

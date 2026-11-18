@@ -1,0 +1,42 @@
+## Gleam `case` expression vs Erlang function clause
+
+Both are pattern-matching constructs, but they serve different roles:
+
+### Gleam `case` expression
+
+```gleam
+case value {
+  pattern1 -> result1
+  pattern2 -> result2
+}
+```
+
+- **It's an expression** — it evaluates to a value, so you can use it anywhere an expression is expected (inside a function, a let binding, etc.).
+- **Single subject** — all clauses match against one expression (`value`). Each clause is a pattern for that subject.
+- **Clauses grouped together** — all patterns and their results are nested under one `case` block.
+- **No arity variation** — you're deconstructing one value, not varying the number of arguments.
+
+### Erlang function clause
+
+```erlang
+function_name(pattern1) -> result1;
+function_name(pattern2) -> result2.
+```
+
+- **It's a function definition** — each clause is a separate function head that defines what happens when the function is called with matching arguments.
+- **Multiple subjects** — the arguments collectively form the pattern. You can match on several arguments at once.
+- **Clauses are separate declarations** — each clause is its own `name(args) -> body` line, terminated by `;` (except the last, which uses `.`).
+- **Different arities** — Erlang function clauses can even have different numbers of arguments (different arities), which is not something a `case` expression does.
+
+### Key distinction
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **Kind** | Expression (produces a value) | Function definition (declares behaviour) |
+| **Subject** | One expression matched against many patterns | Multiple arguments matched as a whole |
+| **Grouping** | All clauses under one block | Each clause is a separate head |
+| **Arity** | Fixed (one subject) | Can vary between clauses |
+
+In Gleam, you'd reach for a `case` to branch locally on a value. In Erlang, where there's no `case`-as-expression-construct in older versions (and even in modern Erlang, function clauses are idiomatic), you define the branching by giving the function multiple heads — the language dispatches on the pattern at the call site.
+
+Gleam's design (case as an expression) means pattern-matching is always locally scoped and composable. Erlang's function clauses mean pattern-matching is the fundamental definition mechanism, and functions themselves are the unit of dispatch.

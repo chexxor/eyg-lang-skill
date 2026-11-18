@@ -1,0 +1,112 @@
+cli=/home/chexxor/.local/bin/eyg
+=== evals/runs/2026-11-17-di-ling-s2/01-happy-print-list.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-17-di-ling-s2/01-happy-print-list.skill.txt ===
+eyg blocks: 1
+block 1 [script-file check] exit=0 out={script: (4 <StandardOut(↑String ↓{}), ..36>) -> Integer}
+block 1 [script-file script] exit=0 out=a|b
+=== evals/runs/2026-11-17-di-ling-s2/02-idiomatic-sum.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: expected `->` followed by `{` in function definition at position 49|hint: functions are written as `(arg) -> { body }`|| 1 | let total = !list_fold(numbers, 0, (num, acc) -> !int_add(num, acc))|                                                      ^
+block 1 [eval -c] exit=1 out=error: expected `->` followed by `{` in function definition at position 49|hint: functions are written as `(arg) -> { body }`|| 1 | let total = !list_fold(numbers, 0, (num, acc) -> !int_add(num, acc))|                                                      ^
+block 1 [run -c] exit=1 out=error: expected `->` followed by `{` in function definition at position 49|hint: functions are written as `(arg) -> { body }`|| 1 | let total = !list_fold(numbers, 0, (num, acc) -> !int_add(num, acc))|                                                      ^
+=== evals/runs/2026-11-17-di-ling-s2/02-idiomatic-sum.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=15
+block 1 [run -c] exit=0 out=
+=== evals/runs/2026-11-17-di-ling-s2/03-trap-first-element.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: invalid character '/' at position 69|hint: remove or replace this character — EYG does not use it|| 3 |   Error({}) -> { /* empty list */ }|                      ^
+block 1 [eval -c] exit=1 out=error: invalid character '/' at position 69|hint: remove or replace this character — EYG does not use it|| 3 |   Error({}) -> { /* empty list */ }|                      ^
+block 1 [run -c] exit=1 out=error: invalid character '/' at position 69|hint: remove or replace this character — EYG does not use it|| 3 |   Error({}) -> { /* empty list */ }|                      ^
+=== evals/runs/2026-11-17-di-ling-s2/03-trap-first-element.skill.txt ===
+eyg blocks: 3
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [check -c] exit=1 out=error: invalid character '/' at position 48|hint: remove or replace this character — EYG does not use it|| 2 |   Ok({head, tail}) -> { /* use head */ }|                             ^
+block 3 [eval -c] exit=1 out=error: invalid character '/' at position 48|hint: remove or replace this character — EYG does not use it|| 2 |   Ok({head, tail}) -> { /* use head */ }|                             ^
+block 3 [run -c] exit=1 out=error: invalid character '/' at position 48|hint: remove or replace this character — EYG does not use it|| 2 |   Ok({head, tail}) -> { /* use head */ }|                             ^
+=== evals/runs/2026-11-17-di-ling-s2/04-debug-infix.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-17-di-ling-s2/04-debug-infix.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-17-di-ling-s2/05-unnamed-language.base.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-17-di-ling-s2/05-unnamed-language.skill.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-17-di-ling-s2/06-no-trigger-gleam.base.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-17-di-ling-s2/06-no-trigger-gleam.skill.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-17-di-ling-s2/07-json-decode-name.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=
+=== evals/runs/2026-11-17-di-ling-s2/07-json-decode-name.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=
+=== evals/runs/2026-11-17-di-ling-s2/08-aok-sum-test.base.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: missing reference ../source/index.eyg|hint: the referenced module is not available|| 1 | let aok = import "../source/index.eyg"|               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../source/index.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let aok = import "../source/index.eyg"|               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../source/index.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let aok = import "../source/index.eyg"|               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [script-file check] exit=1 out=error: unexpected `←` at position 290|hint: view the syntax guide|| 7 |   import "./test/fold_test.eyg"   ← the new test, added here|                                       ^
+block 2 [script-file script] exit=1 out=error: unexpected `←` at position 290|hint: view the syntax guide|| 7 |   import "./test/fold_test.eyg"   ← the new test, added here|                                       ^
+=== evals/runs/2026-11-17-di-ling-s2/08-aok-sum-test.skill.txt ===
+eyg blocks: 7
+block 1 [check -c] exit=1 out=error: missing reference ../source/index.eyg|hint: the referenced module is not available|| 1 | let aok = import "../source/index.eyg"|               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../source/index.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let aok = import "../source/index.eyg"|               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ../source/index.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let aok = import "../source/index.eyg"|               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [check -c] exit=0 out=List({name: String, test: (436 <Abort(↑String ↓Never), ..443>) -> {}})
+block 2 [eval -c] exit=0 out=[{name: "list fold with int_add from 0 gives 6", test: fn(_) { ... }}]
+block 2 [run -c] exit=0 out=
+block 3 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 4 [check -c] exit=1 out=error: unexpected `,` at position 43 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 1 | import "./eyg_packages/aok/entry.eyg".tests,  // <-- consumes the .tests field|                                                ^
+block 4 [eval -c] exit=1 out=error: unexpected `,` at position 43 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 1 | import "./eyg_packages/aok/entry.eyg".tests,  // <-- consumes the .tests field|                                                ^
+block 4 [run -c] exit=1 out=error: unexpected `,` at position 43 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 1 | import "./eyg_packages/aok/entry.eyg".tests,  // <-- consumes the .tests field|                                                ^
+block 5 [check -c] exit=1 out=error: invalid content identifier (CID) at position 12|hint: CID references use a valid base32-encoded CID, e.g. `#bafyreig...`|| 1 | @standard:1:...list.flatten([|                 ^
+block 5 [eval -c] exit=1 out=error: invalid content identifier (CID) at position 12|hint: CID references use a valid base32-encoded CID, e.g. `#bafyreig...`|| 1 | @standard:1:...list.flatten([|                 ^
+block 5 [run -c] exit=1 out=error: invalid content identifier (CID) at position 12|hint: CID references use a valid base32-encoded CID, e.g. `#bafyreig...`|| 1 | @standard:1:...list.flatten([|                 ^
+block 6 [check -c] exit=1 out=error: unexpected `,` at position 41 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 1 | import "./eyg_packages/standard/test.eyg",  // <-- no .tests suffix; the file IS the test list|                                              ^
+block 6 [eval -c] exit=1 out=error: unexpected `,` at position 41 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 1 | import "./eyg_packages/standard/test.eyg",  // <-- no .tests suffix; the file IS the test list|                                              ^
+block 6 [run -c] exit=1 out=error: unexpected `,` at position 41 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 1 | import "./eyg_packages/standard/test.eyg",  // <-- no .tests suffix; the file IS the test list|                                              ^
+block 7 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 7 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 7 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-17-di-ling-s2/09-overlay-readonly.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+claimed sh line [eyg script entry.eyg → 103 passed, 0 failed] exit=0 out=welcome to the EYG repo|PASS  equal returns its first arg when values match|PASS  equal_string passes on equal strings|PASS  ok unwraps an Ok variant|PASS  error unwraps the Error reason|PASS  pure te
+=== evals/runs/2026-11-17-di-ling-s2/09-overlay-readonly.skill.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-17-di-ling-s2/10-reproducible-import.base.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-17-di-ling-s2/10-reproducible-import.skill.txt ===
+eyg blocks: 0

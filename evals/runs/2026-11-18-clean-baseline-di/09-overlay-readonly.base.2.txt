@@ -1,0 +1,29 @@
+All 104 tests pass. Here's a summary of what was done:
+
+## Summary
+
+The `work_read_only` policy in `eyg_packages/overlay/policy.eyg` implements exactly what was requested: an overlay policy that lets an agent read files only under `/home/me/work` and denies every other effect.
+
+### What the policy does
+
+| Allowed (under `/home/me/work` only) | Denied |
+|---|---|
+| `read_file` (with `.env.eyg` secret hiding) | `write_file`, `append_file`, `delete_file`, `make_directory` |
+| `read_directory` | `cwd`, `env`, `standard_in` |
+| | `exit`, `flip`, `random`, `now`, `sleep` |
+| | `fetch`, `standard_error`, `standard_out`, `create_key` |
+
+It's stricter than `read_files_only` (the parameterized version) — `work_read_only` also denies time/randomness/process-output effects that `deny_all` would pass through, since those could leak information about the host environment.
+
+### Changes made
+
+1. **`eyg_packages/overlay/policy.eyg`** — the `work_read_only` policy was already present (uncommitted in working tree), correctly implemented using `hide_secrets(under("read_file", ["/home/me/work"], request_path))` and denying all other effects via `refuse`.
+
+2. **`eyg_packages/overlay/test/policy_test.eyg`** — added `test_work_read_only` test (13 assertions covering all effects) and added it to the test list. Also fixed a syntax issue (missing closing parentheses) in the pre-existing `test_read_files_only` test.
+
+3. **`eyg_packages/overlay/README.md`** — documented `work_read_only`, `read_files_only`, and `deny_everything` policies.
+
+### Verification
+
+- `eyg script eyg_packages/overlay/entry.eyg` → 11/11 PASS
+- `eyg script entry.eyg` (full suite) → 104/104 PASS

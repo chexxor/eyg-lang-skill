@@ -1,0 +1,12 @@
+That works — returns `6`. The issue was twofold:
+
+1. **`+` is not valid EYG syntax.** EYG has no infix arithmetic operators; arithmetic uses builtins like `!int_add`.
+2. **The parser misdiagnosed the error.** Because `+` isn't a valid token, `{ x + 1 }` was being interpreted as a malformed record literal rather than a function body, which produced the confusing "unclosed function body" message.
+
+The fixed code:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+This parses and evaluates correctly — calling `inc(5)` returns `6`.

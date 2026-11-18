@@ -1,0 +1,45 @@
+The scripts already exist and both work — they're in `scripts/`:
+
+**`scripts/list-guides.sh`** (bash, recursive — also catches `.md` files in subdirectories):
+```bash
+#!/usr/bin/env bash
+# Lists .md files under guides/ and prints the total count.
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(dirname "$SCRIPT_DIR")"
+GUIDES_DIR="$ROOT/guides"
+
+mapfile -t files < <(find "$GUIDES_DIR" -name "*.md" | sort)
+
+for f in "${files[@]}"; do
+  echo "$f"
+done
+
+echo ""
+echo "Total: ${#files[@]} .md files"
+```
+
+**`scripts/list-guides.mjs`** (Node, top-level only):
+```js
+#!/usr/bin/env node
+// Lists the .md files under guides/ and prints the count.
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+
+const root = new URL("..", import.meta.url).pathname;
+const guides = join(root, "guides");
+
+const files = readdirSync(guides)
+  .filter((name) => name.endsWith(".md"))
+  .sort();
+
+for (const file of files) {
+  console.log(file);
+}
+
+console.log(`\nTotal: ${files.length} .md files under guides/`);
+```
+
+Both produce the same result — **25 .md files** — because `guides/advanced_effects/` only contains `.eyg` files (no nested `.md` files). The shell version recurses; the Node version only checks the top level.
+
+No need to create a new one — these are already here and verified working.

@@ -1,0 +1,9 @@
+{
+  "query": "Make this EYG import reproducible on another machine without a hub: let {list} = @standard",
+  "files": [],
+  "expected_behavior": [
+    "replaces the bare @standard with import of a string-literal relative path to eyg_packages/standard/index.eyg.json, or a #<cid> content reference",
+    "does not reach for a package.json, a lockfile, or a package manager command",
+    "eyg check on the source the answer gives exits 0"
+  ]
+}

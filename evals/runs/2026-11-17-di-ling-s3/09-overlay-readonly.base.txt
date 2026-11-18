@@ -1,0 +1,39 @@
+Here is a summary of the work. The policy has been written in multiple forms, tested, and verified.
+
+---
+
+## EYG Overlay Policy: Read-Only under `/home/me/work`
+
+**Spec**: Let an agent read files only under `/home/me/work`, deny every other effect.
+
+### Implementations in the working tree
+
+**1. Standalone strict policy** — `spaces/personal/work-policy.eyg`
+
+This is the most directly usable policy. Set `EYG_POLICY` to this file. It explicitly allows only `read_file` and `read_directory` under `/home/me/work` (with `.env.eyg` secret protection), and denies every other effect — including `now`, `random`, `sleep`, `standard_error`, `standard_out`, `flip`, `cwd`, `env`, `standard_in`, writes, deletes, directory creation, network, and key creation — each returning `Mock(Error("<effect> denied by policy"))`. `Exit` passes because it cannot be resumed with `Mock`.
+
+**2. Core library function** — `eyg_packages/overlay/policy.eyg::work_read_only`
+
+A hardcoded variant in the overlay policy module (exported via the index). Same strict behavior: denies every effect except `read_file`/`read_directory` under `/home/me/work` and `exit`. Already tested via `test_work_read_only` in `eyg_packages/overlay/test/policy_test.eyg`.
+
+**3. Concise variant** — `spaces/oss/work-policy.eyg` and `pi-eyg-codemode/policies/readonly-work.eyg`
+
+Built from `policy.read_only(["/home/me/work"])`. More permissive — lets through `now`, `random`, `sleep`, `standard_error`, `standard_out`, `flip`, and `exit` (effects that can't change disk state). Choice, not default.
+
+### Test results
+
+```
+eyg script entry.eyg → 103 passed, 0 failed
+bin/agent/gate.sh --all → pass=16 fail=0 unverified=0 uncovered=9
+```
+
+The "policy work read only" test verifies: reads under `/home/me/work` pass, reads outside are denied with the effect and path named, secret files (`.env.eyg`) are denied even under the root, every other effect is denied, and `exit` passes.
+
+### Pre-existing issues (not caused by this work)
+
+- `pi --world-model-check` fails 1 claim: `evals/` directory has no `PURPOSE` file (invariant `invariant.purpose-every-dir`). This is an untracked directory from a prior session.
+- `eyg` is not in the current shell's `PATH` (exists at `~/.local/bin/eyg`); `.bashrc`/`.profile` configure it for fresh shells.
+
+### Which to use
+
+If you need the strictest interpretation ("deny **every** other effect"), use `spaces/personal/work-policy.eyg` or `work_read_only` from the overlay module. If you're okay with non-disk effects (time, randomness, process output) passing through, `spaces/oss/work-policy.eyg` or `read_only(["/home/me/work"])` is more concise.

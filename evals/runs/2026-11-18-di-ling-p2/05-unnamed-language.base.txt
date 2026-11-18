@@ -1,0 +1,1 @@
+Created `scripts/list-guides.sh` — it finds all `.md` files recursively under `guides/`, prints each one (sorted), and shows the total count: **25 `.md files`**.

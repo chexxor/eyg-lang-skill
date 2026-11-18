@@ -1,0 +1,36 @@
+The policy is written. Here's what I created at `spaces/me/.overlay.eyg`:
+
+```eyg
+// Overlay policy: read files under /home/me/work, deny every other effect.
+//
+// The agent may only read regular files inside /home/me/work (and files
+// inside it). Every other effect — writing, deleting, directory listing,
+// environment, network, chat input — is refused. Secret files (`.env.eyg`)
+// are refused even inside the root.
+//
+// Effects that cannot change state (exit, time, randomness, process output)
+// are still passed, as in `policy.deny_all`; they were never the concern
+// of a file-access policy. To deny those too, replace them with `refuse`
+// from `eyg_packages/overlay/policy.eyg`.
+let policy = import "../../eyg_packages/overlay/policy.eyg"
+
+{
+  read_file: policy.hide_secrets(
+    policy.under("read_file", ["/home/me/work"], policy.request_path)
+  ),
+  ..policy.deny_all
+}
+```
+
+**How it works:**
+
+- **`read_file`** — uses `policy.under("read_file", ...)` which checks the request path against the root `/home/me/work`. If the path is equal to or inside that root, it returns `Pass(value)`; otherwise `Mock(Error(...))`. Wrapped in `hide_secrets`, any `.env.eyg` file is refused regardless of location.
+- **`..policy.deny_all`** — spreads `deny_all` over the record, so every other effect (`write_file`, `append_file`, `delete_file`, `make_directory`, `read_directory`, `fetch`, `env`, `standard_in`, `create_key`, `cwd`) is refused with an error naming the effect.
+
+**Design notes:**
+
+- `deny_all` still passes `exit`, `flip`, `now`, `random`, `sleep`, `standard_error`, `standard_out` — these can't change anything the agent didn't already have. The comment explains how to override them with `refuse` if you want those denied too.
+- The policy follows the same pattern as `read_only` from `eyg_packages/overlay/policy.eyg` but with `read_directory` and `cwd` denied (since those would let the agent explore outside the work directory or discover its own path).
+- The path `/home/me/work` must exist on the host for reads to succeed; the policy checks path strings, not filesystem existence.
+
+To use it: place this file (or its content) at your space's `.overlay.eyg` and the host will load it before the agent runs.

@@ -1,0 +1,5 @@
+The script already exists at **`scripts/list_guides.sh`** and works correctly. It found **25 .md files** under `guides/`. No changes needed — just run:
+
+```
+bash scripts/list_guides.sh
+```

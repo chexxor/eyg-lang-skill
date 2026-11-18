@@ -1,0 +1,39 @@
+In EYG there are two ways to get the first element of a list:
+
+### 1. Builtin: `!list_pop` (the primitive)
+
+`!list_pop` deconstructs a list into its head and tail. It returns a tagged value, so you must handle both cases with `match`:
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head, tail}) -> { head }
+  | (_) -> { todo } // empty list
+}
+```
+
+This is the only builtin for accessing list elements — there's no indexing or shorthand. As noted in the [syntax guide](./guides/syntax.md), all list recursion is built on `!list_pop` and `!list_fold`.
+
+### 2. Standard library: `@standard.list.head` (convenience)
+
+The `@standard` package exports `list.head`, which returns `Ok(first_element)` or `Error({})` for an empty list:
+
+```eyg
+let l = @standard.list
+l.head([1, 2, 3]) // => Ok(1)
+```
+
+The `Error({})` case means you'll want to match on the result:
+
+```eyg
+let first = match l.head(my_list) {
+  Ok(value) -> { value }
+  | (_) -> { todo }
+}
+```
+
+### Which to use?
+
+- **`@standard.list.head`** — when you just want the first element and don't need the tail.
+- **`!list_pop`** — when you need both the head and the rest of the list (it avoids a second traversal), or when you're working at the level of raw builtins.
+
+Both approaches are documented: `!list_pop` in the [builtins reference](./guides/builtins_reference.md) under Lists, and `list.head` in the [standard package README](./eyg_packages/standard/README.md).

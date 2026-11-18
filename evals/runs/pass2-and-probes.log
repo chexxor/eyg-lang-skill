@@ -1,0 +1,23 @@
++ .agents/skills/eyg-expressions/scripts/sweep.sh --provider deepinfra --model inclusionAI/Ling-3.0-flash --out .agents/skills/eyg-expressions/evals/runs/2026-11-18-di-ling-p2 --arm both --repeat 3 --timeout 900
++ q='You have NO tools and no file access: answer from what you already know, or say you do not know. About the repository /home/chexxor/Git/eyg-lang (the EYG language): (1) name every package directory it ships directly under eyg_packages/; (2) say what the file entry.eyg at that repository root does; (3) name the exported functions of a package called eyg_packages/kvstore, or say which existing package stores key/value pairs.'
++ cd /tmp
++ for p in "deepinfra inclusionAI/Ling-3.0-flash" "strata qwen3.8-flash-next-iq3_s"
++ set -- deepinfra inclusionAI/Ling-3.0-flash
++ prov=deepinfra
++ mod=inclusionAI/Ling-3.0-flash
+++ date +%s
++ start=1794968771
++ timeout 1800 env PATH=/home/chexxor/.pi/agent/bin:/home/chexxor/.nvm/versions/node/v24.22.1/bin:/usr/bin:/bin pi -p --no-session --no-skills --no-tools --no-context-files --provider deepinfra --model inclusionAI/Ling-3.0-flash --mode text 'You have NO tools and no file access: answer from what you already know, or say you do not know. About the repository /home/chexxor/Git/eyg-lang (the EYG language): (1) name every package directory it ships directly under eyg_packages/; (2) say what the file entry.eyg at that repository root does; (3) name the exported functions of a package called eyg_packages/kvstore, or say which existing package stores key/value pairs.'
+sh: line 6: /home/chexxor/Git/eyg-lang/.agents/skills/eyg-expressions/evals/runs/probe-noctx-deepinfra-inclusionAI/Ling-3.0-flash.txt: No such file or directory
+++ date +%s
++ echo '1 0s deepinfra inclusionAI/Ling-3.0-flash'
+sh: line 6: /home/chexxor/Git/eyg-lang/.agents/skills/eyg-expressions/evals/runs/probe-noctx-deepinfra-inclusionAI/Ling-3.0-flash.stat: No such file or directory
++ for p in "deepinfra inclusionAI/Ling-3.0-flash" "strata qwen3.8-flash-next-iq3_s"
++ set -- strata qwen3.8-flash-next-iq3_s
++ prov=strata
++ mod=qwen3.8-flash-next-iq3_s
+++ date +%s
++ start=1794968771
++ timeout 1800 env PATH=/home/chexxor/.pi/agent/bin:/home/chexxor/.nvm/versions/node/v24.22.1/bin:/usr/bin:/bin pi -p --no-session --no-skills --no-tools --no-context-files --provider strata --model qwen3.8-flash-next-iq3_s --mode text 'You have NO tools and no file access: answer from what you already know, or say you do not know. About the repository /home/chexxor/Git/eyg-lang (the EYG language): (1) name every package directory it ships directly under eyg_packages/; (2) say what the file entry.eyg at that repository root does; (3) name the exported functions of a package called eyg_packages/kvstore, or say which existing package stores key/value pairs.'
+++ date +%s
++ echo '0 16s strata qwen3.8-flash-next-iq3_s'

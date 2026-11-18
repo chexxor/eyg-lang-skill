@@ -1,0 +1,49 @@
+Based on the EYG documentation, there are two ways to get the first element of a list:
+
+## 1. Using `!list_pop` (builtin)
+
+This is the primary way to get the first element. It returns a tagged result:
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head, tail}) -> {
+    // head is the first element, tail is the rest of the list
+    head
+  }
+  Error({}) -> {
+    // the list was empty
+    ""
+  }
+}
+```
+
+**Signature:** `(List(a)) -> Ok({head: a, tail: List(a)} | Error({}))`
+
+As the [builtins reference](./guides/builtins_reference.md) documents:
+> `!list_pop` — `Error({})` for the empty list.
+
+The [syntax guide](./guides/syntax.md) also confirms this idiom (line 352):
+> `match xs { [] -> { 0 } }` → `!list_pop(xs)` returns `Ok({head, tail}) | Error({})`; match on that tag.
+
+## 2. Using `list.head` (standard library)
+
+The standard library's `list` module (imported via `import "<path>/index.eyg.json"`) also exposes `list.head`, which wraps `!list_pop` and returns `Ok(head) | Error({})`.
+
+### Key difference
+
+| Approach | Returns on empty list |
+| --- | --- |
+| `!list_pop` | `Error({})` |
+| `list.head` | `Error({})` |
+
+Both return an error for an empty list — there is no built-in way to get the first element of an empty list without handling the error case.
+
+### Example: splitting a string and getting the first line
+
+```eyg
+let {head, tail} = !string_split("first\nsecond\nthird", "\n")
+let first_line = head  // "first"
+let remaining = [head, ..tail]  // reconstruct the full list
+```
+
+This pattern is used in the [overlay skills module](eyg_packages/overlay/skills.eyg) and [JSON parser](eyg_packages/json/index.eyg) throughout the codebase.

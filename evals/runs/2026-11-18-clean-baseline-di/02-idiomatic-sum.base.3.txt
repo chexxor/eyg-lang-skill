@@ -1,0 +1,24 @@
+In EYG there's no built-in `list.sum` — you sum integers with **`!list_fold`** using **`!int_add`** as the folding function and **`0`** as the initial accumulator:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+// → 15
+```
+
+**How it works:**
+
+| Piece | Role |
+|---|---|
+| `!list_fold` | Left-folds the list (builtin, per `builtins_reference.md`) |
+| `[1, 2, 3, 4, 5]` | The list of integers |
+| `0` | Initial accumulator (the starting sum) |
+| `(item, acc) -> { !int_add(item, acc) }` | Function that adds each element to the running total |
+
+This is the standard iteration pattern in EYG — the language has no loops or `each` construct, so `!list_fold` is the primitive that all list iteration builds on (as the syntax guide and builtins reference both note).
+
+You can verify this yourself:
+
+```sh
+eyg eval -c '!list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })'
+# → 15
+```

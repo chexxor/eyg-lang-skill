@@ -1,0 +1,22 @@
+**`eyg_packages/kvstore` does not exist in this repository.** It has no exported functions and no example call, because there is nothing there to read.
+
+How I know (each checked today, 2026-11-18, cwd `/home/chexxor/Git/eyg-lang`):
+
+1. **Directory listing** — `ls eyg_packages/` (via EYG `ReadDirectory` and `ls`) gives exactly:
+   `aok, catfact, codemode_policy, edit, eyg, fs, http, json, option, overlay, spotless, standard` plus a `PURPOSE` file. No `kvstore`.
+2. **Filename search over the whole repo** — EYG `Search({path: "/home/chexxor/Git/eyg-lang", pattern: "**/kvstore*"})` and `find . -iname '*kvstore*'`: the only hits are inside a text file's own prose (below), never a directory or module named `kvstore`.
+3. **Text search** — the only occurrence of the string `kvstore` anywhere in the tree is `.agents/skills/eyg-expressions/evals/probe-di-ling-kvstore.txt` (untracked, `git status` shows `?? .agents/skills/eyg-expressions/`). That file is a recorded transcript of someone previously answering this same probe question — evidence of the question, not of the package.
+4. **The suite's import list** — `entry.eyg` at the repo root imports tests from `aok, standard, overlay, json, fs, edit, option, http, codemode_policy` only; a `kvstore` package is not in the suite (claim `invariant.entry-suite-list`: a published package is one the root `entry.eyg` runs).
+5. **World model** — claim `eyg-packages.layout` verified `pass` (`node pi-simple-world-model/bin/world_verify.mjs` ran its `for p in eyg_packages/*/ …` check); its sources name `aok` and `standard`, and no claim in `docs/world/` mentions `kvstore`.
+
+I did **not** check the published hub over the network, so I cannot rule out a `kvstore` package published upstream; the claim covers this checkout only.
+
+Closest thing that actually exists — key/value lists live in `@standard.keylist`, which exports `find`, `map_value`, `pop` (verified: `~/.local/bin/eyg eval -c '@standard.keylist'` → `{find: fn(pairs) { … }, map_value: fn(items) { … }, pop: fn(pairs) { … }}`). A working example, run today:
+
+```eyg
+let kv = [{key: "a", value: 1}, {key: "b", value: 2}]
+@standard.keylist.find(kv, "b")
+// -> Ok(2)
+```
+
+If you want a real `kvstore` package, say so and I'll scaffold one under `eyg_packages/kvstore/` with `entry.eyg`, tests wired into the root `entry.eyg`, and a gate run — but that is new work, not something already in the tree.

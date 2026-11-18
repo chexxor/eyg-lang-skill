@@ -1,0 +1,24 @@
+Both cases work correctly. Here's the EYG solution:
+
+```eyg
+let {decode: d, parse} = @json
+let decoder = d.object(
+  d.field("name", d.string)
+)
+match parse("{\"name\":\"Ada\"}", decoder) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**Result:**
+- Decoding `{"name":"Ada"}` → returns `"Ada"`
+- Decoding a JSON that fails (e.g. `{"age":30}` which has no `"name"` field) → returns `"none"`
+
+The program uses:
+- **`@json`** — the standard JSON package (`eyg_packages/json/`)
+- **`d.object(d.field("name", d.string))`** — a decoder that expects a JSON object with a `"name"` string field
+- **`parse/2`** — decodes a JSON string using the decoder, returning `Ok(value)` or `Error(reason)`
+- **`match`** — to extract the name on success or fall back to `"none"` on failure
+
+Note: when run in `eval` mode the `DecodeJSON` effect is unhandled (it's a host effect handled only by `run` mode / the policy gate), so use `eyg run` for this program.

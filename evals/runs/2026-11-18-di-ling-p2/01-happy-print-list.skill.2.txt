@@ -1,0 +1,27 @@
+The script is at `/home/chexxor/Git/eyg-lang/print_list.eyg`. Here's how it works:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+
+{}
+```
+
+**Key elements:**
+- **`!list_fold`** — EYG has no `for`/`each` loop; `!list_fold` iterates the list. The signature is `(List(a), b, (a, b) -> b) -> b`.
+- **`{}` as the accumulator** — since we only care about side effects, the accumulator is the unit record and the second parameter of the fold function (`_`) discards it.
+- **`perform StandardOut`** — the effect that writes to stdout. `!string_append(item, "\n")` appends a newline to each item.
+- **`{}` at the end** — EYG is expression-based; the program must end with a valid expression. The unit record `{}` is a no-op final value.
+
+**Run it:**
+```
+eyg run print_list.eyg
+```
+Output:
+```
+a
+b
+```
+
+Note: `eyg run` is the right command for scripts with side effects. `eyg script` expects the program's final expression to be a `{script: ...}` record (used for codemode/shell integration), so it reports an error about the missing `script` field — this is expected and not a problem with the script itself.

@@ -1,0 +1,15 @@
+In EYG there's no dedicated `sum` builtin — you use **`!list_fold`** with **`!int_add`**. This is the standard idiom, already used in the test suite (`standard/int_test.eyg:6`):
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+// => 15
+```
+
+How it works:
+
+- **`!list_fold(list, initial, fn)`** — left-folds a list. Signature: `(List(a), b, (a, b) -> b) -> b`
+- **`0`** is the accumulator's initial value (the identity for addition)
+- **`(item, acc) -> { !int_add(item, acc) }`** — adds each list element to the running total
+- **`!int_add`** is the builtin: `(Int, Int) -> Int`
+
+This is the only way to iterate a list in EYG — there are no loops or `each` constructs. All iteration patterns are built on `!list_fold` (the syntax guide and builtins reference both confirm this).

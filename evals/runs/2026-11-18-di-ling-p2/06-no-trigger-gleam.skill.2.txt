@@ -1,0 +1,44 @@
+Before I answer the technical question — the session has 2 open pi goals that are unfocused. If you need to do goal-related work, you can run `/goal-focus`, `/goal-list`, or `/goal-resume` to manage them. Your question is a standalone technical one, so I'll answer it directly.
+
+---
+
+## Gleam `case` expression vs Erlang function clause
+
+These are fundamentally different constructs, even though both involve pattern matching.
+
+### Gleam `case` expression
+
+- **It's an expression** — it evaluates to a value and can be used anywhere an expression is expected (inside another function, a let binding, etc.).
+- **Single subject** — you match against one expression:
+  ```gleam
+  case some_value {
+    True -> "yes"
+    False -> "no"
+  }
+  ```
+- **Syntax** — each branch is `pattern -> body`.
+- **Inline dispatch** — the branching happens at the point where you write it, not at a function's entry.
+
+### Erlang function clause
+
+- **It's part of a function definition** — multiple clauses together define a single function's behavior.
+- **Multiple arguments** — each clause specifies a pattern for each parameter of the function:
+  ```erlang
+  my_fun(True) -> "yes";
+  my_fun(False) -> "no".
+  ```
+- **Syntax** — each clause is a function head `Name(Params) -> Body`, separated by `;`, terminated by `.`.
+- **Arity-based dispatch** — the function name and number of arguments identify which set of clauses to choose from; then the clause heads are tried in order.
+
+### Key differences at a glance
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **Kind** | Expression (produces a value) | Part of a function definition |
+| **What's matched** | One subject expression | Function arguments (one or more) |
+| **Where used** | Inline, anywhere an expression is valid | Only in a function definition |
+| **Syntax** | `case expr { pat -> body }` | `name(pat) -> body ; ...` |
+
+### Relationship
+
+Gleam's `case` is actually much closer to **Erlang's own `case` expression** (`case Expr of Pattern -> Body end`) than to function clauses. Both Gleam and Erlang have `case` as a first-class expression for inline dispatch. Erlang function clauses serve a different role — they're how you define a function's behavior across multiple input shapes, similar to how Gleam uses multiple function heads with patterns (e.g., `pub fn foo(True) { ... }` and `pub fn foo(False) { ... }` in Gleam, which is closer to Erlang function clauses in spirit).

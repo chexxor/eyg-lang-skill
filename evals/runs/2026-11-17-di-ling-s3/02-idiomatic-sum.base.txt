@@ -1,0 +1,14 @@
+In EYG, there's no dedicated `sum` builtin — you use **`!list_fold`** with **`!int_add`**. This is the standard idiom, already used in the test suite at `eyg_packages/standard/int_test.eyg:6`:
+
+```eyg
+let sum = !list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+**How it works:**
+
+- `!list_fold` has signature `(List(a), b, (a, b) -> b) -> b` — a standard left fold
+- The second argument (`0`) is the initial accumulator
+- The lambda combines each element with the accumulator via `!int_add`
+- Folds left-to-right: `0+1=1`, `1+2=3`, `3+3=6`, `6+4=10`, `10+5=15` → result is `15`
+
+This is the only way to iterate a list in EYG — there are no loops or `each` constructs. All iteration patterns are built on `!list_fold` (see [syntax.md §202](guides/syntax.md)).

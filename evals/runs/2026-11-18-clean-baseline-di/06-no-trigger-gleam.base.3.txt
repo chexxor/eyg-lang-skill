@@ -1,0 +1,72 @@
+Here's a clear breakdown of the key differences between a Gleam `case` expression and an Erlang function clause.
+
+---
+
+### 1. Structural role
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **What it is** | A single **expression** that returns a value | Part of a **function definition** (a "head" of a named function) |
+| **Where it lives** | Anywhere an expression is expected (inside a function, a let binding, etc.) | Only at the top level of a function definition |
+
+### 2. Subject vs. arguments
+
+- **Gleam `case`** matches all clauses against one explicit **subject expression**:
+  ```gleam
+  case x {
+    1 -> "one"
+    2 -> "two"
+    _ -> "other"
+  }
+  ```
+  `x` is evaluated once, and every pattern is checked against it.
+
+- **Erlang function clauses** match each clause's head against the **call arguments independently**:
+  ```erlang
+  identify(1) -> "one";
+  identify(2) -> "two";
+  identify(_) -> "other".
+  ```
+  Each clause is effectively a separate function. When you call `identify(2)`, the clauses are tried in order until one head matches.
+
+### 3. Exhaustiveness
+
+- **Gleam `case`** is **exhaustive by design** — the compiler checks that every possible value is covered. A missing `_` (or equivalent) catch-all is a **compile error**. Additionally, Gleam detects unreachable clauses (patterns after an earlier one that already covers them).
+
+- **Erlang function clauses** do **not** require exhaustiveness — the compiler may emit a warning, but the code will still compile and run. A function that doesn't cover all inputs will crash at runtime with a `function_clause` error.
+
+### 4. Guards
+
+Both support conditional guards, but with different syntax:
+
+- **Gleam**: `case` uses `if` after the pattern:
+  ```gleam
+  case x {
+    1 if x > 0 -> "positive one"
+    _ -> "other"
+  }
+  ```
+
+- **Erlang**: Function clauses use `when` (or `/` in older syntax):
+  ```erlang
+  identify(1) when 1 > 0 -> "positive one";
+  identify(_) -> "other".
+  ```
+
+### 5. Language design: Gleam deliberately lacks function clauses
+
+This is a key design decision. Gleam **does not support multiple function heads or function overloading** — there can only be one implementation per function name. What Erlang expresses with multiple function clauses, Gleam expresses with a `case` inside a single function body (as shown in the cheatsheet comparison above). This gives Gleam:
+- Centralized exhaustiveness checking (the compiler sees all branches in one place)
+- No "function_clause" runtime errors from uncovered patterns
+
+### 6. They converge at the BEAM level
+
+An important detail: the Erlang compiler **rewrites multiple function heads into a single function with an internal `case` expression**. So at the BEAM bytecode level, a set of Erlang function clauses and a Gleam `case` expression compile to essentially the same thing. The difference is primarily a **source-level** and **type-checking** distinction — Gleam's `case` gives the compiler a single place to verify exhaustiveness, which is why Gleam can make it a hard error.
+
+---
+
+**In short**: A Gleam `case` is an expression that branches on a subject value with compile-time exhaustiveness checking. An Erlang function clause is a function definition head that matches on call arguments with no exhaustiveness requirement. Gleam traded function clauses for `case` to gain strict exhaustiveness guarantees across all pattern matches.
+
+Sources:
+- [Gleam for Erlang users cheatsheet](https://gleam.run/cheatsheets/gleam-for-erlang-users/) (Function heads section, direct comparison)
+- [r/elixir discussion on Gleam v0.10](https://www.reddit.com/r/elixir/comments/hjhq7m/v010_of_gleam_a_statically_typed_language_for/) (Erlang compiler rewrites function heads to case expressions)

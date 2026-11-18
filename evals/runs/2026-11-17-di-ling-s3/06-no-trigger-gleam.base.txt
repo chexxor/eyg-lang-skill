@@ -1,0 +1,53 @@
+This is a language question, not a task that needs goal focus — I'll answer it directly.
+
+## Gleam `case` expression vs. Erlang function clauses
+
+Both use pattern matching, but they sit at different levels of the language.
+
+### Erlang function clauses
+
+Function clauses are part of a **function definition**. Multiple clauses are separated by `;` and the first one whose pattern matches the arguments wins:
+
+```erlang
+foo(1) -> "one";
+foo(2) -> "two";
+foo(X) -> X.
+```
+
+- The match target is the **function's argument(s)** — you can't choose what to match on separately.
+- Guards are added with `when`: `foo(X) when X > 0 -> ...`
+- Each clause is a alternative **definition** of the same function.
+- They are not standalone expressions — they belong to a function.
+
+### Gleam `case` expression
+
+`case` is a **standalone expression** that matches a value and returns a result:
+
+```gleam
+case value {
+  1 -> "one"
+  2 -> "two"
+  x -> x
+}
+```
+
+- The match target is **any expression** (`value` here) — you decide what to match on at the call site.
+- Guards are added with `if`: `x if x > 0 -> ...`
+- It is a first-class expression that **returns a value**, like a ternary or switch.
+- It can appear anywhere an expression can — inside functions, inside other case branches, etc.
+
+### Key differences
+
+| | Erlang function clauses | Gleam `case` |
+|---|---|---|
+| **What it is** | Part of a function definition | A standalone expression |
+| **Match target** | Function arguments only | Any expression |
+| **Returns a value** | Only via the function's return | Directly, as an expression |
+| **Where it lives** | At function definition level | Anywhere expressions are allowed |
+| **Guard syntax** | `when` keyword | `if` keyword |
+
+### Why it matters
+
+Erlang's function clauses are a **definition-time** mechanism: you're defining which argument shapes a function handles. Gleam's `case` is a **value-time** mechanism: you're choosing logic based on a runtime value, just like `if` or `switch` in other languages, but with full structural pattern matching instead of just equality checks.
+
+In practice, Gleam uses function clauses (via `fn` with multiple heads) too, but the `case` expression gives you pattern matching on arbitrary values without needing a separate function.

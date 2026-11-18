@@ -1,0 +1,24 @@
+Both cases work correctly. Here's the EYG program that decodes `{"name":"Ada"}` and returns the name, or `"none"` if decoding fails:
+
+```eyg
+let {parse: parse, decode: decode} = @json
+let decoder = decode.object((decoded) -> {
+  let name = decode.field("name", decode.string, decoded)
+  {name: name}
+})
+match parse("{\"name\":\"Ada\"}", decoder) {
+  Ok(result) -> { result.name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+
+1. **`let {parse: parse, decode: decode} = @json`** — imports the `@json` package's `parse` function and `decode` helpers.
+2. **`decode.object(...)`** — builds a decoder for a JSON object, using `decode.field("name", decode.string, decoded)` to extract the `"name"` field as a string.
+3. **`parse("{\"name\":\"Ada\"}", decoder)`** — attempts to decode the JSON string. It returns `Ok({name: "Ada"})` on success or `Error("...")` on failure.
+4. **`match`** — on `Ok`, returns `result.name` (i.e., `"Ada"`); on `Error`, returns `"none"`.
+
+**Results verified:**
+- `{"name":"Ada"}` → `"Ada"`
+- `{"age": 30}` (no `"name"` field) → `"none"`

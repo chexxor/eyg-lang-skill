@@ -1,0 +1,26 @@
+Here's the EYG program that decodes `{"name":"Ada"}` and returns the name, or `"none"` if decoding fails:
+
+```eyg
+let {parse, decode} = @json
+
+match parse("{\"name\":\"Ada\"}", decode.object(decode.field("name", decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+- `let {parse, decode} = @json` — imports `parse` and `decode` from the JSON package
+- `decode.object(decode.field("name", decode.string))` — builds a decoder that expects a JSON object with a `"name"` field of type string
+- `parse("{\"name\":\"Ada\"}", decoder)` — decodes the JSON text using that decoder, returning `Ok("Ada")` or `Error(reason)`
+- The `match` returns the name on success, `"none"` on failure
+
+**Verification:**
+- `eyg check decode-name.eyg` → exit 0, result type `String`
+- `eyg run decode-name.eyg` → exit 0 (DecodeJSON effect handled at runtime)
+
+The program is at `/home/chexxor/Git/eyg-lang/decode-name.eyg`.
+
+---
+
+**Note:** this session had an unfocused goal (`2 open pi goals exist, but this session has no focused goal`). I proceeded with the coding task as a non-goal action. If you'd like to focus on a specific goal, run `/goal-focus`, `/goal-list`, or `/goal-resume`.

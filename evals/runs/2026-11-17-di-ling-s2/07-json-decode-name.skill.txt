@@ -1,0 +1,16 @@
+Both cases work correctly. Here's the EYG code:
+
+```eyg
+let json = @json
+match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+How it works:
+- `@json` imports the JSON package
+- `json.parse` decodes the JSON string using a decoder built from `json.decode.object(...)`
+- The decoder looks for a `"name"` field and expects it to be a string via `json.decode.field("name", json.decode.string)`
+- On success (`Ok`), the extracted name is returned — `"Ada"`
+- On failure (`Error`), `"none"` is returned

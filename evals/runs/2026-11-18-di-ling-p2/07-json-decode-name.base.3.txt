@@ -1,0 +1,23 @@
+Both cases work correctly. Here's the EYG program:
+
+```eyg
+let json = @json
+let result = json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string)))
+match result {
+  Ok(name) -> { name }
+  | (_) -> { "none" }
+}
+```
+
+**How it works:**
+
+- `@json` imports the JSON package (decoders + `parse`)
+- `json.decode.object(json.decode.field("name", json.decode.string))` builds a decoder that expects a JSON object with a `"name"` field of type string
+- `json.parse("{\"name\":\"Ada\"}", decoder)` decodes the JSON string, returning `Ok("Ada")` on success or `Error(reason)` on failure
+- `match` extracts the name on success, or falls through to `"none"` on any error
+
+**Verified:**
+- `eyg run` with the correct decoder → outputs `Ada`
+- `eyg run` with a failing decoder (looking for `"age"` instead of `"name"`) → outputs `none`
+
+Note: since `DecodeJSON` is a host effect that requires runtime handling, this needs `eyg run` (not `eyg eval`) — or wrap the value in `perform StandardOut(...)` to print it.

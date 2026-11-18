@@ -1,0 +1,1 @@
+Script created at `scripts/list-guides.mjs` and verified — it lists all 25 `.md` files under `guides/` and prints the total count. Run it with `node scripts/list-guides.mjs`.

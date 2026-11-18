@@ -1,0 +1,19 @@
+Now I have a complete picture. Here's the diagnosis and fix:
+
+**Problem:** `let inc = (x) -> { x + 1 }.` fails to parse for two reasons:
+
+1. **`+` is not a valid EYG token.** The lexer (`packages/gleam_parser/src/eyg/parser/token.gleam`) has no `Plus` token — when it encounters `+`, it emits `UnexpectedGrapheme("+")`. The parser's error type explicitly notes: *"Raised for characters the lexer does not recognise (e.g. `+`)"*. EYG has no infix arithmetic operators; all arithmetic uses builtins like `!int_add`.
+
+2. **Trailing `.` is not a statement terminator.** In EYG, `.` is used for field access (`person.name`) and record spread (`{..person}`), not to end statements.
+
+**Fix:**
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+This follows the exact pattern used throughout the codebase — for example in `eyg_packages/option/test.eyg:17`:
+
+```eyg
+(x) -> { !int_add(x, 1) }
+```

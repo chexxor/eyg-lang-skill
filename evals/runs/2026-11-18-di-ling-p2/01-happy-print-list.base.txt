@@ -1,0 +1,23 @@
+The script works correctly. Here's what it does and how it was verified:
+
+**File:** `print_list.eyg`
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+- `!list_fold` is the only way to iterate a list in EYG — there are no loops or `each` constructs (per the [syntax guide](guides/syntax.md) and [builtins reference](guides/builtins_reference.md)).
+- It takes the list `["a", "b"]`, a discarded unit accumulator `{}`, and a lambda `(item, _) -> { ... }` that runs for each element.
+- Inside the lambda, `!string_append(item, "\n")` appends a newline to the item, and `perform StandardOut(...)` prints it.
+
+**Verification:**
+```
+$ eyg run print_list.eyg
+a
+b
+```
+
+Both items printed on their own lines, with no errors.

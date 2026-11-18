@@ -1,0 +1,1 @@
+Created `scripts/list_guides.sh` — an executable shell script that lists all `.md` files under `guides/` (sorted) and prints the total count. It found **25** `.md` files when run.

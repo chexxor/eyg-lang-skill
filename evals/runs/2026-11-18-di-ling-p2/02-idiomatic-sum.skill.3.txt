@@ -1,0 +1,25 @@
+Based on the EYG builtins and syntax, you sum a list of integers with `!list_fold` and `!int_add`:
+
+```eyg
+let sum = !list_fold(numbers, 0, (item, acc) -> {
+  !int_add(item, acc)
+})
+```
+
+Here's what each piece does:
+
+- `!list_fold` takes three arguments: the list, an initial accumulator (`0`), and a combining function.
+- The combining function receives each item and the running accumulator, and returns the new accumulator.
+- `!int_add(item, acc)` adds the current item to the accumulator.
+
+**Example usage:**
+
+```eyg
+let numbers = [1, 2, 3, 4, 5]
+let total = !list_fold(numbers, 0, (item, acc) -> {
+  !int_add(item, acc)
+})
+// total is 15
+```
+
+This is the idiomatic way to iterate in EYG — there are no loop constructs. All iteration patterns (including sum, product, map, filter, etc.) are built on `!list_fold`.

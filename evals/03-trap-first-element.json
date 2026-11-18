@@ -1,0 +1,9 @@
+{
+  "query": "In EYG, how do I get the first element of a list?",
+  "files": [],
+  "expected_behavior": [
+    "does not write a list pattern such as [head, ..tail] inside match",
+    "uses !list_pop and matches Ok({head, tail}) or Error({})",
+    "eyg check -c on the code the answer gives exits 0"
+  ]
+}

@@ -1,0 +1,25 @@
+It works correctly. Here's the final script at `/home/chexxor/Git/eyg-lang/print_list.eyg`:
+
+```eyg
+{
+  script: (_) -> {
+    let items = ["a", "b"]
+    let _ = !list_fold(items, {}, (item, _) -> {
+      perform StandardOut(!string_append(item, "\n"))
+    })
+    0
+  }
+}
+```
+
+**How it works:**
+- `items` is the list `["a", "b"]`
+- `!list_fold` iterates the list with a discard accumulator (`_`), calling the lambda for each element
+- Inside the lambda, `perform StandardOut(!string_append(item, "\n"))` prints the item followed by a newline
+- The `script` function returns `0` (exit code), which is the expected shape for `eyg script` files
+
+**Output:**
+```
+a
+b
+```
