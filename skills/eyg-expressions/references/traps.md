@@ -1,11 +1,12 @@
 # EYG traps, each with the exit status it produces
 
 Contents: the table of traps (below) - `Do not` - `If the program will not parse` -
-`Prove it` (the fences this package's runner executes).
+`Prove it` (one pair of executed fences per row, all fourteen).
 
-Each row is re-executed today by `scripts/verify-snippets.sh --subject <fixture>` run from
+Every row of the table is executed today by `scripts/verify-snippets.sh --subject <fixture>` run from
 this package's own directory: the wrong shapes are declared `eyg-fail` (`eyg check -c` must
-exit nonzero) and the fixes beside them `eyg` (must exit 0). A row that stops behaving that
+exit nonzero) and the fixes beside them `eyg` (must exit 0), except the standing `todo`, whose
+shape parses and therefore declares `eyg-parse`. A row that stops behaving that
 way is stale, and the code is right.
 
 | Trap | Wrong | Right | Exit |
@@ -52,8 +53,9 @@ reformat the whole block.
 ## Prove it - every fence below is re-executed
 
 `eyg check -c` runs in the subject tree, so each exit status is the language's answer today,
-not a note kept from an older session. Six traps are shown as a failing shape and the shape
-that checks clean; the error names the position and token, which is how the fix is chosen.
+not a note kept from an older session. Every row above is shown twice below: the shape that
+fails, and the shape that checks clean; the error names the position and token, which is how
+the fix is chosen.
 
 ### `+` is not an operator
 
@@ -121,4 +123,110 @@ f(1)
 
 ```eyg
 {n: 1, s: "a"}
+```
+
+### only the last line is a bare expression
+
+```eyg-fail
+let x = 1
+x
+x
+```
+
+```eyg
+let x = 1
+x
+```
+
+### `match` needs an else branch, not `_`
+
+```eyg-fail
+let x = 1
+match x { _ -> { 0 } }
+```
+
+```eyg
+let x = 1
+match x { | (_) -> { 0 } }
+```
+
+### `match` deconstructs one level of tags
+
+```eyg-fail
+let v = Ok(Some(1))
+match v { Ok(Some(z)) -> { z } }
+```
+
+```eyg
+let v = Ok(Some(1))
+match v {
+  Ok(w) -> {
+    match w {
+      Some(z) -> { z }
+      Error(_) -> { 0 }
+    }
+  }
+  Error(e) -> { 0 }
+}
+```
+
+### `handle` is a keyword, so it is not a name
+
+```eyg-fail
+let handle = 1
+handle
+```
+
+```eyg
+let handler = 1
+handler
+```
+
+### a record spread cannot add a field
+
+```eyg-fail
+let r = {a: 1}
+{new: 1, ..r}
+```
+
+```eyg
+let r = {a: 1}
+{a: r.a, new: 1}
+```
+
+### `//` comments; `#` starts a package reference
+
+```eyg-fail
+let x = 1 # one
+x
+```
+
+```eyg
+let x = 1 // one
+x
+```
+
+### `String` where a Binary is typed
+
+```eyg-fail
+perform WriteFile({path: "/tmp/x", contents: "hello"})
+```
+
+```eyg
+perform WriteFile({path: "/tmp/x", contents: !string_to_binary("hello")})
+```
+
+### a standing `todo` checks, and says so
+
+```eyg-fail
+let x = todo
+x
+```
+
+The same program is valid source: `eyg parse -c` exits 0, which is how the fix is chosen -
+replace the `todo`, do not reformat the block.
+
+```eyg-parse
+let x = todo
+x
 ```

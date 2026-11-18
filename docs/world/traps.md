@@ -37,3 +37,6 @@ tool calls to a wrong assumption.
 - 2026-11-18 — an arm's `pi` shim that reads a variable exported by its caller counts nothing: `sweep.sh`
   runs `env PATH=...`, which clears the environment (so the retry loop saw 3 refusals and failed instead
   of `retries=2`). Fix: keep the shim's state next to itself (`dirname "$0"`). verify: `grep -q 'clears the' instrument/selftest-retry.sh && grep -q 'dirname' instrument/selftest-retry.sh`
+- 2026-11-18 — refreshing a day's gate record over the same tracked name (`output.txt`) silently loses the
+  earlier run of the same gate. Fix: one name per run, and recover the tracked copy with
+  `git show HEAD:<path> > <archive>`. verify: `grep -q 'output-earlier-41-blocks.txt' evals/measured.md`

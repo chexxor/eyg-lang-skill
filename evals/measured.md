@@ -744,11 +744,29 @@ must exit nonzero) beside the shape that checks clean (`eyg`), so the claim is e
 re-run on demand rather than a dated note. The six: infix `+`, a program ending in `let`, `match`
 on a literal, a comma after a `..` spread, a zero-argument function, a heterogeneous list.
 
+Eight more rows became fences the same day, each pair run in the subject with `eyg check -c`
+before it was pasted, so the fence is a re-execution of a seen exit rather than a guess:
+
+| row | wrong shape -> exit, first error | right shape -> exit |
+| --- | --- | --- |
+| bare middle line (`let x = 1` / `x` / `x`) | 1, `unexpected \`x\` at position 12 - leftover tokens` | `let x = 1` then `x` -> 0 |
+| `_` as a match case | 1, `unexpected \`_\` at position 20` | `match x { | (_) -> { 0 } }` -> 0 |
+| nested tag pattern `Ok(Some(z))` | 1, `unexpected \`Some\` at position 33` | outer `match`, then a `match` inside the branch -> 0 |
+| binding a keyword `let handle = 1` | 1, `expected an uppercase effect name after \`handle\` at position 16` | `let handler = 1` -> 0 |
+| adding a record field `{new: 1, ..r}` | 1, `missing row 'new'` | `{a: r.a, new: 1}` -> 0 |
+| a `#` comment | 1, `invalid content identifier (CID) at position 12` | `// one` -> 0 |
+| `String` where `Binary` is typed | 1, `type mismatch given: Binary expected: String` | `!string_to_binary("hello")` -> 0 |
+| a standing `todo` | 1, `code incomplete` | the SAME program as an `eyg-parse` fence -> 0 |
+
+The nested-tag pair needed a second try: the candidate `Ok(z) -> { z }, Error(_) -> { 0 }`
+exits 1 (`unexpected ','`) - the else clause takes NO comma, it is written `| (_) -> { ... }`.
+The `todo` row cannot declare a clean `eyg` fence, because checking a standing `todo` is what
+makes it exit 1; its clean side is an `eyg-parse` fence, which is the fix the advice names.
+
 `cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1`
--> `41 blocks checked, 0 failed`, exit 0, 4.8 s wall `@measured 2026-11-18`
-(SKILL.md 2 + `references/syntax.md` 22 + `references/effects.md` 5 + `references/traps.md` 12;
-record `evals/runs/verify-snippets-2026-11-18/output.txt`). The eight table rows still kept as prose
-(not fenced, so not executed by the gate): a bare middle line, `_` as a match case, a nested tag
-pattern, binding a keyword (both sides were run today - 1 and 0 - and could be fenced next), adding
-a record field, `String` where `Binary` is typed, a `#` comment, and a standing `todo`. The `Do not` advice is prose too. Listing them is the honest part: the gate covers
-41 fences, not the whole file.
+-> `57 blocks checked, 0 failed`, exit 0, 5.22 s wall `@measured 2026-11-18`
+(SKILL.md 2 + `references/syntax.md` 22 + `references/effects.md` 5 + `references/traps.md` 28;
+record `evals/runs/verify-snippets-2026-11-18/output.txt`, with the 41-fence run kept as
+`output-earlier-41-blocks.txt` and the 29-fence run as `output-earlier-29-blocks.txt`).
+All fourteen rows of the trap table are now executed fences. What is still prose in that file is
+the `Do not` advice and the "If the program will not parse" guidance - advice, not an exit status.
