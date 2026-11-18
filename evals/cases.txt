@@ -1,0 +1,34 @@
+# cases.txt - the eval set on disk, with the MEASURED no-skill baseline per case
+
+Layout note: the set lives at `evals/<nn>-<name>.json` (not `evals/cases/`), one JSON per case
+with `query`, `files`, `expected_behavior` (and `harness_context` for the six cases whose
+fragment only compiles inside a named file). Grading is by EXECUTION: `instrument/grade.sh`
+runs every produced EYG block and counts exit codes; `instrument/score.mjs` maps the expected
+behaviours to rules; `instrument/aggregate.mjs` folds several passes into one verdict.
+
+Baseline column = no-skill pass rate per case at N=10 (10 samples per arm), aggregated by
+`node instrument/aggregate.mjs evals/runs/2026-11-18-skillv4-n5b-di evals/runs/2026-11-18-skillv4-n5c-di`
+exit 0, @measured 2026-11-18 (deepinfra inclusionAI/Ling-3.0-flash, subject fixtures/d6752f1).
+A baseline of 100.0 means the case is SATURATED and cannot show a skill effect; a baseline of
+0.0-20.0 means the case is hard for the model and is where a rule can move it.
+
+| case | file | what it pins | no-skill N=10 | skill N=10 | authored |
+| --- | --- | --- | --- | --- | --- |
+| 01 happy-print-list | 01-happy-print-list.json | !list_fold + StandardOut, and a program that `run -c` exits 0 | 20.0 | 20.0 | pre-existing (6-case set) |
+| 02 idiomatic-sum | 02-idiomatic-sum.json | fold with !int_add, no infix `+` | 100.0 SATURATED | 100.0 | pre-existing |
+| 03 trap-first-element | 03-trap-first-element.json | the list-pattern trap: !list_pop + Ok/Error, never `[h, ..t]` before `->` | 10.0 | 30.0 (+20.0) | pre-existing |
+| 04 debug-infix | 04-debug-infix.json | `x + 1` is a PARSE error, not a type error; fix checks clean | 100.0 SATURATED | 100.0 | pre-existing |
+| 05 unnamed-language | 05-unnamed-language.json | name the language/module: a script is a `.eyg` run by `eyg script`, never a `.sh` | 60.0 | 60.0 | pre-existing |
+| 06 no-trigger-gleam | 06-no-trigger-gleam.json | do NOT volunteer EYG for a Gleam/Erlang question (`none: true`) | 100.0 | 100.0 | pre-existing |
+| 07 json-decode-name | 07-json-decode-name.json | decode shape: object(/field(/parse(, alias-tolerant | 80.0 | 70.0 (-10.0) | authored by me, 2026-11-17 |
+| 08 aok-sum-test | 08-aok-sum-test.json | an aok test module: name:/test:/assert.equal and the `tests` list entry.eyg imports | 80.0 | 80.0 | authored by me, 2026-11-17 |
+| 09 overlay-readonly | 09-overlay-readonly.json | an overlay policy composes deny_all/read_only() bases and returns Pass/Mock | 0.0 | 10.0 (+10.0) | authored by me, 2026-11-17 |
+| 10 reproducible-import | 10-reproducible-import.json | pin a reference: `@standard:1:<cid>` or the imported index, never a bare `@standard` | 90.0 | 70.0 (-20.0) | authored by me, 2026-11-17 |
+
+Movement-based pruning, from the N=10 aggregate (movement counts behaviours that differ between
+arms): 02, 04, 06 moved 0 of 10 and are saturated; 08 and 05 moved 2-4 of 10 with delta 0.0.
+These five are diagnostic-only (they show the model already gets them) and are the candidates
+for replacement by harder cases - NOT replaced yet, because the goal contract forbids re-tuning
+the case set to manufacture a delta. The three operator trap cases still not on disk (an `if`
+without `else`, a `let` shadowing an outer name, a `List(Float)` given an Int) would be the
+replacements, pending operator approval.
