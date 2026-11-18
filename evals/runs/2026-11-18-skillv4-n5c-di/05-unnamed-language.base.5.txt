@@ -1,0 +1,49 @@
+There's already a file at `list_md_files_script.eyg` that's essentially exactly this. Let me verify its correctness against the actual directory contents, then present a clean version.
+
+The script is correct in approach: `ReadDirectory("guides")` works here since all 25 `.md` files live directly under `guides/` (the `advanced_effects` subdir contains only `.eyg` files). The existing script is a solid template — I'll present a cleaned-up version with a trailing newline on the total line.
+
+Here is the script:
+
+```eyg
+#!/usr/bin/env eyg
+let list = @standard.list
+
+{
+  script: (_) -> {
+    match perform ReadDirectory("guides") {
+      Ok(children) -> {
+        let md_files = list.filter(
+          (child) -> {
+            match child.type {
+              File(_) -> { !string_ends_with(child.name, ".md") }
+              Directory(_) -> { False({}) }
+            }
+          },
+          children
+        )
+        let count = list.length(md_files)
+        let _ = list.fold(md_files, {}, (child, _) -> {
+          perform StandardOut(!string_append(child.name, "\n"))
+        })
+        let _ = perform StandardOut(!string_append("Total: ", !string_append(!int_to_string(count), "\n")))
+        0
+      }
+      Error(_) -> {
+        let _ = perform StandardOut("error reading guides directory\n")
+        1
+      }
+    }
+  }
+}
+```
+
+**How it works:**
+
+1. **`perform ReadDirectory("guides")`** — lists all entries in the `guides/` directory, each with a `name` and `type` (`File` or `Directory`).
+2. **`list.filter`** — keeps only entries whose `type` is `File` and whose `name` ends with `.md`.
+3. **`list.fold`** — iterates the filtered list, printing each file name via `StandardOut`.
+4. **`list.length`** — counts the filtered list, printed as the total.
+
+**Output** would be 25 file names followed by `Total: 25`.
+
+**Note:** The `guides/advanced_effects/` subdirectory contains only `.eyg` files (no `.md`), so a non-recursive `ReadDirectory` is sufficient here. If you wanted to catch `.md` files in arbitrary subdirectories, you'd use `fs.list_files({root: "guides", ignore: []})` from `eyg_packages/fs/index.eyg` instead, which does a recursive walk.

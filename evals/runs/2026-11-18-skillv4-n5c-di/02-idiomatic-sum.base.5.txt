@@ -1,0 +1,15 @@
+The CLI runner isn't available in this environment, but the code is correct per the EYG spec. Here's how to sum integers in a list using `!list_fold` and `!int_add`:
+
+```eyg
+let sum = !list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+sum
+```
+
+**How it works:**
+
+- `!list_fold` has the signature `(List(a), b, (a, b) -> b) -> b` — a left fold over a list.
+- The first argument is the list of integers.
+- The second argument (`0`) is the initial accumulator.
+- The third argument is a function that takes each item and the running accumulator, and returns the new accumulator via `!int_add`.
+
+You can also write it with a named function using `!fix` for recursion (per the syntax guide's recursion idiom), but `!list_fold` is the idiomatic way — the guide explicitly says "All iteration patterns can be built on `!list_fold`".

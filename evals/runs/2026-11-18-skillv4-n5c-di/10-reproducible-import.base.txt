@@ -1,0 +1,11 @@
+Now I have everything I need. The syntax guide defines three forms of package reference, and the eyg-write skill confirms shared code uses the fully pinned form. The repo consistently uses a specific CID for the `@standard` package at version 1.
+
+The unpinned `@standard` resolves at evaluation time (needs a hub). The fully pinned form pins both the version and the content-addressed module CID, so it resolves without contacting any registry.
+
+The replacement:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+This follows the same convention used across the repository (e.g. `eyg_packages/http/index.eyg`, `dark/dnsimple/index.eyg`, `dark/netlify/index.eyg`, `eyg_packages/spotless/index.eyg`), where `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` is the content-addressed CID of the standard package module at version 1. The CID makes the module resolvable purely from its hash — no hub or registry lookup needed at evaluation time.

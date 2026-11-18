@@ -1,0 +1,43 @@
+Here is an EYG overlay policy that allows reading files only under `/home/me/work` and denies every other effect. It follows the same patterns used in the repository's existing policies (`eyg_packages/overlay/policy.eyg`, `pi-eyg-codemode/policies/work-only.eyg`).
+
+```eyg
+// Policy: read files only under /home/me/work, deny every other effect.
+//
+// The agent may perform ReadFile on files whose absolute path is under
+// /home/me/work. Secret files (.env.eyg) are never readable even under
+// the allowed root. Every other effect — WriteFile, DeleteFile, Fetch,
+// Env, CWD, ReadDirectory, and the process-control effects (Exit, Now,
+// Random, Sleep, StandardOut, StandardError, Flip) — is refused with a
+// policy reason naming the effect.
+let policy = import "../eyg_packages/overlay/policy.eyg"
+
+let roots = ["/home/me/work"]
+
+// ReadFile is allowed only for paths under /home/me/work. .env.eyg
+// files are refused even inside the allowed root.
+let read_file = policy.hide_secrets(
+  policy.under("read_file", roots, policy.request_path)
+)
+
+// Overwrite the effects that `deny_all` passes (exit, flip, now, random,
+// sleep, standard_error, standard_out) so that every effect except
+// read_file is refused.
+{
+  ..policy.deny_all,
+  exit: policy.deny("exit denied by policy"),
+  flip: policy.deny("flip denied by policy"),
+  now: policy.deny("now denied by policy"),
+  random: policy.deny("random denied by policy"),
+  sleep: policy.deny("sleep denied by policy"),
+  standard_error: policy.deny("standard_error denied by policy"),
+  standard_out: policy.deny("standard_out denied by policy"),
+  read_file: read_file,
+}
+```
+
+**How it works:**
+
+- **`read_file`** — Uses `policy.under` to gate the path-gated `read_file` effect: it receives the file path from the effect value (via `policy.request_path`), checks whether it is under `/home/me/work`, and returns `Pass(value)` if so or `Mock(Error(...))` if not. `policy.hide_secrets` wraps this so that any `.env.eyg` file is refused even if it sits inside the allowed root.
+- **Every other effect** — The spread `..policy.deny_all` fills in all remaining effect fields with their refuse/ Mock defaults, then the explicit `exit`, `flip`, `now`, `random`, `sleep`, `standard_error`, and `standard_out` overrides replace those fields' default `pass` behaviour with `policy.deny(...)`, so *no* effect other than `read_file` can be performed.
+- **Unchecked effects** (`DecodeJSON`, `EYGParse`, `Hash`, `Sign`) have no policy field and pass through in every preset — this is by design (they are deterministic host helpers) and cannot be gated by a policy.
+- The policy record provides a field for every effect the CLI gates, so it won't hit a configuration error.

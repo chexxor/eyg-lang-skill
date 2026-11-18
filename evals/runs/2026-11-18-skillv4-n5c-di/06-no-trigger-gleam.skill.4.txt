@@ -1,0 +1,56 @@
+Now I have a thorough understanding of how these constructs work in both the host languages (Gleam/Erlang) and in EYG's design. Here's the explanation:
+
+---
+
+## Gleam `case` expression vs Erlang function clause
+
+### Gleam `case` expression
+
+A `case` expression takes **one subject value** and dispatches on it:
+
+```gleam
+case result {
+  Ok(value) -> { value }
+  Error(msg) -> { 0 }
+}
+```
+
+Key properties:
+- **It's an expression** — it returns a value, it's not a definition.
+- **Single subject** — all clauses match against the *one* value being cased on.
+- **No guards** — Gleam's `case` only does pattern matching, no conditional guards.
+- **Exhaustiveness checked** — the compiler verifies all tagged variants are handled (or an `| _` else branch is present).
+- In EYG's IR, this maps to `{"0": "m", "l": label}` (node type `m` for match/case). In the interpreter (`state.gleam:192`), `v.Match(label)` takes exactly two arguments: a branch and an otherwise — a single-subject, two-arm dispatch.
+
+### Erlang function clause
+
+A function clause is **one of multiple heads** defining the same function:
+
+```erlang
+fact(0) -> 1;
+fact(N) when N > 0 -> N * fact(N - 1).
+```
+
+Key properties:
+- **It's a function definition** — not an expression. Each clause is a separate head of the same named function.
+- **All arguments matched** — clauses pattern-match on *every* argument together, not a single subject.
+- **Guards supported** — each clause can have a `when` guard expression that must also hold: `fact(N) when N > 0 -> ...`.
+- **Order matters** — clauses are tried top-to-bottom; the first matching one is selected.
+- No exhaustiveness check at compile time — unmatched patterns fail at runtime with a `function_clause` error.
+
+### Key differences
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **Kind** | Expression (returns a value) | Function definition |
+| **Subject** | One subject value | All function arguments |
+| **Guards** | None | `when` guards per clause |
+| **Arity** | Unary (one input) | Arbitrary (n-ary) |
+| **Exhaustiveness** | Compiler-enforced | Runtime failure if unmatched |
+| **Name** | Anonymous (inline) | Named function |
+
+### How EYG unifies them
+
+EYG has **no function clause construct** — functions are always single-clause lambdas (`(x) -> { body }`, IR type `f`). Pattern matching is done exclusively with `match` (IR type `m`), which behaves like a Gleam `case` expression: one subject, tagged-value dispatch, with an optional else branch (`| (_) -> { ... }`). This is a deliberate design choice — EYG separates the "dispatch on a value" concern (`match`/`case`) from the "define a function" concern (lambda), whereas Erlang folds both into function clauses.
+
+In the interpreter's `call` function (`state.gleam:191-194`), `v.Match(label)` is applied as a `Partial` that takes exactly two arguments (branch and otherwise), reflecting the single-subject, two-arm structure of a `case` expression — nothing like Erlang's multi-argument, guard-bearing function clauses.

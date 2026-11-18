@@ -1,0 +1,20 @@
+The problem is that `@standard` resolves to the **latest published version at evaluation time** — it needs a hub/registry to look up what "latest" means, so it's not reproducible. The `@standard` package ships its IR as a local JSON file (`eyg_packages/standard/index.eyg.json`) that's already in the repo, so you can import it directly by path — no hub needed.
+
+Replace:
+
+```eyg
+let {list} = @standard
+```
+
+With a relative `import` from the local package file:
+
+```eyg
+let {list} = import "./eyg_packages/standard/index.eyg.json"
+```
+
+This works because:
+- `import` loads a module by relative path, resolved from the source file's directory — no registry lookup required.
+- `eyg_packages/standard/index.eyg.json` contains the full `@standard` package export (the `list` record and everything else), committed in the repo.
+- The path pattern (`import "…/eyg_packages/standard/index.eyg.json"`) is already used throughout the codebase (e.g. `guides/syntax.md:443`, `list_md_files.eyg:1`, the "Filtering Files" example) and is the idiomatic way to make EYG imports reproducible offline.
+
+If you ever move the file, the path just needs to be adjusted relative to the importing file — which is exactly what makes it content-addressable and deterministic rather than hub-dependent.

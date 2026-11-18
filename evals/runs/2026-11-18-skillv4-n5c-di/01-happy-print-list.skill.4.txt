@@ -1,0 +1,12 @@
+The runner isn't available in this environment, but the syntax is confirmed from the builtins reference (`guides/builtins_reference.md` lines 77-82). Here's the script:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+How it works:
+- **`!list_fold`** iterates the list with three arguments: the list `["a", "b"]`, an unused accumulator `{}`, and a function `(item, _) -> { ... }`.
+- For each item, it **`perform StandardOut`**s the item string with a trailing newline, built with **`!string_append(item, "\n")`**.
+- The accumulator is discarded (bindings use `_`) since we only care about the side effect.

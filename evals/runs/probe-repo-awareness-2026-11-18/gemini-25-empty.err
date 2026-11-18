@@ -1,0 +1,8 @@
+[{
+  "error": {
+    "code": 400,
+    "message": "Unable to submit request because it has a maxOutputTokens value of 995422 but the supported range is from 1 (inclusive) to 65537 (exclusive). Update the value and try again.",
+    "status": "INVALID_ARGUMENT"
+  }
+}
+]

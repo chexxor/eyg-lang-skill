@@ -1,0 +1,30 @@
+Done. Here's what I created and how it fits together:
+
+## Test source (`eyg_packages/standard/list_test.eyg`)
+
+```eyg
+let {assert} = @aok
+
+[
+  {name: "fold [1,2,3] with !int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) }), 6)
+     {}
+   }}
+]
+```
+
+The test uses `!list_fold` to fold the list `[1, 2, 3]` with the `!int_add` builtin, starting from accumulator `0`. Each step adds the current element to the accumulator: `0 + 1 = 1`, `1 + 2 = 3`, `3 + 3 = 6`. The `aok.assert.equal` check verifies the result is `6`, and the test body ends with `{}` to return a unit value on success.
+
+## How the package entry collects it
+
+The package entry is `eyg_packages/standard/test.eyg`. It uses `@standard.list.flatten` to import and collect all test modules into a single `tests` list:
+
+```eyg
+@standard.list.flatten([
+  import "string_test.eyg",
+  import "list_test.eyg"
+])
+```
+
+Each imported file exports a list of `{name, test}` records. `list.flatten` merges them into one flat list. This `test.eyg` file is then imported by `eyg_packages/standard/entry.eyg` (which exposes it as the package's `tests` field), which in turn is collected by the root `entry.eyg` via `import "./eyg_packages/standard/test.eyg"`. The root `entry.eyg` runs all collected tests through `aok.all(tests)` and exits 0 if all pass — confirmed by the run showing **101 passed, 0 failed** including our new test.

@@ -1,0 +1,42 @@
+The policy file is created at `pi-eyg-codemode/policies/work-only.eyg`. Here's the policy source:
+
+```eyg
+// Policy: read files and directories under /home/me/work, deny everything else.
+//
+// This policy allows an agent to read files only under /home/me/work.
+// Every other effect (write, delete, fetch, network, environment, process
+// control, etc.) is denied. Secret files (.env.eyg) are never readable even
+// under the allowed root.
+let policy = import "../../eyg_packages/overlay/policy.eyg"
+
+// `read_only` allows read_file and read_directory under the given roots and
+// denies every other file effect. We wrap it with `deny_all` for the
+// non-file effects (exit, now, random, sleep, standard_in, etc.) that
+// `read_only` would otherwise pass through, since the requirement is to
+// deny every other effect.
+let read_only_root = policy.read_only(["/home/me/work"])
+
+// Deny every effect except read_file and read_directory under /home/me/work.
+// `read_only` passes harmless effects (exit, now, random, sleep, output),
+// but the requirement is to deny all non-read effects.
+{
+  ..policy.deny_all,
+  exit: policy.deny("exit denied by policy"),
+  flip: policy.deny("flip denied by policy"),
+  now: policy.deny("now denied by policy"),
+  random: policy.deny("random denied by policy"),
+  sleep: policy.deny("sleep denied by policy"),
+  standard_error: policy.deny("standard_error denied by policy"),
+  standard_out: policy.deny("standard_out denied by policy"),
+  read_file: read_only_root.read_file,
+  read_directory: read_only_root.read_directory,
+}
+```
+
+**How it works:**
+
+- **`read_file`** — allowed only for paths under `/home/me/work` (via `policy.under`), and secret files (`.env.eyg`) are always denied via `hide_secrets`
+- **`read_directory`** — allowed only for paths under `/home/me/work` (via `policy.under`)
+- **Every other effect** — explicitly denied: file-modifying effects (write, delete, append, make_directory), network (fetch), environment (env), process control (exit, flip, now, random, sleep, standard_error, standard_out, standard_in, cwd, create_key)
+
+The file is saved at `pi-eyg-codemode/policies/work-only.eyg` and follows the same pattern as the existing `deny-all.eyg` and `agent-roots.eyg` policies in that directory.

@@ -1,0 +1,52 @@
+Now I have a clear picture of the overlay policy conventions from the existing `eyg_packages/overlay/policy.eyg`. Let me write the policy following those patterns.
+
+Key conventions from the codebase:
+- A policy is a record with one function per effect the CLI gates
+- Each function takes the effect value and returns `Pass(value)` (allow) or `Mock(Error(reason))` (deny)
+- `under(effect, roots, path_of)` is the helper that gates a file effect to paths under given roots
+- `refuse(effect)` is the helper that denies an effect with a named error
+- `hide_secrets` wraps `read_file` to also deny `.env.eyg` files
+- `Search` shares the `read_file` policy field
+
+```eyg
+// Overlay policy: allow reading files only under /home/me/work, deny every other effect.
+let policy = {
+  read_file: hide_secrets(under("read_file", ["/home/me/work"], request_path)),
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: refuse("cwd"),
+  delete_file: refuse("delete_file"),
+  env: refuse("env"),
+  exit: refuse("exit"),
+  fetch: refuse("fetch"),
+  flip: refuse("flip"),
+  make_directory: refuse("make_directory"),
+  now: refuse("now"),
+  random: refuse("random"),
+  read_directory: refuse("read_directory"),
+  sleep: refuse("sleep"),
+  standard_error: refuse("standard_error"),
+  standard_in: refuse("standard_in"),
+  standard_out: refuse("standard_out"),
+  write_file: refuse("write_file"),
+  // Search shares the read_file policy field, so it is governed by the read_file rule above.
+}
+```
+
+**How it works:**
+
+- **`read_file`** — uses `under("read_file", ["/home/me/work"], request_path)` which extracts the `path` field from the `ReadFile` request record and checks it against `/home/me/work` via `any_under`. If the path is under that root, it returns `Pass(value)`; otherwise `Mock(Error("read_file denied by policy: <path>"))`. The `hide_secrets` wrapper adds an extra layer that denies any file ending in `.env.eyg` regardless of location.
+- **Everything else** — each effect is set to `refuse(<effect-name>)`, which returns a function that always produces `Mock(Error("<effect> denied by policy"))`, stopping the agent's program with that error.
+- **`search`** — not listed separately because per the CLI's `rule_mapping`, Search shares the `read_file` policy field, so it inherits the same allow-under-`/home/me/work` rule.
+
+**How to apply it** (using the overlay access package):
+
+```eyg
+let access = import "../eyg_packages/overlay/index.eyg".access
+
+let result = access.apply(policy, (_) -> {
+  perform ReadFile({path: "/home/me/work/data.txt", offset: 0, limit: 1000})
+})
+```
+
+The `policy` record above is the complete gate — it covers every effect the CLI gates (the `deny_all` base in the codebase notes that "The CLI requires a field for every effect it gates, a missing field is a configuration error"), so this is safe to use as-is.

@@ -1,0 +1,18 @@
+The code follows the `@json` package pattern shown in `guides/json.md` and matches the existing test at `json/test.eyg:104` (which asserts `json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string)))` equals `Ok("Ada")`).
+
+```eyg
+let {parse: parse, decode: decode} = @json
+let decoder = decode.object((decoded) -> {
+  decode.field("name", decode.string, decoded)
+})
+match parse("{\"name\":\"Ada\"}", decoder) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+How it works:
+- `let {parse: parse, decode: decode} = @json` imports the JSON package's two functions.
+- `decode.object((decoded) -> { decode.field("name", decode.string, decoded) })` builds a decoder that extracts the `"name"` string field from a JSON object.
+- `parse("{\"name\":\"Ada\"}", decoder)` runs the `DecodeJSON` effect and returns `Ok("Ada")` on success or `Error(reason)` on failure.
+- The `match` returns the decoded name on success, or `"none"` if anything goes wrong (bad JSON, missing field, wrong type, etc.).

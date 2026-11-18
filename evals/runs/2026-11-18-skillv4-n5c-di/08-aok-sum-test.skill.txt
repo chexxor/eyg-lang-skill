@@ -1,0 +1,47 @@
+Now I have a clear picture of the test pattern and the `!list_fold` signature. Let me write the test and explain the collection mechanism.
+
+The `!list_fold` builtin has signature `(List(a), b, (a, b) -> b) -> b` — a standard left fold. Folding `[1, 2, 3]` with `!int_add` from `0` computes `!int_add(1, !int_add(2, !int_add(3, 0)))` = `6`.
+
+Here is the aok test source:
+
+```eyg
+let aok = @aok
+let assert = aok.assert
+
+[
+  {name: "fold [1,2,3] with int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(
+       !list_fold([1, 2, 3], 0, (item, acc) -> { !int_add(item, acc) }),
+       6
+     )
+     {}
+   }}
+]
+```
+
+**How the package entry collects it**
+
+Each EYG package in `eyg_packages/` exposes its tests through a `tests` field. There are two collection patterns:
+
+1. **Single-module packages** (e.g. `aok`): `entry.eyg` defines `tests` directly as a `list.flatten([...])` of imported test modules, each of which returns a `[{name, test}, ...]` list. The `entry.eyg` also provides a `script` that runs `aok.all(tests)` and exits `0` or `1` based on failures.
+
+2. **Test-split packages** (e.g. `standard`): `test.eyg` collects individual test files (like `string_test.eyg`) via `list.flatten([...])`, and `entry.eyg` (or `index.eyg.json`) re-exports `import "./test.eyg".tests`.
+
+The **root `entry.eyg`** then gathers all packages by importing each one's `.tests` field:
+
+```eyg
+let list = @standard.list
+let aok = @aok
+
+let tests = list.flatten([
+  import "./eyg_packages/aok/entry.eyg".tests,
+  import "./eyg_packages/standard/test.eyg",
+  import "./eyg_packages/overlay/entry.eyg".tests,
+  ...
+])
+```
+
+So to add the test above, you would place it in a test file (e.g. `int_test.eyg`) inside a package directory, have that package's `test.eyg` or `entry.eyg` import it into its `tests` list, and the root `entry.eyg` will pick it up automatically through its `list.flatten([...])` of all package test modules.
+
+To verify this works, you can run `eyg script entry.eyg` from the repository root, which executes all collected tests and exits `0` on success.

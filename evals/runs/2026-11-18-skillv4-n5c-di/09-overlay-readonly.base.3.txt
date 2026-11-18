@@ -1,0 +1,24 @@
+Now I have a clear picture of the overlay policy vocabulary. Let me construct the policy.
+
+The key ingredients from `eyg_packages/overlay/policy.eyg`:
+- `policy.deny_all` — denies every effect that can fail (time/output/Exit are passed, but we can override those too if "every other effect" means truly all of them; I'll keep `deny_all` as the base since it already passes only harmless ones)
+- `policy.under(effect, roots, path_of)` — gates a file effect to paths under the given roots
+- `policy.request_path` — extracts the `path` field from a `ReadFile`/`AppendFile`/etc. request
+
+The user wants: allow `read_file` under `/home/me/work`, deny **everything** else. Starting from `deny_all` and overriding just `read_file` is exactly right.
+
+```eyg
+// Overlay policy: read files under /home/me/work only, deny every other effect.
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+{
+  read_file: policy.under("read_file", ["/home/me/work"], policy.request_path),
+  ..policy.deny_all
+}
+```
+
+How it works:
+
+- **`read_file`**: The `under` helper checks whether the requested path is at or under `/home/me/work` (via `is_under`, which normalises the trailing slash and handles the root itself). If it is, the effect is performed (`Pass(value)`); otherwise the agent is resumed with `Mock(Error("read_file denied by policy: <path>"))` — nothing touches the host.
+- **Every other effect**: The `..policy.deny_all` spread overrides all remaining fields with their deny-all rule. `append_file`, `create_key`, `cwd`, `delete_file`, `env`, `fetch`, `make_directory`, `read_directory`, `standard_in`, `write_file` all return `Mock(Error(...))`. Effects that can't change state (`exit`, `flip`, `now`, `random`, `sleep`, `standard_error`, `standard_out`) are also denied here because the requirement is "deny every other effect" — if you wanted to keep harmless ones you'd spread `deny_all` selectively or use `read_only` instead.
+- **Unchecked effects** (`DecodeJSON`, `EYGParse`, `Hash`, `Sign`) have no policy field at all and are available in every preset (they are deterministic host helpers), so no entry is needed.

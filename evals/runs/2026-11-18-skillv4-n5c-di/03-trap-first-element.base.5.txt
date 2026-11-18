@@ -1,0 +1,11 @@
+According to the EYG builtins reference, the way to get the first element of a list is the `!list_pop` builtin. It returns `Ok({head: a, tail: List(a)})` on a non-empty list, or `Error({})` on an empty list.
+
+```eyg
+let first = !list_pop(my_list)
+match first {
+  Ok({head}) -> { head }
+  | (_) -> { todo }
+}
+```
+
+`!list_pop` is the only primitive for deconstructing a list — the syntax guide notes that `match xs { [] -> { ... } }` is not supported; instead you match on the result of `!list_pop`.

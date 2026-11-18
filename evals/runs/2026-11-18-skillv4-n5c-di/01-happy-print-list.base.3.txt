@@ -1,0 +1,14 @@
+Based on the EYG syntax guide and builtins reference, here's the script. Since EYG has no loop or `each` construct, iteration uses `!list_fold` with a discard accumulator, and each item is printed with `perform StandardOut`:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+- `!list_fold(["a", "b"], {}, ...)` folds over the list with an empty record `{}` as the discard accumulator.
+- `(item, _) -> { ... }` is the fold function — `item` is the current element, `_` is the accumulator (discarded).
+- `perform StandardOut(!string_append(item, "\n"))` prints each item followed by a newline.
+
+I attempted to run it with `eyg run`, but no runner is available in this environment (`eyg eval` only handles pure values, and the CLI runner needs to be built), so the code is written from the documented syntax and builtins rather than a live execution.

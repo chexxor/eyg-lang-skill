@@ -1,0 +1,9 @@
+The fix is confirmed by every usage in the codebase — EYG has no `+` operator; all integer addition uses the `!int_add` builtin.
+
+The original `let inc = (x) -> { x + 1 }` fails because `+` is not a valid EYG token. Arithmetic operations in EYG are all `!`-prefixed builtins (as shown in the syntax guide at `guides/syntax.md:179` and used consistently across `eyg_packages/`, `spec/`, and `packages/`).
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+The pattern `(x) -> { !int_add(x, 1) }` appears verbatim in `eyg_packages/option/test.eyg:27`, confirming it's the idiomatic way to write this function.

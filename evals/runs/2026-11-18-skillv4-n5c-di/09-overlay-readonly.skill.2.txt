@@ -1,0 +1,72 @@
+Now I have a clear picture of the EYG policy structure. Let me write the policy.
+
+Based on the `deny_all` record in `eyg_packages/overlay/policy.eyg`, the CLI gates these effects: `append_file`, `create_key`, `cwd`, `delete_file`, `env`, `exit`, `fetch`, `flip`, `make_directory`, `now`, `random`, `read_directory`, `read_file`, `sleep`, `standard_error`, `standard_in`, `standard_out`, `write_file`.
+
+The policy below allows only `read_file` (and `read_directory`, its natural companion for exploring a directory tree) under `/home/me/work`, and explicitly denies every other effect.
+
+```eyg
+// Overlay policy: read files and directories under /home/me/work only.
+// Every other effect is denied.
+
+let append = (a, b) -> {
+  !string_append(a, b)
+}
+
+// Is the absolute path equal to or inside the absolute root.
+let is_under = (root, path) -> {
+  let root = match !string_ends_with(root, "/") {
+    True(_) -> { root }
+    False(_) -> { append(root, "/") }
+  }
+  match !equal(append(path, "/"), root) {
+    True(_) -> { True({}) }
+    False(_) -> { !string_starts_with(path, root) }
+  }
+}
+
+// Deny a result returning effect with an error.
+let deny = (reason) -> {
+  (_) -> { Mock(Error(reason)) }
+}
+
+{
+  // Allowed: read files and directories under /home/me/work only.
+  read_file: (value) -> {
+    match is_under("/home/me/work", value.path) {
+      True(_) -> { Pass(value) }
+      False(_) -> { Mock(Error(append("read_file denied by policy: ", value.path))) }
+    }
+  },
+  read_directory: (value) -> {
+    match is_under("/home/me/work", value.path) {
+      True(_) -> { Pass(value) }
+      False(_) -> { Mock(Error(append("read_directory denied by policy: ", value.path))) }
+    }
+  },
+  // Denied: everything else.
+  append_file: deny("append_file denied by policy"),
+  create_key: deny("create_key denied by policy"),
+  cwd: deny("cwd denied by policy"),
+  delete_file: deny("delete_file denied by policy"),
+  env: deny("env denied by policy"),
+  exit: deny("exit denied by policy"),
+  fetch: deny("fetch denied by policy"),
+  flip: deny("flip denied by policy"),
+  make_directory: deny("make_directory denied by policy"),
+  now: deny("now denied by policy"),
+  random: deny("random denied by policy"),
+  sleep: deny("sleep denied by policy"),
+  standard_error: deny("standard_error denied by policy"),
+  standard_in: deny("standard_in denied by policy"),
+  standard_out: deny("standard_out denied by policy"),
+  write_file: deny("write_file denied by policy"),
+}
+```
+
+**How it works:**
+
+- **`read_file`** — `Pass(value)` only when the file's absolute path is `/home/me/work` or inside it (e.g. `/home/me/work/project/src/main.eyg`). Any other path returns `Mock(Error(...))`, resuming the agent's program with an error instead of performing the read.
+- **`read_directory`** — same root check, so the agent can list directories under `/home/me/work` but not elsewhere.
+- **All other effects** (`write_file`, `fetch`, `exit`, `now`, `sleep`, `standard_out`, etc.) — unconditionally denied via `deny(reason)`, which returns `Mock(Error(reason))` for any effect argument.
+
+The `is_under` helper matches the logic from `eyg_packages/overlay/policy.eyg`: it normalises the root trailing slash, then checks that the path either equals the root exactly or starts with `root/`.

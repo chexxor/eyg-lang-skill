@@ -1,0 +1,7 @@
+In EYG, a bare `@standard` resolves at evaluation time via the hub, so it's not reproducible. To make it deterministic without a hub, pin both the version and the content-addressed CID:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+The `:1` pins the exact release version, and the `:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` CID pins the content hash, so the module is fully determined — no registry lookup needed.

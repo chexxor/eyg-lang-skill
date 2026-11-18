@@ -1,0 +1,10 @@
+ M eyg_packages/aok/entry.eyg
+ M eyg_packages/standard/test.eyg
+ M guides/explore_the_file_system.md
+ M guides/modifying_text_files.md
+?? eyg_packages/aok/test/fold_test.eyg
+?? eyg_packages/standard/list_test.eyg
+?? list_md.eyg
+?? list_md_files.eyg
+?? list_md_files_script.eyg
+?? pi-eyg-codemode/policies/work-only.eyg

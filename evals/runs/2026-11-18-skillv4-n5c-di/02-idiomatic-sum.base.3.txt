@@ -1,0 +1,7 @@
+Based on the builtins reference, you use `!list_fold` with `!int_add` and a starting accumulator of `0`:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+`!list_fold` has the signature `(List(a), b, (a, b) -> b) -> b` — it takes a list, an initial accumulator, and a function that combines each element with the running total. Here the accumulator starts at `0` and each element is added to it with `!int_add`.

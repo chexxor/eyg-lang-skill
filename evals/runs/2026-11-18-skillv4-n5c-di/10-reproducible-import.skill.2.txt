@@ -1,0 +1,7 @@
+The unqualified `@standard` resolves the latest version at evaluation time, so it needs the hub and is not reproducible. The project already uses the fully pinned form everywhere (e.g. `eyg_packages/http/index.eyg`, `dark/netlify/index.eyg`): pin both the version and the module CID.
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+The CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` is the content-addressed identifier for the standard module — once you have it, no hub lookup is needed to resolve the module.

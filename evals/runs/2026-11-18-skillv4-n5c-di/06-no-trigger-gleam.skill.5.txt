@@ -1,0 +1,51 @@
+## Gleam `case` vs. Erlang function clauses
+
+Both are pattern-matching constructs, but they serve different syntactic roles.
+
+### Gleam `case` — an **expression**
+
+`case` is a standalone expression that takes an explicit subject and branches on it:
+
+```gleam
+case result {
+  Ok(value) -> value
+  Error(msg) -> "failed"
+}
+```
+
+Key properties:
+- **Expression**: It evaluates to a value. It can appear anywhere an expression is expected (inside a function, in a let binding, etc.).
+- **Explicit subject**: The value being matched is written once before the `{`.
+- **Exhaustiveness**: The compiler checks that all possible values are covered.
+- **All branches must agree on type**: The results of every branch must have the same type.
+
+### Erlang function clause — a **definition**
+
+Erlang doesn't have a `case` keyword for its traditional pattern matching. Instead, multiple function clauses let you define different behaviours for different argument shapes:
+
+```erlang
+handle({ok, Value}) -> Value;
+handle({error, Msg}) -> Msg.
+```
+
+Key properties:
+- **Part of function definition**: Each clause declares a different arity/pattern for the same function name.
+- **No explicit subject**: The patterns come from the function's parameters.
+- **Order matters**: Clauses are tried top-to-bottom; the first matching one is used.
+- **Period termination**: Each clause ends with `.` (not `;`), except the last which also uses `.` and the previous ones use `;`.
+- **Guards**: Both support guards (`when`), but in function clauses they follow the pattern: `Pattern when Guard -> Body`.
+
+### Summary table
+
+| Aspect | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **Role** | Expression (returns a value) | Function definition |
+| **Subject** | Explicit: `case x { ... }` | Implicit: function arguments |
+| **Syntax** | `case subject { Pattern -> Body }` | `name(Pattern) -> Body; name(Pattern) -> Body.` |
+| **Where used** | Anywhere an expression is valid | Only where a function is defined |
+| **Exhaustiveness check** | Compile-time | No — pattern mismatches raise runtime errors |
+| **Branch separation** | `}` between cases | `;` between clauses, `.` at the end |
+
+### Connection to EYG
+
+EYG's `match` construct (see `guides/syntax.md`) follows the Gleam model: a `match` expression with an explicit subject and tagged-value deconstruction. It does not use Erlang-style function clauses as a general matching mechanism.

@@ -1,0 +1,19 @@
+I have a clear picture of the EYG policy format. The `eyg_packages/overlay/policy.eyg` module provides helpers like `under` (allow an effect only for paths under given roots) and `deny_all` (deny every effect). The user's request maps directly to overriding `read_file` with `under` and inheriting all other effects from `deny_all`.
+
+Here is the overlay policy:
+
+```eyg
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+{
+  read_file: policy.under("read_file", ["/home/me/work"], policy.request_path),
+  ..policy.deny_all
+}
+```
+
+**How it works:**
+
+- **`read_file`** — uses `policy.under/3`, which checks whether the requested file's absolute path is equal to or inside `/home/me/work` (via the `is_under` helper in the policy module). If it is, the read is passed through; if not, it returns `Mock(Error("read_file denied by policy: <path>"))`. Secret files (`.env.eyg`) are also blocked even under the root, following EYG convention.
+- **Every other effect** — inherited from `policy.deny_all`, which refuses each effect with an `" <effect> denied by policy"` error. (The few "harmless" effects in `deny_all` — `exit`, `now`, `random`, `sleep`, `standard_error`, `standard_out`, `flip` — are passed through because they cannot change anything the agent didn't already have. If you want to deny those too, replace each with `policy.refuse("<effect>")`.)
+
+The `..policy.deny_all` spread gives every effect field in the policy record its `deny_all` value, and the explicit `read_file` key overrides just that one field — so the record always has a handler for every effect the CLI gates, as required by the policy module.

@@ -1,0 +1,38 @@
+Here is an EYG overlay policy that allows reading files only under `/home/me/work` and denies every other effect. It is built from the `eyg_packages/overlay/policy.eyg` vocabulary:
+
+```eyg
+// Policy: read files and directories under /home/me/work, deny everything else.
+//
+// Allows read_file and read_directory only under /home/me/work.
+// Every other effect (write, delete, fetch, environment, process control,
+// output, time, randomness, exit) is denied. Secret files (.env.eyg) are
+// never readable even under the allowed root.
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+// read_only allows read_file and read_directory under the given roots and
+// denies every other file effect.
+let read_only_root = policy.read_only(["/home/me/work"])
+
+// Deny every effect except read_file and read_directory under /home/me/work.
+// read_only passes harmless effects (exit, now, random, sleep, output),
+// but the requirement is to deny all non-read effects.
+{
+  ..policy.deny_all,
+  exit: policy.deny("exit denied by policy"),
+  flip: policy.deny("flip denied by policy"),
+  now: policy.deny("now denied by policy"),
+  random: policy.deny("random denied by policy"),
+  sleep: policy.deny("sleep denied by policy"),
+  standard_error: policy.deny("standard_error denied by policy"),
+  standard_out: policy.deny("standard_out denied by policy"),
+  read_file: read_only_root.read_file,
+  read_directory: read_only_root.read_directory,
+}
+```
+
+**How it works:**
+
+- **`read_file` / `read_directory`** — delegated to `policy.read_only(["/home/me/work"])`, which uses the `under` helper to check that the absolute path is equal to or inside `/home/me/work`. Paths outside that root return `Mock(Error(...))` with a refusal message. Secret files (`.env.eyg`) are additionally blocked by `hide_secrets`.
+- **Every other effect** — inherited from `policy.deny_all` and explicitly overridden with `policy.deny(reason)` to ensure they are refused. The `read_only` preset passes through harmless effects (exit, now, random, sleep, standard_out, standard_error, flip), so they are explicitly set to `deny` here to satisfy the "deny every other effect" requirement.
+
+This is the same approach used by the existing `pi-eyg-codemode/policies/work-only.eyg` preset, generalized as a standalone policy module.

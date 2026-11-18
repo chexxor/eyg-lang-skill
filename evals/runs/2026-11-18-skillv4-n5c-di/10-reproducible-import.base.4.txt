@@ -1,0 +1,13 @@
+The non-reproducible form:
+
+```eyg
+let {list} = @standard
+```
+
+`@standard` resolves to the latest published version at evaluation time, requiring a hub. The replacement — pinning both the version and the content hash (CID) of `eyg_packages/standard/index.eyg.json` — is:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+The CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` is the SHA-256 digest of `eyg_packages/standard/index.eyg.json` (verified in `eyg_packages/eyg/test/cid_test.eyg`), so this reference is content-addressed and needs no hub to resolve.

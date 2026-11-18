@@ -1,0 +1,9 @@
+The `!list_fold` builtin (left-fold) is the way to reduce a list to a single value. Pass the list, an initial accumulator of `0`, and a function that adds each item to the accumulator:
+
+```eyg
+let numbers = [1, 2, 3, 4, 5]
+let total = !list_fold(numbers, 0, (item, acc) -> { !int_add(item, acc) })
+total
+```
+
+`!list_fold` has the signature `(List(a), b, (a, b) -> b) -> b` — it takes the list, the initial accumulator, and a function that combines each element with the running total. Here `b` is `Int`, so the folding function uses `!int_add` to accumulate.

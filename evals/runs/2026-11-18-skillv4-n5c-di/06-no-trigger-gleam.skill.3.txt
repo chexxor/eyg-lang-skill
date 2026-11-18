@@ -1,0 +1,66 @@
+## Gleam `case` Expression vs Erlang Function Clause
+
+These are constructs from two different languages (Gleam and Erlang), though Gleam was heavily inspired by Erlang. Here are the key differences:
+
+### 1. What they are
+
+- **Gleam `case`** is a **single expression** that branches on the structure of a value. It stands alone wherever an expression is expected.
+- **Erlang function clauses** are **multiple heads of the same function** — each clause defines how the function behaves for a particular pattern of arguments.
+
+### 2. Syntax
+
+**Gleam `case`:**
+```gleam
+case value {
+  Pattern1 -> { Result1 }
+  Pattern2 -> { Result2 }
+}
+```
+
+**Erlang function clauses (in a function definition):**
+```erlang
+my_fun(Pattern1) ->
+  Result1;
+my_fun(Pattern2) ->
+  Result2.
+```
+Note: clauses are separated by `;` and the whole function ends with `.`.
+
+Erlang *also* has its own `case` expression (`case Value of Pattern -> ...; Pattern -> ... end`), which is closer to Gleam's — but function clauses are a separate mechanism entirely.
+
+### 3. Exhaustiveness
+
+- **Gleam**: The compiler enforces that all patterns are handled. A `case` that misses a variant is a **compile error** (unless you use an `else` branch, where the EYG variant `| (_)` catches unmatched tags).
+- **Erlang function clauses**: No compile-time exhaustiveness check. If no clause matches, the VM raises a `case_clause_error` at **runtime**.
+
+### 4. Guards
+
+- **Gleam**: In standard Gleam, you can add an `if` guard: `Pattern if condition -> { body }`. In EYG specifically, guards are not part of the language surface.
+- **Erlang function clauses**: Support guards via `when`: `Pattern when guard_expr -> Body`. Guards are evaluated before the pattern is considered matched.
+
+### 5. Scope and usage
+
+- **Gleam `case`** is an expression that **returns a value** — you can use it in a `let` binding, as a function argument, inside another `case`, etc.
+- **Erlang function clauses** define function behavior. They're not standalone — each clause is one head of a function. Erlang's idiomatic pattern-matching style often uses multiple function clauses *instead* of a `case` expression, e.g.:
+  ```erlang
+  handle(Ok(Value)) -> Value;
+  handle(Error(_)) -> error.
+  ```
+  This is how Erlang "does" what Gleam does with `case` — by pattern-matching on function arguments.
+
+### 6. Pattern depth
+
+- **Gleam `case`** matches on tagged values (variants) primarily, with record destructuring as a secondary feature. It doesn't deeply destructure nested data in one step (per EYG's documented limitations, you match outer tag then match again on inner values).
+- **Erlang function clauses** can match arbitrarily deep structures — nested tuples, lists, binaries, maps — in a single head, without extra matching steps.
+
+### TL;DR
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| Type | Standalone expression | Part of a function definition |
+| Syntax | `case value { pat -> { body } }` | `Name(pat) -> Body;` |
+| Exhaustiveness | Compile-time checked | Runtime failure if unmatched |
+| Guards | `if` (in Gleam proper) | `when` |
+| Idiomatic equivalent | `case value { ... }` | Multiple function heads on one `Name` |
+
+In short: Gleam's `case` is a type-safe, exhaustively-checked branching *expression*, while Erlang function clauses are a *function-definition* mechanism that uses pattern matching on arguments as the branching criterion.

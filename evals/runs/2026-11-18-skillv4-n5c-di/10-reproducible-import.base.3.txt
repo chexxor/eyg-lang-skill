@@ -1,0 +1,9 @@
+The unpinned `@standard` resolves to the latest published version at evaluation time, which changes if the hub publishes a new release. To make it deterministic without a hub, pin both the version and the module CID.
+
+The standard module's CID is `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` (the SHA-256 of `eyg_packages/standard/index.eyg.json`, as proven in `eyg_packages/eyg/test/cid_test.eyg`), and its version is `1` (as shown in the IR DAG tests). The fully pinned form is already used across the repo in packages like `aok`, `http`, `dark/typesafe-ai`, etc.
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+This pins the import to an exact version and content-addressed CID, so it resolves identically on any machine — no hub lookup required.

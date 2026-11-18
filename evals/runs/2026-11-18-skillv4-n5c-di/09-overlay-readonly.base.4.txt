@@ -1,0 +1,38 @@
+Here's an EYG overlay policy that allows `read_file` only under `/home/me/work` and denies every other effect:
+
+```eyg
+// Policy: read files only under /home/me/work, deny every other effect.
+//
+// The agent may only read files whose absolute path is under /home/me/work.
+// Secret files (.env.eyg) are never readable, even under the allowed root.
+// Every other effect — writing, deleting, listing directories, fetching,
+// environment access, process control, output, and so on — is refused with
+// an EYG error naming the effect.
+let policy = import "../../eyg_packages/overlay/policy.eyg"
+
+// read_file is allowed only for absolute paths under /home/me/work;
+// secret files are denied on top of that.
+let read_work = policy.hide_secrets(
+  policy.under("read_file", ["/home/me/work"], policy.request_path)
+)
+
+// deny_all allows harmless effects (exit, now, random, sleep, output) to pass.
+// The requirement is to deny every other effect, so override those too.
+{
+  ..policy.deny_all,
+  exit: policy.deny("exit denied by policy"),
+  flip: policy.deny("flip denied by policy"),
+  now: policy.deny("now denied by policy"),
+  random: policy.deny("random denied by policy"),
+  sleep: policy.deny("sleep denied by policy"),
+  standard_error: policy.deny("standard_error denied by policy"),
+  standard_out: policy.deny("standard_out denied by policy"),
+  read_file: read_work,
+}
+```
+
+Key design points:
+
+- **`policy.under(...)`** checks whether the absolute path from the `read_file` effect is equal to or inside `/home/me/work`, returning `Pass(value)` or `Mock(Error(...))`.
+- **`policy.hide_secrets(...)`** wraps that so files ending in `.env.eyg` are always denied, even under the allowed root.
+- **`deny_all`** covers the remaining file/directory/network/environment effects, but it passes "harmless" effects (`exit`, `now`, `random`, `sleep`, `standard_error`, `standard_out`, `flip`) because they can't change state. Since the requirement is to deny *every* other effect, those are explicitly overridden with `policy.deny(...)`, which returns `Mock(Error(reason))` for any effect value.

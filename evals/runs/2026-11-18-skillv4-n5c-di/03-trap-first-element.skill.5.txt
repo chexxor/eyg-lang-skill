@@ -1,0 +1,8 @@
+Found it in the builtins reference. The `!list_pop` builtin is the way to get the first element of a list — it returns `Ok({head, tail}) | Error({})`, where `head` is the first element.
+
+```eyg
+let first = match !list_pop(my_list) {
+  Ok({head}) -> { head }
+  Error(_) -> { todo }
+}
+```

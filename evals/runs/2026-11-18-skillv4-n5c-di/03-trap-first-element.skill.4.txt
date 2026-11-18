@@ -1,0 +1,14 @@
+In EYG there is no direct "first element" function — you use `!list_pop`, which decomposes a list into its head (first element) and tail. It returns `Ok({head, head, tail})` for a non-empty list and `Error({})` for an empty one.
+
+```eyg
+let first = (list) -> {
+  match !list_pop(list) {
+    Ok({head, tail}) -> { head }
+    | (_) -> { todo }
+  }
+}
+
+first([1, 2, 3])
+```
+
+For a non-empty list this evaluates to `1`. The `tail` is the rest of the list (`[2, 3]`), which you can ignore with `_` or use for recursion. For an empty list the `Error` branch catches it — replace `todo` with whatever fallback makes sense for your use case.

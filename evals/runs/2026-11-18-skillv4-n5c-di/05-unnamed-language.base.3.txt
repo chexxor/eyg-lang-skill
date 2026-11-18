@@ -1,0 +1,36 @@
+Now I have a good understanding of EYG syntax, the `fs` module, and the standard library. Let me write the script.
+
+Here's the EYG program that lists `.md` files under `guides/` and prints the count:
+
+```eyg
+#!/usr/bin/env eyg
+{
+  script: (_) -> {
+    let fs = import "./eyg_packages/fs/index.eyg"
+    let {list, string} = @standard
+
+    let md_files = list.filter(
+      (path) -> { string.ends_with(path, ".md") },
+      fs.list_files({root: "guides", ignore: [".git"]})
+    )
+
+    let _ = list.each(
+      (path) -> { perform StandardOut(!string_append(path, "\n")) },
+      md_files
+    )
+
+    let count = list.length(md_files)
+    let _ = perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+
+    0
+  }
+}
+```
+
+How it works:
+
+- **`fs.list_files({root: "guides", ignore: [".git"]})`** — recursively lists all file paths under `guides/`, ignoring `.git` (same pattern used in the [explore_the_file_system guide](guides/explore_the_file_system.md)).
+- **`list.filter`** — keeps only paths ending in `.md` (using `string.ends_with`).
+- **`list.each`** — iterates the filtered list and prints each path via `perform StandardOut`.
+- **`list.length`** — counts the total, which is then printed after `Total:` using `!int_to_string` and `!string_append`.
+- The final `0` is the exit code (matching the script pattern from [writing_scripts.md](guides/writing_scripts.md)).

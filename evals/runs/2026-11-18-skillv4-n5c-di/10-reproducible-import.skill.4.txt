@@ -1,0 +1,12 @@
+The problem with `let {list} = @standard` is that `@standard` floats to the latest published version, resolved at evaluation time via the hub — it needs network access and the result can change between runs.
+
+The fix is to use `import` with a relative path to the local standard package's IR JSON file, which resolves at runtime from the source file's directory and needs no hub:
+
+```eyg
+let {list} = import "./eyg_packages/standard/index.eyg.json"
+```
+
+This works because:
+- `import` loads a module by path, resolved relative to the importing file's directory (`guides/syntax.md#relative-references`)
+- The standard package ships its IR as `eyg_packages/standard/index.eyg.json` in this repo, so the value is available locally
+- No hub or network is needed — the exact same source produces the exact same result on any machine with the repo

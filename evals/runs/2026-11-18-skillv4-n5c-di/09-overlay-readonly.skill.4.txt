@@ -1,0 +1,33 @@
+Based on the existing policy vocabulary in `eyg_packages/overlay/policy.eyg` and the effects table in the CLI reference, here's the policy:
+
+- **`read_only(["/home/me/work"])`** handles `read_file`, `read_directory` (and `Search`, which shares the `read_file` field) — allowed only under the root, with `.env.eyg` secrets always blocked.
+- **`deny_all`** is the base, then overridden to also deny the "harmless" effects that `read_only` would otherwise pass through (`cwd`, `exit`, `flip`, `now`, `random`, `sleep`, `standard_error`, `standard_out`).
+- **Write/delete/append/fetch/env** effects stay denied from `deny_all`.
+- **DecodeJSON, EYGParse, Hash, Sign** are unchecked (no policy field exists) and are always available — that's a design property of the gate, not a policy choice.
+
+```eyg
+// Policy: read files and directories only under /home/me/work.
+// Every other gated effect is denied. Unchecked effects (DecodeJSON, EYGParse,
+// Hash, Sign) have no policy field and are always available.
+
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+let read_only_root = policy.read_only(["/home/me/work"])
+
+{
+  ..policy.deny_all,
+  // read_only passes these harmless effects; deny them per the requirement.
+  cwd: policy.deny("cwd denied by policy"),
+  exit: policy.deny("exit denied by policy"),
+  flip: policy.deny("flip denied by policy"),
+  now: policy.deny("now denied by policy"),
+  random: policy.deny("random denied by policy"),
+  sleep: policy.deny("sleep denied by policy"),
+  standard_error: policy.deny("standard_error denied by policy"),
+  standard_out: policy.deny("standard_out denied by policy"),
+  // Allow reads only under /home/me/work; Search shares the read_file field.
+  // Write, delete, append and other file effects stay denied from deny_all.
+  read_file: read_only_root.read_file,
+  read_directory: read_only_root.read_directory,
+}
+```

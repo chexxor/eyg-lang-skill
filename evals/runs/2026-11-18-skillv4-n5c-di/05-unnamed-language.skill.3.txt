@@ -1,0 +1,42 @@
+Done. The script is saved at `list_md_files_script.eyg` and runs successfully with `eyg script list_md_files_script.eyg`, listing all 25 `.md` files under `guides/` and printing the total.
+
+Here's the program:
+
+```eyg
+#!/usr/bin/env eyg
+let list = @standard.list
+
+{
+  script: (_) -> {
+    match perform ReadDirectory("guides") {
+      Ok(children) -> {
+        let md_files = list.filter(
+          (child) -> {
+            match child.type {
+              File(_) -> { !string_ends_with(child.name, ".md") }
+              Directory(_) -> { False({}) }
+            }
+          },
+          children
+        )
+        let count = list.length(md_files)
+        let _ = list.fold(md_files, {}, (child, _) -> {
+          perform StandardOut(!string_append(child.name, "\n"))
+        })
+        let _ = perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+        0
+      }
+      Error(_) -> {
+        let _ = perform StandardOut("error reading guides directory")
+        1
+      }
+    }
+  }
+}
+```
+
+How it works:
+- `ReadDirectory("guides")` lists the directory contents (each child has a `type` and `name` field)
+- `list.filter` keeps only entries where `type` is `File(_)` and the name ends with `".md"`
+- `list.fold` prints each `.md` filename via `StandardOut`
+- `list.length` gives the count, printed as the total

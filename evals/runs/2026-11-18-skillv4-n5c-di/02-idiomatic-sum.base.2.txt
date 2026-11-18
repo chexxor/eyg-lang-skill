@@ -1,0 +1,17 @@
+Here's how to sum the integers in a list in EYG. Use `!list_fold` with `0` as the initial accumulator and `!int_add` as the combining function:
+
+```eyg
+let numbers = [1, 2, 3, 4, 5]
+!list_fold(numbers, 0, !int_add)
+```
+
+`!list_fold` takes three arguments: the list, an initial accumulator value, and a function that combines each element with the accumulator. Since `!int_add` has the signature `(Int, Int) -> Int`, it fits directly as the combining function — no lambda needed.
+
+For clarity, the equivalent with an explicit lambda would be:
+
+```eyg
+let numbers = [1, 2, 3, 4, 5]
+!list_fold(numbers, 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+Both produce `15` for the example list. This is the idiomatic approach — EYG has no loop or each construct, so `!list_fold` is the standard way to iterate a list.

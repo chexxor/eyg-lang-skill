@@ -1,0 +1,22 @@
+The script works. Here it is in a fenced block:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+0
+```
+
+**How it works:**
+
+- `!list_fold` iterates the list `["a", "b"]`, threading an accumulator (the unused `{}` record, since we only care about side effects).
+- For each `item`, the lambda performs `StandardOut`, writing the item followed by a newline (`!string_append(item, "\n")`).
+- The trailing `0` is required because EYG has no statements — every block must end with a valid expression. The `let _ = ...` binding alone would leave the program ending on a vacant node, which the parser rejects.
+
+**Verified output:**
+```
+a
+b
+```
+
+(Ran with `eyg run -c` — `eyg eval` refused it since `StandardOut` is an effect that needs a runtime handler.)

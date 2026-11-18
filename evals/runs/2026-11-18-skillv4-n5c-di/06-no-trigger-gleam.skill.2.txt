@@ -1,0 +1,49 @@
+Here's the difference, drawn from the [Gleam for Erlang users cheat sheet](https://gleam.run/cheatsheets/gleam-for-erlang-users/#function-heads):
+
+---
+
+## Erlang function clauses (multiple function heads)
+
+Erlang lets you define the **same function name multiple times**, each with a different pattern on its arguments. The first matching clause is selected:
+
+```erlang
+identify(1) ->
+    "one";
+identify(2) ->
+    "two";
+identify(3) ->
+    "three";
+identify(_) ->
+    "dunno".
+```
+
+Each clause is a **separate function definition** at the top level. The pattern matching happens at the **function entry point** — only on the function's arguments.
+
+## Gleam `case` expression
+
+Gleam **does not support multiple function heads**. To pattern match, you must use a `case` expression **inside** the function body:
+
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    3 -> "three"
+    _ -> "dunno"
+  }
+}
+```
+
+Key differences:
+
+| Aspect | Erlang function clauses | Gleam `case` expression |
+|---|---|---|
+| **Where it lives** | At function definition level (multiple heads for one function) | Inside a function body (or anywhere an expression can go) |
+| **What it matches** | Only the function's arguments | **Any expression** — not just arguments |
+| **Syntax** | Multiple `Head -> Body` blocks, each a separate clause | Single `case value { branch -> result }` block |
+| **Nature** | Part of function dispatch | A **first-class expression** that returns a value |
+| **Guard support** | Guards (`when`) on each clause | No guards (Gleam uses `if` expressions for boolean logic) |
+
+The core reason: Gleam enforces **one function name = one implementation**. This eliminates ambiguity about which clause a call resolves to (no clause ordering surprises) and keeps the function as a single, type-checkable unit. Pattern matching is instead handled by `case`, which — being an expression — can be used anywhere, not just at function entry.
+
+As the cheat sheet puts it: *"Unlike Erlang (but similar to Core Erlang) Gleam does not support multiple function heads, so to pattern match on an argument a case expression must be used."*

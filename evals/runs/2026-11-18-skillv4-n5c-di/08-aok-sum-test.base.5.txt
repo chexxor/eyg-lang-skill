@@ -1,0 +1,26 @@
+The test already exists at `eyg_packages/aok/test/fold_test.eyg` (untracked in the working tree). Here is the test source:
+
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "fold [1,2,3] with !int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) }), 6)
+     {}
+   }},
+]
+```
+
+**How the package entry collects it:** The aok package's `entry.eyg` imports the test file as one element in a list of test suites, then flattens them into a single `tests` field:
+
+```eyg
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/fold_test.eyg",   // <-- the fold test is included here
+  import "./test/index_test.eyg"
+])
+```
+
+That `tests` field is exported from `eyg_packages/aok/entry.eyg`, and the repository root `entry.eyg` pulls it in via `import "./eyg_packages/aok/entry.eyg".tests`, passing it to `aok.all()` to run.

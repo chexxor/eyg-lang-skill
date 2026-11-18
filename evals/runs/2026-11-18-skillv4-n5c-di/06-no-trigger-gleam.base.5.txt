@@ -1,0 +1,53 @@
+Here's a clear comparison between a Gleam `case` expression and an Erlang function clause:
+
+## Gleam `case` Expression
+
+A `case` expression is a **single expression** that performs pattern matching on a subject value, branching on its shape:
+
+```gleam
+case Ok(5) {
+  Ok(value) -> { value }
+  Error(msg) -> { 0 }
+}
+```
+
+Key characteristics:
+- **Expression** — it evaluates to a value and can be used anywhere an expression is expected (in function arguments, let bindings, etc.)
+- **Subject-first** — the value being matched appears before the `{ ... }` block
+- **Branches are patterns** — each branch starts with a pattern, followed by `->`, then a body
+- **Guards** — branches can include `if` guards: `Ok(x) if x > 0 -> { ... }`
+- **Exhaustiveness** — the compiler checks that all possible variants are handled
+
+## Erlang Function Clause
+
+An Erlang function clause is a **definition of a function** through multiple pattern-matched declarations sharing the same name and arity:
+
+```erlang
+handle(Ok, Value) -> Value;
+handle(Error, _Msg) -> 0.
+```
+
+Key characteristics:
+- **Function definition** — clauses together define one function; they are not a standalone expression you "call into"
+- **Pattern in the parameter list** — the matching happens on arguments, not on a separate subject expression
+- **Clauses separated by `;`** — the last clause ends with `.`
+- **Guards** — use `when`: `handle(Ok, Value) -> Value when Value > 0;`
+- **Exhaustiveness** — no compiler check; unmatched patterns crash at runtime
+
+## Key Differences
+
+| Aspect | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **Kind** | Expression (value-producing) | Function definition construct |
+| **Where matched** | A subject expression *inside* the case | Arguments *at the head* of the function |
+| **Syntax** | `case <expr> { pat -> body }` | `name(pat) -> body; ...` |
+| **Scope** | Can be embedded in any expression | Defines a function at module/fun level |
+| **Guards** | `-> body if condition` | `-> body when condition` |
+| **Separator** | `|` for else/fallback | `;` between clauses, `.` at end |
+| **Compiler checks** | Exhaustiveness enforced | No exhaustiveness check |
+
+## In EYG's Model
+
+EYG follows the Gleam-style approach rather than Erlang's. EYG uses `match` (which maps to the `case` IR node `{"0": "m", "l": label}`) as a single expression with a subject, rather than defining separate function heads. EYG functions are lambdas (`(x) -> { ... }`, IR node `{"0": "f", ...}`) — there is no equivalent construct to Erlang function clauses in EYG source.
+
+So the fundamental distinction is: a **case expression** matches a value within an expression context, while **function clauses** define a function by varying its parameter patterns — two different tools for similar-looking pattern-matching tasks.

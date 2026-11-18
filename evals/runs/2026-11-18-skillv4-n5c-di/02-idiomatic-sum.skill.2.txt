@@ -1,0 +1,17 @@
+Here's how to sum integers in a list using `!list_fold` (the only iteration primitive in EYG) with `!int_add` as the folding function:
+
+**Concise form** — since `!int_add` already has the exact shape `(Int, Int) -> Int` that `!list_fold` expects for its accumulator function, you can pass it directly:
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, !int_add)
+```
+
+**Explicit form** — using a lambda (equivalent, but spells out the parameters):
+
+```eyg
+!list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+Both evaluate to `15`. The first argument is the list, the second is the initial accumulator (`0`), and the third is the function that combines each element with the running total.
+
+This pattern appears in the standard library's own list tests (`eyg_packages/standard/list_test.eyg`) and the compiler's JS test suite (`packages/gleam_compiler/test/eyg/compile/js_test.gleam`).

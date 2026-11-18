@@ -1,0 +1,18 @@
+Based on the EYG syntax and the `json` package API (confirmed in `eyg_packages/json/index.eyg` and `eyg_packages/json/test.eyg`), here's the code:
+
+```eyg
+let {decode, parse} = @json
+
+let result = parse("{\"name\":\"Ada\"}", decode.object(decode.field("name", decode.string)))
+
+match result {
+  Ok({name}) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+
+- `let {decode, parse} = @json` — imports the json package's decode and parse functions.
+- `parse("{\"name\":\"Ada\"}", decode.object(decode.field("name", decode.string)))` — parses the JSON string with a decoder that extracts the `"name"` field as a string. Returns `Ok({name: "Ada"})` on success or `Error(reason)` on failure.
+- `match result` — on `Ok({name})`, destructures the decoded record and returns `"Ada"`; on `Error(_)`, returns `"none"`.

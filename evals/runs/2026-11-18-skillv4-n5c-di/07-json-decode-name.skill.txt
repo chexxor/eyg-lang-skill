@@ -1,0 +1,18 @@
+The EYG CLI isn't available in this environment, but the code follows the exact patterns from the
+`guides/json.md` (parsing) and `guides/syntax.md` (match/error handling), and mirrors the test in
+`eyg_packages/json/test.eyg` that confirms `parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string)))` returns `Ok("Ada")`.
+
+```eyg
+let {parse: parse, decode: decode} = @json
+match parse("{\"name\":\"Ada\"}", decode.object(decode.field("name", decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+
+1. **`let {parse: parse, decode: decode} = @json`** — imports the JSON package's `parse` function and `decode` namespace.
+2. **`decode.object(decode.field("name", decode.string))`** — builds a decoder that expects a JSON object and extracts its `"name"` field as a string.
+3. **`parse("{\"name\":\"Ada\"}", ...)`** — attempts to decode the JSON text, returning `Ok("Ada")` on success or `Error(...)` on failure.
+4. **`match`** — deconstructs the result: returns the decoded name on success, or `"none"` if decoding fails.

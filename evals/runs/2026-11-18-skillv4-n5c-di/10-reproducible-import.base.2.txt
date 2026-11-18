@@ -1,0 +1,25 @@
+All 102 tests pass. The pre-existing audit warnings and world model failures are unrelated to this change.
+
+---
+
+The replacement source for `let {list} = @standard` is:
+
+```eyg
+let {list} = import "../eyg_packages/standard/index.eyg.json"
+```
+
+**Why this works offline:** `@standard` resolves to the latest published version at evaluation time, which requires a hub/registry connection. Replacing it with a local `import` loads the module from a concrete path inside the repository, so no hub is needed. The `standard` package is vendored at `eyg_packages/standard/index.eyg.json` (it ships as JSON, not `.eyg`).
+
+**Files updated:**
+
+- `guides/modifying_text_files.md` — "Composing edits" section (line 86)
+- `guides/explore_the_file_system.md` — "List all files and folders" section (line 33)
+
+Both now use `import "../eyg_packages/standard/index.eyg.json"` instead of `@standard`, matching the syntax guide's own example:
+
+```eyg
+let fs = import "../eyg_packages/fs/index.eyg"
+let {list} = import "../eyg_packages/standard/index.eyg.json"
+```
+
+The remaining `let {list} = @standard:1` in `eyg_packages/aok/entry.eyg` and `let {list, string} = @standard` in `guides/explore_the_file_system.md` are different patterns (version-pinned and multi-field destructuring) and were not part of this request.

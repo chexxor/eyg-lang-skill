@@ -1,0 +1,35 @@
+The test already exists at `eyg_packages/aok/test/fold_test.eyg`. Here it is in a fenced block, followed by how collection works.
+
+### Test source
+
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "fold [1,2,3] with !int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) }), 6)
+     {}
+   }},
+]
+```
+
+### How the package entry collects it
+
+Each EYG package exposes its tests as a `tests` field. In `eyg_packages/aok/entry.eyg`, the `tests` field is built by importing every test file and flattening them into a single list:
+
+```eyg
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/fold_test.eyg",
+  import "./test/index_test.eyg"
+])
+```
+
+So `fold_test.eyg` is imported as a module (its top-level expression is the `[{name, test}, ...]` list of test records), and `list.flatten` merges it with the other test modules into one flat list of `{name, test}` records. That `tests` value is then exposed as a field of the package's entry record.
+
+At the repository level, the root `entry.eyg` pulls that field in via `import "./eyg_packages/aok/entry.eyg".tests` and flattens it together with every other published package's `tests` field into the full suite that `aok.all(tests)` runs.
+
+Per the AGENTS.md Definition of Done, this test is already wired into the suite — the root `entry.eyg` already references `eyg_packages/aok/entry.eyg`.tests, and `eyg_packages/aok/entry.eyg` already imports `fold_test.eyg`.

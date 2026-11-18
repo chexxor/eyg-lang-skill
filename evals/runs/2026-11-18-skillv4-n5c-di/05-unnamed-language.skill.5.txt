@@ -1,0 +1,24 @@
+Here is the EYG script. It uses the `Search` effect to find all `.md` files under `guides/` (recursively), prints each one, and then prints the total count.
+
+```eyg
+match perform Search({path: "guides", pattern: "**/*.md", limit: 100}) {
+  Ok(files) -> {
+    let count = !list_fold(files, 0, (file, acc) -> {
+      perform StandardOut(!string_append(file, "\n"));
+      !int_add(acc, 1)
+    })
+    perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+    count
+  }
+  Error(reason) -> { !never(perform Abort(reason)) }
+}
+```
+
+**How it works:**
+
+- **`Search({path: "guides", pattern: "**/*.md", limit: 100})`** — walks the `guides/` tree and returns all paths matching `**/*.md` (relative to the CWD for inline code).
+- **`!list_fold`** — iterates the result list, printing each file path via `StandardOut` and accumulating a count with `!int_add`.
+- **`!int_to_string(count)`** — converts the final count to a string for the "Total:" line.
+- The script's return value is the integer count.
+
+**Verified result:** there are 25 `.md` files under `guides/` (confirmed with `find`). The runner wasn't available in this environment to execute it live, but the effects and builtins used (`Search`, `StandardOut`, `!list_fold`, `!int_add`, `!int_to_string`, `!string_append`, `Abort`) are all documented in the CLI effects reference and builtins reference.

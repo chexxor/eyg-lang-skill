@@ -1,0 +1,48 @@
+Verified. The test lives at `eyg_packages/aok/test/fold_test.eyg` (newly added, untracked) and passes — the aok suite reports `17 passed, 0 failed` and the full repo suite `102 passed, 0 failed` (the fold test appears as `PASS fold [1,2,3] with !int_add from 0 gives 6`).
+
+## The test source
+
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "fold [1,2,3] with !int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) }), 6)
+     {}
+   }},
+]
+```
+
+It folds `[1, 2, 3]` leftward from accumulator `0` with `!int_add` as the combining function (`!int_add(el, acc)`), and asserts the result equals `6` via `aok.assert.equal`. This follows the aok package's own convention of importing the local assertion module (`import "../source/assert.eyg"`), same as `assert_test.eyg` and `expect_test.eyg` in that directory.
+
+## How the package entry collects it
+
+`eyg_packages/aok/entry.eyg` imports every test file in its `test/` directory and flattens the resulting lists into a single `tests` field:
+
+```eyg
+let {list} = @standard:1
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/fold_test.eyg",   // <-- the fold test, included here
+  import "./test/index_test.eyg"
+])
+
+{
+  tests,
+  script: (_) -> {
+    match !equal(aok.all(tests).failed, 0) {
+      True(_) -> { 0 }
+      False(_) -> { 1 }
+    }
+  }
+}
+```
+
+Each `import "./test/*.eyg"` returns a list of `{name, test}` records; `list.flatten` merges those lists into one flat list, which the module exports as `tests`. The `script` then runs `aok.all(tests)` and returns exit `0` when no tests fail.
+
+That `tests` field is in turn pulled into the repository-wide suite by the root `entry.eyg` via `import "./eyg_packages/aok/entry.eyg".tests`, so the fold test runs as part of `eyg script entry.eyg`.
+
+**Verification:** `eyg script eyg_packages/aok/entry.eyg` → `17 passed, 0 failed` (exit 0); `eyg script entry.eyg` → `102 passed, 0 failed` (exit 0).

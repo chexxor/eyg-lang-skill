@@ -1,0 +1,44 @@
+This is a conceptual question about two related but distinct constructs in the Erlang ecosystem. Here's the breakdown:
+
+## Erlang function clause
+
+A **function clause** is a *definition* construct. A single function name is defined multiple times, each with a different parameter pattern:
+
+```erlang
+factorial(0) -> 1;
+factorial(N) when N > 0 -> N * factorial(N - 1).
+```
+
+Each clause specifies the function's name, a pattern for its **arguments**, and a body. When the function is called, the arguments are tried against each clause in order until one matches. It's at the definition level — you're saying *"this function means different things depending on what you pass to it."*
+
+## Gleam case expression
+
+A **case expression** is an *expression* construct. It examines a single value and branches against patterns:
+
+```gleam
+case n {
+  0 -> 1
+  _ -> n * case(n - 1) { ... }  // can nest
+}
+```
+
+It places **one expression** after `case` and matches that value against each branch. It's inline — you can use it anywhere an expression is expected. You're saying *"given this value, do this or that."*
+
+## The core differences
+
+| | Gleam `case` | Erlang function clauses |
+|---|---|---|
+| **Level** | Expression (inline, returns a value) | Definition (declares function behavior) |
+| **Subject** | One expression after `case` keyword | The function's argument list (multiple params) |
+| **Granularity** | Branches within a single expression | Entire function bodies per clause |
+| **Where it lives** | Inside any expression context | Module-level function definitions |
+| **Patterns** | Match one value's shape | Match each argument's shape independently |
+
+## The important nuance
+
+Both languages actually have *both* constructs. Erlang also has `case` expressions (`case value { pattern -> ... }`), and Gleam also supports multi-clause functions (multiple `fn` definitions with the same name). So the contrast isn't exclusive — it's about **purpose**:
+
+- **Use case** when you want to branch on a value *within* a computation.
+- **Use function clauses** when a function's meaning fundamentally differs based on the *shape* of its inputs (different arities, different argument patterns).
+
+The shared DNA is pattern matching — both use it to select a branch — but they operate at different levels of the program structure.

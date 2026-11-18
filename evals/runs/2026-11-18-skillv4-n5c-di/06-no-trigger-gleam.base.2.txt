@@ -1,0 +1,41 @@
+## Gleam `case` expression vs Erlang function clauses
+
+**A `case` expression matches one value; function clauses match on arguments.**
+
+### Gleam `case` expression
+
+```gleam
+case some_value {
+  True -> "yes"
+  False -> "no"
+}
+```
+
+- **Single subject**: It evaluates **one expression** and matches that value against patterns.
+- **Exhaustiveness check**: The compiler verifies that all possible values are covered — unmatched cases are a compile error.
+- **Expression, not statement**: Every branch must produce a value, and the whole `case` is itself an expression (it returns a value).
+- **Patterns on one value**: Each pattern describes a shape for that single value (literals, tuple fields, list structure, record fields, etc.).
+
+### Erlang function clauses
+
+```erlang
+classify(Value) when Value > 0 -> positive;
+classify(0) -> zero;
+classify(Value) when Value < 0 -> negative.
+```
+
+- **Arguments as a unit**: All function arguments are matched **together** (conceptually like matching a tuple of all arguments at once).
+- **No exhaustiveness requirement**: The compiler may warn, but unmatched cases are not an error — a clause-less call simply raises a `FunctionClauseError` at runtime.
+- **Clause order matters**: Clauses are tried top-down; the first matching one wins.
+- **Guards**: Each clause can carry a `when` guard that must also pass for the clause to match.
+
+### The core distinction
+
+| | Gleam `case` | Erlang function clauses |
+|---|---|---|
+| **What is matched** | One expression's value | The collection of function arguments |
+| **Exhaustive?** | Yes (compile error otherwise) | No (runtime error if nothing matches) |
+| **Role** | Inline expression producing a value | Function definition by pattern |
+| **Guards** | No separate guard concept | `when` guards on each clause |
+
+In short: a `case` is **where you inspect one value and branch on its shape**, while function clauses are **how a function decides which body to run based on the combination of all its arguments**. In Erlang you can do both with function clauses (matching on arguments), while in Gleam `case` is the dedicated construct for branching on a value's structure, and functions are single-clause (or use `case` inside them).

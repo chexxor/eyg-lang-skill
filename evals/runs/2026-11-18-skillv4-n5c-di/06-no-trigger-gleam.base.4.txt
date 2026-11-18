@@ -1,0 +1,49 @@
+## Difference between a Gleam `case` expression and an Erlang function clause
+
+### Erlang function clauses
+
+In Erlang, a single function can have **multiple heads** — each with its own pattern-matching clause:
+
+```erlang
+identify(1) -> "one";
+identify(2) -> "two";
+identify(3) -> "three";
+identify(_) -> "dunno".
+```
+
+Each clause is a separate entry point into the same function. Pattern matching happens **at the function boundary**: Erlang tries each head in order until one matches, then executes its body. The function name and arity identify the function; the patterns on the arguments differentiate the clauses.
+
+### Gleam `case` expression
+
+Gleam does **not** support multiple function heads. Every function has exactly one body, and pattern matching is done with a `case` expression **inside** that body:
+
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    3 -> "three"
+    _ -> "dunno"
+  }
+}
+```
+
+Key differences:
+
+| Aspect | Erlang function clause | Gleam `case` expression |
+|---|---|---|
+| **Where matching lives** | At the function entry — multiple heads share one name | Inside the function body — a single-expression construct |
+| **Dispatch key** | Function name + arity; patterns on arguments differentiate clauses | Any expression (not just arguments); you match on `x`, `#(a, b)`, a tuple, etc. |
+| **Number of heads** | Multiple clauses per function name | One function body; one `case` block with multiple branches |
+| **Nature** | Part of function definition syntax | A first-class **expression** that returns a value — it can be nested, assigned, or passed around |
+| **Overloading** | Allowed — same name, different patterns | Not allowed — one function name = one implementation |
+
+### Why Gleam made this choice
+
+Gleam's type system requires that every function name refers to a single, uniformly typed implementation. Multiple Erlang-style function heads would allow different clauses to have different type signatures, which conflicts with that guarantee. By forcing all dispatch through `case`, Gleam keeps the function's type signature unified and routes all branching through an expression that the type checker can exhaustively verify.
+
+### In the EYG IR
+
+This design is reflected at the IR level: the EYG intermediate representation has a `case` node (`{"0": "m", "l": label}`) for pattern dispatch, but **no node for function clauses**. The IR treats dispatch as an expression (a `case` over a value), mirroring Gleam's approach rather than Erlang's multi-head function model — consistent with the EYG principle that the IR is the stable interface, not surface syntax.
+
+**Source:** [Gleam for Erlang users cheatsheet](https://gleam.run/cheatsheets/gleam-for-erlang-users/#function-heads) — *"Unlike Erlang (but similar to Core Erlang) Gleam does not support multiple function heads, so to pattern match on an argument a case expression must be used."*

@@ -1,0 +1,18 @@
+In EYG, you use the `!list_pop` builtin. It returns `Ok({head, tail})` (the first element and the rest of the list) or `Error({})` if the list is empty.
+
+```eyg
+let first = match !list_pop([1, 2, 3]) {
+  Ok({head}) -> { head }
+  | Error(_) -> { 0 }
+}
+first
+```
+
+You can also destructure to get both the head and the tail at once:
+
+```eyg
+let {head, tail} = !list_pop(["a", "b", "c"])
+head
+```
+
+From [`guides/builtins_reference.md`](https://github.com/eyg-lang/eyg/blob/main/guides/builtins_reference.md): `!list_pop` takes a `List(a)` and returns `Ok({head: a, tail: List(a)}) | Error({})` — `Error({})` for the empty list.

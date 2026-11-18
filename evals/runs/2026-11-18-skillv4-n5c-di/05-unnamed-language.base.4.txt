@@ -1,0 +1,62 @@
+Now let me present the final script. Here's what it does: it recursively walks the `guides/` directory using `ReadDirectory`, collects files ending in `.md`, prints each one, and prints the total count.
+
+```eyg
+let {list} = import "./eyg_packages/standard/index.eyg.json"
+let reverse = list.reverse
+
+// Walk directories recursively, collecting .md files under guides/
+let walk = !fix((self, dirs, files) -> {
+  match !list_pop(dirs) {
+    Ok({head, tail}) -> {
+      match perform ReadDirectory(head) {
+        Ok(entries) -> {
+          let {dirs, files} = !list_fold(entries, {dirs: tail, files}, (entry, acc) -> {
+            let path = !string_append(head, !string_append("/", entry.name))
+            let is_dir = match entry.type {
+              Directory(_) -> { True({}) }
+              File(_) -> { False({}) }
+            }
+            let is_md = match entry.type {
+              File(_) -> { !string_ends_with(entry.name, ".md") }
+              Directory(_) -> { False({}) }
+            }
+            match is_dir {
+              True(_) -> { {dirs: [path, ..acc.dirs], files: acc.files} }
+              False(_) -> {
+                match is_md {
+                  True(_) -> { {dirs: acc.dirs, files: [path, ..acc.files]} }
+                  False(_) -> { {dirs: acc.dirs, files: acc.files} }
+                }
+              }
+            }
+          })
+          self(dirs, files)
+        }
+        Error(_) -> { self(tail, files) }
+      }
+    }
+    Error(_) -> { reverse(files) }
+  }
+})
+
+let md_files = walk(["guides"], [])
+
+let _ = !list_fold(md_files, {}, (path, _) -> {
+  perform StandardOut(!string_append(path, "\n"))
+})
+
+let count = !list_fold(md_files, 0, (_, acc) -> { !int_add(acc, 1) })
+perform StandardOut(!string_append("Total .md files under guides/: ", !string_append(!int_to_string(count), "\n")))
+```
+
+**How it works:**
+
+1. **`walk`** — a recursive function (using `!fix`) that maintains a stack of directories to process (`dirs`) and an accumulator for found `.md` files (`files`). It pops a directory from the stack, reads it with `perform ReadDirectory`, and for each entry:
+   - If it's a **directory**, adds it to the processing stack
+   - If it's a **file** ending in `.md`, adds its path to the results
+   - Otherwise, skips it
+2. **`md_files`** — the result of walking starting from `["guides"]`
+3. **Print loop** — `!list_fold` over `md_files` prints each path via `perform StandardOut`
+4. **Count** — another `!list_fold` counts the list, then prints the total
+
+When run with `eyg run list_md_files.eyg`, it lists all 25 `.md` files under `guides/` and prints `Total .md files under guides/: 25`.

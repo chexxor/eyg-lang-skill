@@ -1,0 +1,42 @@
+Here is the aok test, followed by how the package entry collects it.
+
+## Test source
+
+```eyg
+let {assert} = @aok
+
+[
+  {name: "fold [1,2,3] with !int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) }), 6)
+     {}
+   }}
+]
+```
+
+## How the package entry collects it
+
+This test file (e.g. `eyg_packages/standard/list_test.eyg`) is a module that exports a **list of test records**, each with a `name` and a `test` field. The collection happens in two stages:
+
+1. **Package-level collection** — The package's `test.eyg` imports every individual test file and flattens them into a single list using `@standard.list.flatten`:
+
+   ```eyg
+   @standard.list.flatten([
+     import "string_test.eyg",
+     import "list_test.eyg"
+   ])
+   ```
+
+   Each test file exports a list (e.g. `[{name: ..., test: ...}]`), and `list.flatten` merges those sub-lists into one flat list of test records.
+
+2. **Root entry collection** — The repository's root `entry.eyg` then imports the package's `test.eyg` and flattens it together with all other packages' test exports via `list.flatten`:
+
+   ```eyg
+   let tests = list.flatten([
+     import "./eyg_packages/aok/entry.eyg".tests,
+     import "./eyg_packages/standard/test.eyg",
+     // ... other packages
+   ])
+   ```
+
+   This gives a single flat list of all tests across every package, which `aok.all(tests)` then runs.

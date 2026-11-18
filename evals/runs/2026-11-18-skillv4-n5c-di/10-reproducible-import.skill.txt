@@ -1,0 +1,7 @@
+Based on the syntax guide's "Relative references" section, the hub-free replacement is a local `import` path instead of the `@standard` package reference. Here it is:
+
+```eyg
+let {list} = import "../eyg_packages/standard/index.eyg.json"
+```
+
+**Why this works without a hub:** `@standard` resolves at evaluation time against the published registry (latest release), so it needs network access to a hub. The `import` form loads the module by relative filesystem path — the same pattern used throughout the repo (e.g. `guides/explore_the_file_system.md`, `guides/modifying_text_files.md`, and the syntax guide's "Filtering Files" example). As long as the repository is checked out, the standard library's IR JSON at `eyg_packages/standard/index.eyg.json` is available locally.

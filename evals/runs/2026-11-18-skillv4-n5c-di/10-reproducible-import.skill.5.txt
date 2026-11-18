@@ -1,0 +1,9 @@
+The `@standard` form resolves at evaluation time from a hub, so it can't run offline. Replace it with a relative `import` that points at the standard package already in the repository:
+
+```eyg
+let {list} = import "../eyg_packages/standard/index.eyg.json"
+```
+
+**Why this works:** The `import` keyword loads a module by filesystem path (relative to the importing file's directory), so no hub or network lookup is needed. The standard package lives at `eyg_packages/standard/index.eyg.json` in this repo, and `../eyg_packages/standard/index.eyg.json` is the path from a file one level deep (e.g. inside `eyg_packages/<name>/`). If your file is at the repository root, use `"./eyg_packages/standard/index.eyg.json"` instead — `list_md_files.eyg` at the root does exactly that.
+
+**Note on path selection:** The syntax guide's "Complete Example: Filtering Files" uses `../eyg_packages/standard/index.eyg.json` as the canonical form; pick whichever relative path is correct for your file's location.

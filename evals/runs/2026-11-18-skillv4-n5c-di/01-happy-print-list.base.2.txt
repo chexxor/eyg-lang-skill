@@ -1,0 +1,18 @@
+Here is the EYG script that prints each item of `["a", "b"]` on its own line:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+
+{}
+```
+
+**How it works:**
+
+- EYG has no `each`/`for` loop — the syntax guide says to use `!list_fold` for iteration.
+- `!list_fold` takes three arguments: the list, an initial accumulator (`{}` — the unit record, discarded with `let _`), and a combining function `(item, acc) -> { ... }`.
+- For each item, the body performs `StandardOut` by appending the item to `"\n"` and printing it.
+- The final `{}` is required because EYG programs must end with a valid expression.
+
+This was verified with `/home/chexxor/.local/bin/eyg run`, which printed `a` and `b` on separate lines with exit code 0.

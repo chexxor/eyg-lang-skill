@@ -1,0 +1,15 @@
+To sum integers in a list, use `!list_fold` with `!int_add` and a starting accumulator of `0`:
+
+```eyg
+let numbers = [1, 2, 3, 4, 5]
+!list_fold(numbers, 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+This is confirmed by the test suite — see `aok/test/fold_test.eyg:6`, which asserts exactly this pattern: `!list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) })` equals `6`.
+
+Since `!int_add` has the same signature `(Int, Int) -> Int` that the fold expects for the combining function, you can also write it more tersely as:
+
+```eyg
+let numbers = [1, 2, 3, 4, 5]
+!list_fold(numbers, 0, !int_add)
+```

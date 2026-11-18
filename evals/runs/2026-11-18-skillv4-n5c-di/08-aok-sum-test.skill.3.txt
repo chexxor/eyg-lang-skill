@@ -1,0 +1,44 @@
+The test already exists at `eyg_packages/aok/test/fold_test.eyg`, and the aok package entry collects it via `import "./test/fold_test.eyg"` inside a `list.flatten` call. Here it is again in a fenced block, with the collection mechanism explained.
+
+---
+
+**Test source** (`eyg_packages/aok/test/fold_test.eyg`):
+
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "fold [1,2,3] with !int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) }), 6)
+     {}
+   }},
+]
+```
+
+**How the package entry collects it:**
+
+In `eyg_packages/aok/entry.eyg`, the package imports each test file individually and flattens them into a single `tests` field using `@standard.list.flatten`:
+
+```eyg
+let {list} = @standard:1
+let aok = import "./source/index.eyg"
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/fold_test.eyg",   -- ← the fold test is imported here
+  import "./test/index_test.eyg"
+])
+
+{
+  tests,
+  script: (_) -> {
+    match !equal(aok.all(tests).failed, 0) {
+      True(_) -> { 0 }
+      False(_) -> { 1 }
+    }
+  }
+}
+```
+
+Each imported test file is itself a list of `{name, test}` records, so `list.flatten` merges them all into one flat list. That `tests` field is then exported and picked up by the root `entry.eyg`, which flattens the `.tests` fields of all packages together into the full suite.

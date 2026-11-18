@@ -1,0 +1,28 @@
+Here's the EYG script that lists all `.md` files under `guides/` and prints the count:
+
+```eyg
+let fs = import "./eyg_packages/fs/index.eyg"
+let {list} = import "./eyg_packages/standard/index.eyg.json"
+
+let all_files = fs.list_files({root: "/home/chexxor/Git/eyg-skill-lab/fixtures/d6752f1/guides", ignore: [".git"]})
+let md_files = list.filter(
+  (path) -> { !string_ends_with(path, ".md") },
+  all_files
+)
+
+let _ = !list_fold(md_files, {}, (path, _) -> {
+  perform StandardOut(!string_append(path, "\n"))
+})
+
+let count = list.length(md_files)
+perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+```
+
+**How it works:**
+- **Imports** the `fs` package (for `list_files`) and the `standard` package (for `list.filter` and `list.length`)
+- **`fs.list_files`** recursively walks the `guides/` directory, returning all file paths
+- **`list.filter`** keeps only paths ending in `.md` using the `!string_ends_with` builtin
+- **`!list_fold`** iterates the filtered list, printing each file path via `perform StandardOut`
+- **`list.length`** counts the results, printed as `Total: 25`
+
+**Note:** the `root` path uses an absolute path because the EYG policy gate (`read_directory` effect) only allows paths under configured absolute roots — relative paths are silently denied, returning 0 results. The script is saved at `list_md_files.eyg` in the repo root, and running it produces all 25 `.md` files followed by `Total: 25`.

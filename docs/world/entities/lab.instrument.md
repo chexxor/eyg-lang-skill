@@ -4,9 +4,9 @@ type: entity
 owner: delegate
 status: current
 verified_at: 2026-11-18
-verify: "test -x instrument/sweep.sh && test -x instrument/grade.sh && bash -n instrument/sweep.sh && bash -n instrument/grade.sh"
+verify: "test -x instrument/sweep.sh && test -x instrument/grade.sh && bash -n instrument/sweep.sh && bash -n instrument/grade.sh && node --check instrument/score.mjs && node --check instrument/aggregate.mjs"
 confidence: high
-sources: [instrument/sweep.sh, instrument/grade.sh, skills/eyg-expressions/scripts/verify-snippets.sh, evals/measured.md]
+sources: [instrument/sweep.sh, instrument/grade.sh, instrument/score.mjs, instrument/aggregate.mjs, skills/eyg-expressions/scripts/verify-snippets.sh, evals/measured.md]
 supersedes: null
 superseded_by: null
 ---
@@ -15,9 +15,18 @@ superseded_by: null
 
 `instrument/sweep.sh` runs one `pi -p` call per case per arm and writes
 `<case>.<arm>[.<n>].{txt,err,stat}` under an ABSOLUTE `--out`; arms differ only in `--skill`,
-and `run_path` hides `eyg` so every arm resolves the CLI through the shipped checker.
-`instrument/grade.sh` executes each produced behaviour (`check -c`, `eval -c`) and counts exit
-codes - it never reads the answer text. `skills/eyg-expressions/scripts/verify-snippets.sh` executes the fenced
+and `run_path` hides `eyg` so every arm resolves the CLI through the shipped checker. An arm
+whose stderr names a rate limit is re-run (`--retry-429 N`, `--retry-sleep S`, default 3/20) and
+records `retries=k` as a fourth `.stat` field; `--chunk C` caps the requests in flight, because
+20 concurrent requests on the low-cost endpoint return `429 engine_overloaded` empty answers
+that would otherwise grade as failures (@measured 2026-11-18: 61 of 100 arms in one pass).
+`instrument/grade.sh` executes each produced behaviour (`check -c`, `eval -c`, and the prepared
+variants that drop a fragment into the file it claims via `evals/contexts/<case>/`) and counts
+exit codes - it never reads the answer text. `instrument/score.mjs` turns grades into a per-case
+table (`--verbose` names which half of a rule failed); `instrument/aggregate.mjs` re-reads two
+or more scorecards into one verdict at N x passes, since a single N=5 pass resolves a case only
+to 20.0 points and the model moves a case by that much between identical passes.
+`skills/eyg-expressions/scripts/verify-snippets.sh` executes the fenced
 blocks of the skill. `evals/` holds the cases, the run dirs and `measured.md`.
 
 The subject is never this workspace: arms run in a detached fixture worktree of the language
@@ -25,6 +34,8 @@ repository (`--cwd`), which is what makes a no-skill baseline honest.
 
 ## Not this
 
-Not the skill: the product lives in the language repository at
-`../eyg-lang/.agents/skills/eyg-expressions/`. Not the subject: arms measure a detached fixture
-worktree, not this workspace and not the live working copy.
+Not the subject: arms measure a detached fixture worktree of the language repository, not this
+workspace and not a live working copy. Not the language repository either: since the layout move
+(ADR-001-instrument-outside-language-repo) the product, the instrument and the records all live
+HERE, and `~/Git/eyg-lang` keeps no copy of this skill (checked 2026-11-18:
+`ls ~/Git/eyg-lang/.agents/skills` has no `eyg-expressions`).

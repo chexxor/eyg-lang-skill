@@ -1,0 +1,19 @@
+Here is an EYG script that prints each item of `["a", "b"]` on its own line:
+
+```eyg
+#!/usr/bin/env eyg { script: (_) -> { let _ = !list_fold(["a", "b"], {}, (item, _) -> { perform StandardOut(!string_append(item, "\n")) }) 0 } }
+```
+
+**How it works:**
+
+- `#!/usr/bin/env eyg { script: (_) -> { ... } }` — the standard script wrapper (see the [hello world example](https://github.com/CrowdHailer/eyg-lang/blob/main/README.md)).
+- `!list_fold(["a", "b"], {}, (item, _) -> { ... })` — folds over the list with `{}` as a discard accumulator (there is no dedicated `each` builtin — fold with a discard accumulator, as noted in the [builtins reference](guides/builtins_reference.md)).
+- `perform StandardOut(!string_append(item, "\n"))` — appends a newline to each item and prints it.
+- `0` — the script's exit code.
+
+**Expected output:**
+
+```
+a
+b
+```

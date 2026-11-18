@@ -1,0 +1,32 @@
+Here is an EYG overlay policy that allows reading only under `/home/me/work` and denies every other effect:
+
+```eyg
+// Overlay policy: read files and directories under /home/me/work, deny everything else.
+//
+// Built on eyg_packages/overlay/policy.eyg so every effect the CLI gates is
+// handled — read_file and read_directory are scoped to the root, and all other
+// effects (write_file, append_file, delete_file, make_directory, fetch,
+// standard_in, create_key, env, cwd, etc.) are refused by deny_all.
+//
+// Secret files (.env.eyg) are also hidden from read_file even under the root,
+// via hide_secrets, matching the same convention as the standard library.
+
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+// Read-only access scoped to /home/me/work.
+policy.read_only(["/home/me/work"])
+```
+
+If you prefer to see the decision record explicitly rather than via the `read_only` helper, the equivalent is:
+
+```eyg
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+{
+  read_file: policy.under("read_file", ["/home/me/work"], policy.request_path),
+  read_directory: policy.under("read_directory", ["/home/me/work"], policy.path),
+  ..policy.deny_all
+}
+```
+
+Both versions do the same thing: `read_file` and `read_directory` are allowed only for absolute paths that are equal to or inside `/home/me/work`, and every other gated effect is denied with an error naming itself. The `read_only` form additionally wraps `read_file` with `hide_secrets`, which blocks `.env.eyg` files even when they sit under the allowed root.

@@ -1,0 +1,10 @@
+```eyg
+let {parse: parse, decode: decode} = @json
+
+let result = parse("{\"name\":\"Ada\"}", decode.object(decode.field("name", decode.string)))
+
+match result {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```

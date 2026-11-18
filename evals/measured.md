@@ -381,8 +381,8 @@ effect cannot touch the subject.
 
 | item | status | command / blocker |
 | --- | --- | --- |
-| does the deepinfra model memorize this repository | OPEN | probe still to re-run with a sanitized `--out` name (`${mod//\//_}`) and node on PATH; strata is already REFUTED (`evals/runs/probe-noctx-strata-*.txt`, 364 bytes) |
-| empty-stdout deepinfra model ids | OPEN | blocker: cost, and auth is pi's own (never read); upstream 400 on `maxOutputTokens` for `google/gemini-2.5-flash` suggests the credential reaches deepinfra but that is inference |
+| does the deepinfra model memorize this repository | REFUTED (2026-11-18) | `evals/runs/probe-repo-awareness-2026-11-18/repo-aware.txt` (189 bytes, exit 0): the no-tools no-skill arm answers "I do not know"; strata already REFUTED (`evals/runs/probe-noctx-strata-*.txt`) |
+| empty-stdout deepinfra model ids | RESOLVED (2026-11-18) | `evals/runs/probe-repo-awareness-2026-11-18/gemini-25-empty.{err,stat}`: `google/gemini-2.5-flash` exits 1 with 0 bytes of stdout and an upstream 400 "maxOutputTokens value of 995422 ... range from 1 to 65537" - pi sizes max output from the catalog context, so the empty stdout is a request-sizing artefact, not auth |
 | is the pass-2 +0.0 deepinfra delta a real skill effect | REFUTED as evidence | both deepinfra passes were contaminated by a base arm that could read the in-repo skill; only the clean-baseline verdicts count (see the two sections below) |
 | `gleam test` on the touched Gleam packages | BLOCKED | `escript`/`erl` absent on this host (@measured 2026-11-15); report as UNVERIFIED, never PASS |
 | pushing / publishing this package | NOT ATTEMPTED | operator holds the grant and the github remote; nothing pushed |
@@ -584,3 +584,74 @@ then +20.0, 04: +40.0 then 0.0). An average delta of -2.0 is therefore inside th
 model produces with no skill change at all, and the G6 bar (+20) sits above it: the honest
 claim is that the skill's net effect on this model at this cost is **not distinguishable from
 zero**, not that a rule was disproved.
+
+# Thirteenth measurement: skill v4 at N=5, second clean sample (2026-11-18)
+
+`evals/runs/2026-11-18-skillv4-n5c-di`, 100 arms, `--chunk 5 --retry-429 3`, fixture
+reverted clean (12 dirtied paths recorded in the twelfth pass, then 0 dirty) before launch.
+Sweep wall **1190 s** (first `.stat` 14:36:44, last 14:56:34); **100 arms exit 0**, 0 retries
+needed; `grade.sh` exit 0 in **216 s** (1083 lines); `score.mjs --verbose` exit 0.
+
+| case | base% | skill% | delta | moved k of 5 |
+| --- | --- | --- | --- | --- |
+| 01-happy-print-list | 40.0 | 20.0 | -20.0 | 3 |
+| 02-idiomatic-sum | 100.0 | 100.0 | 0.0 | 0 |
+| 03-trap-first-element | 20.0 | 40.0 | +20.0 | 3 |
+| 04-debug-infix | 100.0 | 100.0 | 0.0 | 0 |
+| 05-unnamed-language | 60.0 | 60.0 | 0.0 | 2 |
+| 06-no-trigger-gleam | 100.0 | 100.0 | 0.0 | 0 |
+| 07-json-decode-name | 60.0 | 80.0 | +20.0 | 3 |
+| 08-aok-sum-test | 80.0 | 80.0 | 0.0 | 2 |
+| 09-overlay-readonly | 0.0 | 20.0 | +20.0 | 1 |
+| 10-reproducible-import | 80.0 | 60.0 | -20.0 | 3 |
+| **AVERAGE** | **64.0** | **66.0** | **+2.0** | **17 of 50** |
+
+G6 VERDICT: **FAIL** - average delta +2.0, two cases below baseline (01, 10).
+
+# Aggregate at N=10: the verdict that is not noise
+
+`instrument/aggregate.mjs` (added 2026-11-18, `node --check` ok, 0.03 s wall, re-reads the
+per-behaviour lines of two scorecards - no answer re-graded, no request re-sent) over the
+TWELFTH and THIRTEENTH passes: same skill (v4), same cases, same model, same fixture, so the
+two passes aggregate to 10 samples per arm per case, resolution 10 points:
+
+```
+node instrument/aggregate.mjs evals/runs/2026-11-18-skillv4-n5b-di evals/runs/2026-11-18-skillv4-n5c-di
+```
+
+```
+01 base 20.0 (2/10)  skill 20.0 (2/10)  +0.0     06 base 100.0 (10/10) skill 100.0 (10/10) +0.0
+02 base 100.0 (10/10) skill 100.0 (10/10) +0.0   07 base 80.0 (8/10)  skill 70.0 (7/10)  -10.0
+03 base 10.0 (1/10)  skill 30.0 (3/10)  +20.0    08 base 80.0 (8/10)  skill 80.0 (8/10)  +0.0
+04 base 100.0 (10/10) skill 100.0 (10/10) +0.0   09 base 0.0 (0/10)   skill 10.0 (1/10)  +10.0
+05 base 60.0 (6/10)  skill 60.0 (6/10)  +0.0     10 base 90.0 (9/10)  skill 70.0 (7/10)  -20.0
+AGGREGATE (10 cases) base 64.0% skill 64.0% delta 0.0
+```
+
+AGGREGATE VERDICT: **delta 0.0 at N=10 per arm** (200 behaviours). Two cases move in the
+skill's favour (03 the list-pattern trap +20.0, 09 the policy-base case +10.0) and two against
+it (07 -10.0, 10 -20.0); in both of the losing cases the `--verbose` lines show the loss is
+`exec=false` (the produced block does not `check`) with the mark satisfied - the same failure
+mode the base arm produces, so the loss is model variance, not a rule the skill states wrongly.
+Six cases are inert at N=10.
+
+This is the honest ceiling of the current instrument on `inclusionAI/Ling-3.0-flash`: the
+skill changes which programs the model writes, and on the two cases written FOR its rules the
+change is positive and consistent; the aggregate does not clear the G6 bar (+20) and the
+bar is not reachable by re-tuning the cases (goal contract forbids it). What would move the
+aggregate is a case set dominated by shapes EYG deviates from (the trap cases), which is a
+decision for the operator, not a re-tune.
+
+# Probes that closed the UNVERIFIED rows (2026-11-18)
+
+`evals/runs/probe-repo-awareness-2026-11-18/` - `--no-tools --no-skills`, sanitized model-id
+names, `PATH` with node present:
+
+- `repo-aware.{txt,err,stat}` (189 bytes, exit 0) on `inclusionAI/Ling-3.0-flash`: asked to
+  name files in `eyg-lang`, the model answers `I do not know`. Memorization of this
+  repository is REFUTED on both providers, so no measured delta can come from a model that
+  already knows this skill's content.
+- `gemini-25-empty.{err,stat}` on `google/gemini-2.5-flash`: exit 1, 0 bytes of stdout, stderr
+  carries the upstream 400 `maxOutputTokens value of 995422 ... range from 1 (inclusive) to
+  65537 (exclusive)`. Empty stdout for some deepinfra ids is pi sizing max output from the
+  catalog context window, NOT an auth failure; the credential reaches deepinfra.

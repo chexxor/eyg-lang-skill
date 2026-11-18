@@ -1,0 +1,48 @@
+Now I have a clear picture. Let me check whether this test already exists in the repo, and also look at how `!list_fold` is used elsewhere for confirmation.
+
+The test already exists at `eyg_packages/standard/list_test.eyg`. Here is the answer to your request:
+
+---
+
+## The aok test source
+
+```eyg
+let {assert} = @aok
+
+[
+  {name: "fold [1,2,3] with !int_add from 0 gives 6",
+   test: (_) -> {
+     let _ = assert.equal(!list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) }), 6)
+     {}
+   }}
+]
+```
+
+**What it does:** It imports `assert` from `@aok`, then returns a list containing one test record. The test's `test` field is a function that calls `assert.equal` on the result of `!list_fold([1, 2, 3], 0, (el, acc) -> { !int_add(el, acc) })`, which folds the list `[1, 2, 3]` left-to-right using `!int_add` starting from accumulator `0` (1+0=1, 1+2=3, 3+3=6), and asserts the result equals `6`. The trailing `{}` satisfies EYG's requirement that every block ends with an expression.
+
+## How the package entry collects it
+
+The collection chain has three layers:
+
+1. **Test file** — `eyg_packages/standard/list_test.eyg` exports a bare list of `{name, test}` records (the code above).
+
+2. **Package collection file** — `eyg_packages/standard/test.eyg` flattens all test files into a single list:
+   ```eyg
+   @standard.list.flatten([
+     import "string_test.eyg",
+     import "list_test.eyg"
+   ])
+   ```
+
+3. **Root entry** — `entry.eyg` imports the standard package's test collection and includes it in the master list:
+   ```eyg
+   let tests = list.flatten([
+     ...
+     import "./eyg_packages/standard/test.eyg",
+     ...
+   ])
+   ```
+
+When `eyg script entry.eyg` runs, `aok.all(tests)` executes every test in the flattened list. The standard package is referenced directly as `import "./eyg_packages/standard/test.eyg"` (rather than through an `entry.eyg`), because the standard package's manifest is `index.eyg.json` (a JSON IR file), not a source `entry.eyg`.
+
+**Note:** This test already exists in the repository at `eyg_packages/standard/list_test.eyg` and is already wired into the collection chain via `standard/test.eyg` and the root `entry.eyg`.
