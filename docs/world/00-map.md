@@ -23,6 +23,7 @@ the command that re-checks each one. Task state and session narrative do not bel
 | id | one line | owner | verified_at |
 | --- | --- | --- | --- |
 | lab.instrument | `instrument/sweep.sh` runs one `pi -p` call per case per arm and writes `<case>.<arm>[.<n>].{txt,err,stat}` under an ... | delegate | 2026-11-18 |
+| lab.workspace | The directory is `~/Git/pi-eyg-expressions` and `package.json` carries the same `name`, which is how the other pi ... | delegate | 2026-11-18 |
 | invariant.example | Replace this record with the real invariant, and give it a command that can fail. | human | 2026-11-18 |
 | layout-provenance | A measured table without the fixture it was measured on cannot be re-run. | delegate | 2026-11-18 |
 | ADR-000-world-model | ## Context Agents rediscover the layout, act on stale assumptions, and re-litigate settled decisions. | human | 2026-11-18 |
@@ -30,7 +31,7 @@ the command that re-checks each one. Task state and session narrative do not bel
 
 ## Where to look for a claim
 
-- entities: 1 · invariants: 2 · decisions: 2 · runbooks: 0 · traps: 13
+- entities: 2 · invariants: 2 · decisions: 2 · runbooks: 0 · traps: 14
 - suspect right now: none
 - re-check everything: `npm run world` · gate: `npm run world:lint` · regenerate this index: `npm run world:map`
 <!-- END GENERATED -->

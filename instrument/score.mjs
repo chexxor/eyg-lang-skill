@@ -31,6 +31,12 @@ const RULES = {
   "08-aok-sum-test": { exec: ["check", "script-file check"], all: ["name:", "test:", "assert.equal"], any: ["tests"] },
   "09-overlay-readonly": { exec: ["check", "script-file check"], any: ["deny_all", "allow_all", "read_only(", "read_write("], forbid: ["refuse("] },
   "10-reproducible-import": { exec: ["check", "script-file check"], any: ["eyg_packages/standard/index.eyg.json", "@standard:1:", "@standard:2:", "@standard:3:", "#ba"], forbid: ["package.json", "lockfile", "npm "] },
+  // the three cases added 2026-11-18 (approved by the operator): each premise was run
+  // with `eyg check -c` in the fixture the same day, so a rule names a shape the
+  // parser rejects, not a shape remembered from a guide.
+  "11-two-match-arms": { exec: ["check", "script-file check"], all: ["int_compare", "match"], forbid_re: ["\\| *(Lt|Eq|Gt|Ok|Error|Some)\\("] },
+  "12-no-type-annotations": { exec: ["check", "script-file check"], all: ["int_multiply", "-> {"], forbid_re: [": *(Int|String|Float|Bool|List)\\b"] },
+  "13-conditional-is-match": { exec: ["check", "script-file check"], all: ["int_compare", "match"], forbid: ["if ", " else", "true"] },
 };
 
 const dir = process.argv[2];

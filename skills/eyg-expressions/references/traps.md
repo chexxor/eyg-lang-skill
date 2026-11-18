@@ -1,7 +1,7 @@
 # EYG traps, each with the exit status it produces
 
 Contents: the table of traps (below) - `Do not` - `If the program will not parse` -
-`Prove it` (one pair of executed fences per row, all fourteen).
+`Prove it` (one pair of executed fences per row, all fifteen).
 
 Every row of the table is executed today by `scripts/verify-snippets.sh --subject <fixture>` run from
 this package's own directory: the wrong shapes are declared `eyg-fail` (`eyg check -c` must
@@ -17,6 +17,7 @@ way is stale, and the code is right.
 | matching a literal | `match 2 { 2 -> { 1 } }` | `match !int_compare(n, 2) { Eq(_) -> ... }` | 1, `unexpected '2'` |
 | `_` as a match case | `match x { _ -> { 0 } }` | `match x { \| (_) -> { 0 } }` | 1, `unexpected '_'` |
 | nested tag pattern | `Ok(Some(v)) -> { v }` | match the outer tag, then `match` inside the branch | 1, `unexpected 'Some'` |
+| a second match arm after a pipe | `Lt(_) -> { 1 } \| Eq(_) -> { 2 }` | later arms go on new lines; `\|` marks the else branch only | 1, `unexpected '->'` |
 | binding a keyword | `let handle = 1` | rename to `let handler = 1` | 1, `unexpected 'handle'` |
 | adding a record field | `{new: 1, ..r}` | list every field in a fresh record | 1, `missing record field: new` |
 | String where Binary is typed | `contents: "hello"` | `contents: !string_to_binary("hello")` | 1, `type mismatch given: Binary expected: String` |
@@ -34,6 +35,8 @@ way is stale, and the code is right.
   loop, `!fix` is the recursion.
 - Do not match on literals, on `[]`, or on nested tags: `match` only deconstructs
   one level of tags. `!list_pop` and `!int_compare` return the tag you need.
+- Do not chain match arms with `|`: `|` introduces the ONE else branch and expects
+  `_` or `(_)`. Two named arms are two lines.
 - Do not put two types in one list, and do not trail a comma after a `..spread`.
 - Do not use `let {}` for a rest pattern; there is no rest, unlisted fields are
   simply ignored.
@@ -148,6 +151,20 @@ match x { _ -> { 0 } }
 ```eyg
 let x = 1
 match x { | (_) -> { 0 } }
+```
+
+### a pipe introduces the else branch, not another arm
+
+```eyg-fail
+match !int_compare(1, 2) { Lt(_) -> { 1 } | Eq(_) -> { 2 } }
+```
+
+```eyg
+match !int_compare(1, 2) {
+  Lt(_) -> { 1 }
+  Eq(_) -> { 2 }
+  Gt(_) -> { 3 }
+}
 ```
 
 ### `match` deconstructs one level of tags

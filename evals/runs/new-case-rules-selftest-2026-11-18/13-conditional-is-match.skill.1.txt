@@ -1,0 +1,7 @@
+x
+```eyg
+let bigger = (a, b) -> {
+  if a > b { a } else { b }
+}
+bigger(3, 9)
+```

@@ -766,7 +766,55 @@ makes it exit 1; its clean side is an `eyg-parse` fence, which is the fix the ad
 `cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1`
 -> `57 blocks checked, 0 failed`, exit 0, 5.22 s wall `@measured 2026-11-18`
 (SKILL.md 2 + `references/syntax.md` 22 + `references/effects.md` 5 + `references/traps.md` 28;
-record `evals/runs/verify-snippets-2026-11-18/output.txt`, with the 41-fence run kept as
+record `evals/runs/verify-snippets-2026-11-18/output-57-blocks.txt`, with the 41-fence run kept as
 `output-earlier-41-blocks.txt` and the 29-fence run as `output-earlier-29-blocks.txt`).
 All fourteen rows of the trap table are now executed fences. What is still prose in that file is
 the `Do not` advice and the "If the program will not parse" guidance - advice, not an exit status.
+
+# Seventeenth: the workspace was renamed, and the operator's approval bought three cases (2026-11-18)
+
+Three decisions came in one message, and each changed a fact rather than a number.
+
+**The workspace name.** `~/Git/eyg-skill-lab` became `~/Git/pi-eyg-expressions`, the name the pi
+package convention uses (`pi-eyg-codemode`, `pi-durable-harness`) and the `package.json` `name`
+moved with it. Two things had to be re-pointed, both verified after:
+
+| command | result |
+| --- | --- |
+| `git -C ~/Git/eyg-lang worktree repair ~/Git/pi-eyg-expressions/fixtures/d6752f1` | exit 0 after printing `repair: gitdir incorrect: .../worktrees/d6752f1/gitdir` - a plain `mv` breaks the fixture's gitdir pointer and `worktree repair` fixes both sides |
+| `git -C ~/Git/pi-eyg-expressions/fixtures/d6752f1 rev-parse HEAD` | `d6752f1aa983769a9850c27d7c5f6bebdab057a9` |
+| `git -C ~/Git/eyg-lang worktree list` | the fixture now resolves to the new path |
+
+Historical records under `evals/runs/` still print the OLD absolute path in their `fixture.txt` and
+`.log` files: they are records of runs taken at that path, and rewriting them would make a dated
+artefact describe a run that did not happen. `BACKLOG.md` B4 names the dependency that survives the
+rename (`node ../eyg-lang/pi-simple-world-model/bin/world_*.mjs --root .`) and the vendoring that
+would remove it.
+
+**The three approved trap cases became 11/12/13, but not as proposed.** Two of the three premises
+were run in the fixture the same day and are not traps, so they were replaced by shapes that are:
+
+| proposed | measured in `fixtures/d6752f1` on 2026-11-18 | shipped instead |
+| --- | --- | --- |
+| an `if` without an `else` | `if true { 1 }` -> 1 `unexpected \`true\` at position 3`; `let flag = true` -> 1 `missing variable 'true'` - there is no `if` and no boolean literal | `13-conditional-is-match.json` |
+| a `let` shadowing an outer name | `let x = 1` then `let x = 2` -> **0**, `Integer`: shadowing is allowed, so this is not a trap | `12-no-type-annotations.json` - `let total: Int = 1` -> 1 `expected '=' at position 9`, `let f = (x: Int) -> { x }` -> 1 `unexpected ':' at position 10`, clean both 0 |
+| a `List(Float)` given an Int | not expressible: `1.5` and `[1.0]` answer `unexpected '.'`, and no line of `guides/builtins_reference.md` names a Float; `!int_divide (Int, Int) -> Ok(Int) | Error({})` is the division builtin | `11-two-match-arms.json` - `Lt(_) -> { 1 } | Eq(_) -> { 2 }` -> 1 `unexpected '->' at position 50`; later arms on new lines -> 0 |
+
+The `|` finding is the one a model hits most: `|` introduces the ONE else branch and takes `_`
+or `(_)`; two named arms are two lines. That row became a fence pair in `references/traps.md` the
+same day, which moved the product gate:
+
+```
+cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1
+59 blocks checked, 0 failed, exit 0, 6.43 s wall   @measured 2026-11-18
+SKILL.md 2 + references/syntax.md 22 + references/effects.md 5 + references/traps.md 30
+record: evals/runs/verify-snippets-2026-11-18/output-59-blocks.txt
+```
+
+**The new case rules are proven without a model request.** `instrument/score.mjs` gained three
+rules (`node --check` exit 0), and `evals/runs/new-case-rules-selftest-2026-11-18/` grades six
+hand-written answers - the clean shape and the wrong shape per case - through `grade.sh` (exit 0)
+and `score.mjs`: every clean shape passes BOTH halves (`exec=true mark=true`) and every wrong shape
+fails both (`exec=false`, `forbid_hit=` names the pipe / the annotation / the `if `). A rule that
+does not separate the two is a rule bug, and this is the loop that catches it (0.03 s, no request).
+Cases 11-13 have never been asked of a model; that sweep is BACKLOG.md B1.

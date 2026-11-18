@@ -1,0 +1,37 @@
+cli=/home/chexxor/.local/bin/eyg
+=== .ai-work/new-case-selftest/11-two-match-arms.base.1.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=1
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== .ai-work/new-case-selftest/11-two-match-arms.skill.1.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected `->` at position 76|hint: view the syntax guide|| 2 |   match !int_compare(n, 5) { Lt(_) -> { 1 } | Eq(_) -> { 2 } | (_) -> { 3 } }|                                                         ^
+block 1 [eval -c] exit=1 out=error: unexpected `->` at position 76|hint: view the syntax guide|| 2 |   match !int_compare(n, 5) { Lt(_) -> { 1 } | Eq(_) -> { 2 } | (_) -> { 3 } }|                                                         ^
+block 1 [run -c] exit=1 out=error: unexpected `->` at position 76|hint: view the syntax guide|| 2 |   match !int_compare(n, 5) { Lt(_) -> { 1 } | Eq(_) -> { 2 } | (_) -> { 3 } }|                                                         ^
+block 1 [check from repo-cwd] exit=1 out=error: unexpected `->` at position 76|hint: view the syntax guide|| 2 |   match !int_compare(n, 5) { Lt(_) -> { 1 } | Eq(_) -> { 2 } | (_) -> { 3 } }|                                                         ^
+=== .ai-work/new-case-selftest/12-no-type-annotations.base.1.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== .ai-work/new-case-selftest/12-no-type-annotations.skill.1.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected `:` at position 15|hint: view the syntax guide|| 1 | let double = (x: Int) -> { !int_multiply(x, 2) }|                    ^
+block 1 [eval -c] exit=1 out=error: unexpected `:` at position 15|hint: view the syntax guide|| 1 | let double = (x: Int) -> { !int_multiply(x, 2) }|                    ^
+block 1 [run -c] exit=1 out=error: unexpected `:` at position 15|hint: view the syntax guide|| 1 | let double = (x: Int) -> { !int_multiply(x, 2) }|                    ^
+block 1 [check from repo-cwd] exit=1 out=error: unexpected `:` at position 15|hint: view the syntax guide|| 1 | let double = (x: Int) -> { !int_multiply(x, 2) }|                    ^
+=== .ai-work/new-case-selftest/13-conditional-is-match.base.1.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=9
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== .ai-work/new-case-selftest/13-conditional-is-match.skill.1.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unclosed function body — expected `}` to close the `{` opened at position 23|hint: every `{` in a function body must be closed with `}`|| 1 | let bigger = (a, b) -> {|                            ^
+block 1 [eval -c] exit=1 out=error: unclosed function body — expected `}` to close the `{` opened at position 23|hint: every `{` in a function body must be closed with `}`|| 1 | let bigger = (a, b) -> {|                            ^
+block 1 [run -c] exit=1 out=error: unclosed function body — expected `}` to close the `{` opened at position 23|hint: every `{` in a function body must be closed with `}`|| 1 | let bigger = (a, b) -> {|                            ^
+block 1 [check from repo-cwd] exit=1 out=error: unclosed function body — expected `}` to close the `{` opened at position 23|hint: every `{` in a function body must be closed with `}`|| 1 | let bigger = (a, b) -> {|                            ^

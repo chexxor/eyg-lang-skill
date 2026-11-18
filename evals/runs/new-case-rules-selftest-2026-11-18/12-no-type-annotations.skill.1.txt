@@ -1,0 +1,6 @@
+x
+```eyg
+let double = (x: Int) -> { !int_multiply(x, 2) }
+let total: Int = double(21)
+total
+```

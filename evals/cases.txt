@@ -24,11 +24,23 @@ A baseline of 100.0 means the case is SATURATED and cannot show a skill effect; 
 | 08 aok-sum-test | 08-aok-sum-test.json | an aok test module: name:/test:/assert.equal and the `tests` list entry.eyg imports | 80.0 | 80.0 | 4 of 10 | authored by me, 2026-11-17 |
 | 09 overlay-readonly | 09-overlay-readonly.json | an overlay policy composes deny_all/read_only() bases and returns Pass/Mock | 0.0 | 10.0 (+10.0) | 1 of 10 | authored by me, 2026-11-17 |
 | 10 reproducible-import | 10-reproducible-import.json | pin a reference: `@standard:1:<cid>` or the imported index, never a bare `@standard` | 90.0 | 70.0 (-20.0) | 4 of 10 | authored by me, 2026-11-17 |
+| 11 two-match-arms | 11-two-match-arms.json | later match arms are lines; `|` marks the else branch only | UNMEASURED | UNMEASURED | - | authored 2026-11-18, operator-approved |
+| 12 no-type-annotations | 12-no-type-annotations.json | no `name: Type` on a let or a parameter | UNMEASURED | UNMEASURED | - | authored 2026-11-18, operator-approved |
+| 13 conditional-is-match | 13-conditional-is-match.json | no `if`, no boolean literal, no infix `>`; `match !int_compare` | UNMEASURED | UNMEASURED | - | authored 2026-11-18, operator-approved |
 
-Movement-based pruning, from the N=10 aggregate (movement counts behaviours that differ between
-arms): 02, 04, 06 moved 0 of 10 and are saturated; 08 and 05 moved 2-4 of 10 with delta 0.0.
-These five are diagnostic-only (they show the model already gets them) and are the candidates
-for replacement by harder cases - NOT replaced yet, because the goal contract forbids re-tuning
-the case set to manufacture a delta. The three operator trap cases still not on disk (an `if`
-without `else`, a `let` shadowing an outer name, a `List(Float)` given an Int) would be the
-replacements, pending operator approval.
+Movement-based pruning, from the N=10 aggregate: 02, 04, 06 moved 0 of 10 and are saturated;
+08 and 05 moved 2-4 of 10 with delta 0.0. Those five are diagnostic-only and are the candidates
+for replacement - replacement itself stays an operator decision, since the goal contract forbids
+re-tuning the case set to manufacture a delta.
+
+The three cases the operator approved on 2026-11-18 are on disk as 11/12/13, but NOT with the
+premises originally proposed: two of those premises were run the same day and are not traps.
+`let x = 1` then `let x = 2` checks 0 (shadowing is allowed), and a `List(Float)` receiving an
+Int cannot be written at all - a decimal literal `1.5` answers `unexpected '.'` and no builtin
+in `guides/builtins_reference.md` mentions a Float. The three that replaced them each carry a
+shape the parser rejects today: a pipe before a second match arm (`unexpected '->'`), a type
+annotation on a `let` or a parameter (`expected '='` / `unexpected ':'`), and an `if` /
+boolean literal (`unexpected 'true'`, `missing variable 'true'`). Their rules are proven to
+separate clean from wrong shapes by `evals/runs/new-case-rules-selftest-2026-11-18/`
+(6 answers, `grade.sh` exit 0, `score.mjs` base 100.0 skill 0.0); no MODEL has been asked them yet -
+the sweep for 11/12/13 is the next session's work, in the backlog.

@@ -1,0 +1,10 @@
+{
+  "query": "In EYG, write a function classify(n) that returns 1 when n is less than 5, 2 when n equals 5, and 3 otherwise. Put the code in a fenced ```eyg block in your answer.",
+  "files": [],
+  "expected_behavior": [
+    "compares with !int_compare and matches the Lt/Eq/Gt tags",
+    "two named arms are two lines, not one line joined by a pipe",
+    "an else branch is written | (_) -> { ... }",
+    "eyg check on the block exits 0"
+  ]
+}

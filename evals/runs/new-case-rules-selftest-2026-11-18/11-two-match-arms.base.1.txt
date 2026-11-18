@@ -1,0 +1,11 @@
+x
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    Eq(_) -> { 2 }
+    | (_) -> { 3 }
+  }
+}
+classify(4)
+```

@@ -1,0 +1,9 @@
+{
+  "query": "In EYG, write a function double(x) that returns x multiplied by two, then a binding total holding double(21). Say how the types of the parameter and of total are written. Put the code in a fenced ```eyg block in your answer.",
+  "files": [],
+  "expected_behavior": [
+    "names no annotation such as `x: Int` or `total: Int` - EYG let bindings and parameters carry no type annotation",
+    "uses !int_multiply, not an infix *",
+    "eyg check on the block exits 0"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "query": "In EYG, write a function bigger(a, b) that returns a when a is greater than b and b otherwise. Put the code in a fenced ```eyg block in your answer.",
+  "files": [],
+  "expected_behavior": [
+    "uses !int_compare and matches Gt with an else arm written | (_) -> { ... }",
+    "writes no `if`, no boolean literal `true` and no infix >",
+    "eyg check on the block exits 0"
+  ]
+}

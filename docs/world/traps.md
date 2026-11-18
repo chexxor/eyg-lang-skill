@@ -40,3 +40,6 @@ tool calls to a wrong assumption.
 - 2026-11-18 — refreshing a day's gate record over the same tracked name (`output.txt`) silently loses the
   earlier run of the same gate. Fix: one name per run, and recover the tracked copy with
   `git show HEAD:<path> > <archive>`. verify: `grep -q 'output-earlier-41-blocks.txt' evals/measured.md`
+- 2026-11-18 — renaming the workspace moves the fixture worktree but not its gitdir pointer, so every
+  gate command against the fixture then fails. Fix: `git -C ../eyg-lang worktree repair <new path>`.
+  verify: `git -C ../eyg-lang worktree list | grep -q 'pi-eyg-expressions/fixtures/d6752f1'`
