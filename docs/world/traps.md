@@ -28,3 +28,9 @@ tool calls to a wrong assumption.
 - 2026-11-18 — a sweep launched at 20 concurrent requests gets `429 engine_overloaded` empty answers that
   grade as failures (61 of 100 arms in the 11th pass). Fix: `--chunk C --retry-429 N` (added to sweep.sh).
   verify: `grep -q 'engine_overloaded' evals/measured.md && grep -q 'retry-429' instrument/sweep.sh`
+- 2026-11-18 — `verify-snippets.sh` run from the lab root answers `no --subject dir`: a relative `--subject`
+  resolves against the script's own directory. Fix: run it from `skills/eyg-expressions` (phrase in
+  `evals/measured.md`). verify: `grep -q 'no --subject dir' evals/measured.md`
+- 2026-11-18 — the goal task pager: `get_goal(section="tasks")` cursors answer `Invalid or stale cursor`
+  after any task update, so pending task ids cannot be paged. Fix: query one id with `task_id`, or read
+  `.pi/goals/active_goal_*.md` in the language repo. verify: `grep -q 'goal task pager' docs/world/traps.md`

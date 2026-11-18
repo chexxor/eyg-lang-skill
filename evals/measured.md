@@ -700,3 +700,13 @@ pruning candidate, not a padding target. Source: `evals/runs/aggregate-skillv4-n
 | 10 reproducible-import | 4 of 10 | -20.0 | MOVES against; same `exec=false` failure mode as the base arm |
 
 Movement totals 26 of 100 paired samples. Strata N=3 rows (secondary comparison, `evals/runs/2026-11-17-strata-iqs-n3/grades-n3.txt`): 04 base 3/3/3 skill 3/3/3 and 05 base 2/2/2 skill 2/2/2, so both RULE-INERT on strata too - the single-sample move seen earlier was noise. Not replaced yet: the goal contract forbids re-tuning the case set to manufacture a delta, and replacement is an operator decision.
+
+## Two artefacts of this session's record-keeping (2026-11-18)
+
+- `verify-snippets.sh` run from the lab root with `--subject ../../fixtures/d6752f1` prints
+  `no --subject dir`: the relative subject resolves against the script's own directory, so run
+  it as `cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1`
+  (that is the command in `evals/report-2026-11-18.md` section 1, 29 blocks, 3.4 s).
+- the per-case movement column in `evals/cases.txt` is generated from
+  `evals/runs/aggregate-skillv4-n10-movement.txt`, not typed: `01c36ee` rewrote the table so
+  every row carries 7 columns; a hand-edited column is how a wrong `moved` number hides.
