@@ -28,4 +28,16 @@ block fence     line      source                                       exit
 27    eyg-fail  175       syntax.md                                    1 PASS
 28    eyg-fail  182       syntax.md                                    1 PASS
 29    eyg       192       syntax.md                                    0 PASS
-29 blocks checked, 0 failed
+30    eyg-fail  60        traps.md                                     1 PASS
+31    eyg       65        traps.md                                     0 PASS
+32    eyg-fail  71        traps.md                                     1 PASS
+33    eyg       75        traps.md                                     0 PASS
+34    eyg-fail  82        traps.md                                     1 PASS
+35    eyg       87        traps.md                                     0 PASS
+36    eyg-fail  94        traps.md                                     1 PASS
+37    eyg       99        traps.md                                     0 PASS
+38    eyg-fail  106       traps.md                                     1 PASS
+39    eyg       111       traps.md                                     0 PASS
+40    eyg-fail  118       traps.md                                     1 PASS
+41    eyg       122       traps.md                                     0 PASS
+41 blocks checked, 0 failed

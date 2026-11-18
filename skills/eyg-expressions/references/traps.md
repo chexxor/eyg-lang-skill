@@ -1,7 +1,12 @@
 # EYG traps, each with the exit status it produces
 
-Every row was run through the CLI on 2026-11-17. `eyg check -c '<code>'` is the
-command; the exit status and the first line of the error are what you will see.
+Contents: the table of traps (below) - `Do not` - `If the program will not parse` -
+`Prove it` (the fences this package's runner executes).
+
+Each row is re-executed today by `scripts/verify-snippets.sh --subject <fixture>` run from
+this package's own directory: the wrong shapes are declared `eyg-fail` (`eyg check -c` must
+exit nonzero) and the fixes beside them `eyg` (must exit 0). A row that stops behaving that
+way is stale, and the code is right.
 
 | Trap | Wrong | Right | Exit |
 | --- | --- | --- | --- |
@@ -43,3 +48,77 @@ command; the exit status and the first line of the error are what you will see.
 `let handle = ...` is the keyword, not the `let`; position 29 in a `match` is the
 `_` where an else branch belongs. Fix the token it names, then re-run - do not
 reformat the whole block.
+
+## Prove it - every fence below is re-executed
+
+`eyg check -c` runs in the subject tree, so each exit status is the language's answer today,
+not a note kept from an older session. Six traps are shown as a failing shape and the shape
+that checks clean; the error names the position and token, which is how the fix is chosen.
+
+### `+` is not an operator
+
+```eyg-fail
+let x = 1
+x + 1
+```
+
+```eyg
+!int_add(1, 2)
+```
+
+### a program ends with a bare expression, never a `let`
+
+```eyg-fail
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+inc(41)
+```
+
+### `match` does not match a literal
+
+```eyg-fail
+let n = 2
+match n { 2 -> { 1 } }
+```
+
+```eyg
+let n = 2
+match !int_compare(n, 2) { Eq(_) -> { 1 } | (_) -> { 0 } }
+```
+
+### no comma after a `..` spread
+
+```eyg-fail
+let two = [1]
+[2, ..two, ]
+```
+
+```eyg
+let two = [1]
+[2, ..two]
+```
+
+### a function takes at least one argument
+
+```eyg-fail
+let f = () -> { 1 }
+f(_)
+```
+
+```eyg
+let f = (_) -> { 1 }
+f(1)
+```
+
+### one list holds one type
+
+```eyg-fail
+[1, "a"]
+```
+
+```eyg
+{n: 1, s: "a"}
+```

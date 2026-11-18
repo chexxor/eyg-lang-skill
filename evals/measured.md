@@ -734,3 +734,21 @@ Artefact of the same pass: `sweep.sh` runs arms through `env PATH="..."`, which 
 environment, so a shim written to read a variable exported by its caller silently never counts
 its calls (it retried 3 times and failed instead of `retries=2` and passing). The shim now keeps
 its counter next to itself (`dirname "$0"`) - recorded as a trap with a verify on that file.
+
+# Sixteenth: the product's own trap rows became executed fences (2026-11-18)
+
+`references/traps.md` claimed 14 exit statuses "run through the CLI on 2026-11-17" in prose,
+which the package's own gate does not cover (it executes fences, and that file had none). Six
+of the fourteen are now fences in that file: each wrong shape declared `eyg-fail` (`eyg check -c`
+must exit nonzero) beside the shape that checks clean (`eyg`), so the claim is executable truth
+re-run on demand rather than a dated note. The six: infix `+`, a program ending in `let`, `match`
+on a literal, a comma after a `..` spread, a zero-argument function, a heterogeneous list.
+
+`cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1`
+-> `41 blocks checked, 0 failed`, exit 0, 4.8 s wall `@measured 2026-11-18`
+(SKILL.md 2 + `references/syntax.md` 22 + `references/effects.md` 5 + `references/traps.md` 12;
+record `evals/runs/verify-snippets-2026-11-18/output.txt`). The eight table rows still kept as prose
+(not fenced, so not executed by the gate): a bare middle line, `_` as a match case, a nested tag
+pattern, binding a keyword (both sides were run today - 1 and 0 - and could be fenced next), adding
+a record field, `String` where `Binary` is typed, a `#` comment, and a standing `todo`. The `Do not` advice is prose too. Listing them is the honest part: the gate covers
+41 fences, not the whole file.
