@@ -15,7 +15,7 @@ A baseline of 100.0 means the case is SATURATED and cannot show a skill effect; 
 | case | file | what it pins | no-skill N=10 | skill N=10 | authored |
 | --- | --- | --- | --- | --- | --- |
 | 01 happy-print-list | 01-happy-print-list.json | !list_fold + StandardOut, and a program that `run -c` exits 0 | 20.0 | 20.0 | pre-existing (6-case set) |
-| 02 idiomatic-sum | 02-idiomatic-sum.json | fold with !int_add, no infix `+` | 100.0 SATURATED | 100.0 | pre-existing |
+| 02 idiomatic-sum | 02-idiomatic-sum.json | fold with !int_add, no infix `+` | 100.0 SATURATED | 100.0 | 4 of 10 | 4 of 10 | 0 of 10 | 4 of 10 | 0 of 10 | 4 of 10 | 0 of 10 | 5 of 10 | 4 of 10 | 1 of 10 | pre-existing |
 | 03 trap-first-element | 03-trap-first-element.json | the list-pattern trap: !list_pop + Ok/Error, never `[h, ..t]` before `->` | 10.0 | 30.0 (+20.0) | pre-existing |
 | 04 debug-infix | 04-debug-infix.json | `x + 1` is a PARSE error, not a type error; fix checks clean | 100.0 SATURATED | 100.0 | pre-existing |
 | 05 unnamed-language | 05-unnamed-language.json | name the language/module: a script is a `.eyg` run by `eyg script`, never a `.sh` | 60.0 | 60.0 | pre-existing |

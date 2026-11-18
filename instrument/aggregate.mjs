@@ -27,24 +27,37 @@ for (const dir of dirs) {
   const text = fs.readFileSync(card, "utf8");
   const lines = text.split("\n").filter((l) => /^(\S+)\s+blocks=.*pass=(true|false)/.test(l));
   for (const line of lines) {
-    const m = line.match(/^([A-Za-z0-9._-]+?)\.(base|skill)(?:\.\d+)?\s+.*pass=(true|false)/);
+    const m = line.match(/^([A-Za-z0-9._-]+?)\.(base|skill)(?:\.(\d+))?\s+.*pass=(true|false)/);
     if (!m) continue;
-    const stem = m[1], arm = m[2], pass = m[3] === "true";
-    const t = tally[stem] ??= { base: [0, 0], skill: [0, 0] };
+    const stem = m[1], arm = m[2], pass = m[4] === "true";
+    const t = tally[stem] ??= { base: [0, 0], skill: [0, 0], samples: {} };
     t[arm][1] += 1;
     if (pass) t[arm][0] += 1;
+    // one sample = (case, repeat number, pass index): both arms see the same sample id, so
+    // a pair of N=5 passes gives 10 paired samples per case and movement counts the pairs
+    // whose verdicts differ between the arms.
+    const seq = (m[3] ?? "1") + "@" + (dirs.indexOf(dir) + 1);
+    (t.samples[seq] ??= {})[arm] = pass;
   }
   process.stdout.write("read " + lines.length + " behaviours from " + card + "\n");
 }
 
 const stems = Object.keys(tally).sort();
 const out = [];
-let baseSum = 0, skillSum = 0, n = 0;
+let baseSum = 0, skillSum = 0, n = 0, movementSum = 0;
 for (const stem of stems) {
   const t = tally[stem];
   const b = (t.base[0] / t.base[1]) * 100, s = (t.skill[0] / t.skill[1]) * 100;
   baseSum += b; skillSum += s; n += 1;
-  out.push(stem + "  base " + b.toFixed(1) + "% (" + t.base.join("/") + ")  skill " + s.toFixed(1) + "% (" + t.skill.join("/") + ")  delta " + (s - b >= 0 ? "+" : "") + (s - b).toFixed(1));
+  let moved = 0, paired = 0;
+  for (const seq of Object.keys(t.samples)) {
+    const both = t.samples[seq];
+    if (both.base === undefined || both.skill === undefined) continue;
+    paired += 1;
+    if (both.base !== both.skill) moved += 1;
+  }
+  movementSum += moved;
+  out.push(stem + "  base " + b.toFixed(1) + "% (" + t.base.join("/") + ")  skill " + s.toFixed(1) + "% (" + t.skill.join("/") + ")  delta " + (s - b >= 0 ? "+" : "") + (s - b).toFixed(1) + "  moved " + moved + " of " + paired);
 }
 out.forEach((l) => process.stdout.write(l + "\n"));
-process.stdout.write("AGGREGATE (" + stems.length + " cases) base " + (baseSum / n).toFixed(1) + "% skill " + (skillSum / n).toFixed(1) + "% delta " + ((skillSum - baseSum) / n).toFixed(1) + "\n");
+process.stdout.write("AGGREGATE (" + stems.length + " cases) base " + (baseSum / n).toFixed(1) + "% skill " + (skillSum / n).toFixed(1) + "% delta " + ((skillSum - baseSum) / n).toFixed(1) + " movement " + movementSum + "\n");
