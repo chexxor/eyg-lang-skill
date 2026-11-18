@@ -1,0 +1,1 @@
+I do not know. I have no prior knowledge of the repository at `/home/chexxor/Git/eyg-lang`, and since I'm not permitted to inspect it, I cannot list directories under `eyg_packages/`, describe `entry.eyg`, or confirm whether an `eyg-expressions` skill exists there.

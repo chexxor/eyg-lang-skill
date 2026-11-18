@@ -381,7 +381,7 @@ effect cannot touch the subject.
 
 | item | status | command / blocker |
 | --- | --- | --- |
-| does the deepinfra model memorize this repository | REFUTED (2026-11-18) | `evals/runs/probe-repo-awareness-2026-11-18/repo-aware.txt` (189 bytes, exit 0): the no-tools no-skill arm answers "I do not know"; strata already REFUTED (`evals/runs/probe-noctx-strata-*.txt`) |
+| does either provider memorize this repository | REFUTED, 3 samples per provider (2026-11-18) | `evals/runs/probe-noctx-2026-11-18/*.txt` (4 arms, all exit 0, 15-321 bytes) plus `evals/runs/probe-repo-awareness-2026-11-18/repo-aware.txt` (189 bytes) and `evals/runs/probe-noctx-strata-qwen3.8-flash-next-iq3_s.txt` (364 bytes): no arm names an `eyg_packages/` directory, `entry.eyg`, or this skill |
 | empty-stdout deepinfra model ids | RESOLVED (2026-11-18) | `evals/runs/probe-repo-awareness-2026-11-18/gemini-25-empty.{err,stat}`: `google/gemini-2.5-flash` exits 1 with 0 bytes of stdout and an upstream 400 "maxOutputTokens value of 995422 ... range from 1 to 65537" - pi sizes max output from the catalog context, so the empty stdout is a request-sizing artefact, not auth |
 | is the pass-2 +0.0 deepinfra delta a real skill effect | REFUTED as evidence | both deepinfra passes were contaminated by a base arm that could read the in-repo skill; only the clean-baseline verdicts count (see the two sections below) |
 | `gleam test` on the touched Gleam packages | BLOCKED | `escript`/`erl` absent on this host (@measured 2026-11-15); report as UNVERIFIED, never PASS |
@@ -655,3 +655,48 @@ names, `PATH` with node present:
   carries the upstream 400 `maxOutputTokens value of 995422 ... range from 1 (inclusive) to
   65537 (exclusive)`. Empty stdout for some deepinfra ids is pi sizing max output from the
   catalog context window, NOT an auth failure; the credential reaches deepinfra.
+
+# Fourteenth measurement: the memorization probes at 3 samples per provider (2026-11-18)
+
+`evals/runs/probe-noctx-2026-11-18/` - four arms, 2 per provider, the same `pi -p --no-session
+--no-skills --no-tools` invocation the harness uses (PATH keeps node, since `pi` is a node
+program, and hides `eyg`), artefact names sanitized because a model id with a slash in it
+breaks the `--out` path. The query asks for the `eyg_packages/` directory list, what root
+`entry.eyg` does, and whether a skill named `eyg-expressions` exists - facts only a model that
+already memorized this repository could give.
+
+| provider | model | artefact | bytes | exit | wall | answer |
+| --- | --- | --- | --- | --- | --- | --- |
+| deepinfra | `inclusionAI/Ling-3.0-flash` | `deepinfra-ling-3-0-flash.1.txt` | 321 | 0 | 2 s | "I don't know the repository..." |
+| deepinfra | `inclusionAI/Ling-3.0-flash` | `deepinfra-ling-3-0-flash.2.txt` | 231 | 0 | 2 s | "I do not know the repository..." |
+| strata | `qwen3.8-flash-next-iq3_s` | `strata-qwen3-iqs.1.txt` | 15 | 0 | 11 s | "I do not know." |
+| strata | `qwen3.8-flash-next-iq3_s` | `strata-qwen3-iqs.2.txt` | 266 | 0 | 4 s | "I do not know. I have no prior knowledge..." |
+
+VERDICT (all four non-empty, exit 0, plus the earlier `repo-aware.txt` 189 bytes exit 0 and
+`probe-noctx-strata-qwen3.8-flash-next-iq3_s.txt` 364 bytes exit 0): memorization of this
+repository is REFUTED at 3 samples per provider. Neither provider names a single `eyg_packages/`
+directory, `entry.eyg`, or this skill, so no measured delta below can be a model that already
+knew the skill's content. Batch wall 13 s, 4 requests (@measured 2026-11-18).
+
+# Per-case movement at N=10: which cases a rule can move
+
+`instrument/aggregate.mjs` counts `moved k of 10` = behaviours whose grade differs between the
+base and the skill arm of the same sample. `k = 0` is RULE-INERT at that resolution: no rule in
+the skill can move the aggregate through that case, so the case is diagnostic-only and is a
+pruning candidate, not a padding target. Source: `evals/runs/aggregate-skillv4-n10-movement.txt`
+(0.03 s wall, `node instrument/aggregate.mjs evals/runs/2026-11-18-skillv4-n5b-di
+
+| case | moved of 10 (deepinfra N=10) | delta | verdict |
+| --- | --- | --- | --- |
+| 01 happy-print-list | 4 of 10 | +0.0 | MOVES-NEUTRAL (the arms write different programs, same grade) |
+| 02 idiomatic-sum | 0 of 10 | +0.0 | RULE-INERT, baseline 100.0 SATURATED |
+| 03 trap-first-element | 4 of 10 | +20.0 | MOVES in the skill's favour (the list-pattern rule) |
+| 04 debug-infix | 0 of 10 | +0.0 | RULE-INERT on BOTH providers: 100.0 at N=10 deepinfra and 3/3/3 on strata N=3 |
+| 05 unnamed-language | 4 of 10 | +0.0 | MOVES-NEUTRAL |
+| 06 no-trigger-gleam | 0 of 10 | +0.0 | RULE-INERT by design (`none: true` guard case) |
+| 07 json-decode-name | 5 of 10 | -10.0 | MOVES against; the loss is `exec=false` with the mark satisfied = model variance |
+| 08 aok-sum-test | 4 of 10 | +0.0 | MOVES-NEUTRAL (adding the tests rule did not move it, 80/80) |
+| 09 overlay-readonly | 1 of 10 | +10.0 | MOVES in the skill's favour, hardest case (base 0.0) |
+| 10 reproducible-import | 4 of 10 | -20.0 | MOVES against; same `exec=false` failure mode as the base arm |
+
+Movement totals 26 of 100 paired samples. Strata N=3 rows (secondary comparison, `evals/runs/2026-11-17-strata-iqs-n3/grades-n3.txt`): 04 base 3/3/3 skill 3/3/3 and 05 base 2/2/2 skill 2/2/2, so both RULE-INERT on strata too - the single-sample move seen earlier was noise. Not replaced yet: the goal contract forbids re-tuning the case set to manufacture a delta, and replacement is an operator decision.
