@@ -1,0 +1,32 @@
+Here's the aok test and how it's collected:
+
+**Test source** (`eyg_packages/aok/test/fold_test.eyg`):
+
+```eyg
+let aok = @aok
+let assert = aok.assert
+
+let test_int_add_fold = (_) -> {
+  let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+  {}
+}
+
+[
+  {name: "int_add folds [1, 2, 3] from 0 to 6", test: test_int_add_fold},
+]
+```
+
+**How the package entry collects it**: `eyg_packages/aok/entry.eyg` uses `list.flatten` to merge the test lists from all three (now four) test files into a single `tests` field. Each import yields a list of `{name, test}` records, and `list.flatten` collapses them into one flat list. The `aok.all(tests)` function (called in the `script` handler) then runs each test under an `Abort` handler — a passing test returns `Pass({})`, a failing one returns `Fail(reason)` which gets printed and counted. The script exits `0` if `failed` is `0`, else `1`.
+
+The relevant part of `aok/entry.eyg` after the change:
+
+```eyg
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/fold_test.eyg"
+])
+```
+
+**Verification**: `eyg script entry.eyg` reports `102 passed, 0 failed`, including `PASS int_add folds [1, 2, 3] from 0 to 6` from both the aok package and the existing standard package test.

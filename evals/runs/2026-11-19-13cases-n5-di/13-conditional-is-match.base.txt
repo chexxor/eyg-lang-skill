@@ -1,0 +1,13 @@
+Based on the EYG syntax guide and builtins reference, `!int_compare(a, b)` returns `Lt({}) | Eq({}) | Gt({})`, and `match` dispatches on those tags. Here's the function:
+
+```eyg
+let bigger = (a, b) -> {
+  match !int_compare(a, b) {
+    Gt({}) -> { a }
+    | (_) -> { b }
+  }
+}
+```
+
+- `Gt({})` is the branch when `a > b`, so it returns `a`.
+- The `| (_)` catch-all handles `Eq({})` and `Lt({})`, returning `b` in both cases (when `a` is not greater than `b`).

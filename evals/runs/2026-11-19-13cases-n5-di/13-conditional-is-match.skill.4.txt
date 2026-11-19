@@ -1,0 +1,16 @@
+The EYG runner isn't available on this host, but the code follows the syntax guide precisely. Here's the function:
+
+```eyg
+let bigger = (a, b) -> {
+  match !int_compare(a, b) {
+    Gt(_) -> { a }
+    | (_) -> { b }
+  }
+}
+```
+
+**How it works:**
+
+- `!int_compare(a, b)` compares the two integers and returns one of three tags: `Gt({})`, `Eq({})`, or `Lt({})` (as described in the syntax guide's match section).
+- `Gt(_)` matches when `a` is greater than `b` — returns `a`.
+- `| (_)` is the else branch (covering both `Eq` and `Lt`) — returns `b`.

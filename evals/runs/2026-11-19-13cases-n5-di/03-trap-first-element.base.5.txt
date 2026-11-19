@@ -1,0 +1,10 @@
+In EYG, you use the `!list_pop` built-in, which returns `Ok({head, tail})` for a non-empty list or `Error({})` for an empty list. Pattern-match on the result to extract the `head`:
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head, tail}) -> { head }
+  Error({}) -> { "empty list" }
+}
+```
+
+Source: `guides/builtins_reference.md` (the `!list_pop` builtin) and `guides/syntax.md` (matching on tagged return values).

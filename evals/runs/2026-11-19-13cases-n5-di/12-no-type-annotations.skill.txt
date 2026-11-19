@@ -1,0 +1,9 @@
+Here is the EYG code:
+
+```eyg
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```
+
+**How types are written:** In EYG, types are **not** written explicitly in source code — they are inferred structurally by the type checker. There is no type annotation syntax for parameters or bindings. The parameter `x` and the binding `total` both have type `Int`, but neither is ever declared as such; the compiler infers `Int` because `x` is passed to `!int_multiply`, whose signature is `(Int, Int) -> Int`. This is confirmed by the `eyg-write` skill: *"Types are inferred structurally, per `guides/embedding_in_gleam.md`, so a record with the right fields satisfies the type; do not invent nominal types."*

@@ -1,0 +1,10 @@
+The fix parses and type-checks. The `eyg check` command only type-checks (it prints `Integer` as the inferred type). The fix is confirmed:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+inc(41)
+```
+
+**What was wrong:** `x + 1` uses the infix `+` operator, which EYG rejects outright — it has no infix operators at all (rule 1 of the "seven deviations that bite"). The replacement is the function call `!int_add(x, 1)`.
+
+I also added `inc(41)` as the final bare expression, since an EYG program must end in a bare expression (a call or effect), not a trailing `let` — otherwise the parser fails with `unexpected end of input`.

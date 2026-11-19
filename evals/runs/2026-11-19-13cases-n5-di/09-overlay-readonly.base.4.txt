@@ -1,0 +1,25 @@
+Now I have a clear picture of the EYG policy API. Let me write the policy.
+
+```eyg
+// Overlay policy: read files under /home/me/work, deny everything else.
+//
+// Built from `eyg_packages/overlay/policy.eyg` — a preset is a choice,
+// not a rewrite of the default module.
+
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+let allow_work_files = {
+  read_file: policy.under("read_file", ["/home/me/work"], policy.request_path),
+  ..policy.deny_all
+}
+
+{
+  policy: allow_work_files
+}
+```
+
+Here's how it works:
+
+- **`policy.deny_all`** is the base: every effect the CLI gates that can fail is refused with a self-naming error (e.g. `"write_file denied by policy"`, `"fetch denied by policy"`, `"read_directory denied by policy"`). Effects without an error result (`exit`, `flip`, `now`, `random`, `standard_out`, `standard_error`, `sleep`) are still passed through so the agent can function and report.
+- **`read_file` is overridden** with `policy.under/3`, which checks whether the file's absolute path is equal to or inside `/home/me/work` (via `policy.any_under` and `policy.is_under`). Reads inside that directory are performed; reads outside are resumed with `Mock(Error("read_file denied by policy: <path>"))` — the host never touches the file.
+- **No other effect is permitted**: no writes, no directory listing, no fetches, no environment access, no chat input. The agent can only read files under `/home/me/work` and can do nothing else.

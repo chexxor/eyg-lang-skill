@@ -1,0 +1,17 @@
+Now I have a clear picture from the syntax guide and builtins reference. Let me compose the answer.
+
+```eyg
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```
+
+**How the types are written:**
+
+EYG has sound structural type inference — per the [syntax guide](guides/syntax.md), the language "can check that your program is sound without the need to add any type annotations," so parameters and bindings are never annotated with types in source code. The types of `double`'s parameter and of `total` are nonetheless written in EYG's type notation as follows:
+
+- **Parameter `x`**: `Int` — the integer type. The multiplication builtin `!int_multiply` (from the [builtins reference](builtins_reference.md)) has type `(Int, Int) -> Int`, which constrains `x` to `Int`.
+- **`total`**: `Int` — since `double(21)` returns the result of `!int_multiply(21, 2)`, which is `Int`.
+- **Function `double`**: `Int -> Int` — a function from `Int` to `Int`, written with the arrow `->` as seen throughout EYG's type notation (e.g. the builtins reference writes `!int_multiply` as `(Int, Int) -> Int`).
+
+So in EYG type notation: `x : Int`, `double : Int -> Int`, and `total : Int` — but none of these annotations appear in the source; they are all inferred by the type checker.

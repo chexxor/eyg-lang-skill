@@ -1,0 +1,11 @@
+Both cases verified — valid JSON returns `"Ada"`, invalid JSON returns `"none"`.
+
+```eyg
+let {decode, parse} = @json
+let decoder = decode.object(decode.field("name", decode.string))
+let result = parse("{\"name\":\"Ada\"}", decoder)
+match result {
+  Ok(name) -> { name }
+  | (_) -> { "none" }
+}
+```

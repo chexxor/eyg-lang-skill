@@ -1,0 +1,16 @@
+read 130 behaviours from evals/runs/2026-11-19-13cases-n5-di/scorecard.txt
+read 100 behaviours from evals/runs/2026-11-18-skillv4-n5c-di/scorecard.txt
+01-happy-print-list  base 20.0% (2/10)  skill 50.0% (5/10)  delta +30.0  moved 7 of 10
+02-idiomatic-sum  base 100.0% (10/10)  skill 100.0% (10/10)  delta +0.0  moved 0 of 10
+03-trap-first-element  base 20.0% (2/10)  skill 20.0% (2/10)  delta +0.0  moved 4 of 10
+04-debug-infix  base 100.0% (10/10)  skill 100.0% (10/10)  delta +0.0  moved 0 of 10
+05-unnamed-language  base 70.0% (7/10)  skill 50.0% (5/10)  delta -20.0  moved 4 of 10
+06-no-trigger-gleam  base 90.0% (9/10)  skill 100.0% (10/10)  delta +10.0  moved 1 of 10
+07-json-decode-name  base 70.0% (7/10)  skill 90.0% (9/10)  delta +20.0  moved 4 of 10
+08-aok-sum-test  base 70.0% (7/10)  skill 80.0% (8/10)  delta +10.0  moved 5 of 10
+09-overlay-readonly  base 20.0% (2/10)  skill 20.0% (2/10)  delta +0.0  moved 2 of 10
+10-reproducible-import  base 90.0% (9/10)  skill 80.0% (8/10)  delta -10.0  moved 3 of 10
+11-two-match-arms  base 0.0% (0/5)  skill 0.0% (0/5)  delta +0.0  moved 0 of 5
+12-no-type-annotations  base 80.0% (4/5)  skill 100.0% (5/5)  delta +20.0  moved 1 of 5
+13-conditional-is-match  base 0.0% (0/5)  skill 20.0% (1/5)  delta +20.0  moved 1 of 5
+AGGREGATE (13 cases) base 56.2% skill 62.3% delta 6.2 movement 32

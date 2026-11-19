@@ -1,0 +1,25 @@
+Here's the policy. It starts from `deny_all` (every effect refused) and overrides only `read_file`, scoping it to `/home/me/work` via the `under` helper, with `hide_secrets` wrapping it so `.env.eyg` files are never readable even inside the root.
+
+```eyg
+// Allow reading files under /home/me/work; deny every other effect.
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+{
+  read_file: policy.hide_secrets(
+    policy.under("read_file", ["/home/me/work"], policy.request_path)
+  ),
+  ..policy.deny_all
+}
+```
+
+**How it works:**
+
+| effect | decision |
+|---|---|
+| `read_file` under `/home/me/work` | `Pass` — performed |
+| `read_file` anywhere else | `Mock(Error("read_file denied by policy: <path>"))` |
+| `read_file` of a `.env.eyg` file (even under the root) | `Mock(Error("read_file denied by policy: <path>"))` |
+| every other gated effect | `Mock(Error("<effect> denied by policy"))` |
+| `exit`, `now`, `random`, `flip`, `standard_out`, `standard_error` | `Pass` (these can't change anything the agent didn't already have — same as `deny_all`) |
+
+The construction mirrors the existing `read_only` helper in `eyg_packages/overlay/policy.eyg` but drops the `cwd: pass` and `read_directory` allowances, so the only permitted action is reading non-secret files under the single root.

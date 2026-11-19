@@ -1,0 +1,86 @@
+I have a clear picture of EYG syntax and the available builtins/effects. Let me write the script.
+
+```eyg
+// Lists the .md files under guides/ and prints how many there are.
+// Run with: eyg script guides/list_md.eyg
+
+let list = @standard.list
+
+let reverse = (items) -> {
+  !list_fold(items, [], (item, acc) -> { [item, ..acc] })
+}
+
+let script = (_) -> {
+  let files = !fix(
+    (self, pending, found) -> {
+      match !list_pop(pending) {
+        Error({}) -> { reverse(found) }
+        Ok({head, tail}) -> {
+          let absolute = match !equal(head, "") {
+            True({}) -> { "." }
+            False({}) -> { !string_append(!string_append(".", "/"), head) }
+          }
+          match perform ReadDirectory(absolute) {
+            Error({}) -> { self(tail, found) }
+            Ok(entries) -> {
+              let {dirs, hits} = !list_fold(
+                entries,
+                {dirs: tail, hits: found},
+                ({name, type}, acc) -> {
+                  let relative = match !equal(head, "") {
+                    True({}) -> { name }
+                    False({}) -> { !string_append(!string_append(head, "/"), name) }
+                  }
+                  let new_dirs = match type {
+                    Directory(_) -> {
+                      match !equal(relative, ".git") {
+                        True({}) -> { acc.dirs }
+                        False({}) -> { [relative, ..acc.dirs] }
+                      }
+                    }
+                    File(_) -> { acc.dirs }
+                  }
+                  let new_hits = match type {
+                    File(_) -> {
+                      match !string_ends_with(name, ".md") {
+                        True({}) -> { [!string_append(".", !string_append("/", relative)), ..acc.hits] }
+                        False({}) -> { acc.hits }
+                      }
+                    }
+                    Directory(_) -> { acc.hits }
+                  }
+                  {dirs: new_dirs, hits: new_hits}
+                }
+              )
+              self(list.append(dirs, tail), hits)
+            }
+          }
+        }
+      }
+    },
+    [""],
+    []
+  )
+
+  let _ = !list_fold(files, {}, (file, _) -> {
+    perform StandardOut(!string_append(file, "\n"))
+  })
+
+  let count = list.length(files)
+  let _ = perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+  let _ = perform StandardOut("\n")
+  0
+}
+
+{script}
+```
+
+**How it works:**
+
+- `!fix` provides recursion — it walks a pending list of directories, accumulating found `.md` files.
+- `ReadDirectory` reads each directory; entries are classified as `File` or `Directory`.
+- `.git` directories are skipped; files ending in `.md` are collected.
+- After the walk, it prints each path via `StandardOut`, then prints the total count using `!int_to_string`.
+- `@standard.list` supplies `append` and `length`; the rest (`!list_pop`, `!list_fold`, `!equal`, `!string_append`, `!string_ends_with`, `!fix`, `!int_to_string`) are builtins.
+
+The script recurses into subdirectories of `guides/` (excluding `.git`), lists every `.md` file with a leading `./` prefix, and prints `Total: N` at the end.

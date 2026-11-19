@@ -1,0 +1,9 @@
+Confirmed working — `eyg eval` returns `42`.
+
+In EYG, **types are not written explicitly** — the language has sound type inference and there is no type annotation syntax. Neither the parameter nor the binding carries a type annotation; both types (`Int`) are inferred by the type checker. The parameter `x` is inferred as `Int` because it flows into `!int_multiply`, and `total` is inferred as `Int` because that is `double`'s return type.
+
+```eyg
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```

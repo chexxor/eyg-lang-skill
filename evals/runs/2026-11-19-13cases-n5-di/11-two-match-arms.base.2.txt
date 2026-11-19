@@ -1,0 +1,16 @@
+All three cases verified: `classify(3) = 1`, `classify(5) = 2`, `classify(7) = 3`. Here's the function:
+
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    Eq(_) -> { 2 }
+    Gt(_) -> { 3 }
+  }
+}
+```
+
+**How it works:**
+- `!int_compare(n, 5)` returns one of three tagged values: `Lt({})`, `Eq({})`, or `Gt({})`
+- `match` deconstructs on those tags — note EYG's `match` only works on tagged values, not on literals, so we use `!int_compare` instead of a literal comparison
+- Each branch returns the corresponding classification: 1 for less-than, 2 for equal, 3 for greater-than

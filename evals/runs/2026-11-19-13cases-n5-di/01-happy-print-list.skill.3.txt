@@ -1,0 +1,23 @@
+Here's an EYG script that prints each item of `["a", "b"]` on its own line. Since EYG has no loop or each construct, iteration is done with `!list_fold` (the standard left-fold primitive):
+
+```eyg
+let script = (_) -> {
+  let _ = !list_fold(["a", "b"], None({}), (item, _) -> {
+    perform StandardOut(!string_append(item, "\n"))
+  })
+  0
+}
+
+{script}
+```
+
+How it works:
+- `!list_fold` iterates the list, taking the list, an initial accumulator (`None({})`), and a function `(item, acc) -> ...` — the accumulator is discarded with `_` since we only care about the side effect.
+- `perform StandardOut(!string_append(item, "\n"))` prints each item followed by a newline.
+- The script is wrapped in a `script` function (required by `eyg script`) and exported with `{script}`.
+
+Running it produces:
+```
+a
+b
+```

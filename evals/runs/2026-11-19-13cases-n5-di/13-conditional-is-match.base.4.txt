@@ -1,0 +1,15 @@
+Here's the `bigger(a, b)` function in EYG:
+
+```eyg
+let bigger = (a, b) -> {
+  match !int_compare(a, b) {
+    Gt(_) -> { a }
+    | (_) -> { b }
+  }
+}
+```
+
+**How it works:**
+
+- `!int_compare(a, b)` compares the two integers, returning `Lt({})`, `Eq({})`, or `Gt({})` — these are tagged values (variants), not bare booleans.
+- `match` deconstructs the result: `Gt(_)` matches when `a > b` and returns `a`; the `| (_)` else branch catches both `Lt({})` and `Eq({})`, returning `b` (i.e., when `a ≤ b`).

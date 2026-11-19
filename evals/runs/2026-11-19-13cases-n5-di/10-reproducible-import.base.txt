@@ -1,0 +1,7 @@
+The skill's hub-free reproducibility rule says to use `import "eyg_packages/standard/index.eyg.json"` (resolved against the importing file) instead of a bare `@standard`, which floats to the latest published version.
+
+```eyg
+let {list} = import "eyg_packages/standard/index.eyg.json"
+```
+
+This resolves at runtime relative to the importing file's location, so it works on any machine without contacting a hub.

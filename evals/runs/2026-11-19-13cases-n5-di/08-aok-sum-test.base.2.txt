@@ -1,0 +1,25 @@
+Here is the aok test and how it is collected.
+
+**Test source** (matching what lives in `eyg_packages/standard/int_test.eyg`):
+
+```eyg
+let aok = @aok
+let assert = aok.assert
+
+let test_int_add_fold = (_) -> {
+  let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+  {}
+}
+
+[
+  {name: "int_add folds [1, 2, 3] from 0 to 6", test: test_int_add_fold},
+]
+```
+
+**How the package entry collects it:**
+
+1. **The standard package's test entry** — `eyg_packages/standard/test.eyg` — uses `@standard.list.flatten` to import both `string_test.eyg` and `int_test.eyg` (which contains the test above), combining them into a single flat list of `{name, test}` records.
+
+2. **The root `entry.eyg`** imports `./eyg_packages/standard/test.eyg` alongside the test entries of the other packages (`aok`, `overlay`, `json`, `fs`, `edit`, `option`, `http`, `codemode_policy`). It then runs `list.flatten` over that whole list of imports, which merges every package's tests into one flat list.
+
+3. That flat list is passed to `aok.all(tests)`, which folds over every `{name, test}` record in order, runs each under an `Abort` handler, prints a `PASS`/`FAIL` line per test, and returns `{passed, failed}`. The root `script` then checks `counts.failed` and returns `0` or `1` as the exit status.

@@ -1,0 +1,20 @@
+The `eyg` CLI isn't available on this host, but the code follows the documented patterns from `guides/json.md` and `eyg_packages/json/index.eyg`. Here it is:
+
+```eyg
+let {parse, decode} = @json
+let decoder = decode.object(decode.field("name", decode.string))
+match parse("{\"name\":\"Ada\"}", decoder) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+
+- `@json` provides `parse` (takes a JSON string + decoder, returns `Ok(value) | Error(reason)`) and `decode` (the decoder combinators).
+- `decode.field("name", decode.string)` builds a decoder that finds the `"name"` key in a JSON object and decodes its value as a string.
+- `decode.object(...)` wraps that field decoder into a full object decoder.
+- `parse` runs the `DecodeJSON` effect on the input string and feeds the result through the decoder.
+- `match` extracts the name on success (`Ok(name)`), or falls back to `"none"` on any error (`Error(_)`).
+
+This is the same pattern used in the package's own `README` example, just with the error branch returning `"none"` instead of the error reason.

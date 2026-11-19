@@ -1,0 +1,89 @@
+Here's an EYG overlay policy that allows `read_file` only under `/home/me/work` and denies every other effect:
+
+```eyg
+// Overlay policy: read files under /home/me/work, deny everything else.
+// File paths given to a policy are absolute.
+
+let append = (a, b) -> {
+  !string_append(a, b)
+}
+
+let deny = (reason) -> {
+  (_) -> { Mock(Error(reason)) }
+}
+
+let refuse = (effect) -> {
+  deny(append(effect, " denied by policy"))
+}
+
+let is_under = (root, path) -> {
+  let root = match !string_ends_with(root, "/") {
+    True(_) -> { root }
+    False(_) -> { append(root, "/") }
+  }
+  match !equal(append(path, "/"), root) {
+    True(_) -> { True({}) }
+    False(_) -> { !string_starts_with(path, root) }
+  }
+}
+
+let any_under = (roots, path) -> {
+  !list_fold(roots, False({}), (root, found) -> {
+    match found {
+      True(_) -> { True({}) }
+      False(_) -> { is_under(root, path) }
+    }
+  })
+}
+
+let request_path = (request) -> {
+  request.path
+}
+
+// .env.eyg files are never readable, even under the allowed roots.
+let is_secret = (path) -> {
+  !string_ends_with(path, ".env.eyg")
+}
+
+let under = (effect, roots, path_of) -> {
+  (value) -> {
+    let path = path_of(value)
+    match any_under(roots, path) {
+      True(_) -> {
+        match is_secret(path) {
+          True(_) -> { Mock(Error(append(effect, " denied by policy: ", path))) }
+          False(_) -> { Pass(value) }
+        }
+      }
+      False(_) -> { Mock(Error(append(effect, " denied by policy: ", path))) }
+    }
+  }
+}
+
+{
+  read_file: under("read_file", ["/home/me/work"], request_path),
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: refuse("cwd"),
+  delete_file: refuse("delete_file"),
+  env: refuse("env"),
+  exit: refuse("exit"),
+  fetch: refuse("fetch"),
+  flip: refuse("flip"),
+  make_directory: refuse("make_directory"),
+  now: refuse("now"),
+  random: refuse("random"),
+  read_directory: refuse("read_directory"),
+  sleep: refuse("sleep"),
+  standard_error: refuse("standard_error"),
+  standard_in: refuse("standard_in"),
+  standard_out: refuse("standard_out"),
+  write_file: refuse("write_file")
+}
+```
+
+**How it works:**
+
+- **`read_file`** — the only allowed effect. It passes through only if the file path is under `/home/me/work` and is not a `.env.eyg` secret file. Anything else returns `Mock(Error("read_file denied by policy: <path>"))`.
+- **Every other effect** (write, delete, fetch, env, exit, random, etc.) returns `Mock(Error("<effect> denied by policy"))` unconditionally.
+- **Secret files** (`.env.eyg`) are denied even when under `/home/me/work`, following the same convention as the built-in overlay policy.

@@ -18,6 +18,17 @@ committed; what remains waits on operator decisions. It is NOT resumed from here
 `.pi/goals/active_goal_*.md` is read from the workspace that runs the session, so a session
 opened here owns its own goal.
 
+## Closed 2026-11-19 from this workspace (one local commit, nothing pushed)
+
+B2 and B3 shipped as executed fence rows (the product snippet gate moved 59 -> 63 -> 67 blocks,
+0 failed, in `evals/runs/verify-snippets-2026-11-19/`), B1 ran over the 13-case set at N=5
+(`evals/runs/2026-11-19-13cases-n5-di`, 130 arms, sweep 1161 s, grade 281.98 s) and folded to
+N=10 per arm over 13 cases at **delta +6.2**, and G6 was re-read against 13 cases: **FAIL**
+(`evals/measured.md` "Twenty-third", `evals/runs/aggregate-skillv5-n10-13cases.txt`). The +20
+bar is the operator's and was not moved; no case was re-tuned or replaced. What remains is
+`BACKLOG.md` B1 (the bar, open by decision), B5 (publishing needs the operator's grant) and
+B6 (the Gleam half, `which escript erl` exits 2 on this host).
+
 ## Steps
 
 1. Start `pi` with this workspace as cwd and grant project trust (`pi --approve`, or `-a`, trusts

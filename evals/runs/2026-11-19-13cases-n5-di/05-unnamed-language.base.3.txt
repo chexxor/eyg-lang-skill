@@ -1,0 +1,36 @@
+Here's an EYG program that lists the `.md` files under `guides/` and prints the count:
+
+```eyg
+let list = @standard.list
+let string = @standard.string
+
+let md_files = match perform ReadDirectory("/home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1/guides") {
+  Ok(children) -> {
+    list.filter(({type, name}) -> {
+      match type {
+        File(_) -> {
+          match string.ends_with(name, ".md") {
+            True(_) -> { True({}) }
+            False(_) -> { False({}) }
+          }
+        }
+        Directory(_) -> { False({}) }
+      }
+    }, children)
+  }
+  Error(_) -> { [] }
+}
+
+let _ = list.map(md_files, ({type, name}) -> {
+  perform StandardOut(!string_append(name, "\n"))
+})
+
+let count = list.length(md_files)
+let _ = perform StandardOut(!string_append("Total: ", !string_append(!int_to_string(count), "\n")))
+
+{
+  script: (_) -> { count }
+}
+```
+
+When run with `eyg script`, it prints all 24 `.md` files in `guides/` followed by `Total: 24`.

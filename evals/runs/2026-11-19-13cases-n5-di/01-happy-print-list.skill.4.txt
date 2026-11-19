@@ -1,0 +1,20 @@
+Here's the EYG script. It uses `!list_fold` — EYG has no loop construct, so folding with a discarded accumulator is the idiom for iterating a list for its side effects (as documented in the builtins reference):
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+**How it works:**
+- `!list_fold(["a", "b"], {}, ...)` left-folds the list, using `{}` (the unit record) as the initial accumulator.
+- `(item, _) -> { ... }` is the fold function: it receives each list element as `item` and the accumulator as `_` (which is discarded).
+- `!string_append(item, "\n")` appends a newline to each item.
+- `perform StandardOut(...)` prints the result to stdout.
+- `let _ = ...` discards the final accumulator value (the `{}` passed through unchanged).
+
+**Output:**
+```
+a
+b
+```

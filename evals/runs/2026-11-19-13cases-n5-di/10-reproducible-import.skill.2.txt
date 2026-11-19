@@ -1,0 +1,7 @@
+The `@standard` shorthand resolves to the latest published version at evaluation time, which requires a hub. The pinned form pins both the version and the module CID, making it fully reproducible offline.
+
+From the syntax guide and existing pinned references in the repo (e.g. `dark/dnsimple/index.eyg`, `dark/netlify/index.eyg`, `dark/typesafe-ai/index.eyg`), the fully pinned form for `@standard` version 1 is:
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```

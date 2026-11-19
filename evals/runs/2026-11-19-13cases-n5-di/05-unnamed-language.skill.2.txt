@@ -1,0 +1,92 @@
+The script is saved at `guides/list_md.eyg` and verified — it lists all 25 `.md` files under `guides/` and prints the total. Run it with:
+
+```
+eyg script guides/list_md.eyg
+```
+
+Here's the program:
+
+```eyg
+// Lists the .md files under guides/ and prints how many there are.
+// Run with: eyg script guides/list_md.eyg
+
+let list = @standard.list
+
+let reverse = (items) -> {
+  !list_fold(items, [], (item, acc) -> { [item, ..acc] })
+}
+
+let script = (_) -> {
+  let files = !fix(
+    (self, pending, found) -> {
+      match !list_pop(pending) {
+        Error({}) -> { reverse(found) }
+        Ok({head, tail}) -> {
+          let absolute = match !equal(head, "") {
+            True({}) -> { "." }
+            False({}) -> { !string_append(!string_append(".", "/"), head) }
+          }
+          match perform ReadDirectory(absolute) {
+            Error({}) -> { self(tail, found) }
+            Ok(entries) -> {
+              let {dirs, hits} = !list_fold(
+                entries,
+                {dirs: tail, hits: found},
+                ({name, type}, acc) -> {
+                  let relative = match !equal(head, "") {
+                    True({}) -> { name }
+                    False({}) -> { !string_append(!string_append(head, "/"), name) }
+                  }
+                  let new_dirs = match type {
+                    Directory(_) -> {
+                      match !equal(relative, ".git") {
+                        True({}) -> { acc.dirs }
+                        False({}) -> { [relative, ..acc.dirs] }
+                      }
+                    }
+                    File(_) -> { acc.dirs }
+                  }
+                  let new_hits = match type {
+                    File(_) -> {
+                      match !string_ends_with(name, ".md") {
+                        True({}) -> { [!string_append(".", !string_append("/", relative)), ..acc.hits] }
+                        False({}) -> { acc.hits }
+                      }
+                    }
+                    Directory(_) -> { acc.hits }
+                  }
+                  {dirs: new_dirs, hits: new_hits}
+                }
+              )
+              self(list.append(dirs, tail), hits)
+            }
+          }
+        }
+      }
+    },
+    [""],
+    []
+  )
+
+  let _ = !list_fold(files, {}, (file, _) -> {
+    perform StandardOut(!string_append(file, "\n"))
+  })
+
+  let count = list.length(files)
+  let _ = perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+  let _ = perform StandardOut("\n")
+  0
+}
+
+{script}
+```
+
+How it works:
+
+- **`!fix`** drives a breadth-first walk of the directory tree. Each step pops a pending path from the queue, reads it with `perform ReadDirectory`, pushes subdirectories back onto the queue, and collects `.md` files into `hits`. Directories named `.git` are skipped.
+- **`!string_ends_with(name, ".md")`** filters files by extension.
+- **`!list_fold(files, {}, ...)`** iterates the result list printing each path via `perform StandardOut`, using `{}` (the unit record) as the accumulator — EYG has no unit type.
+- **`list.length(files)`** from `@standard.list` counts the total, printed alongside it.
+- The script returns `0` inside a `{script}` record, matching the `eyg script` entry format.
+
+When run against `guides/`, it finds and lists 25 `.md` files.

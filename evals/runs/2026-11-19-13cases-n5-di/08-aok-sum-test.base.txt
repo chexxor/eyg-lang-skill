@@ -1,0 +1,45 @@
+The test file was pre-existing in the working tree (using a lambda wrapper around `!int_add`). I updated it to use `!int_add` directly as the folding function, which is what the request specifies. The `test.eyg` that collects it was already modified in this working tree before my change.
+
+Here is the test source (as it now sits in `eyg_packages/standard/int_test.eyg`), followed by the collection explanation.
+
+```eyg
+let aok = @aok
+let assert = aok.assert
+
+let test_int_add_fold = (_) -> {
+  let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+  {}
+}
+
+[
+  {name: "int_add folds [1, 2, 3] from 0 to 6", test: test_int_add_fold},
+]
+```
+
+**How the package entry collects it.** The test is an aok test: it imports `aok` and `aok.assert`, defines a single test function returning `{}` on success (or aborting via `assert.equal`'s internal `!never(perform Abort(...))` on failure), and exports it as a list of `{name, test}` records. Collection happens in two stages:
+
+1. **Within the `standard` package** — `eyg_packages/standard/test.eyg` imports the test file and flattens all test-file lists into one:
+   ```eyg
+   @standard.list.flatten([
+     import "string_test.eyg",
+     import "int_test.eyg"
+   ])
+   ```
+   The `int_test.eyg` list (one record) is merged here with the string tests.
+
+2. **At the repository root** — `entry.eyg` imports each package's collected tests and flattens them all into a single suite, then runs them:
+   ```eyg
+   let list = @standard.list
+   let aok = @aok
+   let tests = list.flatten([
+     import "./eyg_packages/aok/entry.eyg".tests,
+     import "./eyg_packages/standard/test.eyg",
+     ...
+   ])
+   ...
+   aok.all(tests)
+   ```
+
+So the chain is: `int_test.eyg` → imported/flattened by `standard/test.eyg` → imported/flattened by root `entry.eyg` → run by `aok.all`. Each package's entry exposes its tests as a `tests` field (or, like `standard`, returns a flat list directly), and the root entry is the aggregator that folds them all into one suite.
+
+**Why `!int_add` works directly.** `!list_fold(list, acc, f)` calls `f(element, acc)` for each element. Since `!int_add(x, y)` returns `x + y` and addition is commutative, `!int_add(element, acc)` over `[1, 2, 3]` starting at `0` yields `!int_add(1, 0)` = 1, `!int_add(2, 1)` = 3, `!int_add(3, 3)` = 6. (The standard library's own IR in `index.eyg.json` likewise references `int_add` as a direct function value in fold contexts, confirming this usage is valid.)

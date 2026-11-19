@@ -1,7 +1,7 @@
 # EYG traps, each with the exit status it produces
 
 Contents: the table of traps (below) - `Do not` - `If the program will not parse` -
-`Prove it` (one pair of executed fences per row, all fifteen).
+`Prove it` (one pair of executed fences per row, all eighteen).
 
 Every row of the table is executed today by `scripts/verify-snippets.sh --subject <fixture>` run from
 this package's own directory: the wrong shapes are declared `eyg-fail` (`eyg check -c` must
@@ -25,6 +25,9 @@ way is stale, and the code is right.
 | comma after a spread | `[1, ..rest,]` | `[1, ..rest]` | 1, `unexpected ','` |
 | a `#` comment | `let x = 1 # one` | `let x = 1 // one` | 1, `invalid content identifier (CID)` |
 | a program ending in `let` | `let inc = (x) -> { !int_add(x, 1) }` alone | end with a bare use: `inc(41)` | 1, `unexpected end of input` |
+| a type annotation | `let total: Int = 1`, `let f = (x: Int) -> { x }` | `let total = 1`, `let f = (x) -> { x }` | 1, `expected '=' at position 9`; 1, `unexpected ':' at position 10` |
+| an `if` or a boolean literal | `if flag { 1 } else { 2 }`, `let flag = true` | `let flag = True({})` then `match flag { True(_) -> { 1 } \| (_) -> { 0 } }` | 1, `missing variable 'true'`; 1, `unexpected 'true' ... leftover tokens` |
+| a decimal literal | `let half = 1.5`, `[1.0]` | scale to integers, or `!int_divide(150, 100)`; parse text with `!int_parse` | 1, `unexpected '.' at position 12`; 1, `unexpected '.' at position 2` |
 | a standing `todo` | `eyg check` on a program holding `todo` | it parses; `eyg parse` proves the syntax | 1, `code incomplete` |
 
 ## Do not
@@ -38,6 +41,13 @@ way is stale, and the code is right.
 - Do not chain match arms with `|`: `|` introduces the ONE else branch and expects
   `_` or `(_)`. Two named arms are two lines.
 - Do not put two types in one list, and do not trail a comma after a `..spread`.
+- Do not annotate a type: `let total: Int = 1` and `let f = (x: Int) -> { x }` both fail to
+  parse. EYG infers every type; write the binding, read the type it answers.
+- Do not write `if`, `else`, `true` or `false`: there is no `if` and no boolean literal.
+  Truth is a tag - `True({})`, `False({})` - and `match` is the branch.
+- Do not write a decimal, `Float` or `!float_parse`: none of them exist. Numbers are integers
+  (`1.5` and `[1.0]` fail at the `.`), `!int_divide` rounds down, and `!int_parse("2.0")` answers
+  `Error({})`.
 - Do not use `let {}` for a rest pattern; there is no rest, unlisted fields are
   simply ignored.
 - Do not shell out. If a task needs `ls`, `find`, `grep` or a file write, use the
@@ -231,6 +241,47 @@ perform WriteFile({path: "/tmp/x", contents: "hello"})
 
 ```eyg
 perform WriteFile({path: "/tmp/x", contents: !string_to_binary("hello")})
+```
+
+### types are inferred, never annotated
+
+```eyg-fail
+let total: Int = 1
+let f = (x: Int) -> { x }
+f(total)
+```
+
+```eyg
+let total = 1
+let f = (x) -> { x }
+f(total)
+```
+
+### there is no `if` and no `true` - `match` on a tag
+
+```eyg-fail
+let flag = true
+if flag { 1 } else { 2 }
+```
+
+```eyg
+let flag = True({})
+match flag {
+  True(_) -> { 1 }
+  | (_) -> { 0 }
+}
+```
+
+### no decimal literal - scale to integers
+
+```eyg-fail
+let half = 1.5
+half
+```
+
+```eyg
+let half_cents = 150
+!int_divide(half_cents, 100)
 ```
 
 ### a standing `todo` checks, and says so

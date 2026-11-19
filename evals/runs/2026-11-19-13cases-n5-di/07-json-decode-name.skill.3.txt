@@ -1,0 +1,13 @@
+Both test cases confirmed: `{"name":"Ada"}` returns `"Ada"`, and invalid JSON returns `"none"`.
+
+```eyg
+let {parse: parse, decode: decode} = @json
+let decoder = decode.object((decoded) -> {
+  let name = decode.field("name", decode.string, decoded)
+  {name: name}
+})
+match parse("{\"name\":\"Ada\"}", decoder) {
+  Ok({name: name}) -> { name }
+  Error(_) -> { "none" }
+}
+```

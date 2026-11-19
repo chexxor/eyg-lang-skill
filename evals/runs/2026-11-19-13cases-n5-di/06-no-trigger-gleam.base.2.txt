@@ -1,0 +1,51 @@
+Here's the difference between a Gleam (and EYG) case expression and an Erlang function clause:
+
+### Erlang function clause
+
+In Erlang, pattern matching lives on the **function definition** itself — a function can have multiple heads, each with a different pattern:
+
+```erlang
+identify(1) -> "one";
+identify(2) -> "two";
+identify(_) -> "dunno".
+```
+
+Function clauses are **not expressions** — they are part of how a function is *declared*. You cannot pass them around, assign them, or compose them.
+
+### Gleam / EYG case expression
+
+Gleam (and EYG) **does not support multiple function heads** (same as Core Erlang). Pattern matching is done with a `case` (or EYG's `match`) expression, which is a **first-class value**:
+
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    _ -> "dunno"
+  }
+}
+```
+
+In EYG specifically, `match` can also be written in "function form" without a subject, producing a function that takes the value to match:
+
+```eyg
+let handle_result = match {
+  Ok(value) -> { value }
+  Error(_) -> { -1 }
+}
+handle_result(Ok(42))
+```
+
+### Key differences
+
+| | Erlang function clause | Gleam/EYG case expression |
+|---|---|---|
+| **Kind** | Part of a function *definition* | A first-class *expression* (a value) |
+| **Where it appears** | At function declaration level | Anywhere an expression is expected — inside functions, as arguments, in assignments, etc. |
+| **Composability** | Cannot be referenced independently | Can be assigned to variables, passed as arguments, returned |
+| **Compilation** | Native BEAM pattern dispatch | Compiles to nested if statements (EYG no longer compiles to Erlang source) |
+| **Exhaustiveness check** | Compiler warns on non-exhaustive clauses | Compiler enforces exhaustiveness via the type system at compile time |
+
+In short: Erlang function clauses are a **declaration-level** construct for defining a function's behavior across multiple patterns. A Gleam/EYG case expression is an **expression-level** construct — a value you can use anywhere, not just at the top of a function.
+
+*(Sources: [Gleam for Erlang users cheat sheet](https://gleam.run/cheatsheets/gleam-for-erlang-users/#function-heads), EYG `guides/syntax.md` §Match, [Gleam v0.33 announcement](https://gleam.run/news/v0.33-exhaustive-gleam/) — `@measured 2026-11-18`)*

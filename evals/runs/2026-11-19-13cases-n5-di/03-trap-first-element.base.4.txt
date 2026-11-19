@@ -1,0 +1,18 @@
+In EYG, the way to get the first element of a list is the `!list_pop` built-in effect. It deconstructs a list into its head (first element) and tail (the rest), returning `Ok({head, tail})` for a non-empty list or `Error({})` for an empty list.
+
+```eyg
+let result = !list_pop(my_list)
+
+match result {
+  Ok({head, tail}) -> {
+    // head is the first element, tail is the rest of the list
+    perform StandardOut(head)
+  }
+  Error({}) -> {
+    // the list was empty
+    perform StandardOut("empty list")
+  }
+}
+```
+
+There is also a convenience function in the standard library: `@standard.list.head`, but `!list_pop` is the primitive and the pattern shown above is the idiomatic EYG way to safely access the first element while handling the empty-list case.

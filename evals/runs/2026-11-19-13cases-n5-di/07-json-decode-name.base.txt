@@ -1,0 +1,18 @@
+Both cases verified with the EYG CLI: `{"name":"Ada"}` → `Ada`, and a missing field → `none`.
+
+```eyg
+let {parse: parse, decode: decode} = @json
+match parse("{\"name\":\"Ada\"}", decode.object((decoded) -> {
+  let name = decode.field("name", decode.string, decoded)
+  {name: name}
+})) {
+  Ok({name}) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+- `@json` provides `parse` (runs the `DecodeJSON` effect) and `decode` (builds decoders).
+- `decode.object(...)` creates a decoder that expects a JSON object; inside it, `decode.field("name", decode.string, decoded)` extracts the `"name"` field as a string.
+- `parse` returns `Ok({name: "Ada"})` on success or `Error("...")` on failure.
+- `match` unwraps the `Result` — `Ok({name})` binds the name, `Error(_)` falls back to `"none"`.

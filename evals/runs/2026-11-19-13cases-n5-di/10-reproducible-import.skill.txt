@@ -1,0 +1,17 @@
+Based on the syntax guide and the codebase patterns, a bare `@standard` resolves to the latest published version at evaluation time and requires a hub. To make it reproducible without a hub, you must pin both the version and the content-addressed CID.
+
+Per the syntax guide:
+
+| Syntax | Meaning |
+|---|---|
+| `@standard` | Latest published version (resolved at evaluation time) — **requires hub** |
+| `@standard:3` | Exactly version 3, hash from registry — still not portable |
+| `@standard:3:bafyrei…` | Exactly version 3, pinned to a specific module CID — **no hub needed** |
+
+The existing codebase already uses this pinned form in `dark/typesafe-ai/index.eyg`, `eyg_packages/http/index.eyg`, `eyg_packages/json/encode.eyg`, and others.
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+This pins to exactly version 1 of the `@standard` package and to the specific module CID `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`, so any machine with the EYG runtime can resolve it from content-addressed storage without contacting a package hub.

@@ -1,0 +1,41 @@
+The test already exists in the repository at `eyg_packages/standard/int_test.eyg`. Here it is in the requested format:
+
+```eyg
+let aok = @aok
+let assert = aok.assert
+
+let test_int_add_fold = (_) -> {
+  let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+  {}
+}
+
+[
+  {name: "int_add folds [1, 2, 3] from 0 to 6", test: test_int_add_fold},
+]
+```
+
+**How the package entry collects it** — there are two levels:
+
+1. **Package level** — `eyg_packages/standard/test.eyg` imports the test file and flattens it into a single list:
+
+   ```eyg
+   @standard.list.flatten([
+     import "string_test.eyg",
+     import "int_test.eyg"
+   ])
+   ```
+
+   The `standard` package has no `entry.eyg` (it ships as IR JSON via `index.eyg.json`), so `test.eyg` serves as the test collection entry point.
+
+2. **Repository root level** — `entry.eyg` imports the standard package's `test.eyg` as one element in its own flattened test list:
+
+   ```eyg
+   let tests = list.flatten([
+     import "./eyg_packages/aok/entry.eyg".tests,
+     import "./eyg_packages/standard/test.eyg",
+     import "./eyg_packages/overlay/entry.eyg".tests,
+     ...
+   ])
+   ```
+
+So `int_test.eyg` flows: test function → `int_test.eyg` → flattened by `standard/test.eyg` → imported by root `entry.eyg` → aggregated by `aok.all(tests)` → reported via the script exit code (0 for pass, 1 for fail).

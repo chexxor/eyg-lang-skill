@@ -1,0 +1,7 @@
+The problem is that EYG has no infix operators — `x + 1` is not valid syntax. Integer addition is a builtin: `!int_add(x, 1)`. Every addition in EYG code (e.g. in `eyg_packages/standard/int_test.eyg` and `pi-eyg-codemode/libraries/search.eyg`) uses `!int_add` explicitly.
+
+Fixed code:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```

@@ -1,0 +1,17 @@
+Here is the `bigger` function in EYG:
+
+```eyg
+let bigger = (a, b) -> {
+  match !int_compare(a, b) {
+    Gt(_) -> { a }
+    | (_) -> { b }
+  }
+}
+```
+
+**How it works:**
+
+- `!int_compare(a, b)` is a builtin that returns `Lt({}) | Eq({}) | Gt({})` — there is no direct "greater than" boolean operator in EYG, so comparison produces a tagged value.
+- `match` deconstructs that tag: when `a > b` (`Gt`), it returns `a`; the else branch `| (_)` catches both `Lt` and `Eq`, returning `b` (which is correct for "greater or equal").
+
+(Note: I attempted to evaluate it with `eyg eval`, but no runner is available on this host — the code follows the syntax and builtin signatures exactly as documented in the guides.)

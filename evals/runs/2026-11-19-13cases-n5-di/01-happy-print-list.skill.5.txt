@@ -1,0 +1,15 @@
+It runs correctly — prints `a` and `b` each on its own line. Here's the script:
+
+```eyg
+{ script: (_) -> {
+  let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+    perform StandardOut(!string_append(item, "\n"))
+  })
+  0
+}}
+```
+
+How it works:
+- **`!list_fold(["a", "b"], {}, ...)`** — folds over the list with an empty accumulator `{}` (discarded), since EYG has no dedicated `each` builtin; fold is the iteration primitive.
+- **`perform StandardOut(!string_append(item, "\n"))`** — for each item, appends a newline and prints it to stdout.
+- **`0`** — the script's exit code.

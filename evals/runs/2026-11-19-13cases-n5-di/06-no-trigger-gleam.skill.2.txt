@@ -1,0 +1,24 @@
+Here's the distinction, grounded in how this language (EYG, `fixtures/d6752f1`) actually models both ideas.
+
+## The core difference
+
+| | Gleam `case` (expression) | Erlang function clause (definition) |
+|---|---|---|
+| **Where dispatch lives** | At the **call site** — an *expression* you write wherever you need it. | At the **definition site** — a function is declared once with several heads, and callers invoke a name. |
+| **What it matches** | A **subject value** (`case x { ... }`) — it deconstructs a value already in scope. | The **arguments passed to the call** — patterns live on the clause heads themselves. |
+| **Form** | One block with branches, each branch `TagName pat -> { body }`. | Multiple separate heads: `fn(Pat1) -> Body1; (Pat2) -> Body2`. First match wins. |
+| **Nature** | A value-producing expression (all branches same type). | A function binding; the clauses *are* the function, not something you evaluate inline. |
+
+In short: `case` says "given this value, which shape is it?" right where you write it; function clauses say "this function behaves one way for each shape of input it receives."
+
+## How EYG maps (and doesn't map) to both
+
+EYG is closer to the Gleam side. Evidence from the workspace:
+
+- EYG names the construct **`match`**, not `case` — `guides/syntax.md:303`: "`match` deconstructs tagged values. Cases are written as `TagName variable -> { expression }`". It takes a subject inline (`match Ok(5) { Ok(n) -> { n } ... }`, syntax.md:314), exactly like a Gleam case expression.
+- EYG has an "function form" of match — no subject, producing a function you pass a value to (`let handle = match { Ok(v) -> { v }; Error(_) -> { -1 } }`, syntax.md:326). This is the `case` expression lifted to a value, not Erlang's multi-clause function.
+- EYG has **no multi-clause function definition at all**. `guides/syntax.md:131` defines functions only as lambdas: `(args) -> { body }`. A grep across the whole fixtures tree finds zero `fn`/`pub fn` definitions in `.eyg` files; every function is `let name = (args) -> { ... }`. When you need multiple behaviours, you put `match` *inside* the lambda — e.g. the `!fix` recursion example at `syntax.md:191` which dispatches on `Eq(_) | _` within a single-clause function.
+
+So the practical translation: in Erlang you'd write two function heads to handle `Ok` and `Error`; in EYG you write one lambda whose body is a `match` on the tagged value. The `match` is the expression doing the dispatch that function clauses do by definition in Erlang.
+
+Sources: `guides/syntax.md` (lines 131, 191, 303-354); `fixtures/d6752f1/entry.eyg` and `eyg_packages/*/*.eyg` (all functions are `let x = (args) -> { ... }`); `spec/ir_suite.json` "match" entry; `loam/src/loam/ir.gleam` (`ir.Case(label)`).

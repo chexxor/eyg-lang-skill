@@ -1,0 +1,17 @@
+The `@standard` reference resolves at evaluation time via a hub, so it isn't reproducible offline. The fix is to import the standard package's shipped IR directly from the local filesystem instead.
+
+Replace:
+
+```eyg
+let {list} = @standard
+```
+
+With:
+
+```eyg
+let {list} = import "../eyg_packages/standard/index.eyg.json"
+```
+
+The `eyg_packages/standard/index.eyg.json` file is the content-addressed, self-contained record for the `standard` package that ships with the repo. Importing it by path bypasses hub resolution entirely, so the same program evaluates identically on any machine that has the repository.
+
+(Adjust the relative path if your file lives deeper or shallower — the path is always relative to the source file containing the import, per [guides/file_resolution.md](./guides/file_resolution.md).)

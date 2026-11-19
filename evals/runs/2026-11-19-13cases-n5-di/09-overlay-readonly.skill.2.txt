@@ -1,0 +1,30 @@
+Here is the policy. It allows `ReadFile` only for absolute paths under `/home/me/work` and denies every other effect via `..deny_all`:
+
+```eyg
+let policy = {
+  read_file: under("read_file", ["/home/me/work"], request_path),
+  ..deny_all
+}
+```
+
+**How it works:**
+
+- **`under("read_file", ["/home/me/work"], request_path)`** — this is the built-in helper from `eyg_packages/overlay/policy.eyg`. It wraps the effect so that when an agent performs `ReadFile`, the policy extracts the path from the request (via `request_path`), normalises it lexically, and checks whether it is equal to or inside `/home/me/work`. If yes, it returns `Pass(value)` and the host performs the read; if no, it returns `Mock(Error("read_file denied by policy: <path>"))` and the read is blocked with that error.
+- **`..deny_all`** — spreads the `deny_all` record over the policy. `deny_all` denies every effect the CLI gates that can fail (`WriteFile`, `ReadDirectory`, `DeleteFile`, `AppendFile`, `Fetch`, `MakeDirectory`, `StandardIn`, `Env`, etc.), while letting non-fail effects (`Now`, `Random`, `Sleep`, `StandardOut`, `Exit`, `Flip`) pass through. None of those non-fail effects can read a file, so they don't need to be allowed.
+
+**Usage with the overlay runtime** (as shown in the `eyg.run` guide):
+
+```eyg
+let access = import "../eyg_packages/overlay/index.eyg".access
+
+let policy = {
+  read_file: under("read_file", ["/home/me/work"], request_path),
+  ..deny_all
+}
+
+let result = access.apply(policy, (_) -> {
+  perform ReadFile({path: "/home/me/work/report.txt", offset: 0, limit: 1000})
+})
+```
+
+Reading `/home/me/work/report.txt` succeeds; reading `/etc/passwd` (or any path outside `/home/me/work`) is denied.

@@ -1,0 +1,21 @@
+All three cases verified. Here's the function:
+
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    Eq(_) -> { 2 }
+    Gt(_) -> { 3 }
+  }
+}
+```
+
+**How it works:** `!int_compare(n, 5)` returns a tagged value — `Lt({})`, `Eq({})`, or `Gt({})` — and `match` deconstructs it:
+
+| Case | Input | Result |
+|------|-------|--------|
+| `Lt(_)` | n < 5 | 1 |
+| `Eq(_)` | n == 5 | 2 |
+| `Gt(_)` | n > 5 | 3 |
+
+Verified with `eyg eval`: `classify(3)` → 1, `classify(5)` → 2, `classify(10)` → 3.

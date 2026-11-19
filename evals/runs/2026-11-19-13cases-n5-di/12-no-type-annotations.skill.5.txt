@@ -1,0 +1,16 @@
+Based on the EYG syntax guide, the `eyg-write` skill, and the builtins reference, here's the answer.
+
+**Key finding: EYG has no type annotation syntax in source code.** Types are inferred structurally — the `eyg-write` skill states this explicitly, and the syntax guide's own example is `let double = (x) -> { !int_multiply(x, 2) }` with no annotations. Types are described in documentation using capitalized names (`Int`, `String`, etc.) in arrow notation, e.g. `(Int, Int) -> Int`, but you never write them in code.
+
+```eyg
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```
+
+**How the types are written:**
+
+- **Parameter `x`**: In EYG's type notation it is `Int`. There is no syntax to annotate it in code — the type is structurally inferred from the fact that `!int_multiply` (whose signature is `(Int, Int) -> Int`) requires its arguments to be `Int`, so `x` is deduced to be `Int`.
+- **`total`**: Its type is `Int`. Since `21` is an integer literal and `double` returns the result of `!int_multiply` (which returns `Int`), `total` is inferred as `Int`. Again, no annotation is written — it is structural inference from the expression `double(21)`.
+
+In short: EYG types are described using the notation `Int` for integers and `(A, B) -> C` for functions (as seen in `guides/builtins_reference.md` and `guides/writing_scripts.md`), but the language uses full type inference — there is no annotation syntax to write in `.eyg` source.

@@ -1,0 +1,9 @@
+I found the answer in the builtins reference. The `!list_fold` builtin is a standard left-fold, and there are existing examples in the codebase that count items by folding with `!int_add` — summing is the same pattern.
+
+Here's how to sum the integers in a list:
+
+```eyg
+!list_fold(numbers, 0, (item, acc) -> { !int_add(acc, item) })
+```
+
+This uses the `!list_fold` builtin (`(List(a), b, (a, b) -> b) -> b`) with an initial accumulator of `0` and `!int_add` to combine each element into the running total. The accumulator comes second in the lambda — `(item, acc) -> …` — matching the pattern used throughout the codebase (e.g. `pi-eyg-codemode/libraries/search.eyg:33` and `eyg_packages/edit/index.eyg:108`).

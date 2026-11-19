@@ -1,0 +1,27 @@
+In EYG, you use `!list_fold` with an initial accumulator of `0` and `!int_add` as the combining function. The signature is `!list_fold(List(a), b, (a, b) -> b) -> b` — a standard left fold.
+
+The simplest form (passing `!int_add` directly as the fold function):
+
+```eyg
+let total = !list_fold([1, 2, 3, 4, 5], 0, !int_add)
+```
+
+This is confirmed by the test in `eyg_packages/standard/int_test.eyg`:
+
+```eyg
+let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+```
+
+And by the compiler eval test in `packages/gleam_compiler/test/eyg/compile/js_test.gleam`:
+
+```gleam
+test_eval("!list_fold([1, 2, 3], 0, !int_add)", dynamic.int(6))
+```
+
+The equivalent with an explicit lambda (useful if you need to log or transform mid-fold):
+
+```eyg
+let total = !list_fold(numbers, 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+Both produce the same result: a left fold that accumulates the sum starting from `0`.

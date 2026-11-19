@@ -1,0 +1,17 @@
+Here is the overlay policy. It starts from the `read_only` base record exported by `eyg_packages/overlay/policy.eyg`, which is built on `deny_all` — it allows `read_file` and `read_directory` only under `/home/me/work` (with `.env.eyg` secret files automatically denied even under the root), and every other effect is refused.
+
+```eyg
+let {policy} = import "eyg_packages/overlay/index.eyg"
+policy.read_only(["/home/me/work"])
+```
+
+**How it works:**
+
+- **`read_file("/home/me/work/foo.txt")`** → `Pass(value)` — allowed, path is under the root
+- **`read_directory("/home/me/work/src")`** → `Pass(value)` — allowed
+- **`read_file("/etc/passwd")`** → `Mock(Error("read_file denied by policy: /etc/passwd"))` — outside the root
+- **`read_directory("/tmp")`** → `Mock(Error("read_directory denied by policy: /tmp"))` — outside the root
+- **`write_file`, `append_file`, `delete_file`, `make_directory`** → `Mock(Error(...))` — denied
+- **`fetch`, `env`, `standard_in`, `create_key`** → `Mock(Error(...))` — denied
+- **`exit`, `flip`, `now`, `random`, `sleep`, `standard_out`, `standard_error`, `cwd`** → `Pass` — these are observation/lifecycle effects that cannot change anything on disk (they pass through `deny_all`)
+- **`read_file("/home/me/work/.env.eyg")`** → `Mock(Error(...))` — secret files are always denied, even under the root

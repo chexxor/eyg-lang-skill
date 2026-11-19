@@ -1,0 +1,19 @@
+The idiomatic way to get the first element of a list in EYG is with the `!list_pop` builtin. It returns `Ok({head, tail})` for a non-empty list or `Error({})` for an empty one, so you `match` on the result to extract the head.
+
+```eyg
+let {head} = match !list_pop(my_list) {
+  Ok({head, tail}) -> { Ok({head, tail}) }
+  Error({}) -> { Error({}) }
+}
+```
+
+Or more concisely, if you're comfortable pattern-matching directly:
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head, _}) -> { head }
+  Error({}) -> { "" }
+}
+```
+
+From the [builtins reference](builtins_reference.md): `!list_pop` has signature `(List(a)) -> Ok({head: a, tail: List(a)} | Error({})` — it returns `Error({})` for the empty list. EYG also has no `head`/`tail` shorthand or `[]` pattern matching on lists (per the [syntax guide](syntax.md)), so `!list_pop` is the standard way to deconstruct a list from its front.

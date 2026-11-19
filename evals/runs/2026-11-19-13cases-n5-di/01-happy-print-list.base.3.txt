@@ -1,0 +1,16 @@
+I have the exact pattern from `test_list.eyg` and the syntax guide confirms `!list_fold` is the canonical way to iterate a list in EYG. Here's the script:
+
+```eyg
+let _ = !list_fold(["a", "b"], None({}), (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+This uses:
+- `!list_fold` — the builtin for iterating a list (EYG has no `for`/`each`/loop construct)
+- `["a", "b"]` — the list literal
+- `None({})` — the initial accumulator value (unused here)
+- `(item, _) -> { ... }` — the function applied to each element; `item` is the current element, `_` is the accumulator
+- `perform StandardOut(!string_append(item, "\n"))` — prints each item followed by a newline
+
+This matches the pattern in `test_list.eyg` in this repo exactly.

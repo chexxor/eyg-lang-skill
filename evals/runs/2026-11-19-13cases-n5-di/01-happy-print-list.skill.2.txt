@@ -1,0 +1,27 @@
+The script works. Here's the code:
+
+```eyg
+{
+  script: (_) -> {
+    let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+      perform StandardOut(!string_append(item, "\n"))
+    })
+    0
+  }
+}
+```
+
+**How it works:**
+
+- EYG has no `for`/`each` loop — iteration is done via `!list_fold`, which takes a list, an accumulator, and a combine function `(item, acc) -> new_acc`.
+- The accumulator is `{}` (empty record) since we don't need to collect anything — we only care about the side effect.
+- For each item, `perform StandardOut(!string_append(item, "\n"))` prints the item followed by a newline.
+- The `script` field wrapping the code returns `0` on success, which is the standard exit code for EYG scripts.
+
+If you only need the core iteration expression (e.g., as part of a larger script), it's:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```

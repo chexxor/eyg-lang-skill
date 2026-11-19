@@ -1,0 +1,30 @@
+The test already exists and the full suite passes (102 passed, 0 failed). Here is the test source and how it gets collected.
+
+### Test source
+
+```eyg
+let aok = @aok
+let assert = aok.assert
+
+let test_int_add_fold = (_) -> {
+  let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+  {}
+}
+
+[
+  {name: "int_add folds [1, 2, 3] from 0 to 6", test: test_int_add_fold},
+]
+```
+
+### How the package entry collects it
+
+Collection happens in two layers:
+
+1. **`eyg_packages/aok/entry.eyg`** imports the test file and lists it in the package's `tests` field, then exposes the record `{tests, script}` — where `tests` is a flattened list of all `{name, test}` records from the four test files (`assert_test.eyg`, `expect_test.eyg`, `index_test.eyg`, `fold_test.eyg`).
+
+2. **Root `entry.eyg`** imports the aok package's `tests` via `import "./eyg_packages/aok/entry.eyg".tests` and flattens it together with every other package's tests into the master `tests` list. The `test` function runs `aok.all(tests)` and the `script` field exits 0 on zero failures.
+
+Because the test is a `{name, test}` record in a list — the shape `aok.all` and `aok.run_all` both expect — it is picked up automatically with no further wiring.
+
+**File:** `eyg_packages/aok/test/fold_test.eyg`
+**Verified:** `eyg script entry.eyg` → 102 passed, 0 failed (the fold test is included in the aok block).

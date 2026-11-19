@@ -1,0 +1,23 @@
+In EYG there is no dedicated `sum` function — you fold the list left with `!int_add` and a starting accumulator of `0`.
+
+The simplest form passes `!int_add` directly as the combining function:
+
+```eyg
+let sum = !list_fold([1, 2, 3, 4, 5], 0, !int_add)
+sum
+```
+
+Or with an explicit lambda:
+
+```eyg
+let sum = !list_fold([1, 2, 3, 4, 5], 0, (item, acc) -> { !int_add(item, acc) })
+sum
+```
+
+**How it works:**
+
+- `!list_fold` (built-in) has signature `(List(a), b, (a, b) -> b) -> b` — it takes a list, an initial accumulator, and a function that combines each element with the accumulator.
+- `!int_add` has signature `(Int, Int) -> Int`, which matches the combining function when both the element and accumulator are `Int`.
+- The accumulator starts at `0` and each element is added left-to-right.
+
+This pattern is used throughout the standard library — for example, `eyg_packages/standard/int_test.eyg` and `eyg_packages/aok/test/fold_test.eyg` both test that `!list_fold([1, 2, 3], 0, !int_add)` equals `6`, and `packages/gleam_compiler/test/eyg/compile/js_test.gleam` evaluates that exact expression as a test case.

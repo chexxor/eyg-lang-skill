@@ -1,0 +1,10 @@
+In EYG, use the `!list_pop` builtin. It returns `Ok({head, tail})` for a non-empty list, or `Error({})` if the list is empty. Pattern-match on the result to extract the first element.
+
+```eyg
+let head = match !list_pop(my_list) {
+  Ok({head}) -> { head }
+  | (_) -> { todo }
+}
+```
+
+`!list_pop` is the only builtins for list deconstruction — there is no standalone "first" function. The `head` field of the `Ok` record holds the first element; `tail` holds the rest.

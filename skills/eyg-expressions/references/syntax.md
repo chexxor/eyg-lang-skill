@@ -8,6 +8,7 @@ you recognise the error.
 
 - [Blocks and let](#blocks-and-let)
 - [Functions and currying](#functions-and-currying)
+- [Numbers](#numbers)
 - [Records](#records)
 - [Lists](#lists)
 - [Tags and match](#tags-and-match)
@@ -90,6 +91,29 @@ let factorial = !fix((self, n) -> {
 })
 factorial(5)
 ```
+
+## Numbers
+
+Integers only. A number literal is digits, optionally with a leading `-`; there is no decimal
+point, no `Float`, and no `!float_parse` - `guides/syntax.md` lists Integers as the only number
+literal, and `guides/builtins_reference.md` names no Float builtin. A `.` in a literal is a parse
+error at the `.`. Scale instead: cents, not dollars.
+
+```eyg
+let cents = 1875
+!int_divide(cents, 100)
+```
+
+```eyg-fail
+let half = 1.5
+half
+```
+
+`!int_divide` returns `Ok(Int)` and rounds down: `!int_divide(8, 3)` answers `Ok(2)`, and
+`!int_divide(150, 100)` answers `Ok(1)` - the remainder is discarded, so scale before you divide.
+A decimal that arrives as text is rejected, not converted: `!int_parse("2.0")` answers `Error({})`
+while `!int_parse("2")` answers `Ok(2)`, and `guides/json.md` states "EYG does not support parsing
+floats", so `decode.integer` is the JSON number decoder.
 
 ## Records
 

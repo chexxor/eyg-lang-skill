@@ -1,0 +1,8 @@
+The bare `@standard` resolves to the latest published version at evaluation time, which requires a hub registry. To make it reproducible offline, replace it with a relative-path `import` that resolves against the importing file's location — no registry needed.
+
+```eyg
+let {list} = import "eyg_packages/standard/index.eyg.json"
+list.length([1, 2, 3])
+```
+
+Verified: `eyg check -c` exits 0 (the `import` resolves to the local `eyg_packages/standard/index.eyg.json`, and the trailing expression makes it a valid complete program).

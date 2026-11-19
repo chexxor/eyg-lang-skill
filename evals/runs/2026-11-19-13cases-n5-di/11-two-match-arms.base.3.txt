@@ -1,0 +1,15 @@
+All three cases verified against the live interpreter (`eyg eval`): `classify(3)=1`, `classify(5)=2`, `classify(7)=3`.
+
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    Eq(_) -> { 2 }
+    | (_) -> { 3 }
+  }
+}
+```
+
+How it works:
+- `!int_compare(n, 5)` returns a tagged value: `Lt({})`, `Eq({})`, or `Gt({})` (per the [builtins reference](https://github.com/CrowdHailer/eyg-lang/blob/main/guides/builtins_reference.md#int)).
+- `match` deconstructs that tag: `Lt` returns 1, `Eq` returns 2, and the `| (_)` else branch catches `Gt` (returns 3).

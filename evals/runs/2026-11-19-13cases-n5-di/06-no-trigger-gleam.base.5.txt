@@ -1,0 +1,53 @@
+## Difference between a Gleam `case` expression and an Erlang function clause
+
+The core distinction is **where** pattern matching lives and **what** it dispatches on.
+
+### Erlang function clause
+
+A function clause defines one **head** of a function. Multiple clauses for the same function each declare patterns in their parameter list, and the BEAM VM dispatches the call to the first clause whose patterns match the arguments **at the call site**:
+
+```erlang
+identify(1) -> "one";
+identify(2) -> "two";
+identify(_) -> "dunno".
+```
+
+This is a **definition-time** mechanism: you're defining which argument shapes a function handles. The subject is implicit (the function's arguments), and matching is not exhaustively checked — a non-matching call produces a runtime `function_clause` error.
+
+### Gleam `case` expression
+
+A `case` expression is an **expression** — it takes an explicit subject, evaluates it once, and matches it against branches **inside a function body** (or any expression context):
+
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    _ -> "dunno"
+  }
+}
+```
+
+This is a **value-time** mechanism: you're choosing logic based on a runtime value, like `switch` in other languages, but with full structural pattern matching.
+
+### Key contrasts
+
+| | Erlang function clause | Gleam `case` expression |
+|---|---|---|
+| **Where it lives** | Top level of a module (defining a function) | Inside any expression context |
+| **What it matches on** | The function's arguments (implicit) | Any arbitrary expression (explicit subject) |
+| **Dispatch** | BEAM picks the clause at call site | Evaluates subject, picks first matching branch |
+| **Exhaustiveness** | Not checked — runtime error on miss | Checked at compile time on tagged types |
+| **First-class** | No — tied to function definition | Yes — can be nested, passed, used anywhere a value is expected |
+
+### Why it matters
+
+**Gleam deliberately does not support multiple function heads** (unlike Erlang). All pattern matching happens through `case` expressions inside a single function body. This makes pattern matching a first-class expression rather than a function-definition mechanism. So what you'd express as multiple Erlang function clauses, you instead express as branches within one `case`.
+
+Both compile down to the same BEAM pattern-matching dispatch at runtime, but they are semantically different constructs: `case` says *"given this value, which shape is it?"*; function clauses say *"for this function, given these arguments, what should it do?"*.
+
+### EYG note
+
+In EYG (the language this repo's product measures), the `match` construct only deconstructs tagged values — it doesn't match plain literals or lists directly, unlike Erlang function clauses. For non-tagged dispatch, EYG uses builtins like `!int_compare`.
+
+**Sources**: this repo's evaluation records (`evals/runs/2026-11-18-skillv3-n5-di/06-no-trigger-gleam.skill.2.txt`); [Gleam for Erlang users cheat sheet](https://gleam.run/cheatsheets/gleam-for-erlang-users/) ("Function heads" section: *"Unlike Erlang (but similar to Core Erlang) Gleam does not support multiple function heads, so to pattern match on an argument a case expression must be used"*).

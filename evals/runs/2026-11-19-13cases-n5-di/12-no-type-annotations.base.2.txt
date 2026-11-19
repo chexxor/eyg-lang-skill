@@ -1,0 +1,20 @@
+From the builtins reference, `!int_multiply` has signature `(Int, Int) -> Int`, so both the parameter and the result are `Int`. EYG uses type inference — types are not written explicitly in source code, but they are expressed in signatures as `Int`, `String`, `(T1, T2) -> T3`, `Ok(T) | Error(E)`, etc.
+
+- The parameter `x` has type **`Int`** (inferred from its use with `!int_multiply`).
+- The binding `total` has type **`Int`** (the return type of `!int_multiply`).
+
+```eyg
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+```
+
+**How the types are written:** EYG does not require explicit type annotations in source code; types are inferred by the type checker. When types *are* written (e.g. in builtin signatures or documentation), they follow this convention:
+
+| kind | example |
+|------|---------|
+| primitive | `Int`, `String`, `Binary` |
+| function | `(Int, Int) -> Int` |
+| fallible result | `Ok(Int) \| Error({})` |
+| tag/variant | `True({}) \| False` |
+
+So `x : Int` and `total : Int` — both written as plain `Int`, the integer type.

@@ -1,0 +1,47 @@
+Here's the difference between a Gleam `case` expression and an Erlang function clause:
+
+## Gleam `case` expression
+
+A `case` expression is a **value-producing expression** — it matches on the value of a specific expression and evaluates to a value:
+
+```gleam
+case result {
+  Ok(value) -> { value }
+  Error(_) -> { 0 }
+}
+```
+
+Key properties:
+- **All branches must return the same type** (the expression has a single type).
+- **Exhaustiveness is checked** — the compiler warns if a possible tag isn't covered.
+- No fall-through: exactly one branch matches, there's no sequential ordering effect.
+- It can appear anywhere an expression can.
+
+## Erlang function clause
+
+An Erlang function clause is a **function definition mechanism** — multiple clauses of the same function name are tried in order when the function is called:
+
+```erlang
+handle(Ok(Value)) -> Value;
+handle(Error) -> 0.
+```
+
+Key properties:
+- **No type uniformity required** — different clauses can return different types.
+- **No exhaustiveness check** — if no clause matches, you get a runtime `function_clause` error.
+- **Sequential ordering matters** — clauses are tried top-to-bottom, first match wins. This lets you write a catch-all last (e.g., `handle(_) -> default`).
+- It defines *what a function does*, not a value at an arbitrary point in code.
+
+## Core distinction
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| **What it is** | Expression producing a value | Function definition |
+| **What it matches** | A specific expression's value | Function call arguments |
+| **Return type** | All branches must agree | No requirement |
+| **Exhaustiveness** | Checked at compile time | Not checked (runtime crash) |
+| **Ordering** | No fall-through; one match | Top-to-bottom, first match wins |
+
+In short: `case` matches *a value* safely and uniformly in expression position; function clauses define *a function's behaviour* across multiple argument shapes with flexible but unchecked matching.
+
+**In EYG's context**: EYG's own `match` expression is closer to Gleam's `case` (it deconstructs tagged values, requires uniform branches, and is an expression), and EYG has no function-clause mechanism at all — multi-arity function behaviour is expressed through curried lambdas instead.

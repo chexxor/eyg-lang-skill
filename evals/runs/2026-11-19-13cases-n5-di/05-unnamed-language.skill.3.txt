@@ -1,0 +1,88 @@
+The script already exists at `guides/list_md.eyg` and runs correctly — it found 25 `.md` files. Here it is:
+
+```eyg
+// Lists the .md files under guides/ and prints how many there are.
+// Run with: eyg script guides/list_md.eyg
+
+let list = @standard.list
+
+let reverse = (items) -> {
+  !list_fold(items, [], (item, acc) -> { [item, ..acc] })
+}
+
+let script = (_) -> {
+  let files = !fix(
+    (self, pending, found) -> {
+      match !list_pop(pending) {
+        Error({}) -> { reverse(found) }
+        Ok({head, tail}) -> {
+          let absolute = match !equal(head, "") {
+            True({}) -> { "." }
+            False({}) -> { !string_append(!string_append(".", "/"), head) }
+          }
+          match perform ReadDirectory(absolute) {
+            Error({}) -> { self(tail, found) }
+            Ok(entries) -> {
+              let {dirs, hits} = !list_fold(
+                entries,
+                {dirs: tail, hits: found},
+                ({name, type}, acc) -> {
+                  let relative = match !equal(head, "") {
+                    True({}) -> { name }
+                    False({}) -> { !string_append(!string_append(head, "/"), name) }
+                  }
+                  let new_dirs = match type {
+                    Directory(_) -> {
+                      match !equal(relative, ".git") {
+                        True({}) -> { acc.dirs }
+                        False({}) -> { [relative, ..acc.dirs] }
+                      }
+                    }
+                    File(_) -> { acc.dirs }
+                  }
+                  let new_hits = match type {
+                    File(_) -> {
+                      match !string_ends_with(name, ".md") {
+                        True({}) -> { [!string_append(".", !string_append("/", relative)), ..acc.hits] }
+                        False({}) -> { acc.hits }
+                      }
+                    }
+                    Directory(_) -> { acc.hits }
+                  }
+                  {dirs: new_dirs, hits: new_hits}
+                }
+              )
+              self(list.append(dirs, tail), hits)
+            }
+          }
+        }
+      }
+    },
+    [""],
+    []
+  )
+
+  let _ = !list_fold(files, {}, (file, _) -> {
+    perform StandardOut(!string_append(file, "\n"))
+  })
+
+  let count = list.length(files)
+  let _ = perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+  let _ = perform StandardOut("\n")
+  0
+}
+
+{script}
+```
+
+Running it produces:
+
+```
+./advanced_effects.md
+./builtins_reference.md
+...
+./writing_tests_with_aok.md
+Total: 25
+```
+
+The file is at `guides/list_md.eyg` (untracked — not yet in the root `entry.eyg` suite).

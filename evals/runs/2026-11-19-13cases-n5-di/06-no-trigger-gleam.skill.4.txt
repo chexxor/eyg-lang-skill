@@ -1,0 +1,59 @@
+## Gleam `case` Expression vs Erlang Function Clause
+
+### Core Difference
+
+**Erlang function clauses** are part of a function *definition*—each clause has the function name in its head with a different pattern, and clauses are tried top-to-bottom on call. **Gleam `case` expressions** are a *body-level* construct inside a function that matches a value against patterns sequentially.
+
+Gleam does not support multiple function heads, so pattern matching must happen via `case` inside the function body.
+
+---
+
+### Syntax Comparison
+
+**Erlang — multiple function clauses** (pattern matching in the *function head*):
+```erlang
+identify(1) ->
+    "one";
+identify(2) ->
+    "two";
+identify(3) ->
+    "three";
+identify(_) ->
+    "dunno".
+```
+
+**Gleam — single function head, `case` in the body**:
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    3 -> "three"
+    _ -> "dunno"
+  }
+}
+```
+
+### Key Differences
+
+| Aspect | Erlang function clause | Gleam `case` expression |
+|---|---|---|
+| **Where matching happens** | In the function head (clause definitions) | In the function body (an expression) |
+| **Number per function** | A function can have many clauses | A function has one body; `case` is one expression within it |
+| **Function overloading** | Yes—same name, different patterns = different clauses | No—Gleam does not support function overloading; only one implementation per name |
+| **Pattern scope** | Each clause is a separate function clause with its own head variables | Patterns are matched against the value of the `case` subject expression |
+| **Guards** | Guard sequences in clause heads, using guard expressions | Guard sequences inside each `case` branch (after `->`) |
+| **Fallback/underscore** | `_` clause catches all remaining cases | `_` pattern in a `case` branch catches all remaining cases |
+| **Runtime behaviour** | If no clause matches → `function_clause` error | If no pattern matches (and no `_`) → `case_clause` error |
+
+### What the Gleam Cheat Sheet Says
+
+From the official [Gleam for Erlang users cheat sheet](https://gleam.run/cheatsheets/gleam-for-erlang-users/):
+
+> *"Unlike Erlang (but similar to Core Erlang) Gleam does not support multiple function heads, so to pattern match on an argument a case expression must be used."*
+
+### Design Implication
+
+Because Gleam lacks function clause overloading, every function has exactly one body. Pattern dispatch is pushed into the body as a `case` expression (which compiles to nested conditional checks). This makes Gleam functions structurally simpler—one name, one body—but means you always trade a small amount of indirection compared to Erlang's direct clause dispatch, where the VM can jump to the matching clause.
+
+Conversely, Erlang's function clauses allow you to match on arguments *before the function body executes*, enabling patterns in heads like `f({connect, From, To}, To)` and making certain dispatch patterns more direct.

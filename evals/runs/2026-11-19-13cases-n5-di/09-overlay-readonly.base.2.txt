@@ -1,0 +1,31 @@
+Now I have a thorough understanding of the policy system. Let me verify the `eyg_packages/overlay/policy.eyg` exports to make sure I use the right helpers.
+
+The key insight from `eyg_packages/overlay/policy.eyg`:
+- `deny_all` denies every effect (including `read_file`)
+- `under(effect, roots, path_of)` wraps a file effect to allow it only under listed absolute roots
+- `request_path` is defined internally but **not exported**, so I need a small path extractor
+- The record spread `..policy.deny_all` provides the "deny everything else" base
+
+Here is the policy:
+
+```eyg
+// Overlay policy: allow reading files under /home/me/work, deny all other effects.
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+let path_of = (request) -> { request.path }
+
+{
+  read_file: policy.under("read_file", ["/home/me/work"], path_of),
+  ..policy.deny_all
+}
+```
+
+**How it works:**
+
+- **`policy.deny_all`** — the base: every gated effect (`write_file`, `append_file`, `delete_file`, `make_directory`, `read_directory`, `fetch`, `env`, `standard_in`, `create_key`, `cwd`) returns `Mock(Error(...))`, i.e. refused. Non-failing effects (`exit`, `flip`, `now`, `random`, `sleep`, `standard_out`) are passed since they can't change state the agent didn't already have.
+- **`policy.under("read_file", ["/home/me/work"], path_of)`** — overrides only `read_file`. It extracts the path from the effect value via `path_of`, then checks (using `is_under`) whether the path is absolute and equal to or inside `/home/me/work`. If yes → `Pass(value)` (the host reads the file); if no → `Mock(Error("read_file denied by policy: <path>"))`.
+- **`..` record spread** — overlays the `read_file` override on top of `deny_all`, so every other effect stays denied.
+
+A few notes on the conventions used here, consistent with the rest of the codebase:
+- File paths are already absolute when the policy is called (per the comment in `policy.eyg`: "File paths given to a policy are absolute").
+- If you also want to block `.env.eyg` secret files even under the allowed root, replace the `read_file` line with `read_file: policy.hide_secrets(policy.under("read_file", ["/home/me/work"], path_of))`.

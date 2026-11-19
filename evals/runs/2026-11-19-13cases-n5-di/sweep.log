@@ -1,0 +1,2 @@
+subject: --cwd fixtures/d6752f1 must be a detached fixture, not a live working copy
+sweep: provider=deepinfra model=inclusionAI/Ling-3.0-flash cases=13 arms=both repeat=5 -> /home/chexxor/Git/pi-eyg-expressions/evals/runs/2026-11-19-13cases-n5-di

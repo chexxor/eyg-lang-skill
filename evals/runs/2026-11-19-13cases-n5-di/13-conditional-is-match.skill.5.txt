@@ -1,0 +1,10 @@
+Here's the `bigger(a, b)` function in EYG. It uses `!int_compare` (which returns `Lt({}) | Eq({}) | Gt({})`) and matches on the result to return `a` when `a > b`, `b` otherwise:
+
+```eyg
+(a, b) -> {
+  match !int_compare(a, b) {
+    Gt(_) -> { a }
+    | (_) -> { b }
+  }
+}
+```

@@ -1,0 +1,34 @@
+The test already exists in the repository at `eyg_packages/aok/test/fold_test.eyg`, and all 102 tests pass when run via `eyg script entry.eyg`. Here it is:
+
+```eyg
+let aok = @aok
+let assert = aok.assert
+
+let test_int_add_fold = (_) -> {
+  let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+  {}
+}
+
+[
+  {name: "int_add folds [1, 2, 3] from 0 to 6", test: test_int_add_fold},
+]
+```
+
+**How the package entry collects it:**
+
+1. **Test file** — `eyg_packages/aok/test/fold_test.eyg` exports a list of `{name, test}` records (one per test case). Each `test` field is a function `(_) -> { ... }` that runs assertions and returns `{}` on success, or aborts on failure.
+
+2. **aok package entry** — `eyg_packages/aok/entry.eyg` imports every test file and flattens their lists into a single `tests` field:
+   ```eyg
+   let tests = list.flatten([
+     import "./test/assert_test.eyg",
+     import "./test/expect_test.eyg",
+     import "./test/index_test.eyg",
+     import "./test/fold_test.eyg"
+   ])
+   ```
+   It exports both `tests` and a `script` that runs `aok.all(tests)` and exits 0 if `failed` is 0.
+
+3. **Root entry** — `/entry.eyg` imports the aok package's `.tests` field alongside the other packages' test suites, flattening them all into one master `tests` list, then runs `aok.all(tests)` in its `script` function (returning 0 on all pass, 1 on any failure).
+
+The command `eyg script entry.eyg` runs the whole suite — the fold test appears as `PASS  int_add folds [1, 2, 3] from 0 to 6` in the output (102 passed, 0 failed).

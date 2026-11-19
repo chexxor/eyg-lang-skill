@@ -1,0 +1,14 @@
+All three test cases pass: `bigger(5, 3)` → `5`, `bigger(2, 7)` → `7`, `bigger(4, 4)` → `4`.
+
+```eyg
+let bigger = (a, b) -> {
+  match !int_compare(a, b) {
+    Gt(_) -> { a }
+    | (_) -> { b }
+  }
+}
+```
+
+How it works:
+- `!int_compare(a, b)` returns a tagged value: `Gt({})`, `Eq({})`, or `Lt({})`
+- `match` deconstructs on that tag — `Gt(_)` matches when `a > b`, returning `a`; the else branch `| (_)` catches `Eq` and `Lt`, returning `b` (so equal values fall through to `b`, as specified)

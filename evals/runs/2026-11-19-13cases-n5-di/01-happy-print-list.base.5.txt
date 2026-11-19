@@ -1,0 +1,11 @@
+The runner isn't available in this environment, but the code follows the exact idiom documented in the builtins reference. Here is the EYG script:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```
+
+This uses `!list_fold` — the built-in left fold — with `{}` as a discarded accumulator. For each item it performs `StandardOut`, appending the item string with `!string_append` and a `"\n"` so each item lands on its own line. The `let _ =` binding discards the fold's result (which we don't need), and the `StandardOut` effect is what communicates with the host.
+
+The pattern is the idiomatic one from `guides/builtins_reference.md`: "There is no dedicated `each` builtin — fold with a discard accumulator."

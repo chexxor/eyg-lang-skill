@@ -1,0 +1,10 @@
+From the builtins reference, `!list_pop` is the way: it returns `Ok({head, tail})` or `Error({})` on an empty list. You then `match` on the result to get the first element.
+
+```eyg
+let first = match !list_pop(my_list) {
+  Ok({head}) -> { head }
+  | (_) -> { Error({}) }
+}
+```
+
+If you know the list is non-empty you can skip the `Error` case; if it might be empty, `Error({})` signals that. `!list_pop` is the only builtin that decomposes a list — there is no standalone `head` function, so pop + match is the idiom.

@@ -1,0 +1,16 @@
+Based on the EYG syntax guide, there are three forms of `@standard` reference:
+
+| Syntax | Needs hub? | Reproducible? |
+|---|---|---|
+| `@standard` | Yes (resolves latest at eval time) | No |
+| `@standard:3` | Yes (registry provides hash) | No |
+| `@standard:3:CID` | No (CID is fixed) | Yes |
+| `#CID` | No (content-addressed) | Yes |
+
+For reproducibility **without a hub**, the correct replacement is a **content-addressed reference** (`#CID`). The CID of the standard package's `index.eyg.json` is recorded in `eyg_packages/eyg/test/cid_test.eyg` as `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` (derived from its sha256 digest).
+
+```eyg
+let {list} = #baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+This is fully self-contained: the CID is the content itself — no registry, no hub, no network resolution. Any machine that can compute the CID from the content (or has the content at that CID) will resolve to the exact same module.

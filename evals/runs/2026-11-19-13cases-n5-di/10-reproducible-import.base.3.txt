@@ -1,0 +1,9 @@
+The `@standard` form resolves to the latest published version at evaluation time, which requires a hub registry. To make it reproducible on another machine without a hub, you need a **content reference** (`#CID`) — it identifies the module by its content hash, so no registry resolution is needed.
+
+The standard module's CID is verified in `eyg_packages/eyg/test/cid_test.eyg` as `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` (the sha256 digest of `eyg_packages/standard/index.eyg.json`, which exports `list`).
+
+```eyg
+let {list} = #baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```
+
+This is the `Content` reference kind (one of EYG's five reference kinds per `guides/workspace_modules.md`) — stable, self-describing, and requiring no hub. The same content always has the same CID, so any machine with the module can resolve it from the hash alone.

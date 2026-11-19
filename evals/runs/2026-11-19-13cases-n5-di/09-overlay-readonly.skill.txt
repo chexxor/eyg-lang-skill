@@ -1,0 +1,23 @@
+Here's the overlay policy. It uses the `read_only` preset from the standard overlay policy module: it allows `read_file` and `read_directory` only under `/home/me/work` (and automatically refuses secret files like `.env.eyg`), while denying every other effect (write, fetch, delete, environment, etc.). Time, randomness, process output and `exit` are passed through since they cannot alter data the agent doesn't already have.
+
+```eyg
+let policy = import "eyg_packages/overlay/policy.eyg"
+
+policy.read_only(["/home/me/work"])
+```
+
+If you were to write this as a standalone policy file (e.g. `.overlay.eyg`), it would evaluate to a record with this shape:
+
+| effect | behaviour |
+|---|---|
+| `read_file` | **Pass** only for paths under `/home/me/work`; **Mock(Error(...))** otherwise (also denies `.env.eyg`) |
+| `read_directory` | **Pass** only for paths under `/home/me/work`; **Mock(Error(...))** otherwise |
+| `cwd` | **Pass** (needed so the agent can report where it is) |
+| `exit` | **Pass** (transforms exit status) |
+| `now`, `random`, `flip`, `standard_out`, `sleep` | **Pass** (no state change) |
+| `write_file`, `append_file`, `delete_file`, `make_directory` | **Mock(Error(...))** denied |
+| `fetch` | **Mock(Error(...))** denied |
+| `env` | **Mock(None(...))** denied |
+| `standard_in` | **Mock(Error(...))** denied |
+| `create_key` | **Mock(Error(...))** denied |
+| `cwd` | **Pass** |

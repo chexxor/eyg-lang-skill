@@ -1,0 +1,20 @@
+Here's the `classify(n)` function in EYG:
+
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    | Eq(_) -> { 2 }
+    | (_) -> { 3 }
+  }
+}
+```
+
+**How it works:**
+- `!int_compare(n, 5)` returns `Lt({}) | Eq({}) | Gt({})` — a tagged value indicating whether `n` is less than, equal to, or greater than 5.
+- `match` deconstructs that tagged value:
+  - `Lt(_) -> { 1 }` — less than 5, return 1
+  - `| Eq(_) -> { 2 }` — equal to 5, return 2
+  - `| (_) -> { 3 }` — the else branch (greater than 5), return 3
+
+Note: the `|` prefix on the second and third cases denotes else branches in EYG's `match` syntax, as described in the syntax guide's "Else Branch" section.

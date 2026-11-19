@@ -1,0 +1,15 @@
+Verified — the EYG JSON test suite (18 tests, 0 failed) passes, including the test case `json decodes object field` which uses exactly this pattern. `eyg check` also confirms the types resolve to `String`.
+
+```eyg
+let {parse: parse, decode: decode} = @json
+match parse("{\"name\":\"Ada\"}", decode.object(decode.field("name", decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+How it works:
+- `@json` provides `parse` (runs the `DecodeJSON` effect) and `decode` (decoder constructors).
+- `decode.object(decode.field("name", decode.string))` builds a decoder that extracts the `"name"` string field from a JSON object.
+- `parse` returns `Ok("Ada")` on success or `Error(reason)` on failure.
+- The `match` unwraps `Ok(name)` to return `"Ada"`, or falls through to `Error(_)` to return `"none"`.

@@ -1,0 +1,13 @@
+The code runs correctly, producing `42`. Here is the answer:
+
+In EYG, **types are not written explicitly in source code** — they are inferred by the type checker. The type of the parameter `x` is `Int` (inferred from its use with the `!int_multiply` builtin, whose signature is `(Int, Int) -> Int`), and the type of `total` is likewise `Int`. Types appear in EYG only in documentation and builtin signatures (e.g. `Int`, `String`, `True({}) | False({})`), never as annotations on values or parameters in the source itself.
+
+```eyg
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```
+
+- `double` is a lambda `(x) -> { ... }` — `x` has type **Int** (inferred from `!int_multiply`).
+- `total` is bound to `double(21)`, which returns **Int** (`42`).
+- Neither the parameter nor the binding carries an explicit type annotation in EYG source; the compiler infers both as `Int`.

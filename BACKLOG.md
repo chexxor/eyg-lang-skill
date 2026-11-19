@@ -8,24 +8,32 @@ which orders B2 -> B3 -> B1 and names the gate commands and the done criteria.
 ## B1. The G6 delta gate that the operator accepted as a measured FAIL
 
 - **status**: open by decision. G6 asks the with-skill average to clear the no-skill average by
-  +20 points; measured FAIL on every clean pass (+10.0, +3.3, +2.0, -2.0, +2.0) and **delta 0.0 at
-  N=10 per arm** over 200 behaviours (`evals/runs/aggregate-skillv4-n10-movement.txt`).
+  +20 points; measured FAIL on every clean pass (+10.0, +3.3, +2.0, -2.0, +2.0), **delta 0.0 at
+  N=10 per arm** over 200 behaviours (`evals/runs/aggregate-skillv4-n10-movement.txt`), and
+  **delta +6.2 at N=10 per arm over the 13-case set** (`evals/runs/aggregate-skillv5-n10-13cases.txt`,
+  `@measured 2026-11-19`; +4.6 when folded with both 10-case predecessors, N=15, in
+  `evals/runs/aggregate-skillv5-n15-13cases.txt`). The pass is done; the bar is not cleared.
 - **why it cannot be closed now**: on `inclusionAI/Ling-3.0-flash` six of ten cases are RULE-INERT
   at N=10, so no rule moves the aggregate through them. The aggregate only moves on cases written
   for a rule (03 +20.0, 09 +10.0). Reaching +20 needs a trap-dominated case set - an instrument
   change, and the goal contract forbids re-tuning the case set to manufacture a delta.
-- **trigger to resolve**: the 13-case set (11/12/13 added 2026-11-18) is swept at N=5 on deepinfra
-  and folded to N=10 with `instrument/aggregate.mjs`. Then re-read G6 against 13 cases.
+- **trigger to resolve**: DONE 2026-11-19 - the 13-case set was swept at N=5 on deepinfra
+  (`evals/runs/2026-11-19-13cases-n5-di`, 130 arms, sweep 1161 s wall, grade 282 s) and folded to
+  N=10 with `instrument/aggregate.mjs`; G6 re-read against 13 cases in `evals/measured.md`. The
+  next reading needs a further pass only if the product changes again.
 - **cost**: one N=5 pass over 13 cases = 130 arms, sweep 1190-1321 s wall plus grade 216-259 s
   (~25 min wall, ~130 requests); folding costs 0.03 s and 0 requests.
 - **do not** re-run the current 10-case set hoping for a different sign: the base arm alone swings
   58.0 to 64.0 between identical passes (measured 2026-11-18).
 
-## B2. Two verified traps the product does not state yet
+## B2. CLOSED 2026-11-19: both rows shipped as executed fence pairs
 
-`references/traps.md` now executes a fence pair for every row (30 fences, 15 rows), and the
-match-arm-pipe row was added on 2026-11-18 because a model writes it constantly. Two rows are
-still missing, both with premises run in the fixture on 2026-11-18:
+`references/traps.md` gained the type-annotation row and the `if`/boolean-literal row, each with an
+executed wrong/right fence pair (36 fences, 18 rows). The premises were re-run in the fixture on
+2026-11-19 before the rows were written. The snippet gate moved 59 -> 63 -> 67 blocks at 0 failed
+(`evals/runs/verify-snippets-2026-11-19/output-63-blocks.txt`, then the two 67-block records).
+Kept as one line each:
+
 
 | row | wrong | right |
 | --- | --- | --- |
@@ -38,15 +46,19 @@ still missing, both with premises run in the fixture on 2026-11-18:
   - 6.43 s wall today at 59 blocks / 0 failed, offline; adding a row must move the count by 2 and stay
   at 0 failed (record `evals/runs/verify-snippets-2026-11-18/output-59-blocks.txt`).
 
-## B3. A Float in EYG does not exist, and nothing says so
+## B3. CLOSED 2026-11-19: the Float wording shipped after the operator answered the escalation
 
-- **measured 2026-11-18**: `let half = 1.5` answers `unexpected '.' at position 12`, and no line of
-  `guides/builtins_reference.md` names a Float builtin; `!int_divide (Int, Int) -> Ok(Int) | Error({})`
-  is the division builtin. So "give me a decimal" has no direct answer, and the skill does not say
-  that - it stays silent, which lets a model invent `[1.0]`.
-- **trigger**: the next pass of the product's `references/syntax.md` number forms; then decide the
-  wording from `spec/` rather than from a guess (this is a language-surface question, so escalate
-  before writing it).
+- **measured 2026-11-18/19**: `let half = 1.5` answers `unexpected '.' at position 12`; `guides/syntax.md:32`
+  lists Integers as the only number form; `guides/json.md:24` says EYG does not support parsing floats;
+  `guides/builtins_reference.md:37` gives `!int_parse` -> `Ok(Int) | Error({})` and no Float builtin exists;
+  `spec/evaluation/builtins_suite.json:647` states `!int_parse("2.0")` -> `Error({})` and `:494` states
+  `!int_divide(8, 3)` -> `Ok(2)`.
+- **decision**: the operator ACCEPTED the drafted wording minus one edit - the inline `spec/evaluation/builtins_suite.json`
+  citation was cut out of the skill text (a skill says what to write; the proof lives in `evals/measured.md`
+  and `notes/float-not-in-eyg.md`). The `guides/` pointers were kept because the CLI resolves them.
+- **shipped**: `references/syntax.md` `## Numbers` (integers only, scale to cents, `!int_divide` rounds
+  down, `!int_parse("2.0")` -> `Error({})`, `decode.integer` is the JSON number decoder) and one
+  `references/traps.md` row `a decimal literal` plus its do-not bullet.
 
 ## B4. RESOLVED 2026-11-18: the workspace no longer depends on `../eyg-lang` for its world-model CLIs
 
@@ -104,7 +116,25 @@ module gates. Nothing here has that channel, so nothing here is measured through
 - **cost**: one `cp -r` plus one `pi install` (about 1 s, offline); the effect it unlocks has never
   been measured in this workspace.
 
-## B9. The language repository still owns a copy of this workspace's note
+## B9. The rules cases 11 and 13 target are stated twice and still ignored by the model
+
+- **measured 2026-11-19**: in the 13-case pass, `11-two-match-arms` graded 0.0% on BOTH arms (all 10
+  behaviours fail EXEC: `eyg check -c` answers `unexpected end of input` - the answer defines the
+  function and never ends the program with a use of it) and `13-conditional-is-match` 0.0% base / 20.0%
+  skill. The rules are in the product twice (`SKILL.md:40` "ending in a bare use", `references/traps.md:20`
+  `a second match arm after a pipe` plus the do-not bullet at 41-42) - they are stated, not missing, and
+  9 of 10 base samples ignore them anyway.
+- **the right shapes are writable and exit 0** (run in the fixture 2026-11-19):
+  `let classify = (n) -> { match !int_compare(n, 5) { Lt(_) -> { 1 }` + newline `Eq(_) -> { 2 }` + newline
+  `| (_) -> { 3 } } }` then `classify(4)` -> `1`, `classify(5)` -> `2`, `classify(9)` -> `3`;
+  `let bigger = (a, b) -> { match !int_compare(a, b) { Gt(_) -> { a }` newline `| (_) -> { b } } }` then
+  `bigger(3, 7)` -> `7`. So the cases are solvable and their rules are not a rule bug.
+- **trigger**: only if a product pass moves those rules from `references/` into the `SKILL.md` top lines
+  (the line budget is 80 and `SKILL.md` is at 79, so a move needs a matching cut).
+- **cost**: measuring it is another event - one N=5 pass over 13 cases, 130 arms, ~1161 s sweep plus
+  282 s grade; folding costs 0.03 s.
+
+## B10. The language repository still owns a copy of this workspace's note
 
 `~/Git/eyg-lang/notes/eyg-expressions-skill.md` and `notes/eyg-expressions-skill.md` here record the
 same subject: one skill instead of two, the 80-line budget and `references/`, the CLI-resolution

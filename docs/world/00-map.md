@@ -38,7 +38,7 @@ the command that re-checks each one. Task state and session narrative do not bel
 
 ## Where to look for a claim
 
-- entities: 3 · invariants: 4 · decisions: 3 · runbooks: 1 · traps: 16
+- entities: 3 · invariants: 4 · decisions: 3 · runbooks: 1 · traps: 18
 - suspect right now: none
 - re-check everything: `npm run world` · gate: `npm run world:lint` · regenerate this index: `npm run world:map`
 <!-- END GENERATED -->

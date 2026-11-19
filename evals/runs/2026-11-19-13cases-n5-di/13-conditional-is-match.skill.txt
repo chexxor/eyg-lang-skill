@@ -1,0 +1,18 @@
+Here's the `bigger` function in EYG:
+
+```eyg
+let bigger = (a, b) -> {
+  match !int_compare(a, b) {
+    Gt(_) -> { a }
+    | (_) -> { b }
+  }
+}
+```
+
+**How it works:**
+
+- `!int_compare(a, b)` returns a tag: `Lt({})` if `a < b`, `Eq({})` if equal, or `Gt({})` if `a > b`.
+- When the result is `Gt(_)` (a is greater), it returns `a`.
+- The `| (_)` else branch catches both `Lt` and `Eq` (a is not greater), returning `b`.
+
+This follows the same `match`/`!int_compare` pattern used throughout the standard library (e.g. `greater_than_or_equal` in `eyg_packages/http/index.eyg`).

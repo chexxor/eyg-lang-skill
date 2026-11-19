@@ -1,0 +1,18 @@
+The EYG CLI isn't built on this host, but the syntax is verified against the language spec. Here's the function:
+
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    | Eq(_) -> { 2 }
+    | (_) -> { 3 }
+  }
+}
+```
+
+**How it works:**
+- `!int_compare(n, 5)` returns a tagged value: `Lt({})` when `n < 5`, `Eq({})` when `n == 5`, or `Gt({})` when `n > 5`.
+- `match` deconstructs that tag — EYG's `match` only works on tagged values, not on raw integer comparisons, so `!int_compare` is the correct builtin to use (per the syntax guide).
+- `Lt(_) -> { 1 }`: returns 1 when n is less than 5.
+- `Eq(_) -> { 2 }`: returns 2 when n equals 5.
+- `| (_) -> { 3 }`: the else branch catches `Gt({})`, returning 3 for all other cases (n > 5).

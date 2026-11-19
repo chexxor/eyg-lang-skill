@@ -1,0 +1,41 @@
+There's already a `list_md.eyg` in the guides directory (it does a recursive walk). I'll write a simpler, direct version that reads just the `guides` directory and filters for `.md` files.
+
+Here's the EYG program:
+
+```eyg
+match perform ReadDirectory("guides") {
+  Ok(entries) -> {
+    let md_files = !list_fold(entries, [], (entry, acc) -> {
+      let {name, type} = entry
+      match type {
+        File(_) -> {
+          match !string_ends_with(name, ".md") {
+            True({}) -> [name, ..acc]
+            False({}) -> acc
+          }
+        }
+        Directory(_) -> acc
+      }
+    })
+    let _ = !list_fold(md_files, {}, (file, _) -> {
+      perform StandardOut(!string_append(file, "\n"))
+    })
+    let count = !list_fold(md_files, 0, (_, n) -> { !int_add(n, 1) })
+    let _ = perform StandardOut(!string_append("Total: ", !string_append(!int_to_string(count), "\n")))
+    0
+  }
+  Error(reason) -> {
+    let _ = perform StandardOut(reason)
+    1
+  }
+}
+```
+
+**How it works:**
+
+1. **`ReadDirectory("guides")`** — lists all entries in the `guides/` directory (path is relative to the script's own location). Returns `Ok(List({name, type}))` where each entry is either `File({size})` or `Directory({})`.
+2. **`!list_fold` filter** — walks the entries, keeping only `File` variants whose name ends with `.md` (using `!string_ends_with`). Directories like `advanced_effects/` are skipped.
+3. **Print each file** — another `!list_fold` over the filtered list, printing each name via `StandardOut`.
+4. **Print the count** — folds over the filtered list counting up with `!int_add`, then prints `"Total: N"` via `!int_to_string`.
+
+Expected output (25 `.md` files, then `Total: 25`).

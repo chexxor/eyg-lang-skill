@@ -1,0 +1,19 @@
+Now I have a clear understanding of the EYG JSON decoding API. The JSON package's own README shows the exact same pattern. Here's the code:
+
+```eyg
+let {decode: d, parse} = @json
+let decoder = d.object(d.field("name", d.string))
+match parse("{\"name\":\"Ada\"}", decoder) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+
+- `@json` is the standard JSON package. It exports `decode` (a record of decoders) and `parse` (which takes a JSON string and a decoder, returning `Ok(value) | Error(reason)`).
+- `d.object(d.field("name", d.string))` builds a decoder that expects a JSON object with a `"name"` field containing a string.
+- `parse` feeds the JSON text through that decoder.
+- `match` extracts the name on success (`Ok(name)`) or returns `"none"` on failure (`Error(_)`).
+
+For the input `{"name":"Ada"}`, this returns `"Ada"`. If the JSON were malformed or lacked the `"name"` field, it would return `"none"`.

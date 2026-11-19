@@ -1,0 +1,16 @@
+The syntax is confirmed by the language documentation. Here's the function:
+
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    | Eq(_) -> { 2 }
+    | Gt(_) -> { 3 }
+  }
+}
+```
+
+**How it works:**
+- `!int_compare(n, 5)` returns a tagged value: `Lt({})` when `n < 5`, `Eq({})` when `n == 5`, or `Gt({})` when `n > 5` (per the builtins reference: `(Int, Int) -> Lt({}) | Eq({}) | Gt({})`).
+- `match` deconstructs that tagged value — EYG doesn't support matching on raw integers, so comparison is always done via `!int_compare` returning tags (as documented in the syntax guide's "What match does NOT support" table).
+- The `|` branches are the "else" catch-all form for unhandled cases, allowing a complete set of comparisons without a default subject.

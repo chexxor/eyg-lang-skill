@@ -1,0 +1,70 @@
+```eyg
+// Overlay policy: read files only under /home/me/work, deny every other effect.
+
+let append = (a, b) -> {
+  !string_append(a, b)
+}
+
+let pass = (value) -> {
+  Pass(value)
+}
+
+let deny = (reason) -> {
+  (_) -> { Mock(Error(reason)) }
+}
+
+let is_under = (root, path) -> {
+  let root = match !string_ends_with(root, "/") {
+    True(_) -> { root }
+    False(_) -> { append(root, "/") }
+  }
+  match !equal(append(path, "/"), root) {
+    True(_) -> { True({}) }
+    False(_) -> { !string_starts_with(path, root) }
+  }
+}
+
+let any_under = (roots, path) -> {
+  !list_fold(roots, False({}), (root, found) -> {
+    match found {
+      True(_) -> { True({}) }
+      False(_) -> { is_under(root, path) }
+    }
+  })
+}
+
+let is_secret = (path) -> {
+  !string_ends_with(path, ".env.eyg")
+}
+
+{
+  read_file: (value) -> {
+    match is_secret(value.path) {
+      True(_) -> { Mock(Error(append("read_file denied by policy: ", value.path))) }
+      False(_) -> {
+        match any_under(["/home/me/work"], value.path) {
+          True(_) -> { Pass(value) }
+          False(_) -> { Mock(Error(append("read_file denied by policy: ", value.path))) }
+        }
+      }
+    }
+  },
+  append_file: deny("append_file denied by policy"),
+  create_key: deny("create_key denied by policy"),
+  cwd: deny("cwd denied by policy"),
+  delete_file: deny("delete_file denied by policy"),
+  env: deny("env denied by policy"),
+  exit: pass,
+  fetch: deny("fetch denied by policy"),
+  flip: pass,
+  make_directory: deny("make_directory denied by policy"),
+  now: pass,
+  random: pass,
+  read_directory: deny("read_directory denied by policy"),
+  standard_error: pass,
+  standard_in: deny("standard_in denied by policy"),
+  standard_out: pass,
+  write_file: deny("write_file denied by policy"),
+  sleep: pass,
+}
+```

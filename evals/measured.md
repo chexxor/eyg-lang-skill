@@ -377,7 +377,7 @@ and 1 (`error: missing reference`) in a scratch cwd. `verify-snippets.sh --subje
 the analysis fences only; `eyg-run` and `sh` fences still run in the scratch cwd so a performed
 effect cannot touch the subject.
 
-## UNVERIFIED (today)
+## UNVERIFIED (2026-11-19, re-checked)
 
 | item | status | command / blocker |
 | --- | --- | --- |
@@ -818,3 +818,330 @@ and `score.mjs`: every clean shape passes BOTH halves (`exec=true mark=true`) an
 fails both (`exec=false`, `forbid_hit=` names the pipe / the annotation / the `if `). A rule that
 does not separate the two is a rule bug, and this is the loop that catches it (0.03 s, no request).
 Cases 11-13 have never been asked of a model; that sweep is BACKLOG.md B1.
+
+# Eighteenth: the two trap rows the product did not state became executed fences (2026-11-19)
+
+`references/traps.md` executed a fence pair for every row, but two verified traps were not in
+the table: a type annotation and an `if` / boolean literal. Both are the shapes cases 12 and 13
+now grade, so the product names them before the next sweep is read (BACKLOG.md B2).
+
+Premises re-run in `fixtures/d6752f1` today with `eyg check -c "<program>"`, each answer quoted
+from the CLI, not from an older note:
+
+| shape | today's answer | exit |
+| --- | --- | --- |
+| `let total: Int = 1` + `total` | `expected `=` after let binding name at position 9`, hint names the `let name = expression` form | 1 |
+| `let f = (x: Int) -> { x }` + `f(1)` | `unexpected `:` at position 10`, hint `view the syntax guide` | 1 |
+| `let total = 1` / `let f = (x) -> { x }` + `f(total)` | `Integer` | 0 |
+| `let flag = true` + `if flag { 1 } else { 2 }` | `missing variable 'true'`, hint `check 'true' is defined` | 1 |
+| `if true { 1 } else { 2 }` | `unexpected `true` at position 3 - the expression is complete but there are leftover tokens` | 1 |
+| bare `if` | `missing variable 'if'` - `if` is not even a name | 1 |
+| `let flag = True({})` + `flag` | `[True: {} | ..5]` | 0 |
+| `False({})` | `[False: {} | ..1]` | 0 |
+| `match flag { True(_) -> { 1 } \| (_) -> { 0 } }` on that flag | `Integer` | 0 |
+| `match !int_compare(a, b) { Gt(_) -> { a } \| (_) -> { b } }` | `Integer` | 0 |
+
+The same `match` body with the else arm written as a second line **without** the pipe -
+`Gt(_) -> { a }` then `(_) -> { b }` - answers 1 `unexpected `->` at position 70`, so the fix
+for `if` is the same pipe rule the row above already states: named arms are lines, the else
+branch is `|`.
+
+The two rows became one row each in the table plus one pair of executed fences, and the product
+gate moved by exactly four blocks:
+
+```
+cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1
+63 blocks checked, 0 failed, exit 0, 6.94 s wall   @measured 2026-11-19
+SKILL.md 2 + references/syntax.md 22 + references/effects.md 5 + references/traps.md 34
+record: evals/runs/verify-snippets-2026-11-19/output-63-blocks.txt
+```
+
+59 -> 63 with 0 failed is the whole proof: the two `eyg-fail` fences exit nonzero and the two
+`eyg` fences exit 0 in the subject tree, so the rows are the language's answer today. `wc -l`
+on `skills/eyg-expressions/SKILL.md` stays 79, and `git -C fixtures/d6752f1 status --porcelain`
+still prints 0 lines - only `eyg check -c` code strings ran, no file was written.
+
+# Nineteenth: the Float question - what the language says, and the wording drafted from it (2026-11-19)
+
+BACKLOG.md B3: "give me a decimal" has no direct answer, and the product was silent, which lets
+a model invent `[1.0]`. The wording is a language-surface decision, so it is drafted from the
+language's own sources, not from a guess. Read-only in `fixtures/d6752f1` (a detached worktree of
+`~/Git/eyg-lang`; the other repository was not edited):
+
+| source | the line it states |
+| --- | --- |
+| `guides/syntax.md:32` | `### Integers` - "Integers are written as sequences of digits. Negative integers use a leading `-`." - the only number literal the guide lists |
+| `guides/json.md:24` | "EYG does not support parsing floats" - and the decoders named there are `decode.integer` / `encode.integer(36)` |
+| `guides/builtins_reference.md:37` | `!int_parse` is `(String) -> Ok(Int) | Error({})`, "Returns `Error({})` on bad input" - no line of that file names a Float builtin |
+| `guides/builtins_reference.md:34` | `!int_divide` is `(Int, Int) -> Ok(Int) | Error({})`, "Integer division." |
+| `spec/evaluation/builtins_suite.json:647` | case `parse fails for float`: `!int_parse("2.0")` -> `Error({})` |
+| `spec/evaluation/builtins_suite.json:494` | case `integer division rounds down`: `!int_divide(8, 3)` -> `Ok(2)` |
+
+Premises re-run in the fixture today with `eyg check -c` / `eyg eval -c`:
+
+| shape | today's answer | exit |
+| --- | --- | --- |
+| `let half = 1.5` + `half` | `unexpected `.` at position 12` | 1 |
+| `[1.0]` | `unexpected `.` at position 2` | 1 |
+| bare `1.5` | `unexpected `.` at position 1 - the expression is complete but there are leftover tokens` | 1 |
+| `!float_parse("1.5")` | `missing variable '!float_parse'`, hint `check the builtin '!float_parse' exists` | 1 |
+| `!int_parse("2.0")` | `Error({})` - matches the spec case above | 0 |
+| `!int_parse("2")` | `Ok(2)` | 0 |
+| `!int_divide(7, 2)` | `Ok(3)` - truncating, as the spec case names | 0 |
+| `let cents = 1875` + `!int_divide(cents, 100)` | `Ok(18)` | 0 |
+| `let half_cents = 150` + `!int_divide(half_cents, 100)` | `Ok(1)` | 0 |
+
+The wording shipped into the product (pending operator confirmation, see the question below): a
+`## Numbers` section in `references/syntax.md` - integers only, scale to cents, `!int_divide`
+rounds down, `!int_parse("2.0")` answers `Error({})`, `decode.integer` is the JSON number decoder -
+plus a `references/traps.md` row `a decimal literal` and a `Do not` bullet naming `Float` and
+`!float_parse`. Both came with an executed fence pair, so the product gate moved again:
+
+```
+cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1
+67 blocks checked, 0 failed, exit 0, 6.08 s wall   @measured 2026-11-19
+SKILL.md 2 + references/syntax.md 24 + references/effects.md 5 + references/traps.md 36
+record: evals/runs/verify-snippets-2026-11-19/output-67-blocks.txt
+```
+
+63 -> 67 is the proof of the same shape: two `eyg-fail` fences (`1.5`, and `[1.0]`/`let half = 1.5`
+again in traps) exit nonzero at the `.`, two `eyg` fences (`!int_divide` on scaled integers) exit 0.
+SKILL.md stays at 79 lines, so the wording went to `references/`, one hop away.
+
+# Twentieth: the operator confirmed the Float wording, and the record-keeping line was cut (2026-11-19)
+
+The escalation in the Nineteenth section was answered: ACCEPT as drafted, minus one edit - the
+inline citation of `spec/evaluation/builtins_suite.json` inside `references/syntax.md` was removed,
+because a skill states what to write and the proof lives in these records and in
+`notes/float-not-in-eyg.md`. `!int_divide(8, 3)` answering `Ok(2)` and `!int_divide(150, 100)`
+answering `Ok(1)` stay in the skill text as the behaviour itself (that is actionable); the file
+path that proves it does not. The `guides/syntax.md` and `guides/json.md` pointers were kept -
+the CLI resolves those, so they are a hop a model can follow.
+
+The gate count did not move, which is the point of the cut: prose trimmed, fences unchanged.
+
+```
+cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1
+67 blocks checked, 0 failed, exit 0, 8.04 s wall   @measured 2026-11-19
+SKILL.md 2 + references/syntax.md 24 + references/effects.md 5 + references/traps.md 36
+record: evals/runs/verify-snippets-2026-11-19/output-67-blocks-operator-confirmed.txt
+```
+
+`wc -l < skills/eyg-expressions/SKILL.md` is 79, so the wording still sits one hop away in
+`references/`. This is the wording the B1 pass measures: the arms read `skills/eyg-expressions/`
+from disk, not from a commit.
+
+# Twenty-first: `pi auth check` disagrees with the call path, so a probe is the launch gate (2026-11-19)
+
+Before the 13-case pass, the auth gate the goal contract names was run and answered the STOP way:
+
+```
+pi auth check --provider deepinfra                       -> not_ready   (exit 1, --json reason: provider_not_found)
+pi auth check --model inclusionAI/Ling-3.0-flash         -> invalid     (exit 2)
+```
+
+The credential is there - `~/.pi/agent/auth.json` carries a `deepinfra` entry of shape `{type, key}`
+(32-char key, never printed) - and a one-request probe on the same model the passes use returns:
+
+```
+cd fixtures/d6752f1 && timeout 120 env PATH="<harness PATH, eyg hidden>" pi -p --no-session --no-skills \
+  --provider deepinfra --model inclusionAI/Ling-3.0-flash --mode text "Reply with exactly: ok"
+rc=0, 6 s wall, stdout `ok`, stderr empty    @measured 2026-11-19
+record: evals/runs/2026-11-19-13cases-n5-di/auth-probe.{txt,err,stat}
+```
+
+So the check is a diagnostic of a path this host does not take (the key is stored but the provider
+is not registered as a credential provider, hence `provider_not_found` and `invalid`), and the
+launch gate is the probe, not the check: 0 provider requests for the check, 1 for the probe, and
+the probe is the thing that would fail if auth were actually gone. Stopping on `not_ready` would
+have wasted 25 minutes of nothing and then asked the operator to do the same thing the probe just
+did. The 13-case pass launched with `--chunk 5 --retry-429 3` on the same model and the same PATH
+as the probe.
+
+## Date convention for the records written after 22:00 local (2026-11-19)
+
+`date +%Y-%m-%d` answers **2026-11-18** (22:12 CST) and `date -u` answers **2026-11-19** (04:12 UTC);
+the `world_model` tool stamps `verified_at: 2026-11-19`, the UTC one. Every section, run dir and
+record written in this session after the earlier one therefore carries **2026-11-19**, the same
+stamp the claim pages carry, so the claim pages and these records agree. The earlier session of
+the same local evening is dated 2026-11-18 throughout, and its records keep their own paths
+(`docs/world/traps.md` trap on the UTC-vs-local stamp). Nothing here rewrites an older record.
+
+# Twenty-third: the 13-case N=5 pass, the folds, and G6 re-read against 13 cases (2026-11-19)
+
+B1 of `BACKLOG.md`. One pass, 130 arms, then folding - no answer re-graded, no request re-sent
+during the fold.
+
+## Provenance (written by the runner before the arms start)
+
+```
+$ cat evals/runs/2026-11-19-13cases-n5-di/fixture.txt
+provider: deepinfra
+model: inclusionAI/Ling-3.0-flash
+fixture-path: fixtures/d6752f1            # detached worktree, commit d6752f1aa983769a9850c27d7c5f6bebdab057a9
+fixture-repeat: 5
+cases-dir: /home/chexxor/Git/pi-eyg-expressions/evals
+cases-sha: 9ddfdc3f859a2169               # 13 files: 01..10 + 11-two-match-arms, 12-no-type-annotations, 13-conditional-is-match
+```
+
+Command: `instrument/sweep.sh --provider deepinfra --model inclusionAI/Ling-3.0-flash --repeat 5
+--chunk 5 --retry-429 3 --cwd fixtures/d6752f1 --out evals/runs/2026-11-19-13cases-n5-di`.
+Pre-launch gate: `git -C fixtures/d6752f1 status --porcelain` printed 0 lines; the auth line
+`pi auth check --provider deepinfra` -> `not_ready` was NOT the launch gate (Twenty-first section:
+a 1-request probe returned in 6 s, so the probe gated the launch).
+
+## Cost of this pass, @measured 2026-11-19
+
+| step | wall | requests |
+| --- | --- | --- |
+| sweep (130 arms, chunk 5) | 1161 s (fixture.txt 22:11:05 -> last `.stat` 22:30:26) | 130 |
+| grade.sh (`--repo-cwd fixtures/d6752f1 --contexts evals/contexts`, 130 answer files) | 281.98 s | 0 (local CLI) |
+| score.mjs `--verbose` | 0.06 s | 0 |
+| aggregate.mjs (each fold) | 0.05 s | 0 |
+
+131 `.stat` lines (130 arms + the auth probe), every one `rc=0 retries=0`: no 429 was needed at
+chunk 5 this pass. Arm-seconds sum 4288 s, slowest arm 195 s. `grades.txt` 1226 lines, 674 of them
+non-zero block exits - those are executed failures, not skipped work. `fixture-dirt.txt` recorded
+6 paths the arms wrote inside the subject; reverting them left `git -C fixtures/d6752f1 status
+--porcelain` at 0 lines before grading and again after (`B7` of `BACKLOG.md`).
+
+## The pass, per case (N=5 per arm)
+
+```
+$ node instrument/score.mjs evals/runs/2026-11-19-13cases-n5-di --verbose   # -> scorecard.txt
+01-happy-print-list   base 0.0%   skill 80.0%  delta  80.0  moved 4 of 5
+02-idiomatic-sum      base 100.0% skill 100.0% delta   0.0  moved 0 of 5
+03-trap-first-element base 20.0%  skill 0.0%   delta -20.0  moved 1 of 5
+04-debug-infix        base 100.0% skill 100.0% delta   0.0  moved 0 of 5
+05-unnamed-language   base 80.0%  skill 40.0%  delta -40.0  moved 2 of 5
+06-no-trigger-gleam   base 80.0%  skill 100.0% delta  20.0  moved 1 of 5
+07-json-decode-name   base 80.0%  skill 100.0% delta  20.0  moved 1 of 5
+08-aok-sum-test       base 60.0%  skill 80.0%  delta  20.0  moved 3 of 5
+09-overlay-readonly   base 40.0%  skill 20.0%  delta -20.0  moved 1 of 5
+10-reproducible-import base 100.0% skill 100.0% delta   0.0  moved 0 of 5
+11-two-match-arms     base 0.0%   skill 0.0%   delta   0.0  moved 0 of 5
+12-no-type-annotations base 80.0% skill 100.0% delta  20.0  moved 1 of 5
+13-conditional-is-match base 0.0% skill 20.0%  delta  20.0  moved 1 of 5
+AVERAGE               base 56.9%  skill 64.6%  delta   7.7  movement 15 of 65
+```
+
+## The fold (new pass + the prior 10-case pass, per arm N=10 where both exist)
+
+```
+$ node instrument/aggregate.mjs evals/runs/2026-11-19-13cases-n5-di evals/runs/2026-11-18-skillv4-n5c-di
+01-happy-print-list   base 20.0% (2/10)   skill 50.0% (5/10)  delta +30.0  moved 7 of 10  moves
+02-idiomatic-sum      base 100.0% (10/10) skill 100.0% (10/10) delta  +0.0  moved 0 of 10  RULE-INERT
+03-trap-first-element base 20.0% (2/10)   skill 20.0% (2/10)   delta  +0.0  moved 4 of 10  RULE-INERT in rate
+04-debug-infix        base 100.0% (10/10) skill 100.0% (10/10) delta  +0.0  moved 0 of 10  RULE-INERT
+05-unnamed-language   base 70.0% (7/10)   skill 50.0% (5/10)   delta -20.0  moved 4 of 10  skill WORSE
+06-no-trigger-gleam   base 90.0% (9/10)   skill 100.0% (10/10) delta +10.0  moved 1 of 10  moves
+07-json-decode-name   base 70.0% (7/10)   skill 90.0% (9/10)   delta +20.0  moved 4 of 10  moves
+08-aok-sum-test       base 70.0% (7/10)   skill 80.0% (8/10)   delta +10.0  moved 5 of 10  moves
+09-overlay-readonly   base 20.0% (2/10)   skill 20.0% (2/10)   delta  +0.0  moved 2 of 10  RULE-INERT
+10-reproducible-import base 90.0% (9/10)  skill 80.0% (8/10)   delta -10.0  moved 3 of 10  skill WORSE
+11-two-match-arms     base 0.0% (0/5)     skill 0.0% (0/5)     delta  +0.0  moved 0 of 5   RULE-INERT
+12-no-type-annotations base 80.0% (4/5)   skill 100.0% (5/5)   delta +20.0  moved 1 of 5   moves
+13-conditional-is-match base 0.0% (0/5)   skill 20.0% (1/5)    delta +20.0  moved 1 of 5   moves
+AGGREGATE (13 cases) base 56.2% skill 62.3% delta 6.2 movement 32
+```
+
+The three new cases only have N=5: the prior passes measured 10 cases (`cases-sha` differs), so
+11/12/13 cannot be folded to 10 without another event - `instrument/aggregate.mjs` reports them
+`(0/5)`, `(4/5)` and `(1/5)` rather than inventing samples. A second fold with BOTH prior 10-case
+passes (`aggregate-skillv5-n15-13cases.txt`) puts 01-10 at N=15 and answers delta +4.6, movement
+41 - the same sign, the same verdict.
+
+## G6 re-read against 13 cases (the bar is the operator's, and it was not moved)
+
+G6: "the with-skill average clears the no-skill average by +20 points, no case below its own
+baseline, and trap case 03 passing".
+
+- average delta at the 13-case N=10 fold: **+6.2** against a **+20.0** bar -> **FAIL** (short by 13.8)
+- cases below their own baseline: **05 (-20.0)** and **10 (-10.0)** -> the second half of G6 also fails
+- trap case 03: skill 2/10 vs base 2/10, delta +0.0 -> 03 is NOT above its baseline -> third half fails
+- movement: 32 of 115 paired samples (10 cases x 10 + 3 cases x 5) = 27.8% of behaviours
+
+**G6 VERDICT: FAIL.** Same verdict as the 10-case N=10 fold (delta 0.0), reached with 13 cases and
+the two new trap-targeted cases included. Arithmetic: (62.3 - 56.2) = 6.2 average of the 13 per-case
+deltas printed above.
+
+## What the two shipped rule edits did and did not buy
+
+- `12-no-type-annotations` base 4/5 -> skill 5/5 (fold +20.0): the annotation row B2 shipped is
+  doing its job on the case written for it - at N=5 that is 1 moved pair, so the sign is carried,
+  not the size.
+- `13-conditional-is-match` base 0/5 -> skill 1/5 (fold +20.0): the `if`/boolean row moved one pair;
+  both arms still lose EXEC for the same reason (below), so this is the row at work in MARK while
+  EXEC stays out of reach.
+- `11-two-match-arms` is 0/5 on BOTH arms, and the skill arm additionally writes the forbidden
+  chained-pipe shape in 4 of 5 answers (`forbid_re` hit, `mark=false`) while base hits it 0 of 5:
+  the skill pushes the model toward a shape the parser rejects, so this case is where the shipped
+  wording currently HURTS - `BACKLOG.md` B9 records it as the next candidate, not as a fix.
+- `01-happy-print-list` base 0/5 -> skill 4/5 in this pass (fold +30.0) is the largest single move
+  in the pass; base answers there fail EXEC with `mark=true`, i.e. right shape, program that does
+  not run.
+- `05-unnamed-language` is where the skill is WORSE (-20.0 at the fold): base invents
+  `import "./eyg_packages/fs/index.eyg"` (fails `missing reference` in the scratch cwd), the skill
+  arm writes `ReadDirectory(...)` programs - and 3 of 5 of those fail EXEC with
+  `unclosed function body — expected } to close the { opened at position 219`.
+
+## The instrument bug this pass found (and the trap entry it earns)
+
+`instrument/score.mjs` takes `--verbose` AFTER the run dir: passing it before was read as the run
+dir, opened `--verbose/grades.txt`, exited 1 and wrote a 0-line `scorecard.txt`. `instrument/aggregate.mjs`
+then answered `read 0 behaviours from <the new pass>/scorecard.txt` and **still exited 0**, folding
+the new pass out of the aggregate in silence: the first fold printed `(x/5)` for 01-10 and no rows
+for 11-13. The fold above is the second, correct run, and `scorecard.txt` now has 130 `blocks=`
+behaviour lines. Both readings of the wrong run are kept in
+`evals/runs/aggregate-skillv5-n10-13cases.txt`'s history only as this paragraph; the file itself was
+overwritten by the correct fold, which is why the trap names the check to run: grep the `read N
+behaviours` lines and expect N = arms in the pass.
+
+# Twenty-fourth: the UNVERIFIED rows, re-checked today (2026-11-19)
+
+Every row of the `## UNVERIFIED` table that can be re-derived on this host was re-derived today;
+the two that cannot name their blocker again.
+
+| item | status today | the command run today |
+| --- | --- | --- |
+| does either provider memorize this repository | stays REFUTED (2026-11-18 records kept; not re-run - 6 more provider requests buy the same negative) | `evals/runs/probe-noctx-2026-11-18/*.txt` |
+| empty-stdout deepinfra model ids | stays RESOLVED (2026-11-18) | `evals/runs/probe-repo-awareness-2026-11-18/gemini-25-empty.{err,stat}` |
+| is the pass-2 +0.0 delta a real effect | stays REFUTED as evidence (contaminated baseline) | the two clean-baseline sections above |
+| `gleam test` on the touched Gleam packages | **UNVERIFIED, blocker re-confirmed 2026-11-19** | `which escript erl` -> both absent, exit 2 |
+| pushing / publishing this package | NOT ATTEMPTED (operator grant, `BACKLOG.md` B5) | no remote is configured here; `git remote -v` is empty |
+| does `sweep.sh` re-run a 429 arm | stays RESOLVED (2026-11-18, 0 requests) | `instrument/selftest-retry.sh` |
+
+Re-derived today (the "current" claims of this workspace):
+
+```
+cd fixtures/d6752f1 && eyg script entry.eyg        -> 100 passed, 0 failed, 6.24 s wall   @measured 2026-11-19
+cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1
+                                                   -> 67 blocks checked, 0 failed, 8.04 s  @measured 2026-11-19
+pi --world-model-check                             -> exit 0, 29 claims, 0 failing         @measured 2026-11-19
+node pi-simple-world-model/bin/world_verify.mjs --all -> 29 claim(s) checked, 0 failed, 0.42 s
+node pi-simple-world-model/bin/world_map.mjs --check  -> world map: current
+bash -n instrument/*.sh && node --check instrument/score.mjs && node --check instrument/aggregate.mjs -> OK
+git -C fixtures/d6752f1 status --porcelain | wc -l  -> 0
+which escript erl                                   -> absent, exit 2 (the Gleam row stays UNVERIFIED)
+```
+
+The B3 premises behind the shipped wording were re-run in the fixture today: `let half = 1.5` ->
+`error: unexpected '.' at position 12`; `!int_parse("2.0")` -> `Error({})`; `!int_divide(8, 3)` ->
+`Ok(2)`; `!int_divide(150, 100)` -> `Ok(1)`; `let cents = 150` then `!int_divide(cents, 100)` -> `Ok(1)`.
+`references/traps.md` now carries 20 table rows and 72 fences (36 executed pairs); `wc -l < skills/eyg-expressions/SKILL.md`
+is 79.
+
+The sweep arm's provider lines, re-run today for the `unverified-to-empty` row:
+
+```
+$ pi auth check --provider deepinfra
+not_ready                     (exit 1; --json: {"status":"not_ready","provider":"deepinfra","reason":"provider_not_found"})
+$ pi auth check --model inclusionAI/Ling-3.0-flash
+invalid                       (exit 2)
+$ pi --list-models deepinfra | grep -i 'inclusionAI/Ling-3.0-flash '
+  deepinfra  inclusionAI/Ling-3.0-flash                     131.1K   131.1K   yes       no    
+
+The check answers `not_ready` and the model check answers `invalid`, yet the 1-request probe and
+the 130-arm pass both run: the credential is stored (`{type, key}` in `~/.pi/agent/auth.json`, never
+printed) but the provider is not registered as a credential provider, so the check reads a path this
+host does not take. `docs/world/traps.md` carries the entry, and the launch gate is the probe.

@@ -1,0 +1,18 @@
+```eyg
+{
+  script: (_) -> {
+    let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+      perform StandardOut(!string_append(item, "\n"))
+    })
+    0
+  }
+}
+```
+
+How it works:
+- The outer record defines a **script module** — its `script` field is a function from script arguments to an exit code (`(List(String)) -> Integer`), as described in [guides/writing_scripts.md](./guides/writing_scripts.md).
+- There's no dedicated `list.each` builtin, so per the idiom in [builtins_reference.md](./guides/builtins_reference.md#iterate-a-list-for-its-side-effects), we use `!list_fold` with a discard accumulator `{}` to iterate for side effects.
+- Each iteration calls `perform StandardOut(...)` to print the item followed by a newline, built with `!string_append(item, "\n")`.
+- The script returns `0` as the exit code.
+
+Verified with `eyg script`: prints `a` and `b` each on their own line.

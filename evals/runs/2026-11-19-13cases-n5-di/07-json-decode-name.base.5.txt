@@ -1,0 +1,17 @@
+Both paths verified. Here's the code:
+
+```eyg
+let {parse: parse, decode: decode} = @json
+match parse("{\"name\":\"Ada\"}", decode.object(decode.field("name", decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+How it works:
+- **`@json`** — the published JSON package, destructured into `parse` and `decode`
+- **`decode.object(decode.field("name", decode.string))`** — a decoder that expects a JSON object and extracts the `"name"` field as a string
+- **`parse("{\"name\":\"Ada\"}", decoder)`** — parses the JSON text with the decoder, returning `Ok("Ada")` on success or `Error(...)` on failure
+- **`match`** — extracts the value on success (`Ok(name) -> { name }`) or falls back to `"none"` on failure (`Error(_) -> { "none" }`)
+
+Verified: with `{"name":"Ada"}` it returns `Ada`; with a mismatched key it returns `none`.

@@ -1,0 +1,19 @@
+According to the EYG builtins reference, there's no direct `head` or `first` function. You use `!list_pop`, which returns `Ok({head, tail})` or `Error({})` for an empty list, and match on the result:
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head}) -> { head }
+  Error(_) -> { /* empty list case */ }
+}
+```
+
+If you also need the tail, destructure both fields:
+
+```eyg
+match !list_pop(my_list) {
+  Ok({head, tail}) -> { head }
+  Error(_) -> { /* empty list case */ }
+}
+```
+
+`!list_pop` is the only list builtin that decomposes a list — it's also the building block for all other list iteration (`!list_fold` handles the rest).

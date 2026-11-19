@@ -1,0 +1,24 @@
+The simplest way is with the `!list_fold` builtin and `!int_add`. Because `!int_add` has the signature `(Int, Int) -> Int`, it directly fits as the fold callback — no lambda needed.
+
+This is confirmed by the standard library's own test in `eyg_packages/standard/int_test.eyg`, which asserts that `!list_fold([1, 2, 3], 0, !int_add)` equals `6`.
+
+```eyg
+let numbers = [1, 2, 3, 4, 5]
+let sum = !list_fold(numbers, 0, !int_add)
+sum
+// Result: 15
+```
+
+**How it works:**
+
+- `!list_fold` has signature `(List(a), b, (a, b) -> b) -> b` — a left-fold over a list.
+- `0` is the initial accumulator.
+- `!int_add` (signature `(Int, Int) -> Int`) is applied as `(item, acc) -> !int_add(acc, item)` at each step, accumulating the sum.
+
+If you need a lambda (e.g., to customize the operation), you can write it out explicitly:
+
+```eyg
+let numbers = [1, 2, 3, 4, 5]
+let sum = !list_fold(numbers, 0, (item, acc) -> { !int_add(acc, item) })
+sum
+```

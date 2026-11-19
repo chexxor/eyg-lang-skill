@@ -1,0 +1,11 @@
+The code runs and returns `42` ✓
+
+---
+
+**On types:** EYG has no type-annotation syntax — types are inferred by the type checker, so neither the parameter `x` nor the binding `total` has an explicitly written type in the code. Their types are established by usage: `!int_multiply` requires `Int` arguments (inferring `x : Int`) and returns `Int` (inferring `total : Int`). Type signatures like `(Int) -> Int` appear only in documentation, never in EYG source.
+
+```eyg
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```

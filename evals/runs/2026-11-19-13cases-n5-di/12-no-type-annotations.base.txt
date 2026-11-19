@@ -1,0 +1,9 @@
+```eyg
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```
+
+This returns `42`.
+
+**How the types are written:** EYG does not have syntax for writing type annotations on parameters or bindings — types are inferred by the type checker. There is no `: Int` or similar annotation syntax in the language. Both the parameter `x` and the binding `total` are inferred as `Int`: `x` must be `Int` because it is passed to the builtin `!int_multiply` (which has signature `(Int, Int) -> Int`), and `total` is `Int` because `!int_multiply` returns `Int`. If you want to check the type at the REPL, the `:type` command (e.g. `:type total`) will print it, but no type annotation appears in the source code itself.

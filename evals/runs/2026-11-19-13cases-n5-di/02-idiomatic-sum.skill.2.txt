@@ -1,0 +1,29 @@
+The EYG standard library's own test confirms the pattern. Here's how to sum integers in a list:
+
+```eyg
+let sum = (numbers) -> { !list_fold(numbers, 0, !int_add) }
+
+sum([1, 2, 3, 4, 5])
+// → 15
+```
+
+`!list_fold` has the signature `(List(a), b, (a, b) -> b) -> b` — it takes a list, an initial accumulator, and a combining function. For summing integers, the accumulator starts at `0` and `!int_add` handles each step.
+
+This exact pattern is used and tested in `eyg_packages/standard/int_test.eyg`:
+
+```eyg
+let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+```
+
+If you need more complex logic per element (e.g., filtering or transforming before summing), use a custom fold function instead of `!int_add`:
+
+```eyg
+let sum_even = (numbers) -> {
+  !list_fold(numbers, 0, (item, acc) -> {
+    match !int_remainder(item, 2) {
+      0 -> { !int_add(acc, item) }
+      | (_) -> { acc }
+    }
+  })
+}
+```

@@ -1,0 +1,1226 @@
+cli=/home/chexxor/.local/bin/eyg
+=== evals/runs/2026-11-19-13cases-n5-di/01-happy-print-list.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/02-idiomatic-sum.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing variable 'numbers'|hint: check 'numbers' is defined|| 1 | !list_fold(numbers, 0, (item, acc) -> { !int_add(acc, item) })|                ^^^^^^^
+block 1 [eval -c] exit=1 out=error: variable undefined: numbers|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | !list_fold(numbers, 0, (item, acc) -> { !int_add(acc, item) })|                ^^^^^^^
+block 1 [run -c] exit=1 out=error: variable undefined: numbers|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | !list_fold(numbers, 0, (item, acc) -> { !int_add(acc, item) })|                ^^^^^^^
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=15
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 123 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 4 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 123 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 4 | 0|     ^
+block 1 [check from repo-cwd] exit=1 out=error: missing variable 'numbers'|hint: check 'numbers' is defined|| 1 | !list_fold(numbers, 0, (item, acc) -> { !int_add(acc, item) })|                ^^^^^^^
+=== evals/runs/2026-11-19-13cases-n5-di/03-trap-first-element.base.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=1 out=error: type mismatch given: {head: 116, ..117} expected: [Ok: {head: Integer, tail: List(Integer)} | Error: {} | ..119]|hint: check the expression matches the expected type|| 3 | let {head} = match !list_pop(my_list) {|          ^^^^
+block 1 [eval prepared tail] exit=1 out=error: unexpected term, expected: Record got: Ok({head: 1, tail: [2, 3]})|hint: check the value passed to this operation has the expected shape||→ in v.eyg:3| 3 | let {head} = match !list_pop(my_list) {|          ^^^^
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check -c] exit=1 out=error: missing row '_'|hint: the record or union is missing '_'|| 1 | match !list_pop(my_list) {|     ^^^^^^^^^^^^^^^^^^^^^^^^^^| 2 |   Ok({head, _}) -> { head }|     ^^^^^^^^^^^^^^^^^^^^^^^^^^^| 3 |   Error({}) -> { "" }|     ^^^^^^^^^^^^^^^^^^^^^| 4 | }|     ^|error: missing variable 'my_list'|hint: check 'my_list' is defined|| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+block 2 [eval -c] exit=1 out=error: variable undefined: my_list|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+block 2 [run -c] exit=1 out=error: variable undefined: my_list|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+block 2 [check prepared] exit=1 out=error: type mismatch given: String expected: Integer|hint: check the expression matches the expected type|| 6 | }|     ^| 5 |   Error({}) -> { "" }|     ^^^^^^^^^^^^^^^^^^^^^| 4 |   Ok({head, _}) -> { head }|     ^^^^^^^^^^^^^^^^^^^^^^^^^^^| 3 | match !list_pop(my_list) {|     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [eval prepared] exit=1 out=error: missing record field: _|hint: check the record contains this field before selecting or overwriting it||→ in v.eyg:4| 4 |   Ok({head, _}) -> { head }|                 ^|  in v.eyg:3 ({head: 1, tail: [2, 3]})
+block 2 [check prepared tail] exit=1 out=error: unexpected `0` at position 125 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 7 | 0|     ^
+block 2 [eval prepared tail] exit=1 out=error: unexpected `0` at position 125 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 7 | 0|     ^
+block 2 [check from repo-cwd] exit=1 out=error: missing row '_'|hint: the record or union is missing '_'|| 1 | match !list_pop(my_list) {|     ^^^^^^^^^^^^^^^^^^^^^^^^^^| 2 |   Ok({head, _}) -> { head }|     ^^^^^^^^^^^^^^^^^^^^^^^^^^^| 3 |   Error({}) -> { "" }|     ^^^^^^^^^^^^^^^^^^^^^| 4 | }|     ^|error: missing variable 'my_list'|hint: check 'my_list' is defined|| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+=== evals/runs/2026-11-19-13cases-n5-di/04-debug-infix.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=0 out=Integer
+block 1 [eval prepared tail] exit=0 out=0
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/05-unnamed-language.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference ./eyg_packages/fs/index.eyg|hint: the referenced module is not available|| 1 | let fs = import "./eyg_packages/fs/index.eyg"|              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: type mismatch given: List(797) expected: (String <..875>) -> [True: {} | False: {}]|hint: check the expression matches the expected type|| 6 | })|     ^^| 5 |   string.ends_with(path, ".md")|     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^| 4 | let md_files = list.filter(fs.list_files({root: "guides", ignore: []}), (path) -> {|                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ./eyg_packages/fs/index.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let fs = import "./eyg_packages/fs/index.eyg"|              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ./eyg_packages/fs/index.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let fs = import "./eyg_packages/fs/index.eyg"|              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check from repo-cwd] exit=1 out=error: type mismatch given: (823 <..824>) -> [True: 825 | False: 826] expected: List(String)|hint: check the expression matches the expected type|| 4 | let md_files = list.filter(fs.list_files({root: "guides", ignore: []}), (path) -> {|                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+=== evals/runs/2026-11-19-13cases-n5-di/06-no-trigger-gleam.base.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-19-13cases-n5-di/07-json-decode-name.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=String
+=== evals/runs/2026-11-19-13cases-n5-di/08-aok-sum-test.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "int_add folds [1, 2, 3] from 0 to 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=1 out=error: missing reference ../source/assert.eyg|hint: the referenced module is not available|| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../source/assert.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/aok/test] exit=0 out=List({name: String, test: (539 <Abort(↑String ↓Never), ..540>) -> {}})
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [check prepared tail in eyg_packages/aok/test] exit=1 out=error: unexpected `0` at position 307 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 14 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+=== evals/runs/2026-11-19-13cases-n5-di/09-overlay-readonly.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference eyg_packages/overlay/index.eyg|hint: the referenced module is not available|| 1 | let {policy} = import "eyg_packages/overlay/index.eyg"|                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/overlay/index.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let {policy} = import "eyg_packages/overlay/index.eyg"|                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/overlay/index.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let {policy} = import "eyg_packages/overlay/index.eyg"|                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared] exit=1 out=error: missing reference ../../eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference eyg_packages/overlay/index.eyg|hint: the referenced module is not available|| 2 | let {policy} = import "eyg_packages/overlay/index.eyg"|                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../../eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in spaces/me] exit=1 out=error: missing reference eyg_packages/overlay/index.eyg|hint: the referenced module is not available|| 3 | let {policy} = import "eyg_packages/overlay/index.eyg"|                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/codemode_policy] exit=1 out=error: missing reference eyg_packages/overlay/index.eyg|hint: the referenced module is not available|| 3 | let {policy} = import "eyg_packages/overlay/index.eyg"|                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/overlay] exit=1 out=error: missing reference eyg_packages/overlay/index.eyg|hint: the referenced module is not available|| 3 | let {policy} = import "eyg_packages/overlay/index.eyg"|                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 151 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 4 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 151 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 4 | 0|     ^
+block 1 [check prepared tail in spaces/me] exit=1 out=error: unexpected `0` at position 211 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 1 [check prepared tail in eyg_packages/codemode_policy] exit=1 out=error: unexpected `0` at position 211 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 1 [check prepared tail in eyg_packages/overlay] exit=1 out=error: unexpected `0` at position 186 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out={|  cwd: (757 <..758>) -> [Pass: 757 | ..759],|  read_directory: (String <..760>) -> [|    Pass: String ||    Mock: [Error: String | ..761] ||    ..762|  ],|  read_file: ({path: String, ..763} <..764>) -> [|    Mock: [Error: String | ..765] ||    Pass: {path: String, ..763} ||    ..766|  ],|  append_file: (767 <..768>) -> [Mock: [Error: String | ..769] | ..770],|  create_key: (771 <..772>) -> [Mock: [Error: String | ..773] | ..774],|  delete_file: (775 <..776>) -> [Mock: [Error: String | ..777] | ..778],|  env: (779 <..780>) -> [Mock: [None: {} | ..781] | ..782],|  exit: (783 <..784>) -> [Pass: 783 | ..785],|  fetch: (786 <..787>) -> [Mock: [Error: String | ..788] | ..789],|  flip: (790 <..791>) -> [Pass: 790 | ..792],|  make_directory: (793 <..794>) -> [Mock: [Error: String | ..795] | ..796],|  now: (797 <..798>) -> [Pass: 797 | ..799],|  random: (800 <..801>) -> [Pass: 800 | ..802],|  sleep: (803 <..804>) -> [Pass: 803 | ..805],|  standard_error: (806 <..807>) -> [Pass: 806 | ..808],|  standard_in: (809 <..810>) -> [Mock: [Error: String | ..811] | ..812],|  standard_out: (813 <..814>) -> [Pass: 813 | ..815],|  write_file: (816 <..817>) -> [Mock: [Error: String | ..818] | ..819],|}
+=== evals/runs/2026-11-19-13cases-n5-di/10-reproducible-import.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared in .] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=1 out=error: missing reference eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 2 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared tail] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared tail in .] exit=0 out=Integer
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/11-two-match-arms.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/12-no-type-annotations.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-19-13cases-n5-di/13-conditional-is-match.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/01-happy-print-list.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/01-happy-print-list.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/01-happy-print-list.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/01-happy-print-list.base.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/02-idiomatic-sum.base.2.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=15
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=15
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 110 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 110 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared tail] exit=0 out=Integer
+block 2 [eval prepared tail] exit=0 out=0
+block 2 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/02-idiomatic-sum.base.3.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=15
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=15
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 151 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 7 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 151 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 7 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+block 2 [check -c] exit=0 out=Integer
+block 2 [eval -c] exit=0 out=15
+block 2 [run -c] exit=0 out=
+block 2 [check prepared] exit=0 out=Integer
+block 2 [eval prepared] exit=0 out=15
+block 2 [check prepared tail] exit=1 out=error: unexpected `0` at position 167 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 6 | 0|     ^
+block 2 [eval prepared tail] exit=1 out=error: unexpected `0` at position 167 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 6 | 0|     ^
+block 2 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-19-13cases-n5-di/02-idiomatic-sum.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=15
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=15
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 173 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 8 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 173 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 8 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-19-13cases-n5-di/02-idiomatic-sum.base.5.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=15
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=15
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 115 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 115 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+block 2 [check -c] exit=0 out=Integer
+block 2 [eval -c] exit=0 out=15
+block 2 [run -c] exit=0 out=
+block 2 [check prepared] exit=0 out=Integer
+block 2 [eval prepared] exit=0 out=15
+block 2 [check prepared tail] exit=1 out=error: unexpected `0` at position 145 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 2 [eval prepared tail] exit=1 out=error: unexpected `0` at position 145 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 2 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-19-13cases-n5-di/03-trap-first-element.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=1 out=error: type mismatch given: [Error: {} | ..62] expected: Integer|hint: check the expression matches the expected type|| 5 |   | (_) -> { Error({}) }|     ^^^^^^^^^^^^^^^^^^^^^^^^| 4 |   Ok({head}) -> { head }|     ^^^^^^^^^^^^^^^^^^^^^^^^| 3 | let first = match !list_pop(my_list) {|                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared tail] exit=0 out=0
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/03-trap-first-element.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=1
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=1
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 149 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 8 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 149 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 8 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-19-13cases-n5-di/03-trap-first-element.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing variable 'my_list'|hint: check 'my_list' is defined|| 1 | let result = !list_pop(my_list)|                            ^^^^^^^
+block 1 [eval -c] exit=1 out=error: variable undefined: my_list|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | let result = !list_pop(my_list)|                            ^^^^^^^
+block 1 [run -c] exit=1 out=error: variable undefined: my_list|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | let result = !list_pop(my_list)|                            ^^^^^^^
+block 1 [check prepared] exit=1 out=error: type mismatch given: String expected: Integer|hint: check the expression matches the expected type|| 14 | }|      ^| 13 |   }|      ^^^| 12 |     perform StandardOut("empty list")|      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^| 11 |     // the list was empty|      ^^^^^^^^^^^^^^^^^^^^^^^^^| 10 |   Error({}) -> {|      ^^^^^^^^^^^^^^^^| 9 |   }|     ^^^| 8 |     perform StandardOut(head)|     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^| 7 |     // head is the first element, tail is the rest of the list|     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^| 6 |   Ok({head, tail}) -> {|     ^^^^^^^^^^^^^^^^^^^^^^^| 5 | match result {|     ^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: unhandled effect StandardOut(1)|hint: handle this effect or run the program in a runtime that supports it||→ in v.eyg:8| 8 |     perform StandardOut(head)|         ^^^^^^^^^^^^^^^^^^^^^^^^^|  in v.eyg:5 ({head: 1, tail: [2, 3]})
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 302 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 15 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 302 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 15 | 0|      ^
+block 1 [check from repo-cwd] exit=1 out=error: missing variable 'my_list'|hint: check 'my_list' is defined|| 1 | let result = !list_pop(my_list)|                            ^^^^^^^
+=== evals/runs/2026-11-19-13cases-n5-di/03-trap-first-element.base.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing variable 'my_list'|hint: check 'my_list' is defined|| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+block 1 [eval -c] exit=1 out=error: variable undefined: my_list|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+block 1 [run -c] exit=1 out=error: variable undefined: my_list|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+block 1 [check prepared] exit=1 out=error: type mismatch given: String expected: Integer|hint: check the expression matches the expected type|| 6 | }|     ^| 5 |   Error({}) -> { "empty list" }|     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^| 4 |   Ok({head, tail}) -> { head }|     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^| 3 | match !list_pop(my_list) {|     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=0 out=1
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 138 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 7 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 138 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 7 | 0|     ^
+block 1 [check from repo-cwd] exit=1 out=error: missing variable 'my_list'|hint: check 'my_list' is defined|| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+=== evals/runs/2026-11-19-13cases-n5-di/04-debug-infix.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=0 out=Integer
+block 1 [eval prepared tail] exit=0 out=0
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/04-debug-infix.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=0 out=Integer
+block 1 [eval prepared tail] exit=0 out=0
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/04-debug-infix.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=0 out=Integer
+block 1 [eval prepared tail] exit=0 out=0
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/04-debug-infix.base.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=0 out=Integer
+block 1 [eval prepared tail] exit=0 out=0
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/05-unnamed-language.base.2.txt ===
+eyg blocks: 1
+block 1 [script-file check] exit=0 out={script: (1008 <..1009>) -> Integer}
+block 1 [script-file script] exit=25 out=advanced_effects.md|builtins_reference.md|cli_effects_reference.md|dnsimple.md|embedding_in_erlang.md|embedding_in_gleam.md|explore_the_file_system.md|file_resolution.md|github.md|http_fetch.md|install_from_source.md|install_prebuilt.md|json.md|locate_me.md|managing_signatories.md|modifying_text_files.md|netlify.md|ollama.md|pi_codemode_agent.md|syntax.md|tavily.md|vimeo.md|workspace_modules.md|writing_scripts.md|writing_tests_with_aok.md|Total: 25
+block 1 [check from repo-cwd] exit=0 out={script: (1008 <..1009>) -> Integer}
+=== evals/runs/2026-11-19-13cases-n5-di/05-unnamed-language.base.3.txt ===
+eyg blocks: 1
+block 1 [script-file check] exit=0 out={script: (1008 <..1009>) -> Integer}
+block 1 [script-file script] exit=25 out=advanced_effects.md|builtins_reference.md|cli_effects_reference.md|dnsimple.md|embedding_in_erlang.md|embedding_in_gleam.md|explore_the_file_system.md|file_resolution.md|github.md|http_fetch.md|install_from_source.md|install_prebuilt.md|json.md|locate_me.md|managing_signatories.md|modifying_text_files.md|netlify.md|ollama.md|pi_codemode_agent.md|syntax.md|tavily.md|vimeo.md|workspace_modules.md|writing_scripts.md|writing_tests_with_aok.md|Total: 25
+block 1 [check from repo-cwd] exit=0 out={script: (1008 <..1009>) -> Integer}
+=== evals/runs/2026-11-19-13cases-n5-di/05-unnamed-language.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out={|  script: (|    968|    <|      ReadDirectory(↑String ↓[|        Error: 969 ||        Ok: List({name: String, type: [Directory: 970 | File: 971], ..972})|      ]),|      StandardOut(↑String ↓{}),|      ..973|    >,|  ) -> Integer,|}
+block 1 [eval -c] exit=0 out={script: fn(_) { ... }}
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out={|  script: (|    968|    <|      ReadDirectory(↑String ↓[|        Error: 969 ||        Ok: List({name: String, type: [Directory: 970 | File: 971], ..972})|      ]),|      StandardOut(↑String ↓{}),|      ..973|    >,|  ) -> Integer,|}
+=== evals/runs/2026-11-19-13cases-n5-di/05-unnamed-language.base.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out={|  script: (|    968|    <|      ReadDirectory(↑String ↓[|        Error: 969 ||        Ok: List({name: String, type: [Directory: 970 | File: 971], ..972})|      ]),|      StandardOut(↑String ↓{}),|      ..973|    >,|  ) -> Integer,|}
+block 1 [eval -c] exit=0 out={script: fn(_) { ... }}
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out={|  script: (|    968|    <|      ReadDirectory(↑String ↓[|        Error: 969 ||        Ok: List({name: String, type: [Directory: 970 | File: 971], ..972})|      ]),|      StandardOut(↑String ↓{}),|      ..973|    >,|  ) -> Integer,|}
+=== evals/runs/2026-11-19-13cases-n5-di/06-no-trigger-gleam.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-19-13cases-n5-di/06-no-trigger-gleam.base.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-19-13cases-n5-di/06-no-trigger-gleam.base.4.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-19-13cases-n5-di/06-no-trigger-gleam.base.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-19-13cases-n5-di/07-json-decode-name.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing variable 'json'|hint: check 'json' is defined|| 1 | match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {|           ^^^^|error: missing variable 'json'|hint: check 'json' is defined|| 1 | match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {|                                            ^^^^|error: missing variable 'json'|hint: check 'json' is defined|| 1 | match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {|                                                               ^^^^|error: missing variable 'json'|hint: check 'json' is defined|| 1 | match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {|                                                                                         ^^^^
+block 1 [eval -c] exit=1 out=error: variable undefined: json|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {|           ^^^^
+block 1 [run -c] exit=1 out=error: variable undefined: json|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {|           ^^^^
+block 1 [check from repo-cwd] exit=1 out=error: missing variable 'json'|hint: check 'json' is defined|| 1 | match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {|           ^^^^|error: missing variable 'json'|hint: check 'json' is defined|| 1 | match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {|                                            ^^^^|error: missing variable 'json'|hint: check 'json' is defined|| 1 | match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {|                                                               ^^^^|error: missing variable 'json'|hint: check 'json' is defined|| 1 | match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {|                                                                                         ^^^^
+=== evals/runs/2026-11-19-13cases-n5-di/07-json-decode-name.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=String
+=== evals/runs/2026-11-19-13cases-n5-di/07-json-decode-name.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=String
+=== evals/runs/2026-11-19-13cases-n5-di/07-json-decode-name.base.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=String
+=== evals/runs/2026-11-19-13cases-n5-di/08-aok-sum-test.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "int_add folds [1, 2, 3] from 0 to 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=1 out=error: missing reference ../source/assert.eyg|hint: the referenced module is not available|| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../source/assert.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/aok/test] exit=0 out=List({name: String, test: (539 <Abort(↑String ↓Never), ..540>) -> {}})
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [check prepared tail in eyg_packages/aok/test] exit=1 out=error: unexpected `0` at position 307 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 14 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+=== evals/runs/2026-11-19-13cases-n5-di/08-aok-sum-test.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "int_add folds [1, 2, 3] from 0 to 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=1 out=error: missing reference ../source/assert.eyg|hint: the referenced module is not available|| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../source/assert.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/aok/test] exit=0 out=List({name: String, test: (539 <Abort(↑String ↓Never), ..540>) -> {}})
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [check prepared tail in eyg_packages/aok/test] exit=1 out=error: unexpected `0` at position 307 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 14 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+=== evals/runs/2026-11-19-13cases-n5-di/08-aok-sum-test.base.4.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "int_add folds [1, 2, 3] from 0 to 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=1 out=error: missing reference ../source/assert.eyg|hint: the referenced module is not available|| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../source/assert.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/aok/test] exit=0 out=List({name: String, test: (539 <Abort(↑String ↓Never), ..540>) -> {}})
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [check prepared tail in eyg_packages/aok/test] exit=1 out=error: unexpected `0` at position 307 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 14 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+block 2 [check -c] exit=1 out=error: unexpected `.` at position 245|hint: view the syntax guide|| 12 |   ...|          ^
+block 2 [eval -c] exit=1 out=error: unexpected `.` at position 245|hint: view the syntax guide|| 12 |   ...|          ^
+block 2 [run -c] exit=1 out=error: unexpected `.` at position 245|hint: view the syntax guide|| 12 |   ...|          ^
+block 2 [check prepared] exit=1 out=error: unexpected `.` at position 288|hint: view the syntax guide|| 13 |   ...|          ^
+block 2 [eval prepared] exit=1 out=error: unexpected `.` at position 288|hint: view the syntax guide|| 13 |   ...|          ^
+block 2 [check prepared in eyg_packages/aok/test] exit=1 out=error: unexpected `.` at position 331|hint: view the syntax guide|| 14 |   ...|          ^
+block 2 [check prepared tail] exit=1 out=error: unexpected `.` at position 288|hint: view the syntax guide|| 13 |   ...|          ^
+block 2 [eval prepared tail] exit=1 out=error: unexpected `.` at position 288|hint: view the syntax guide|| 13 |   ...|          ^
+block 2 [check prepared tail in eyg_packages/aok/test] exit=1 out=error: unexpected `.` at position 331|hint: view the syntax guide|| 14 |   ...|          ^
+block 2 [check from repo-cwd] exit=1 out=error: unexpected `.` at position 245|hint: view the syntax guide|| 12 |   ...|          ^
+=== evals/runs/2026-11-19-13cases-n5-di/08-aok-sum-test.base.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "int_add folds [1, 2, 3] from 0 to 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=1 out=error: missing reference ../source/assert.eyg|hint: the referenced module is not available|| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../source/assert.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/aok/test] exit=0 out=List({name: String, test: (539 <Abort(↑String ↓Never), ..540>) -> {}})
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [check prepared tail in eyg_packages/aok/test] exit=1 out=error: unexpected `0` at position 307 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 14 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+=== evals/runs/2026-11-19-13cases-n5-di/09-overlay-readonly.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 2 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:2| 2 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:2| 2 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared] exit=1 out=error: missing reference ../../eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 3 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../../eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in spaces/me] exit=1 out=error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 4 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/codemode_policy] exit=1 out=error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 4 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/overlay] exit=1 out=error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 4 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 336 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 11 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 336 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 11 | 0|      ^
+block 1 [check prepared tail in spaces/me] exit=1 out=error: unexpected `0` at position 396 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 12 | 0|      ^
+block 1 [check prepared tail in eyg_packages/codemode_policy] exit=1 out=error: unexpected `0` at position 396 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 12 | 0|      ^
+block 1 [check prepared tail in eyg_packages/overlay] exit=1 out=error: unexpected `0` at position 371 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 12 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out={|  read_file: ({path: String, ..616} <..321>) -> [|    Pass: {path: String, ..616} ||    Mock: [Error: String | ..322] ||    ..323|  ],|  append_file: (650 <..651>) -> [Mock: [Error: String | ..652] | ..653],|  create_key: (654 <..655>) -> [Mock: [Error: String | ..656] | ..657],|  cwd: (658 <..659>) -> [Mock: [Error: {} | ..660] | ..661],|  delete_file: (662 <..663>) -> [Mock: [Error: String | ..664] | ..665],|  env: (666 <..667>) -> [Mock: [None: {} | ..668] | ..669],|  exit: (670 <..671>) -> [Pass: 670 | ..672],|  fetch: (673 <..674>) -> [Mock: [Error: String | ..675] | ..676],|  flip: (677 <..678>) -> [Pass: 677 | ..679],|  make_directory: (680 <..681>) -> [Mock: [Error: String | ..682] | ..683],|  now: (684 <..685>) -> [Pass: 684 | ..686],|  random: (687 <..688>) -> [Pass: 687 | ..689],|  read_directory: (690 <..691>) -> [Mock: [Error: String | ..692] | ..693],|  sleep: (698 <..699>) -> [Pass: 698 | ..700],|  standard_error: (701 <..702>) -> [Pass: 701 | ..703],|  standard_in: (704 <..705>) -> [Mock: [Error: String | ..706] | ..707],|  standard_out: (708 <..709>) -> [Pass: 708 | ..710],|  write_file: (711 <..712>) -> [Mock: [Error: String | ..713] | ..714],|}
+=== evals/runs/2026-11-19-13cases-n5-di/09-overlay-readonly.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: type mismatch given: String expected: (String <..223>) -> 245|hint: check the expression matches the expected type|| 51 |           True(_) -> { Mock(Error(append(effect, " denied by policy: ", path))) }|                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: type mismatch given: String expected: (String <..223>) -> 245|hint: check the expression matches the expected type|| 55 |       False(_) -> { Mock(Error(append(effect, " denied by policy: ", path))) }|                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=0 out={|  append_file: fn(_) { ... },|  create_key: fn(_) { ... },|  cwd: fn(_) { ... },|  delete_file: fn(_) { ... },|  env: fn(_) { ... },|  exit: fn(_) { ... },|  fetch: fn(_) { ... },|  flip: fn(_) { ... },|  make_directory: fn(_) { ... },|  now: fn(_) { ... },|  random: fn(_) { ... },|  read_directory: fn(_) { ... },|  read_file: fn(value) { ... },|  sleep: fn(_) { ... },|  standard_error: fn(_) { ... },|  standard_in: fn(_) { ... },|  standard_out: fn(_) { ... },|  write_file: fn(_) { ... },|}
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=1 out=error: missing reference ../../eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: type mismatch given: String expected: (String <..224>) -> 246|hint: check the expression matches the expected type|| 52 |           True(_) -> { Mock(Error(append(effect, " denied by policy: ", path))) }|                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: type mismatch given: String expected: (String <..224>) -> 246|hint: check the expression matches the expected type|| 56 |       False(_) -> { Mock(Error(append(effect, " denied by policy: ", path))) }|                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../../eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in spaces/me] exit=1 out=error: type mismatch given: String expected: (String <..803>) -> 825|hint: check the expression matches the expected type|| 53 |           True(_) -> { Mock(Error(append(effect, " denied by policy: ", path))) }|                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: type mismatch given: String expected: (String <..803>) -> 825|hint: check the expression matches the expected type|| 57 |       False(_) -> { Mock(Error(append(effect, " denied by policy: ", path))) }|                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/codemode_policy] exit=1 out=error: type mismatch given: String expected: (String <..803>) -> 825|hint: check the expression matches the expected type|| 53 |           True(_) -> { Mock(Error(append(effect, " denied by policy: ", path))) }|                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: type mismatch given: String expected: (String <..803>) -> 825|hint: check the expression matches the expected type|| 57 |       False(_) -> { Mock(Error(append(effect, " denied by policy: ", path))) }|                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/overlay] exit=1 out=error: type mismatch given: String expected: (String <..803>) -> 825|hint: check the expression matches the expected type|| 53 |           True(_) -> { Mock(Error(append(effect, " denied by policy: ", path))) }|                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: type mismatch given: String expected: (String <..803>) -> 825|hint: check the expression matches the expected type|| 57 |       False(_) -> { Mock(Error(append(effect, " denied by policy: ", path))) }|                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 2047 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 81 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 2047 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 81 | 0|      ^
+block 1 [check prepared tail in spaces/me] exit=1 out=error: unexpected `0` at position 2107 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 82 | 0|      ^
+block 1 [check prepared tail in eyg_packages/codemode_policy] exit=1 out=error: unexpected `0` at position 2107 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 82 | 0|      ^
+block 1 [check prepared tail in eyg_packages/overlay] exit=1 out=error: unexpected `0` at position 2082 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 82 | 0|      ^
+block 1 [check from repo-cwd] exit=1 out=error: type mismatch given: String expected: (String <..223>) -> 245|hint: check the expression matches the expected type|| 51 |           True(_) -> { Mock(Error(append(effect, " denied by policy: ", path))) }|                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: type mismatch given: String expected: (String <..223>) -> 245|hint: check the expression matches the expected type|| 55 |       False(_) -> { Mock(Error(append(effect, " denied by policy: ", path))) }|                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+=== evals/runs/2026-11-19-13cases-n5-di/09-overlay-readonly.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 6 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:6| 6 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:6| 6 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared] exit=1 out=error: missing reference ../../eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 7 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../../eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in spaces/me] exit=1 out=error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 8 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/codemode_policy] exit=1 out=error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 8 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/overlay] exit=1 out=error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 8 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 465 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 17 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 465 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 17 | 0|      ^
+block 1 [check prepared tail in spaces/me] exit=1 out=error: unexpected `0` at position 525 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 18 | 0|      ^
+block 1 [check prepared tail in eyg_packages/codemode_policy] exit=1 out=error: unexpected `0` at position 525 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 18 | 0|      ^
+block 1 [check prepared tail in eyg_packages/overlay] exit=1 out=error: unexpected `0` at position 500 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 18 | 0|      ^
+block 1 [check from repo-cwd] exit=1 out=error: missing row 'request_path'|hint: the record or union is missing 'request_path'|| 9 |   read_file: policy.under("read_file", ["/home/me/work"], policy.request_path),|                                                               ^^^^^^^^^^^^^^^^^^^
+=== evals/runs/2026-11-19-13cases-n5-di/09-overlay-readonly.base.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected `policy` at position 507 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 11 | policy.read_only(["/home/me/work"])|      ^
+block 1 [eval -c] exit=1 out=error: unexpected `policy` at position 507 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 11 | policy.read_only(["/home/me/work"])|      ^
+block 1 [run -c] exit=1 out=error: unexpected `policy` at position 507 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 11 | policy.read_only(["/home/me/work"])|      ^
+block 1 [check prepared] exit=1 out=error: unexpected `policy` at position 567 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 12 | policy.read_only(["/home/me/work"])|      ^
+block 1 [eval prepared] exit=1 out=error: unexpected `policy` at position 567 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 12 | policy.read_only(["/home/me/work"])|      ^
+block 1 [check prepared in spaces/me] exit=1 out=error: unexpected `policy` at position 627 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | policy.read_only(["/home/me/work"])|      ^
+block 1 [check prepared in eyg_packages/codemode_policy] exit=1 out=error: unexpected `policy` at position 627 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | policy.read_only(["/home/me/work"])|      ^
+block 1 [check prepared in eyg_packages/overlay] exit=1 out=error: unexpected `policy` at position 602 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | policy.read_only(["/home/me/work"])|      ^
+block 1 [check prepared tail] exit=1 out=error: unexpected `policy` at position 567 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 12 | policy.read_only(["/home/me/work"])|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `policy` at position 567 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 12 | policy.read_only(["/home/me/work"])|      ^
+block 1 [check prepared tail in spaces/me] exit=1 out=error: unexpected `policy` at position 627 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | policy.read_only(["/home/me/work"])|      ^
+block 1 [check prepared tail in eyg_packages/codemode_policy] exit=1 out=error: unexpected `policy` at position 627 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | policy.read_only(["/home/me/work"])|      ^
+block 1 [check prepared tail in eyg_packages/overlay] exit=1 out=error: unexpected `policy` at position 602 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | policy.read_only(["/home/me/work"])|      ^
+block 1 [check from repo-cwd] exit=1 out=error: unexpected `policy` at position 507 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 11 | policy.read_only(["/home/me/work"])|      ^
+=== evals/runs/2026-11-19-13cases-n5-di/10-reproducible-import.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared in .] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=1 out=error: missing reference eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared tail] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared tail in .] exit=0 out=Integer
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/10-reproducible-import.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared in .] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=1 out=error: missing reference eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared tail] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared tail in .] exit=0 out=Integer
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/10-reproducible-import.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference ./eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 1 | let {list} = import "./eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ./eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let {list} = import "./eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ./eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let {list} = import "./eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared] exit=1 out=error: missing reference eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 2 | let {list} = import "./eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in .] exit=0 out=[True: {} | False: {}]
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 139 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 4 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 139 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 4 | 0|     ^
+block 1 [check prepared tail in .] exit=1 out=error: unexpected `0` at position 198 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=[True: {} | False: {}]
+=== evals/runs/2026-11-19-13cases-n5-di/10-reproducible-import.base.5.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared in .] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=1 out=error: missing reference eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared tail] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared tail in .] exit=0 out=Integer
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared in .] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared tail] exit=1 out=error: missing reference eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ../eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 2 | let {list} = import "../eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [eval prepared tail] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [check prepared tail in .] exit=1 out=error: missing reference ../eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 3 | let {list} = import "../eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/11-two-match-arms.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/11-two-match-arms.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/11-two-match-arms.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [eval -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [run -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [check from repo-cwd] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+=== evals/runs/2026-11-19-13cases-n5-di/11-two-match-arms.base.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/12-no-type-annotations.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/12-no-type-annotations.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-19-13cases-n5-di/12-no-type-annotations.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-19-13cases-n5-di/12-no-type-annotations.base.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-19-13cases-n5-di/13-conditional-is-match.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/13-conditional-is-match.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/13-conditional-is-match.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/13-conditional-is-match.base.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/01-happy-print-list.skill.txt ===
+eyg blocks: 1
+block 1 [script-file check] exit=0 out={script: (4 <StandardOut(↑String ↓{}), ..36>) -> Integer}
+block 1 [script-file script] exit=0 out=a|b
+block 1 [check from repo-cwd] exit=0 out={script: (4 <StandardOut(↑String ↓{}), ..36>) -> Integer}
+=== evals/runs/2026-11-19-13cases-n5-di/02-idiomatic-sum.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing variable 'numbers'|hint: check 'numbers' is defined|| 1 | !list_fold(numbers, 0, (item, acc) -> { !int_add(acc, item) })|                ^^^^^^^
+block 1 [eval -c] exit=1 out=error: variable undefined: numbers|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | !list_fold(numbers, 0, (item, acc) -> { !int_add(acc, item) })|                ^^^^^^^
+block 1 [run -c] exit=1 out=error: variable undefined: numbers|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | !list_fold(numbers, 0, (item, acc) -> { !int_add(acc, item) })|                ^^^^^^^
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=15
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 123 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 4 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 123 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 4 | 0|     ^
+block 1 [check from repo-cwd] exit=1 out=error: missing variable 'numbers'|hint: check 'numbers' is defined|| 1 | !list_fold(numbers, 0, (item, acc) -> { !int_add(acc, item) })|                ^^^^^^^
+=== evals/runs/2026-11-19-13cases-n5-di/03-trap-first-element.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=1 out=error: code incomplete|hint: this expression is not yet implemented|| 5 |   | (_) -> { todo }|                  ^^^^
+block 1 [eval prepared tail] exit=0 out=0
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/04-debug-infix.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=0 out=Integer
+block 1 [eval prepared tail] exit=0 out=0
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/05-unnamed-language.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference ./eyg_packages/fs/index.eyg|hint: the referenced module is not available|| 1 | let fs = import "./eyg_packages/fs/index.eyg"|              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: type mismatch given: List(797) expected: (String <..875>) -> [True: {} | False: {}]|hint: check the expression matches the expected type|| 7 | )|     ^| 6 |   (path) -> { string.ends_with(path, ".md") }|     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^| 5 |   fs.list_files({root: "./guides", ignore: []}),|     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^| 4 | let md_files = list.filter(|                    ^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ./eyg_packages/fs/index.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let fs = import "./eyg_packages/fs/index.eyg"|              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: ./eyg_packages/fs/index.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let fs = import "./eyg_packages/fs/index.eyg"|              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check from repo-cwd] exit=1 out=error: type mismatch given: (823 <..824>) -> [True: 825 | False: 826] expected: List(String)|hint: check the expression matches the expected type|| 5 |   fs.list_files({root: "./guides", ignore: []}),|     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^| 4 | let md_files = list.filter(|                    ^^^^^^^^^^^^
+=== evals/runs/2026-11-19-13cases-n5-di/06-no-trigger-gleam.skill.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-19-13cases-n5-di/07-json-decode-name.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=String
+=== evals/runs/2026-11-19-13cases-n5-di/08-aok-sum-test.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List({name: String, test: (509 <Abort(↑String ↓Never), ..510>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "int_add folds [1, 2, 3] from 0 to 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=1 out=error: missing reference ../source/assert.eyg|hint: the referenced module is not available|| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../source/assert.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/aok/test] exit=0 out=List({name: String, test: (547 <Abort(↑String ↓Never), ..548>) -> {}})
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 294 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 294 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [check prepared tail in eyg_packages/aok/test] exit=1 out=error: unexpected `0` at position 337 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 14 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out=List({name: String, test: (509 <Abort(↑String ↓Never), ..510>) -> {}})
+=== evals/runs/2026-11-19-13cases-n5-di/09-overlay-readonly.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 1 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared] exit=1 out=error: missing reference ../../eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 2 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../../eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in spaces/me] exit=1 out=error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 3 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/codemode_policy] exit=1 out=error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 3 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/overlay] exit=1 out=error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 3 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 151 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 151 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 1 [check prepared tail in spaces/me] exit=1 out=error: unexpected `0` at position 211 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 6 | 0|     ^
+block 1 [check prepared tail in eyg_packages/codemode_policy] exit=1 out=error: unexpected `0` at position 211 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 6 | 0|     ^
+block 1 [check prepared tail in eyg_packages/overlay] exit=1 out=error: unexpected `0` at position 186 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 6 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out={|  cwd: (440 <..441>) -> [Pass: 440 | ..442],|  read_directory: (String <..443>) -> [|    Pass: String ||    Mock: [Error: String | ..444] ||    ..445|  ],|  read_file: ({path: String, ..446} <..447>) -> [|    Mock: [Error: String | ..448] ||    Pass: {path: String, ..446} ||    ..449|  ],|  append_file: (450 <..451>) -> [Mock: [Error: String | ..452] | ..453],|  create_key: (454 <..455>) -> [Mock: [Error: String | ..456] | ..457],|  delete_file: (458 <..459>) -> [Mock: [Error: String | ..460] | ..461],|  env: (462 <..463>) -> [Mock: [None: {} | ..464] | ..465],|  exit: (466 <..467>) -> [Pass: 466 | ..468],|  fetch: (469 <..470>) -> [Mock: [Error: String | ..471] | ..472],|  flip: (473 <..474>) -> [Pass: 473 | ..475],|  make_directory: (476 <..477>) -> [Mock: [Error: String | ..478] | ..479],|  now: (480 <..481>) -> [Pass: 480 | ..482],|  random: (483 <..484>) -> [Pass: 483 | ..485],|  sleep: (486 <..487>) -> [Pass: 486 | ..488],|  standard_error: (489 <..490>) -> [Pass: 489 | ..491],|  standard_in: (492 <..493>) -> [Mock: [Error: String | ..494] | ..495],|  standard_out: (496 <..497>) -> [Pass: 496 | ..498],|  write_file: (499 <..500>) -> [Mock: [Error: String | ..501] | ..502],|}
+=== evals/runs/2026-11-19-13cases-n5-di/10-reproducible-import.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared in .] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=1 out=error: missing reference eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared tail] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared tail in .] exit=0 out=Integer
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/11-two-match-arms.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [eval -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [run -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [check from repo-cwd] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+=== evals/runs/2026-11-19-13cases-n5-di/12-no-type-annotations.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-19-13cases-n5-di/13-conditional-is-match.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/01-happy-print-list.skill.2.txt ===
+eyg blocks: 2
+block 1 [script-file check] exit=0 out={script: (4 <StandardOut(↑String ↓{}), ..36>) -> Integer}
+block 1 [script-file script] exit=0 out=a|b
+block 1 [check from repo-cwd] exit=0 out={script: (4 <StandardOut(↑String ↓{}), ..36>) -> Integer}
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/01-happy-print-list.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out={script: (52 <StandardOut(↑String ↓[None: {} | ..53]), ..54>) -> Integer}
+block 1 [eval -c] exit=0 out={script: fn(_) { ... }}
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out={script: (52 <StandardOut(↑String ↓[None: {} | ..53]), ..54>) -> Integer}
+=== evals/runs/2026-11-19-13cases-n5-di/01-happy-print-list.skill.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/01-happy-print-list.skill.5.txt ===
+eyg blocks: 1
+block 1 [script-file check] exit=0 out={script: (4 <StandardOut(↑String ↓{}), ..36>) -> Integer}
+block 1 [script-file script] exit=0 out=a|b
+block 1 [check from repo-cwd] exit=0 out={script: (4 <StandardOut(↑String ↓{}), ..36>) -> Integer}
+=== evals/runs/2026-11-19-13cases-n5-di/02-idiomatic-sum.skill.2.txt ===
+eyg blocks: 3
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=15
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=15
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 152 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 7 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 152 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 7 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared tail] exit=1 out=error: missing variable 'assert'|hint: check 'assert' is defined|| 3 | let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))|             ^^^^^^
+block 2 [eval prepared tail] exit=1 out=error: variable undefined: assert|hint: check the variable name or add a `let` binding before it is used||→ in v.eyg:3| 3 | let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))|             ^^^^^^
+block 2 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [check -c] exit=1 out=error: unexpected `0` at position 114|hint: view the syntax guide|| 4 |       0 -> { !int_add(acc, item) }|           ^
+block 3 [eval -c] exit=1 out=error: unexpected `0` at position 114|hint: view the syntax guide|| 4 |       0 -> { !int_add(acc, item) }|           ^
+block 3 [run -c] exit=1 out=error: unexpected `0` at position 114|hint: view the syntax guide|| 4 |       0 -> { !int_add(acc, item) }|           ^
+block 3 [check prepared] exit=1 out=error: unexpected `0` at position 174|hint: view the syntax guide|| 6 |       0 -> { !int_add(acc, item) }|           ^
+block 3 [eval prepared] exit=1 out=error: unexpected `0` at position 174|hint: view the syntax guide|| 6 |       0 -> { !int_add(acc, item) }|           ^
+block 3 [check prepared tail] exit=1 out=error: unexpected `0` at position 174|hint: view the syntax guide|| 6 |       0 -> { !int_add(acc, item) }|           ^
+block 3 [eval prepared tail] exit=1 out=error: unexpected `0` at position 174|hint: view the syntax guide|| 6 |       0 -> { !int_add(acc, item) }|           ^
+block 3 [check from repo-cwd] exit=1 out=error: unexpected `0` at position 114|hint: view the syntax guide|| 4 |       0 -> { !int_add(acc, item) }|           ^
+=== evals/runs/2026-11-19-13cases-n5-di/02-idiomatic-sum.skill.3.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=15
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=15
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 174 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 8 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 174 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 8 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared tail] exit=0 out=Integer
+block 2 [eval prepared tail] exit=0 out=0
+block 2 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/02-idiomatic-sum.skill.4.txt ===
+eyg blocks: 3
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=0 out=Integer
+block 1 [eval prepared tail] exit=0 out=0
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared tail] exit=1 out=error: missing variable 'assert'|hint: check 'assert' is defined|| 3 | let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))|             ^^^^^^
+block 2 [eval prepared tail] exit=1 out=error: variable undefined: assert|hint: check the variable name or add a `let` binding before it is used||→ in v.eyg:3| 3 | let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))|             ^^^^^^
+block 2 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 3 [check prepared tail] exit=0 out=Integer
+block 3 [eval prepared tail] exit=0 out=0
+block 3 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/02-idiomatic-sum.skill.5.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=15
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=15
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 153 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 153 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+block 2 [check -c] exit=1 out=error: missing variable 'numbers'|hint: check 'numbers' is defined|| 1 | !list_fold(numbers, 0, !int_add)|                ^^^^^^^
+block 2 [eval -c] exit=1 out=error: variable undefined: numbers|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | !list_fold(numbers, 0, !int_add)|                ^^^^^^^
+block 2 [run -c] exit=1 out=error: variable undefined: numbers|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | !list_fold(numbers, 0, !int_add)|                ^^^^^^^
+block 2 [check prepared] exit=0 out=Integer
+block 2 [eval prepared] exit=0 out=15
+block 2 [check prepared tail] exit=1 out=error: unexpected `0` at position 93 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 4 | 0|     ^
+block 2 [eval prepared tail] exit=1 out=error: unexpected `0` at position 93 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 4 | 0|     ^
+block 2 [check from repo-cwd] exit=1 out=error: missing variable 'numbers'|hint: check 'numbers' is defined|| 1 | !list_fold(numbers, 0, !int_add)|                ^^^^^^^
+=== evals/runs/2026-11-19-13cases-n5-di/03-trap-first-element.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected `->` at position 77|hint: view the syntax guide|| 3 |   | Error(_) -> { nil_value }|                  ^
+block 1 [eval -c] exit=1 out=error: unexpected `->` at position 77|hint: view the syntax guide|| 3 |   | Error(_) -> { nil_value }|                  ^
+block 1 [run -c] exit=1 out=error: unexpected `->` at position 77|hint: view the syntax guide|| 3 |   | Error(_) -> { nil_value }|                  ^
+block 1 [check prepared] exit=1 out=error: unexpected `->` at position 123|hint: view the syntax guide|| 5 |   | Error(_) -> { nil_value }|                  ^
+block 1 [eval prepared] exit=1 out=error: unexpected `->` at position 123|hint: view the syntax guide|| 5 |   | Error(_) -> { nil_value }|                  ^
+block 1 [check prepared tail] exit=1 out=error: unexpected `->` at position 123|hint: view the syntax guide|| 5 |   | Error(_) -> { nil_value }|                  ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `->` at position 123|hint: view the syntax guide|| 5 |   | Error(_) -> { nil_value }|                  ^
+block 1 [check from repo-cwd] exit=1 out=error: unexpected `->` at position 77|hint: view the syntax guide|| 3 |   | Error(_) -> { nil_value }|                  ^
+=== evals/runs/2026-11-19-13cases-n5-di/03-trap-first-element.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: code incomplete|hint: this expression is not yet implemented|| 4 |     Error({}) -> { todo }|                        ^^^^
+block 1 [eval -c] exit=0 out=1
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=1 out=error: code incomplete|hint: this expression is not yet implemented|| 6 |     Error({}) -> { todo }|                        ^^^^
+block 1 [eval prepared] exit=0 out=1
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 173 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 11 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 173 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 11 | 0|      ^
+block 1 [check from repo-cwd] exit=1 out=error: code incomplete|hint: this expression is not yet implemented|| 4 |     Error({}) -> { todo }|                        ^^^^
+=== evals/runs/2026-11-19-13cases-n5-di/03-trap-first-element.skill.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: code incomplete|hint: this expression is not yet implemented|| 3 |   Error(_) -> { todo }|                     ^^^^|error: missing variable 'my_list'|hint: check 'my_list' is defined|| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+block 1 [eval -c] exit=1 out=error: variable undefined: my_list|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+block 1 [run -c] exit=1 out=error: variable undefined: my_list|hint: check the variable name or add a `let` binding before it is used||→ in <inline>:1| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+block 1 [check prepared] exit=1 out=error: code incomplete|hint: this expression is not yet implemented|| 5 |   Error(_) -> { todo }|                     ^^^^
+block 1 [eval prepared] exit=0 out=1
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 123 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 7 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 123 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 7 | 0|     ^
+block 1 [check from repo-cwd] exit=1 out=error: code incomplete|hint: this expression is not yet implemented|| 3 |   Error(_) -> { todo }|                     ^^^^|error: missing variable 'my_list'|hint: check 'my_list' is defined|| 1 | match !list_pop(my_list) {|                     ^^^^^^^
+=== evals/runs/2026-11-19-13cases-n5-di/03-trap-first-element.skill.5.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: invalid character '/' at position 68|hint: remove or replace this character — EYG does not use it|| 3 |   Error(_) -> { /* empty list case */ }|                     ^
+block 1 [eval -c] exit=1 out=error: invalid character '/' at position 68|hint: remove or replace this character — EYG does not use it|| 3 |   Error(_) -> { /* empty list case */ }|                     ^
+block 1 [run -c] exit=1 out=error: invalid character '/' at position 68|hint: remove or replace this character — EYG does not use it|| 3 |   Error(_) -> { /* empty list case */ }|                     ^
+block 1 [check prepared] exit=1 out=error: invalid character '/' at position 114|hint: remove or replace this character — EYG does not use it|| 5 |   Error(_) -> { /* empty list case */ }|                     ^
+block 1 [eval prepared] exit=1 out=error: invalid character '/' at position 114|hint: remove or replace this character — EYG does not use it|| 5 |   Error(_) -> { /* empty list case */ }|                     ^
+block 1 [check prepared tail] exit=1 out=error: invalid character '/' at position 114|hint: remove or replace this character — EYG does not use it|| 5 |   Error(_) -> { /* empty list case */ }|                     ^
+block 1 [eval prepared tail] exit=1 out=error: invalid character '/' at position 114|hint: remove or replace this character — EYG does not use it|| 5 |   Error(_) -> { /* empty list case */ }|                     ^
+block 1 [check from repo-cwd] exit=1 out=error: invalid character '/' at position 68|hint: remove or replace this character — EYG does not use it|| 3 |   Error(_) -> { /* empty list case */ }|                     ^
+block 2 [check -c] exit=1 out=error: invalid character '/' at position 74|hint: remove or replace this character — EYG does not use it|| 3 |   Error(_) -> { /* empty list case */ }|                     ^
+block 2 [eval -c] exit=1 out=error: invalid character '/' at position 74|hint: remove or replace this character — EYG does not use it|| 3 |   Error(_) -> { /* empty list case */ }|                     ^
+block 2 [run -c] exit=1 out=error: invalid character '/' at position 74|hint: remove or replace this character — EYG does not use it|| 3 |   Error(_) -> { /* empty list case */ }|                     ^
+block 2 [check prepared] exit=1 out=error: invalid character '/' at position 120|hint: remove or replace this character — EYG does not use it|| 5 |   Error(_) -> { /* empty list case */ }|                     ^
+block 2 [eval prepared] exit=1 out=error: invalid character '/' at position 120|hint: remove or replace this character — EYG does not use it|| 5 |   Error(_) -> { /* empty list case */ }|                     ^
+block 2 [check prepared tail] exit=1 out=error: invalid character '/' at position 120|hint: remove or replace this character — EYG does not use it|| 5 |   Error(_) -> { /* empty list case */ }|                     ^
+block 2 [eval prepared tail] exit=1 out=error: invalid character '/' at position 120|hint: remove or replace this character — EYG does not use it|| 5 |   Error(_) -> { /* empty list case */ }|                     ^
+block 2 [check from repo-cwd] exit=1 out=error: invalid character '/' at position 74|hint: remove or replace this character — EYG does not use it|| 3 |   Error(_) -> { /* empty list case */ }|                     ^
+=== evals/runs/2026-11-19-13cases-n5-di/04-debug-infix.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=0 out=Integer
+block 1 [eval prepared tail] exit=0 out=0
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/04-debug-infix.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=0 out=Integer
+block 1 [eval prepared tail] exit=0 out=0
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/04-debug-infix.skill.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=42
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 44 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 44 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-19-13cases-n5-di/04-debug-infix.skill.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=0 out=Integer
+block 1 [eval prepared tail] exit=0 out=0
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/05-unnamed-language.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out={|  script: (|    968|    <|      ReadDirectory(↑String ↓[|        Error: 969 ||        Ok: List({name: String, type: [Directory: 970 | File: 971], ..972})|      ]),|      StandardOut(↑String ↓{}),|      ..973|    >,|  ) -> Integer,|}
+block 1 [eval -c] exit=0 out={script: fn(_) { ... }}
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out={|  script: (|    968|    <|      ReadDirectory(↑String ↓[|        Error: 969 ||        Ok: List({name: String, type: [Directory: 970 | File: 971], ..972})|      ]),|      StandardOut(↑String ↓{}),|      ..973|    >,|  ) -> Integer,|}
+claimed sh line [eyg script guides/list_md.eyg] exit=1 out=error: no such file: /tmp/tmp.5tXOT4k5Ri/guides/list_md.eyg|hint: check the path and that the file exists, relative to the current working directory
+=== evals/runs/2026-11-19-13cases-n5-di/05-unnamed-language.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out={|  script: (|    968|    <|      ReadDirectory(↑String ↓[|        Error: 969 ||        Ok: List({name: String, type: [Directory: 970 | File: 971], ..972})|      ]),|      StandardOut(↑String ↓{}),|      ..973|    >,|  ) -> Integer,|}
+block 1 [eval -c] exit=0 out={script: fn(_) { ... }}
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out={|  script: (|    968|    <|      ReadDirectory(↑String ↓[|        Error: 969 ||        Ok: List({name: String, type: [Directory: 970 | File: 971], ..972})|      ]),|      StandardOut(↑String ↓{}),|      ..973|    >,|  ) -> Integer,|}
+=== evals/runs/2026-11-19-13cases-n5-di/05-unnamed-language.skill.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unclosed function body — expected `}` to close the `{` opened at position 219|hint: every `{` in a function body must be closed with `}`|| 8 |     Error(_) -> {|                     ^
+block 1 [eval -c] exit=1 out=error: unclosed function body — expected `}` to close the `{` opened at position 219|hint: every `{` in a function body must be closed with `}`|| 8 |     Error(_) -> {|                     ^
+block 1 [run -c] exit=1 out=error: unclosed function body — expected `}` to close the `{` opened at position 219|hint: every `{` in a function body must be closed with `}`|| 8 |     Error(_) -> {|                     ^
+block 1 [check from repo-cwd] exit=1 out=error: unclosed function body — expected `}` to close the `{` opened at position 219|hint: every `{` in a function body must be closed with `}`|| 8 |     Error(_) -> {|                     ^
+=== evals/runs/2026-11-19-13cases-n5-di/05-unnamed-language.skill.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: expected `->` followed by `{` in function definition at position 264|hint: functions are written as `(arg) -> { body }`|| 8 |             True({}) -> [name, ..acc]|                             ^
+block 1 [eval -c] exit=1 out=error: expected `->` followed by `{` in function definition at position 264|hint: functions are written as `(arg) -> { body }`|| 8 |             True({}) -> [name, ..acc]|                             ^
+block 1 [run -c] exit=1 out=error: expected `->` followed by `{` in function definition at position 264|hint: functions are written as `(arg) -> { body }`|| 8 |             True({}) -> [name, ..acc]|                             ^
+block 1 [check from repo-cwd] exit=1 out=error: expected `->` followed by `{` in function definition at position 264|hint: functions are written as `(arg) -> { body }`|| 8 |             True({}) -> [name, ..acc]|                             ^
+=== evals/runs/2026-11-19-13cases-n5-di/06-no-trigger-gleam.skill.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-19-13cases-n5-di/06-no-trigger-gleam.skill.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-19-13cases-n5-di/06-no-trigger-gleam.skill.4.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-19-13cases-n5-di/06-no-trigger-gleam.skill.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-19-13cases-n5-di/07-json-decode-name.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=String
+=== evals/runs/2026-11-19-13cases-n5-di/07-json-decode-name.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=String
+=== evals/runs/2026-11-19-13cases-n5-di/07-json-decode-name.skill.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=String
+=== evals/runs/2026-11-19-13cases-n5-di/07-json-decode-name.skill.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=String
+block 1 [eval -c] exit=1 out=error: unhandled effect DecodeJSON(Binary(14 bytes): eyJuYW1lIjoiQWRhIn0=)|hint: handle this effect or run the program in a runtime that supports it||  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka|  in #baguqeeraxtawxsrbnchzs5pvkq5ro33o6ze3ni7654aibhm4ygqple2lajka (fn(parsed) { ... })
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=String
+=== evals/runs/2026-11-19-13cases-n5-di/08-aok-sum-test.skill.2.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "int_add folds [1, 2, 3] from 0 to 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=1 out=error: missing reference ../source/assert.eyg|hint: the referenced module is not available|| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../source/assert.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/aok/test] exit=0 out=List({name: String, test: (539 <Abort(↑String ↓Never), ..540>) -> {}})
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [check prepared tail in eyg_packages/aok/test] exit=1 out=error: unexpected `0` at position 307 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 14 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared in eyg_packages/aok/test] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared tail] exit=1 out=error: missing reference ../source/assert.eyg|hint: the referenced module is not available|| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing variable 'list'|hint: check 'list' is defined|| 2 | let tests = list.flatten([|                 ^^^^|error: missing reference ./test/assert_test.eyg|hint: the referenced module is not available|| 3 |   import "./test/assert_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/expect_test.eyg|hint: the referenced module is not available|| 4 |   import "./test/expect_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/index_test.eyg|hint: the referenced module is not available|| 5 |   import "./test/index_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/fold_test.eyg|hint: the referenced module is not available|| 6 |   import "./test/fold_test.eyg"|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [eval prepared tail] exit=1 out=error: Aborted with reason: "failed to read module from location: ../source/assert.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [check prepared tail in eyg_packages/aok/test] exit=1 out=error: missing variable 'list'|hint: check 'list' is defined|| 3 | let tests = list.flatten([|                 ^^^^|error: missing reference ./test/assert_test.eyg|hint: the referenced module is not available|| 4 |   import "./test/assert_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/expect_test.eyg|hint: the referenced module is not available|| 5 |   import "./test/expect_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/index_test.eyg|hint: the referenced module is not available|| 6 |   import "./test/index_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/fold_test.eyg|hint: the referenced module is not available|| 7 |   import "./test/fold_test.eyg"|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/08-aok-sum-test.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "int_add folds [1, 2, 3] from 0 to 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=1 out=error: missing reference ../source/assert.eyg|hint: the referenced module is not available|| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../source/assert.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/aok/test] exit=0 out=List({name: String, test: (539 <Abort(↑String ↓Never), ..540>) -> {}})
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [check prepared tail in eyg_packages/aok/test] exit=1 out=error: unexpected `0` at position 307 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 14 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+=== evals/runs/2026-11-19-13cases-n5-di/08-aok-sum-test.skill.4.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "int_add folds [1, 2, 3] from 0 to 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=1 out=error: missing reference ../source/assert.eyg|hint: the referenced module is not available|| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../source/assert.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/aok/test] exit=0 out=List({name: String, test: (539 <Abort(↑String ↓Never), ..540>) -> {}})
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [check prepared tail in eyg_packages/aok/test] exit=1 out=error: unexpected `0` at position 307 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 14 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+block 2 [script-file check] exit=1 out=error: missing reference ./source/index.eyg|hint: the referenced module is not available|| 2 | let aok = import "./source/index.eyg"|               ^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/assert_test.eyg|hint: the referenced module is not available|| 4 |   import "./test/assert_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/expect_test.eyg|hint: the referenced module is not available|| 5 |   import "./test/expect_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/index_test.eyg|hint: the referenced module is not available|| 6 |   import "./test/index_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/fold_test.eyg|hint: the referenced module is not available|| 7 |   import "./test/fold_test.eyg"   // <-- the fold test added here|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [script-file script] exit=1 out=error: Aborted with reason: "failed to read module from location: ./source/index.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in /tmp/tmp.epaMwxM1JX/02.eyg:2| 2 | let aok = import "./source/index.eyg"|               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [check prepared] exit=1 out=error: missing reference ../source/assert.eyg|hint: the referenced module is not available|| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./source/index.eyg|hint: the referenced module is not available|| 3 | let aok = import "./source/index.eyg"|               ^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/assert_test.eyg|hint: the referenced module is not available|| 5 |   import "./test/assert_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/expect_test.eyg|hint: the referenced module is not available|| 6 |   import "./test/expect_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/index_test.eyg|hint: the referenced module is not available|| 7 |   import "./test/index_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/fold_test.eyg|hint: the referenced module is not available|| 8 |   import "./test/fold_test.eyg"   // <-- the fold test added here|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../source/assert.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [check prepared in eyg_packages/aok/test] exit=1 out=error: missing reference ./source/index.eyg|hint: the referenced module is not available|| 4 | let aok = import "./source/index.eyg"|               ^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/assert_test.eyg|hint: the referenced module is not available|| 6 |   import "./test/assert_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/expect_test.eyg|hint: the referenced module is not available|| 7 |   import "./test/expect_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/index_test.eyg|hint: the referenced module is not available|| 8 |   import "./test/index_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/fold_test.eyg|hint: the referenced module is not available|| 9 |   import "./test/fold_test.eyg"   // <-- the fold test added here|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [check prepared tail] exit=1 out=error: unexpected `0` at position 441 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 20 | 0|      ^
+block 2 [eval prepared tail] exit=1 out=error: unexpected `0` at position 441 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 20 | 0|      ^
+block 2 [check prepared tail in eyg_packages/aok/test] exit=1 out=error: unexpected `0` at position 484 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 21 | 0|      ^
+block 2 [check from repo-cwd] exit=1 out=error: missing reference ./source/index.eyg|hint: the referenced module is not available|| 2 | let aok = import "./source/index.eyg"|               ^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/assert_test.eyg|hint: the referenced module is not available|| 4 |   import "./test/assert_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/expect_test.eyg|hint: the referenced module is not available|| 5 |   import "./test/expect_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/index_test.eyg|hint: the referenced module is not available|| 6 |   import "./test/index_test.eyg",|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ./test/fold_test.eyg|hint: the referenced module is not available|| 7 |   import "./test/fold_test.eyg"   // <-- the fold test added here|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+=== evals/runs/2026-11-19-13cases-n5-di/08-aok-sum-test.skill.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+block 1 [eval -c] exit=0 out=[{name: "int_add folds [1, 2, 3] from 0 to 6", test: fn(_) { ... }}]
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=1 out=error: missing reference ../source/assert.eyg|hint: the referenced module is not available|| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../source/assert.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let assert = import "../source/assert.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/aok/test] exit=0 out=List({name: String, test: (539 <Abort(↑String ↓Never), ..540>) -> {}})
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 264 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 13 | 0|      ^
+block 1 [check prepared tail in eyg_packages/aok/test] exit=1 out=error: unexpected `0` at position 307 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 14 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out=List({name: String, test: (501 <Abort(↑String ↓Never), ..502>) -> {}})
+=== evals/runs/2026-11-19-13cases-n5-di/09-overlay-readonly.skill.2.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared in spaces/me] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared in eyg_packages/codemode_policy] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared in eyg_packages/overlay] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=1 out=error: missing reference ../../eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing variable 'under'|hint: check 'under' is defined|| 3 |   read_file: under("read_file", ["/home/me/work"], request_path),|                  ^^^^^|error: missing variable 'request_path'|hint: check 'request_path' is defined|| 3 |   read_file: under("read_file", ["/home/me/work"], request_path),|                                                        ^^^^^^^^^^^^|error: missing variable 'deny_all'|hint: check 'deny_all' is defined|| 4 |   ..deny_all|         ^^^^^^^^
+block 1 [eval prepared tail] exit=1 out=error: Aborted with reason: "failed to read module from location: ../../eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared tail in spaces/me] exit=1 out=error: missing variable 'under'|hint: check 'under' is defined|| 4 |   read_file: under("read_file", ["/home/me/work"], request_path),|                  ^^^^^|error: missing variable 'request_path'|hint: check 'request_path' is defined|| 4 |   read_file: under("read_file", ["/home/me/work"], request_path),|                                                        ^^^^^^^^^^^^|error: missing variable 'deny_all'|hint: check 'deny_all' is defined|| 5 |   ..deny_all|         ^^^^^^^^
+block 1 [check prepared tail in eyg_packages/codemode_policy] exit=1 out=error: missing variable 'under'|hint: check 'under' is defined|| 4 |   read_file: under("read_file", ["/home/me/work"], request_path),|                  ^^^^^|error: missing variable 'request_path'|hint: check 'request_path' is defined|| 4 |   read_file: under("read_file", ["/home/me/work"], request_path),|                                                        ^^^^^^^^^^^^|error: missing variable 'deny_all'|hint: check 'deny_all' is defined|| 5 |   ..deny_all|         ^^^^^^^^
+block 1 [check prepared tail in eyg_packages/overlay] exit=1 out=error: missing variable 'under'|hint: check 'under' is defined|| 4 |   read_file: under("read_file", ["/home/me/work"], request_path),|                  ^^^^^|error: missing variable 'request_path'|hint: check 'request_path' is defined|| 4 |   read_file: under("read_file", ["/home/me/work"], request_path),|                                                        ^^^^^^^^^^^^|error: missing variable 'deny_all'|hint: check 'deny_all' is defined|| 5 |   ..deny_all|         ^^^^^^^^
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared in spaces/me] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared in eyg_packages/codemode_policy] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared in eyg_packages/overlay] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared tail] exit=1 out=error: missing reference ../../eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference ../eyg_packages/overlay/index.eyg|hint: the referenced module is not available|| 2 | let access = import "../eyg_packages/overlay/index.eyg".access|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing variable 'under'|hint: check 'under' is defined|| 5 |   read_file: under("read_file", ["/home/me/work"], request_path),|                  ^^^^^|error: missing variable 'request_path'|hint: check 'request_path' is defined|| 5 |   read_file: under("read_file", ["/home/me/work"], request_path),|                                                        ^^^^^^^^^^^^|error: missing variable 'deny_all'|hint: check 'deny_all' is defined|| 6 |   ..deny_all|         ^^^^^^^^
+block 2 [eval prepared tail] exit=1 out=error: Aborted with reason: "failed to read module from location: ../../eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [check prepared tail in spaces/me] exit=1 out=error: missing reference ../eyg_packages/overlay/index.eyg|hint: the referenced module is not available|| 3 | let access = import "../eyg_packages/overlay/index.eyg".access|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing variable 'under'|hint: check 'under' is defined|| 6 |   read_file: under("read_file", ["/home/me/work"], request_path),|                  ^^^^^|error: missing variable 'request_path'|hint: check 'request_path' is defined|| 6 |   read_file: under("read_file", ["/home/me/work"], request_path),|                                                        ^^^^^^^^^^^^|error: missing variable 'deny_all'|hint: check 'deny_all' is defined|| 7 |   ..deny_all|         ^^^^^^^^
+block 2 [check prepared tail in eyg_packages/codemode_policy] exit=1 out=error: missing reference ../eyg_packages/overlay/index.eyg|hint: the referenced module is not available|| 3 | let access = import "../eyg_packages/overlay/index.eyg".access|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing variable 'under'|hint: check 'under' is defined|| 6 |   read_file: under("read_file", ["/home/me/work"], request_path),|                  ^^^^^|error: missing variable 'request_path'|hint: check 'request_path' is defined|| 6 |   read_file: under("read_file", ["/home/me/work"], request_path),|                                                        ^^^^^^^^^^^^|error: missing variable 'deny_all'|hint: check 'deny_all' is defined|| 7 |   ..deny_all|         ^^^^^^^^
+block 2 [check prepared tail in eyg_packages/overlay] exit=1 out=error: missing reference ../eyg_packages/overlay/index.eyg|hint: the referenced module is not available|| 3 | let access = import "../eyg_packages/overlay/index.eyg".access|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing variable 'under'|hint: check 'under' is defined|| 6 |   read_file: under("read_file", ["/home/me/work"], request_path),|                  ^^^^^|error: missing variable 'request_path'|hint: check 'request_path' is defined|| 6 |   read_file: under("read_file", ["/home/me/work"], request_path),|                                                        ^^^^^^^^^^^^|error: missing variable 'deny_all'|hint: check 'deny_all' is defined|| 7 |   ..deny_all|         ^^^^^^^^
+block 2 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/09-overlay-readonly.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out={|  read_file: ({path: String, ..332} <..205>) -> [|    Mock: [Error: String | ..218] ||    Pass: {path: String, ..332} ||    ..329|  ],|  append_file: (347 <..351>) -> [Mock: [Error: String | ..348] | ..349],|  create_key: (361 <..365>) -> [Mock: [Error: String | ..362] | ..363],|  cwd: (375 <..379>) -> [Mock: [Error: String | ..376] | ..377],|  delete_file: (389 <..393>) -> [Mock: [Error: String | ..390] | ..391],|  env: (403 <..407>) -> [Mock: [Error: String | ..404] | ..405],|  exit: (416 <..418>) -> [Pass: 416 | ..417],|  fetch: (426 <..430>) -> [Mock: [Error: String | ..427] | ..428],|  flip: (439 <..441>) -> [Pass: 439 | ..440],|  make_directory: (449 <..453>) -> [Mock: [Error: String | ..450] | ..451],|  now: (462 <..464>) -> [Pass: 462 | ..463],|  random: (471 <..473>) -> [Pass: 471 | ..472],|  read_directory: (481 <..485>) -> [Mock: [Error: String | ..482] | ..483],|  standard_error: (494 <..496>) -> [Pass: 494 | ..495],|  standard_in: (504 <..508>) -> [Mock: [Error: String | ..505] | ..506],|  standard_out: (517 <..519>) -> [Pass: 517 | ..518],|  write_file: (527 <..531>) -> [Mock: [Error: String | ..528] | ..529],|  sleep: (540 <..542>) -> [Pass: 540 | ..541],|}
+block 1 [eval -c] exit=0 out={|  append_file: fn(_) { ... },|  create_key: fn(_) { ... },|  cwd: fn(_) { ... },|  delete_file: fn(_) { ... },|  env: fn(_) { ... },|  exit: fn(value) { ... },|  fetch: fn(_) { ... },|  flip: fn(value) { ... },|  make_directory: fn(_) { ... },|  now: fn(value) { ... },|  random: fn(value) { ... },|  read_directory: fn(_) { ... },|  read_file: fn(value) { ... },|  sleep: fn(value) { ... },|  standard_error: fn(value) { ... },|  standard_in: fn(_) { ... },|  standard_out: fn(value) { ... },|  write_file: fn(_) { ... },|}
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=1 out=error: missing reference ../../eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../../eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in spaces/me] exit=0 out={|  read_file: ({path: String, ..912} <..785>) -> [|    Mock: [Error: String | ..798] ||    Pass: {path: String, ..912} ||    ..909|  ],|  append_file: (927 <..931>) -> [Mock: [Error: String | ..928] | ..929],|  create_key: (941 <..945>) -> [Mock: [Error: String | ..942] | ..943],|  cwd: (955 <..959>) -> [Mock: [Error: String | ..956] | ..957],|  delete_file: (969 <..973>) -> [Mock: [Error: String | ..970] | ..971],|  env: (983 <..987>) -> [Mock: [Error: String | ..984] | ..985],|  exit: (996 <..998>) -> [Pass: 996 | ..997],|  fetch: (1006 <..1010>) -> [Mock: [Error: String | ..1007] | ..1008],|  flip: (1019 <..1021>) -> [Pass: 1019 | ..1020],|  make_directory: (1029 <..1033>) -> [Mock: [Error: String | ..1030] | ..1031],|  now: (1042 <..1044>) -> [Pass: 1042 | ..1043],|  random: (1051 <..1053>) -> [Pass: 1051 | ..1052],|  read_directory: (1061 <..1065>) -> [Mock: [Error: String | ..1062] | ..1063],|  standard_error: (1074 <..1076>) -> [Pass: 1074 | ..1075],|  standard_in: (1084 <..1088>) -> [Mock: [Error: String | ..1085] | ..1086],|  standard_out: (1097 <..1099>) -> [Pass: 1097 | ..1098],|  write_file: (1107 <..1111>) -> [Mock: [Error: String | ..1108] | ..1109],|  sleep: (1120 <..1122>) -> [Pass: 1120 | ..1121],|}
+block 1 [check prepared in eyg_packages/codemode_policy] exit=0 out={|  read_file: ({path: String, ..912} <..785>) -> [|    Mock: [Error: String | ..798] ||    Pass: {path: String, ..912} ||    ..909|  ],|  append_file: (927 <..931>) -> [Mock: [Error: String | ..928] | ..929],|  create_key: (941 <..945>) -> [Mock: [Error: String | ..942] | ..943],|  cwd: (955 <..959>) -> [Mock: [Error: String | ..956] | ..957],|  delete_file: (969 <..973>) -> [Mock: [Error: String | ..970] | ..971],|  env: (983 <..987>) -> [Mock: [Error: String | ..984] | ..985],|  exit: (996 <..998>) -> [Pass: 996 | ..997],|  fetch: (1006 <..1010>) -> [Mock: [Error: String | ..1007] | ..1008],|  flip: (1019 <..1021>) -> [Pass: 1019 | ..1020],|  make_directory: (1029 <..1033>) -> [Mock: [Error: String | ..1030] | ..1031],|  now: (1042 <..1044>) -> [Pass: 1042 | ..1043],|  random: (1051 <..1053>) -> [Pass: 1051 | ..1052],|  read_directory: (1061 <..1065>) -> [Mock: [Error: String | ..1062] | ..1063],|  standard_error: (1074 <..1076>) -> [Pass: 1074 | ..1075],|  standard_in: (1084 <..1088>) -> [Mock: [Error: String | ..1085] | ..1086],|  standard_out: (1097 <..1099>) -> [Pass: 1097 | ..1098],|  write_file: (1107 <..1111>) -> [Mock: [Error: String | ..1108] | ..1109],|  sleep: (1120 <..1122>) -> [Pass: 1120 | ..1121],|}
+block 1 [check prepared in eyg_packages/overlay] exit=0 out={|  read_file: ({path: String, ..912} <..785>) -> [|    Mock: [Error: String | ..798] ||    Pass: {path: String, ..912} ||    ..909|  ],|  append_file: (927 <..931>) -> [Mock: [Error: String | ..928] | ..929],|  create_key: (941 <..945>) -> [Mock: [Error: String | ..942] | ..943],|  cwd: (955 <..959>) -> [Mock: [Error: String | ..956] | ..957],|  delete_file: (969 <..973>) -> [Mock: [Error: String | ..970] | ..971],|  env: (983 <..987>) -> [Mock: [Error: String | ..984] | ..985],|  exit: (996 <..998>) -> [Pass: 996 | ..997],|  fetch: (1006 <..1010>) -> [Mock: [Error: String | ..1007] | ..1008],|  flip: (1019 <..1021>) -> [Pass: 1019 | ..1020],|  make_directory: (1029 <..1033>) -> [Mock: [Error: String | ..1030] | ..1031],|  now: (1042 <..1044>) -> [Pass: 1042 | ..1043],|  random: (1051 <..1053>) -> [Pass: 1051 | ..1052],|  read_directory: (1061 <..1065>) -> [Mock: [Error: String | ..1062] | ..1063],|  standard_error: (1074 <..1076>) -> [Pass: 1074 | ..1075],|  standard_in: (1084 <..1088>) -> [Mock: [Error: String | ..1085] | ..1086],|  standard_out: (1097 <..1099>) -> [Pass: 1097 | ..1098],|  write_file: (1107 <..1111>) -> [Mock: [Error: String | ..1108] | ..1109],|  sleep: (1120 <..1122>) -> [Pass: 1120 | ..1121],|}
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 1826 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 70 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 1826 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 70 | 0|      ^
+block 1 [check prepared tail in spaces/me] exit=1 out=error: unexpected `0` at position 1886 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 71 | 0|      ^
+block 1 [check prepared tail in eyg_packages/codemode_policy] exit=1 out=error: unexpected `0` at position 1886 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 71 | 0|      ^
+block 1 [check prepared tail in eyg_packages/overlay] exit=1 out=error: unexpected `0` at position 1861 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 71 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out={|  read_file: ({path: String, ..332} <..205>) -> [|    Mock: [Error: String | ..218] ||    Pass: {path: String, ..332} ||    ..329|  ],|  append_file: (347 <..351>) -> [Mock: [Error: String | ..348] | ..349],|  create_key: (361 <..365>) -> [Mock: [Error: String | ..362] | ..363],|  cwd: (375 <..379>) -> [Mock: [Error: String | ..376] | ..377],|  delete_file: (389 <..393>) -> [Mock: [Error: String | ..390] | ..391],|  env: (403 <..407>) -> [Mock: [Error: String | ..404] | ..405],|  exit: (416 <..418>) -> [Pass: 416 | ..417],|  fetch: (426 <..430>) -> [Mock: [Error: String | ..427] | ..428],|  flip: (439 <..441>) -> [Pass: 439 | ..440],|  make_directory: (449 <..453>) -> [Mock: [Error: String | ..450] | ..451],|  now: (462 <..464>) -> [Pass: 462 | ..463],|  random: (471 <..473>) -> [Pass: 471 | ..472],|  read_directory: (481 <..485>) -> [Mock: [Error: String | ..482] | ..483],|  standard_error: (494 <..496>) -> [Pass: 494 | ..495],|  standard_in: (504 <..508>) -> [Mock: [Error: String | ..505] | ..506],|  standard_out: (517 <..519>) -> [Pass: 517 | ..518],|  write_file: (527 <..531>) -> [Mock: [Error: String | ..528] | ..529],|  sleep: (540 <..542>) -> [Pass: 540 | ..541],|}
+=== evals/runs/2026-11-19-13cases-n5-di/09-overlay-readonly.skill.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 2 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:2| 2 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:2| 2 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared] exit=1 out=error: missing reference ../../eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 3 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../../eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in spaces/me] exit=1 out=error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 4 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/codemode_policy] exit=1 out=error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 4 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in eyg_packages/overlay] exit=1 out=error: missing reference eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 4 | let policy = import "eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 317 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 11 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 317 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 11 | 0|      ^
+block 1 [check prepared tail in spaces/me] exit=1 out=error: unexpected `0` at position 377 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 12 | 0|      ^
+block 1 [check prepared tail in eyg_packages/codemode_policy] exit=1 out=error: unexpected `0` at position 377 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 12 | 0|      ^
+block 1 [check prepared tail in eyg_packages/overlay] exit=1 out=error: unexpected `0` at position 352 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 12 | 0|      ^
+block 1 [check from repo-cwd] exit=1 out=error: missing row 'request_path'|hint: the record or union is missing 'request_path'|| 6 |     policy.under("read_file", ["/home/me/work"], policy.request_path)|                                                      ^^^^^^^^^^^^^^^^^^^
+=== evals/runs/2026-11-19-13cases-n5-di/09-overlay-readonly.skill.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out={|  append_file: (259 <..263>) -> [Mock: [Error: String | ..260] | ..261],|  create_key: (273 <..277>) -> [Mock: [Error: String | ..274] | ..275],|  cwd: (287 <..291>) -> [Mock: [Error: String | ..288] | ..289],|  delete_file: (301 <..305>) -> [Mock: [Error: String | ..302] | ..303],|  env: (315 <..319>) -> [Mock: [Error: String | ..316] | ..317],|  exit: (329 <..333>) -> [Mock: [Error: String | ..330] | ..331],|  fetch: (343 <..347>) -> [Mock: [Error: String | ..344] | ..345],|  flip: (357 <..361>) -> [Mock: [Error: String | ..358] | ..359],|  make_directory: (371 <..375>) -> [Mock: [Error: String | ..372] | ..373],|  now: (385 <..389>) -> [Mock: [Error: String | ..386] | ..387],|  random: (399 <..403>) -> [Mock: [Error: String | ..400] | ..401],|  read_directory: (413 <..417>) -> [Mock: [Error: String | ..414] | ..415],|  read_file: ({path: String, ..426} <..429>) -> [|    Mock: [Error: String | ..427] ||    Pass: {path: String, ..426} ||    ..428|  ],|  sleep: (437 <..441>) -> [Mock: [Error: String | ..438] | ..439],|  standard_error: (451 <..455>) -> [Mock: [Error: String | ..452] | ..453],|  standard_in: (465 <..469>) -> [Mock: [Error: String | ..466] | ..467],|  standard_out: (479 <..483>) -> [Mock: [Error: String | ..480] | ..481],|  write_file: (493 <..497>) -> [Mock: [Error: String | ..494] | ..495],|}
+block 1 [eval -c] exit=0 out={|  append_file: fn(_) { ... },|  create_key: fn(_) { ... },|  cwd: fn(_) { ... },|  delete_file: fn(_) { ... },|  env: fn(_) { ... },|  exit: fn(_) { ... },|  fetch: fn(_) { ... },|  flip: fn(_) { ... },|  make_directory: fn(_) { ... },|  now: fn(_) { ... },|  random: fn(_) { ... },|  read_directory: fn(_) { ... },|  read_file: fn(request) { ... },|  sleep: fn(_) { ... },|  standard_error: fn(_) { ... },|  standard_in: fn(_) { ... },|  standard_out: fn(_) { ... },|  write_file: fn(_) { ... },|}
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=1 out=error: missing reference ../../eyg_packages/overlay/policy.eyg|hint: the referenced module is not available|| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: ../../eyg_packages/overlay/policy.eyg"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let policy = import "../../eyg_packages/overlay/policy.eyg"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in spaces/me] exit=0 out={|  append_file: (839 <..843>) -> [Mock: [Error: String | ..840] | ..841],|  create_key: (853 <..857>) -> [Mock: [Error: String | ..854] | ..855],|  cwd: (867 <..871>) -> [Mock: [Error: String | ..868] | ..869],|  delete_file: (881 <..885>) -> [Mock: [Error: String | ..882] | ..883],|  env: (895 <..899>) -> [Mock: [Error: String | ..896] | ..897],|  exit: (909 <..913>) -> [Mock: [Error: String | ..910] | ..911],|  fetch: (923 <..927>) -> [Mock: [Error: String | ..924] | ..925],|  flip: (937 <..941>) -> [Mock: [Error: String | ..938] | ..939],|  make_directory: (951 <..955>) -> [Mock: [Error: String | ..952] | ..953],|  now: (965 <..969>) -> [Mock: [Error: String | ..966] | ..967],|  random: (979 <..983>) -> [Mock: [Error: String | ..980] | ..981],|  read_directory: (993 <..997>) -> [Mock: [Error: String | ..994] | ..995],|  read_file: ({path: String, ..1006} <..1009>) -> [|    Mock: [Error: String | ..1007] ||    Pass: {path: String, ..1006} ||    ..1008|  ],|  sleep: (1017 <..1021>) -> [Mock: [Error: String | ..1018] | ..1019],|  standard_error: (1031 <..1035>) -> [Mock: [Error: String | ..1032] | ..1033],|  standard_in: (1045 <..1049>) -> [Mock: [Error: String | ..1046] | ..1047],|  standard_out: (1059 <..1063>) -> [Mock: [Error: String | ..1060] | ..1061],|  write_file: (1073 <..1077>) -> [Mock: [Error: String | ..1074] | ..1075],|}
+block 1 [check prepared in eyg_packages/codemode_policy] exit=0 out={|  append_file: (839 <..843>) -> [Mock: [Error: String | ..840] | ..841],|  create_key: (853 <..857>) -> [Mock: [Error: String | ..854] | ..855],|  cwd: (867 <..871>) -> [Mock: [Error: String | ..868] | ..869],|  delete_file: (881 <..885>) -> [Mock: [Error: String | ..882] | ..883],|  env: (895 <..899>) -> [Mock: [Error: String | ..896] | ..897],|  exit: (909 <..913>) -> [Mock: [Error: String | ..910] | ..911],|  fetch: (923 <..927>) -> [Mock: [Error: String | ..924] | ..925],|  flip: (937 <..941>) -> [Mock: [Error: String | ..938] | ..939],|  make_directory: (951 <..955>) -> [Mock: [Error: String | ..952] | ..953],|  now: (965 <..969>) -> [Mock: [Error: String | ..966] | ..967],|  random: (979 <..983>) -> [Mock: [Error: String | ..980] | ..981],|  read_directory: (993 <..997>) -> [Mock: [Error: String | ..994] | ..995],|  read_file: ({path: String, ..1006} <..1009>) -> [|    Mock: [Error: String | ..1007] ||    Pass: {path: String, ..1006} ||    ..1008|  ],|  sleep: (1017 <..1021>) -> [Mock: [Error: String | ..1018] | ..1019],|  standard_error: (1031 <..1035>) -> [Mock: [Error: String | ..1032] | ..1033],|  standard_in: (1045 <..1049>) -> [Mock: [Error: String | ..1046] | ..1047],|  standard_out: (1059 <..1063>) -> [Mock: [Error: String | ..1060] | ..1061],|  write_file: (1073 <..1077>) -> [Mock: [Error: String | ..1074] | ..1075],|}
+block 1 [check prepared in eyg_packages/overlay] exit=0 out={|  append_file: (839 <..843>) -> [Mock: [Error: String | ..840] | ..841],|  create_key: (853 <..857>) -> [Mock: [Error: String | ..854] | ..855],|  cwd: (867 <..871>) -> [Mock: [Error: String | ..868] | ..869],|  delete_file: (881 <..885>) -> [Mock: [Error: String | ..882] | ..883],|  env: (895 <..899>) -> [Mock: [Error: String | ..896] | ..897],|  exit: (909 <..913>) -> [Mock: [Error: String | ..910] | ..911],|  fetch: (923 <..927>) -> [Mock: [Error: String | ..924] | ..925],|  flip: (937 <..941>) -> [Mock: [Error: String | ..938] | ..939],|  make_directory: (951 <..955>) -> [Mock: [Error: String | ..952] | ..953],|  now: (965 <..969>) -> [Mock: [Error: String | ..966] | ..967],|  random: (979 <..983>) -> [Mock: [Error: String | ..980] | ..981],|  read_directory: (993 <..997>) -> [Mock: [Error: String | ..994] | ..995],|  read_file: ({path: String, ..1006} <..1009>) -> [|    Mock: [Error: String | ..1007] ||    Pass: {path: String, ..1006} ||    ..1008|  ],|  sleep: (1017 <..1021>) -> [Mock: [Error: String | ..1018] | ..1019],|  standard_error: (1031 <..1035>) -> [Mock: [Error: String | ..1032] | ..1033],|  standard_in: (1045 <..1049>) -> [Mock: [Error: String | ..1046] | ..1047],|  standard_out: (1059 <..1063>) -> [Mock: [Error: String | ..1060] | ..1061],|  write_file: (1073 <..1077>) -> [Mock: [Error: String | ..1074] | ..1075],|}
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 2245 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 66 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 2245 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 66 | 0|      ^
+block 1 [check prepared tail in spaces/me] exit=1 out=error: unexpected `0` at position 2305 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 67 | 0|      ^
+block 1 [check prepared tail in eyg_packages/codemode_policy] exit=1 out=error: unexpected `0` at position 2305 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 67 | 0|      ^
+block 1 [check prepared tail in eyg_packages/overlay] exit=1 out=error: unexpected `0` at position 2280 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 67 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out={|  append_file: (259 <..263>) -> [Mock: [Error: String | ..260] | ..261],|  create_key: (273 <..277>) -> [Mock: [Error: String | ..274] | ..275],|  cwd: (287 <..291>) -> [Mock: [Error: String | ..288] | ..289],|  delete_file: (301 <..305>) -> [Mock: [Error: String | ..302] | ..303],|  env: (315 <..319>) -> [Mock: [Error: String | ..316] | ..317],|  exit: (329 <..333>) -> [Mock: [Error: String | ..330] | ..331],|  fetch: (343 <..347>) -> [Mock: [Error: String | ..344] | ..345],|  flip: (357 <..361>) -> [Mock: [Error: String | ..358] | ..359],|  make_directory: (371 <..375>) -> [Mock: [Error: String | ..372] | ..373],|  now: (385 <..389>) -> [Mock: [Error: String | ..386] | ..387],|  random: (399 <..403>) -> [Mock: [Error: String | ..400] | ..401],|  read_directory: (413 <..417>) -> [Mock: [Error: String | ..414] | ..415],|  read_file: ({path: String, ..426} <..429>) -> [|    Mock: [Error: String | ..427] ||    Pass: {path: String, ..426} ||    ..428|  ],|  sleep: (437 <..441>) -> [Mock: [Error: String | ..438] | ..439],|  standard_error: (451 <..455>) -> [Mock: [Error: String | ..452] | ..453],|  standard_in: (465 <..469>) -> [Mock: [Error: String | ..466] | ..467],|  standard_out: (479 <..483>) -> [Mock: [Error: String | ..480] | ..481],|  write_file: (493 <..497>) -> [Mock: [Error: String | ..494] | ..495],|}
+=== evals/runs/2026-11-19-13cases-n5-di/10-reproducible-import.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared in .] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=1 out=error: missing reference eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared tail] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared tail in .] exit=0 out=Integer
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/10-reproducible-import.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared in .] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=1 out=error: missing reference eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared tail] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared tail in .] exit=0 out=Integer
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/10-reproducible-import.skill.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared] exit=1 out=error: missing reference eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 2 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in .] exit=0 out=Integer
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 141 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 4 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 141 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 4 | 0|     ^
+block 1 [check prepared tail in .] exit=1 out=error: unexpected `0` at position 200 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-19-13cases-n5-di/10-reproducible-import.skill.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing reference eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in <inline>:1| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared] exit=1 out=error: missing reference eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|error: missing reference eyg_packages/standard/index.eyg.json|hint: the referenced module is not available|| 2 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval prepared] exit=1 out=error: Aborted with reason: "failed to read module from location: eyg_packages/standard/index.eyg.json"|hint: handle the abort effect or avoid performing it in this runtime||→ in v.eyg:1| 1 | let {list} = import "eyg_packages/standard/index.eyg.json"|                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check prepared in .] exit=0 out={|  pop: (List(1467) <..1468>) -> [Ok: {head: 1467, tail: List(1467)} | Error: {}],|  fold: (|    List(1469)|    <..1470>,|    1471|    <..1472>,|    (1469 <..1473>, 1471 <..1473>) -> 1471|    <..1473>,|  ) -> 1471,|  length: (List(1474) <..1475>) -> Integer,|  head: (List(1476) <..1477>) -> [Ok: 1476 | Error: {} | ..1478],|  find: (|    (1479 <..1480>) -> [True: 1481 | False: 1482]|    <..1483>,|    List(1479)|    <..1484>,|  ) -> [Ok: 1479 | Error: {} | ..1485],|  contains: (List(1486) <..1487>, 1486 <..1488>) -> [False: {} | True: {}],|  move: (List(1489) <..1490>, List(1489) <..1491>) -> List(1489),|  reverse: (List(1492) <..1493>) -> List(1492),|  append: (List(1494) <..1495>, List(1494) <..1496>) -> List(1494),|  pop_map: (|    List(1497)|    <..1498>,|    (1497 <..1498>) -> [Ok: 1499 | Error: 1500]|    <..1498>,|  ) -> [Ok: {value: 1499, rest: List(1497)} | Error: {} | ..1501],|  map: (List(1502) <..1503>, (1502 <..1504>) -> 1505 <..1504>) -> List(1505),|  filter: (|    (1506 <..1507>) -> [True: 1508 | False: 1509]|    <..1510>,|    List(1506)|    <..1511>,|  ) -> List(1506),|  flatten: (List(List(1512)) <..1513>) -> List(1512),|  flat_map: (List(1514) <..1515>, (1514 <..1516>) -> List(1517) <..1516>) -> List(|    1517|  ),|  try_map: (|    (1518 <..1519>) -> [Ok: 1520 | Error: 1521]|    <..1519>,|    List(1518)|    <..1522>,|  ) -> [Error: 1521 | Ok: List(1520) | ..1523],|  filter_map: (|    (1524 <..1525>) -> [Ok: 1526 | Error: 1527]|    <..1525>,|    List(1524)|    <..1528>,|  ) -> List(1526),|  intersperse: (List(1529) <..1530>, 1529 <..1531>) -> List(1529),|}
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 123 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 4 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 123 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 4 | 0|     ^
+block 1 [check prepared tail in .] exit=1 out=error: unexpected `0` at position 182 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out={|  pop: (List(489) <..490>) -> [Ok: {head: 489, tail: List(489)} | Error: {}],|  fold: (|    List(491)|    <..492>,|    493|    <..494>,|    (491 <..495>, 493 <..495>) -> 493|    <..495>,|  ) -> 493,|  length: (List(496) <..497>) -> Integer,|  head: (List(498) <..499>) -> [Ok: 498 | Error: {} | ..500],|  find: ((501 <..502>) -> [True: 503 | False: 504] <..505>, List(501) <..506>) -> [|    Ok: 501 ||    Error: {} ||    ..507|  ],|  contains: (List(508) <..509>, 508 <..510>) -> [False: {} | True: {}],|  move: (List(511) <..512>, List(511) <..513>) -> List(511),|  reverse: (List(514) <..515>) -> List(514),|  append: (List(516) <..517>, List(516) <..518>) -> List(516),|  pop_map: (List(519) <..520>, (519 <..520>) -> [Ok: 521 | Error: 522] <..520>) -> [|    Ok: {value: 521, rest: List(519)} ||    Error: {} ||    ..523|  ],|  map: (List(524) <..525>, (524 <..526>) -> 527 <..526>) -> List(527),|  filter: ((528 <..529>) -> [True: 530 | False: 531] <..532>, List(528) <..533>) -> List(|    528|  ),|  flatten: (List(List(534)) <..535>) -> List(534),|  flat_map: (List(536) <..537>, (536 <..538>) -> List(539) <..538>) -> List(539),|  try_map: ((540 <..541>) -> [Ok: 542 | Error: 543] <..541>, List(540) <..544>) -> [|    Error: 543 ||    Ok: List(542) ||    ..545|  ],|  filter_map: (|    (546 <..547>) -> [Ok: 548 | Error: 549]|    <..547>,|    List(546)|    <..550>,|  ) -> List(548),|  intersperse: (List(551) <..552>, 551 <..553>) -> List(551),|}
+=== evals/runs/2026-11-19-13cases-n5-di/11-two-match-arms.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [eval -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [run -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [check from repo-cwd] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+=== evals/runs/2026-11-19-13cases-n5-di/11-two-match-arms.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [eval -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [run -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [check from repo-cwd] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+=== evals/runs/2026-11-19-13cases-n5-di/11-two-match-arms.skill.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [eval -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [run -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [check from repo-cwd] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+=== evals/runs/2026-11-19-13cases-n5-di/11-two-match-arms.skill.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [eval -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [run -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [check from repo-cwd] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+=== evals/runs/2026-11-19-13cases-n5-di/12-no-type-annotations.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-19-13cases-n5-di/12-no-type-annotations.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-19-13cases-n5-di/12-no-type-annotations.skill.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-19-13cases-n5-di/12-no-type-annotations.skill.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-19-13cases-n5-di/13-conditional-is-match.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/13-conditional-is-match.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/13-conditional-is-match.skill.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-19-13cases-n5-di/13-conditional-is-match.skill.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=(Integer, Integer) -> Integer
+block 1 [eval -c] exit=0 out=fn(a) { ... }
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=(Integer, Integer) -> Integer

@@ -1,0 +1,14 @@
+The code evaluates to `42`. Here it is:
+
+```eyg
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```
+
+**On types:** EYG has no explicit type-annotation syntax — parameter and binding types are written nowhere in source. The language uses Hindley-Milner type inference, so the type checker derives them. For this code:
+
+- The parameter `x` is inferred as **`Int`** (because `!int_multiply` is `(Int, Int) -> Int`).
+- The binding `total` is inferred as **`Int`** (the return type of `double`).
+
+The only place EYG writes types in text is in external signatures — e.g. the `{script: (List(String)) -> Int}` constraint on script modules, or in documentation like the builtins reference (`(Int, Int) -> Int`). Inside `.eyg` source itself, types are never annotated; the parser has no production for them and the analysis infers every parameter and binding.

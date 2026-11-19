@@ -1,0 +1,70 @@
+Here's the difference, grounded in the two sources I pulled — the [Gleam for Erlang users cheat sheet](https://gleam.run/cheatsheets/gleam-for-erlang-users/) and the [Erlang expressions reference](https://www.erlang.org/doc/system/expressions.html):
+
+---
+
+## 1. What they are
+
+| | Erlang function clause | Gleam `case` expression |
+|---|---|---|
+| **Role** | A *clause* that defines a function — multiple clauses together form one function | A standalone *expression* that branches on a value |
+| **Where it lives** | At the top level of a function definition | Anywhere expressions live — inside functions, nested in other expressions, assigned to variables |
+
+**Erlang** — the function *is* its clauses:
+```erlang
+identify(1) -> "one";
+identify(2) -> "two";
+identify(_) -> "dunno".
+```
+Each line is a clause of the same function; the head patterns determine which clause runs.
+
+**Gleam** — `case` is a value-level construct inside the function body:
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    _ -> "dunno"
+  }
+}
+```
+
+## 2. Function heads: the core divergence
+
+As the cheat sheet states plainly: *"Unlike Erlang (but similar to Core Erlang) Gleam does not support multiple function heads, so to pattern match on an argument a case expression must be used."*
+
+- **Erlang** lets you stack multiple function heads for the same name, each with its own patterns and a guard (`when`):
+  ```erlang
+  foo(1) when X -> ...;
+  foo(2) -> ...;
+  foo(_) -> ...
+  ```
+  The head *is* the pattern-match entry point. Per the Erlang reference, *"the scope for a variable is its function clause"* — variables bound in a clause head are in scope for that clause's body.
+
+- **Gleam** allows exactly one function body per name — no overloading by pattern. All branching happens in `case`. A function clause in Gleam is just the `fn name(params) { body }` form; there's no `->` head syntax.
+
+## 3. Expression vs. clause semantics
+
+- An Erlang function clause is a *declaration*, not a value. You can't pass a function clause around; you reference the whole function (`fun identify/1`).
+- A Gleam `case` is a full expression: it evaluates to a value, can be assigned, passed as an argument, or nested inside `if`, `let`, etc. Per the Gleam cheat sheet, *"in Gleam function blocks are always expressions, so are case blocks."*
+
+## 4. Guards
+
+Both support guards, but in different places:
+- Erlang: guards sit on each function clause head: `Head when Guard -> Body`
+- Gleam: guards sit on each case branch: `pattern -> result` becomes `pattern when guard -> result`
+
+## 5. How they compile
+
+The Erlang compiler generates a jump table or decision tree from function clause heads — it's a native control-flow construct.
+
+Gleam, per its own announcement, compiles `case` to **nested `if` statements** (since it targets BEAM bytecode via its own intermediate representation, not Erlang source).
+
+## 6. Variable scoping consequence
+
+From the Erlang expressions manual: variables bound in one branch of a `case` *"must be bound in all branches to have a value outside the expression."* Erlang function clauses don't have this constraint because each clause is a separate scope rooted in the function head. Gleam inherits the case-expression scoping rule from Erlang's semantics.
+
+---
+
+**In short**: Erlang distributes pattern-matching across function *clauses* (the function is defined by its heads), while Gleam funnels all pattern-matching into `case` *expressions* (the function has a single body). This is why moving from Erlang to Gleam means you write `fn f(x) { case x { ... } }` instead of stacking `f(a) -> ...; f(b) -> ...`.
+
+Sources: `@measured 2026-11-18` from `gleam.run/cheatsheets/gleam-for-erlang-users/` and `erlang.org/doc/system/expressions.md` (OTP 29.1.2).

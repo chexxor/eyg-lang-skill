@@ -1,0 +1,19 @@
+Here is the `classify(n)` function in EYG:
+
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    Eq(_) -> { 2 }
+    Gt(_) -> { 3 }
+  }
+}
+```
+
+**How it works:**
+
+- `!int_compare(n, 5)` returns a tagged value: `Lt({})`, `Eq({})`, or `Gt({})`
+- `match` deconstructs that tagged value:
+  - `Lt(_)` → n is less than 5 → returns **1**
+  - `Eq(_)` → n equals 5 → returns **2**
+  - `Gt(_)` → n is greater than 5 → returns **3**

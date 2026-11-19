@@ -1,0 +1,9 @@
+The parse error is caused by `x + 1`: EYG has no infix operators. Arithmetic uses builtins in prefix form. `+` confuses the parser into thinking the function body block is unclosed. Replace it with `!int_add(x, 1)`.
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+Verified: `(x) -> { !int_add(x, 1) }` parses as `fn(x) { ... }`, and `let inc = (x) -> { !int_add(x, 1) } inc(5)` evaluates to `6`.
+
+Note: a bare `let` binding at the top level needs a continuation expression (e.g. `inc(5)` after it), per the syntax guide's `let x = 5 x` form.

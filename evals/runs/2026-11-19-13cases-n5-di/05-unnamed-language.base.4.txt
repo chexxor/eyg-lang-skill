@@ -1,0 +1,87 @@
+Here's the script:
+
+```eyg
+// Lists the .md files under guides/ and prints how many there are.
+// Run with: eyg script guides/list_md.eyg
+
+let list = @standard.list
+
+let reverse = (items) -> {
+  !list_fold(items, [], (item, acc) -> { [item, ..acc] })
+}
+
+let script = (_) -> {
+  let files = !fix(
+    (self, pending, found) -> {
+      match !list_pop(pending) {
+        Error({}) -> { reverse(found) }
+        Ok({head, tail}) -> {
+          let absolute = match !equal(head, "") {
+            True({}) -> { "." }
+            False({}) -> { !string_append(!string_append(".", "/"), head) }
+          }
+          match perform ReadDirectory(absolute) {
+            Error({}) -> { self(tail, found) }
+            Ok(entries) -> {
+              let {dirs, hits} = !list_fold(
+                entries,
+                {dirs: tail, hits: found},
+                ({name, type}, acc) -> {
+                  let relative = match !equal(head, "") {
+                    True({}) -> { name }
+                    False({}) -> { !string_append(!string_append(head, "/"), name) }
+                  }
+                  let new_dirs = match type {
+                    Directory(_) -> {
+                      match !equal(relative, ".git") {
+                        True({}) -> { acc.dirs }
+                        False({}) -> { [relative, ..acc.dirs] }
+                      }
+                    }
+                    File(_) -> { acc.dirs }
+                  }
+                  let new_hits = match type {
+                    File(_) -> {
+                      match !string_ends_with(name, ".md") {
+                        True({}) -> { [!string_append(".", !string_append("/", relative)), ..acc.hits] }
+                        False({}) -> { acc.hits }
+                      }
+                    }
+                    Directory(_) -> { acc.hits }
+                  }
+                  {dirs: new_dirs, hits: new_hits}
+                }
+              )
+              self(list.append(dirs, tail), hits)
+            }
+          }
+        }
+      }
+    },
+    [""],
+    []
+  )
+
+  let _ = !list_fold(files, {}, (file, _) -> {
+    perform StandardOut(!string_append(file, "\n"))
+  })
+
+  let count = list.length(files)
+  let _ = perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+  let _ = perform StandardOut("\n")
+  0
+}
+
+{script}
+```
+
+How it works:
+
+- **`@standard.list`** — imports the standard list module for `list_pop`, `list.append`, `list_fold`, and `list.length`.
+- **`!fix`** — recursive walker with `(pending, found)` accumulators: pending directories to visit, found `.md` files.
+- **`ReadDirectory`** effect — reads each directory's entries; each entry has `{name, type}` where `type` is `Directory(_)` or `File(_)`.
+- **Skips `.git`** subdirectories to avoid noise.
+- **`string_ends_with(name, ".md")`** — filters only markdown files, building their relative paths (prefixed with `./`).
+- **Prints** each file path, then the total count via `int_to_string`.
+
+The script walks `guides/` recursively, so it will also catch `.md` files in subdirectories like `guides/advanced_effects/`.

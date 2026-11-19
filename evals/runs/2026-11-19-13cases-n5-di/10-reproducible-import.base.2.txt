@@ -1,0 +1,13 @@
+The unpinned `@standard` resolves to the latest published version at evaluation time, so it is not reproducible on a machine without a hub. The syntax guide defines three forms, and only the fully pinned form — version plus content-addressed CID — resolves without a registry:
+
+| Syntax | Reproducible without hub? |
+|---|---|
+| `@standard` | No — latest, resolved at evaluation time |
+| `@standard:3` | No — version pinned, CID from registry |
+| `@standard:3:bafyrei…` | **Yes** — version and module CID both fixed |
+
+The `standard` package's module CID is `baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja` (confirmed by `eyg_packages/eyg/test/cid_test.eyg`, which derives it from the SHA-256 of `eyg_packages/standard/index.eyg.json`), and it is already used everywhere in the codebase at version 1 (`eyg_packages/http/index.eyg`, `eyg_packages/spotless/index.eyg`, `eyg_packages/json/encode.eyg`, `dark/*/index.eyg`, etc.).
+
+```eyg
+let {list} = @standard:1:baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja
+```

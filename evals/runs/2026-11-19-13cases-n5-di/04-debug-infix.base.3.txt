@@ -1,0 +1,7 @@
+The EYG CLI isn't built in this environment, but the fix is unambiguous from the syntax and builtins guides. Here's the corrected code:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+```
+
+**Why the original fails:** EYG has no infix operators — `+` is not part of the surface syntax. Every integer operation must use a prefixed builtin. The syntax guide's examples (`!int_add(3, 4)`, `!int_multiply(x, y)`, etc.) and the builtins reference confirm that addition is `!int_add(x, 1)`, written in prefix form.

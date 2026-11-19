@@ -1,0 +1,18 @@
+Here's the `classify` function in EYG:
+
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    | Eq(_) -> { 2 }
+    | Gt(_) -> { 3 }
+  }
+}
+```
+
+How it works:
+
+- `!int_compare(n, 5)` returns a tagged value: `Lt({})` when `n < 5`, `Eq({})` when `n == 5`, or `Gt({})` when `n > 5`.
+- `match` deconstructs that tagged value — this is the pattern shown in the syntax guide for dispatching on comparison results (since `match` cannot match on raw integers, only on tags).
+- The `|` branches are else/catch-all syntax from the guide, used here to handle the remaining cases after `Lt`.
+- Each branch returns the appropriate integer: `1`, `2`, or `3`.

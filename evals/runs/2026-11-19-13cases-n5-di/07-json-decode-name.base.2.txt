@@ -1,0 +1,17 @@
+Here's the EYG code that decodes `{"name":"Ada"}` and returns the name, or `"none"` if decoding fails:
+
+```eyg
+match json.parse("{\"name\":\"Ada\"}", json.decode.object(json.decode.field("name", json.decode.string))) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+**How it works:**
+
+- `json.parse/2` takes a JSON string and a decoder, returning `Ok(value)` on success or `Error(reason)` on failure.
+- `json.decode.object(decoder_fn)` expects a JSON object and passes the remaining tokens to `decoder_fn`.
+- `json.decode.field("name", json.decode.string)` extracts the `"name"` field and decodes it as a string.
+- The `match` unwraps the result: `Ok(name)` yields the string `"Ada"`, while `Error(_)` yields `"none"`.
+
+This pattern is confirmed by the existing test in `eyg_packages/json/test.eyg` (the `"json decodes object field"` test case), which asserts that parsing `{"name":"Ada"}` with this exact decoder returns `Ok("Ada")`.

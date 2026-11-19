@@ -23,9 +23,12 @@ that would otherwise grade as failures (@measured 2026-11-18: 61 of 100 arms in 
 `instrument/grade.sh` executes each produced behaviour (`check -c`, `eval -c`, and the prepared
 variants that drop a fragment into the file it claims via `evals/contexts/<case>/`) and counts
 exit codes - it never reads the answer text. `instrument/score.mjs` turns grades into a per-case
-table (`--verbose` names which half of a rule failed); `instrument/aggregate.mjs` re-reads two
-or more scorecards into one verdict at N x passes, since a single N=5 pass resolves a case only
-to 20.0 points and the model moves a case by that much between identical passes.
+table (`score.mjs <run-dir> --verbose` names which half of a rule failed - the flag goes after the
+dir, a leading `--verbose` is read as the run dir and leaves a 0-line scorecard); `instrument/aggregate.mjs`
+re-reads two or more scorecards into one verdict at N x passes, since a single N=5 pass resolves a
+case only to 20.0 points and the model moves a case by that much between identical passes, and its
+`read N behaviours` line must equal the arm count of that pass (@measured 2026-11-19: a fold
+answering `read 0 behaviours` for a 130-arm pass exited 0 and measured nothing).
 `skills/eyg-expressions/scripts/verify-snippets.sh` executes the fenced
 blocks of the skill. `instrument/selftest-retry.sh` proves the retry path with 0 provider requests: a `pi` shim answers
 the first two calls `429 engine_overloaded` and the third an answer, and the script asserts the
@@ -33,7 +36,13 @@ the first two calls `429 engine_overloaded` and the third an answer, and the scr
 `evals/runs/retry-path-selftest-2026-11-18/`). `evals/` holds the cases, the run dirs and `measured.md`.
 
 The subject is never this workspace: arms run in a detached fixture worktree of the language
-repository (`--cwd`), which is what makes a no-skill baseline honest.
+repository (`--cwd`), which is what makes a no-skill baseline honest. The launch gate is a 1-request
+probe, not `pi auth check`: @measured 2026-11-19 the check answers `not_ready` (`reason: provider_not_found`)
+while a probe on the same model answers in 6 s with exit 0 (`evals/runs/2026-11-19-13cases-n5-di/auth-probe.{txt,err,stat}`).
+Costs of one 13-case pass, @measured 2026-11-19 in the same run dir: sweep 1161 s for 130 arms at
+`--chunk 5` (0 retries needed), grade.sh 281.98 s over 130 answer files with `--repo-cwd fixtures/d6752f1
+--contexts evals/contexts` (1226 grade lines), score.mjs 0.06 s, aggregate 0.05 s; the arms left 6
+paths in `fixture-dirt.txt`, and the clean gate is `git -C fixtures/d6752f1 status --porcelain` printing 0 lines.
 
 ## Not this
 

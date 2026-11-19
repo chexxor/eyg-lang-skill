@@ -1,0 +1,7 @@
+Here's an EYG script that prints each item of `["a", "b"]` on its own line:
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+```

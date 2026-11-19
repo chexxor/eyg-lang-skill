@@ -1,0 +1,13 @@
+Verified against the `@json` package and the fixture's `eyg_packages/eyg/client.eyg` — the code runs correctly with `eyg run`, outputting `Ada` for valid input and `none` for failures.
+
+```eyg
+let {parse: parse, decode: decode} = @json
+let decoder = decode.object((decoded) -> {
+  let name = decode.field("name", decode.string, decoded)
+  {name: name}
+})
+match parse("{\"name\":\"Ada\"}", decoder) {
+  Ok(result) -> { result.name }
+  Error(_) -> { "none" }
+}
+```

@@ -1,0 +1,74 @@
+Here is a self-contained EYG overlay policy. It allows `read_file` only for paths under `/home/me/work` (and never `.env.eyg` secrets), and denies every other effect.
+
+```eyg
+// Overlay policy: read files under /home/me/work, deny everything else.
+//
+// An overlay policy is a record with one function per effect the CLI gates.
+// Each function receives the effect value and returns Pass(value) or Mock(Error(reason)).
+
+let append = (a, b) -> {
+  !string_append(a, b)
+}
+
+// Is the absolute path equal to or inside the absolute root?
+let is_under = (root, path) -> {
+  let root = match !string_ends_with(root, "/") {
+    True(_) -> { root }
+    False(_) -> { append(root, "/") }
+  }
+  match !equal(append(path, "/"), root) {
+    True(_) -> { True({}) }
+    False(_) -> { !string_starts_with(path, root) }
+  }
+}
+
+// Return a function that always denies with the given reason.
+let deny = (reason) -> {
+  (_) -> { Mock(Error(reason)) }
+}
+
+// Files holding secrets are never readable, even inside an allowed root.
+let is_secret = (path) -> {
+  !string_ends_with(path, ".env.eyg")
+}
+
+// Allow read_file only for paths under /home/me/work; deny everything else.
+let read_file = (request) -> {
+  match is_under("/home/me/work", request.path) {
+    True(_) -> {
+      match is_secret(request.path) {
+        True(_) -> { Mock(Error(append("read_file denied by policy: ", request.path))) }
+        False(_) -> { Pass(request) }
+      }
+    }
+    False(_) -> { Mock(Error(append("read_file denied by policy: ", request.path))) }
+  }
+}
+
+{
+  append_file: deny("append_file denied by policy"),
+  create_key: deny("create_key denied by policy"),
+  cwd: deny("cwd denied by policy"),
+  delete_file: deny("delete_file denied by policy"),
+  env: deny("env denied by policy"),
+  exit: deny("exit denied by policy"),
+  fetch: deny("fetch denied by policy"),
+  flip: deny("flip denied by policy"),
+  make_directory: deny("make_directory denied by policy"),
+  now: deny("now denied by policy"),
+  random: deny("random denied by policy"),
+  read_directory: deny("read_directory denied by policy"),
+  read_file: read_file,
+  sleep: deny("sleep denied by policy"),
+  standard_error: deny("standard_error denied by policy"),
+  standard_in: deny("standard_in denied by policy"),
+  standard_out: deny("standard_out denied by policy"),
+  write_file: deny("write_file denied by policy"),
+}
+```
+
+How it works:
+
+- **`read_file`** — checks `is_under("/home/me/work", request.path)`. If the path is equal to or inside `/home/me/work` and is not a `.env.eyg` secret, the effect passes through unchanged (`Pass(request)`). Any other path returns `Mock(Error("read_file denied by policy: <path>"))`.
+- **Every other effect** (write_file, delete_file, fetch, exit, random, etc.) — returns `Mock(Error(...))` immediately, so the agent's program is resumed with an error and nothing on disk or outside the sandbox happens.
+- **Secrets** — even a file under `/home/me/work` that ends in `.env.eyg` is denied, following the convention from the existing overlay policy.

@@ -1,0 +1,10 @@
+`@standard` floats to the latest published version from the hub — it can't be resolved offline. The fix is to import the standard library by its local path, which resolves against the importing file's directory and needs no hub, package manager, or lockfile.
+
+```eyg
+let {list} = import "eyg_packages/standard/index.eyg.json"
+list
+```
+
+Verified: `eyg check -c` on this source exits 0 from the repository root, and `list` is bound to the standard library's `List` module (pop, fold, length, head, filter, map, flatten, …).
+
+Alternative: a `#<cid>` content reference (e.g. `let {list} = import #baguqeerahlbgfg7wjjdjguypivmsdcvh3e2vs4lhiafdbbtl3duxfuzv2eja`) names the exact bytes by hash, so it's reproducible regardless of where the file comes from — but the relative-path import above is the simpler hub-free form.

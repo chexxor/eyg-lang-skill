@@ -1,0 +1,52 @@
+Here's the difference, drawn from the Gleam cheatsheet and Erlang documentation:
+
+## Structural difference
+
+**Erlang function clauses** are separate function definitions, each with its own parameter list. Clauses are separated by `;` and the whole declaration ends with `.`:
+
+```erlang
+identify(1) ->
+    "one";
+identify(2) ->
+    "two";
+identify(_) ->
+    "dunno".
+```
+
+**A Gleam case expression** is a single expression inside a function body, with one subject and multiple branches:
+
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    _ -> "dunno"
+  }
+}
+```
+
+## What they match on
+
+| | Function clause (Erlang) | Case expression (Gleam) |
+|---|---|---|
+| **Target** | The function's arguments at call time | The value of *any* expression — a computed result, a literal, a return value, etc. |
+| **Scope** | Defines the function itself | Is a value-producing expression inside a function body |
+| **Multiple arguments** | Can pattern-match on several args simultaneously | Matches one subject; use a tuple `{a, b}` to match multiple values |
+| **Guards** | `when` clauses on each head | Branch conditions expressed in the patterns themselves (Gleam patterns are exhaustive, so no separate guard needed for the common case) |
+
+## Key design difference: Gleam has no function heads
+
+Gleam deliberately does **not** support multiple function heads. From the [Gleam for Erlang users cheat sheet](https://gleam.run/cheatsheets/gleam-for-erlang-users/#function-heads):
+
+> "Unlike Erlang (but similar to Core Erlang) Gleam does not support multiple function heads, so to pattern match on an argument a case expression must be used."
+
+Gleam also disallows function overloading — there can only be one function with a given name. All branching logic must therefore live inside the function body via `case`.
+
+## Under the hood they're the same
+
+Per the Erlang community (and the compiler itself): *"The Erlang compiler actually rewrites multiple function heads into a single function with a case expression, so there's no practical difference between the two."* Both compile to similar BEAM bytecode, and the performance cost is identical. The difference is purely one of syntax and language design — Erlang exposes both mechanisms as first-class constructs, while Gleam funnels all pattern-matching through `case`.
+
+## When each is natural
+
+- **Erlang function clauses** shine when the function's *purpose* is defined by its input shape (e.g., `head([H|_]) -> H`), especially with multiple arguments.
+- **Gleam case** is the only option and works well for branching on any computed value inside a function, with the trade-off that all logic must live in one function body.

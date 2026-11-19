@@ -1,0 +1,6 @@
+ M eyg_packages/aok/entry.eyg
+ M eyg_packages/standard/test.eyg
+?? eyg_packages/aok/test/fold_test.eyg
+?? eyg_packages/standard/int_test.eyg
+?? guides/list_md.eyg
+?? scripts/list_md_guides.eyg

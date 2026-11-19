@@ -1,0 +1,27 @@
+Here is an EYG overlay policy that allows reading files only under `/home/me/work` and denies every other effect. It reuses the `read_only` helper from the standard overlay policy module, which already implements exactly this behavior: read access under the given root, denial of everything else.
+
+```eyg
+// Policy: read files under /home/me/work only, deny every other effect.
+import "eyg_packages/overlay/policy.eyg"
+
+// read_only(roots) returns a complete policy record that:
+//   - allows read_file and read_directory under the listed roots
+//   - denies all other effects (write, delete, fetch, env, standard_in, etc.)
+//   - blocks .env.eyg secret files even within the root
+//
+// Non-failing effects (time, randomness, process output, Exit) are passed through,
+// as required by the CLI's effect surface.
+policy.read_only(["/home/me/work"])
+```
+
+**How it works:**
+
+- **`import "eyg_packages/overlay/policy.eyg"`** — binds the standard policy helpers (`read_only`, `deny_all`, `pass`, etc.).
+- **`policy.read_only(["/home/me/work"])`** — the last expression is the policy record the CLI evaluates. Internally it:
+  - Gates `read_file` via `under("read_file", ["/home/me/work"], request_path)` — only paths under `/home/me/work` pass; everything else returns `Mock(Error("read_file denied by policy: <path>"))`.
+  - Gates `read_directory` the same way.
+  - Wraps `read_file` with `hide_secrets`, so even `/home/me/work/.env.eyg` is denied.
+  - Spreads `..deny_all` over all remaining effects (`write_file`, `delete_file`, `fetch`, `env`, `standard_in`, `make_directory`, `append_file`, `create_key`, `cwd`), each returning `Mock(Error(...))`.
+  - Passes through non-failing effects (`exit`, `flip`, `now`, `random`, `sleep`, `standard_error`, `standard_out`) via `pass`.
+
+**Usage:** pass this module to the CLI with `eyg run --policy <file>.eyg`, and any effect outside `/home/me/work` will be refused with nothing touching the host.

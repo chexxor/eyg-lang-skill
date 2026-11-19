@@ -1,0 +1,14 @@
+From the builtins reference, `!list_fold` is the left-fold over a list and `!int_add` adds two integers, so you fold with `0` as the starting accumulator:
+
+```eyg
+let numbers = [1, 2, 3, 4, 5]
+!list_fold(numbers, 0, (item, acc) -> { !int_add(item, acc) })
+```
+
+The `!list_fold` builtin takes three arguments: the list, the initial accumulator (`0`), and a function that receives each item and the running total, returning the new total. Since `!int_add` already has the signature `(Int, Int) -> Int`, you can also write it more concisely as:
+
+```eyg
+!list_fold(numbers, 0, !int_add)
+```
+
+Both produce the same result — `15` for the example list.

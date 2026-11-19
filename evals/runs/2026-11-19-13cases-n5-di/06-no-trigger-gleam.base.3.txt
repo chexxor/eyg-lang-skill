@@ -1,0 +1,47 @@
+Here's a clear breakdown of the key differences:
+
+## Erlang Function Clauses
+
+In Erlang, pattern matching happens at the **function boundary**. A function can have multiple "heads" (clauses), each with its own pattern. The first matching clause is executed:
+
+```erlang
+identify(1) ->
+    "one";
+identify(2) ->
+    "two";
+identify(_) ->
+    "dunno".
+```
+
+Function clauses are part of the function definition — they're attached to the function name, separated by semicolons, and the last clause ends with a period.
+
+## Gleam `case` Expression
+
+Gleam **does not support multiple function heads**. Instead, pattern matching is done via a standalone `case` expression, which can appear anywhere an expression can:
+
+```gleam
+fn identify(x) {
+  case x {
+    1 -> "one"
+    2 -> "two"
+    _ -> "dunno"
+  }
+}
+```
+
+## The key differences
+
+| | Erlang function clause | Gleam `case` expression |
+|---|---|---|
+| **Where it lives** | Attached to a function definition (multiple heads) | Standalone expression, usable anywhere |
+| **Pattern matching** | At the function boundary | Inside the function body |
+| **Syntax separator** | Semicolons between clauses, period at end | Curly braces, `->` for each branch |
+| **Exhaustiveness** | Not enforced at compile time | Compiler checks all cases are covered |
+| **Guard clauses** | Supported via `when` in function heads | Supported via `case` guards (`if`/`guard` in Gleam) |
+| **Function overloading** | Multiple functions with same name, different arity/patterns | Not allowed — one function, one implementation |
+
+## Why Gleam chose `case` over function heads
+
+As the [Gleam for Erlang users cheat sheet](https://gleam.run/cheatsheets/gleam-for-erlang-users/) states: *"Unlike Erlang (but similar to Core Erlang), Gleam does not support multiple function heads, so to pattern match on an argument a `case` expression must be used."*
+
+This is tied to Gleam's type system: because every function has exactly one type, the compiler can verify that a `case` expression is exhaustive and that all branches return the same type. Function clauses in Erlang don't have this constraint — different clauses can return different types, which makes exhaustiveness checking impractical at compile time.

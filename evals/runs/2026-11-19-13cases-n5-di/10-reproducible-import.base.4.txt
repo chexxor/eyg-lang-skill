@@ -1,0 +1,17 @@
+`eyg check` passes (exit 0) — the program is valid and complete.
+
+The replacement for `let {list} = @standard` in a fenced ```eyg block:
+
+```eyg
+let {list} = import "./eyg_packages/standard/index.eyg.json"
+!equal(list, list)
+```
+
+**What changed:** The bare `@standard` (which floats to the latest published version via the hub at evaluation time) is replaced with `import "./eyg_packages/standard/index.eyg.json"` — a relative path resolved against the importing file's location, so it works offline on any machine with the project tree.
+
+**Why it's reproducible without a hub:**
+- The standard package ships its IR as `eyg_packages/standard/index.eyg.json` in the repo — no registry lookup needed.
+- Relative references resolve at runtime against the source file, not a remote server.
+- The trailing `!equal(list, list)` makes it a complete program (a lone `let` is a parse error).
+
+**The alternative hub-free form** is a content reference: `let {list} = import "#<cid>"` where `#<cid>` is the base32 content hash of the module — resolvable by content identity alone, with no registry involved.

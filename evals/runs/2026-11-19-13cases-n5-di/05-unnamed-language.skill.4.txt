@@ -1,0 +1,45 @@
+Here's an EYG program that lists the `.md` files under `guides/` and prints the count:
+
+```eyg
+// Lists the .md files under guides/ and prints how many there are.
+// Run with: eyg script guides/list_md.eyg
+
+let list = @standard.list
+
+let script = (_) -> {
+  match perform ReadDirectory("guides") {
+    Error(_) -> {
+      perform StandardOut("Could not read guides/\n")
+      1
+    }
+    Ok(entries) -> {
+      let md_files = !list_fold(
+        entries,
+        [],
+        ({name, type}, acc) -> {
+          match type {
+            File(_) -> {
+              match !string_ends_with(name, ".md") {
+                True({}) -> { [name, ..acc] }
+                False({}) -> { acc }
+              }
+            }
+            Directory(_) -> { acc }
+          }
+        }
+      )
+      let _ = !list_fold(md_files, {}, (file, _) -> {
+        perform StandardOut(!string_append(file, "\n"))
+      })
+      let count = list.length(md_files)
+      let _ = perform StandardOut(!string_append("Total: ", !int_to_string(count)))
+      let _ = perform StandardOut("\n")
+      0
+    }
+  }
+}
+
+{script}
+```
+
+It reads `guides/` via `ReadDirectory`, filters entries whose type is `File` and name ends in `.md`, prints each one, then prints the total count (25).

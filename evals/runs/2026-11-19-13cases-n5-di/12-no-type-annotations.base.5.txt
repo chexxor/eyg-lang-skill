@@ -1,0 +1,19 @@
+Here is the EYG code:
+
+```eyg
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```
+
+**How the types are written**
+
+EYG is a type-inferred language — types are **not** annotated in the source code. Instead, they are described using type signature notation (as you see in the builtins reference and `eyg check` diagnostics). When described, the types are:
+
+| Value | Type | Explanation |
+|---|---|---|
+| `x` (parameter) | `Int` | Inferred from its use as the first argument of `!int_multiply`, whose signature is `(Int, Int) -> Int` |
+| `double` | `(Int) -> Int` | A function taking one `Int` and returning one `Int` |
+| `total` | `Int` | The result of applying `double` to `21`, which is `42` |
+
+The key point: in EYG source you never write `: Int` next to a parameter or binding. The type checker infers them automatically. Types only appear as **signatures** when you describe a function externally (e.g. `(Int) -> Int` in docs or in the `eyg check` error messages).

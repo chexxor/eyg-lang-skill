@@ -1,0 +1,42 @@
+Here's the script, saved at `scripts/list_md_guides.eyg`. It lists every `.md` file under `guides/` and prints the total count (25):
+
+```eyg
+let list = @standard.list
+let string = @standard.string
+
+let md_files = match perform ReadDirectory("/home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1/guides") {
+  Ok(children) -> {
+    list.filter(({type, name}) -> {
+      match type {
+        File(_) -> {
+          match string.ends_with(name, ".md") {
+            True(_) -> { True({}) }
+            False(_) -> { False({}) }
+          }
+        }
+        Directory(_) -> { False({}) }
+      }
+    }, children)
+  }
+  Error(_) -> { [] }
+}
+
+let _ = list.map(md_files, ({type, name}) -> {
+  perform StandardOut(!string_append(name, "\n"))
+})
+
+let count = list.length(md_files)
+let _ = perform StandardOut(!string_append("Total: ", !string_append(!int_to_string(count), "\n")))
+
+{
+  script: (_) -> { count }
+}
+```
+
+**How it works:**
+- `perform ReadDirectory(...)` reads the directory contents — each entry has `{type, name}` where `type` is `File(_)` or `Directory(_)`.
+- `list.filter` keeps only entries where `type` is `File(_)` and `name` ends with `".md"` (using `string.ends_with`).
+- `list.map` prints each matching file path via `StandardOut`.
+- `list.length` counts them and the total is printed.
+
+The output confirms 25 `.md` files found under `guides/`.

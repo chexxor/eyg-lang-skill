@@ -1,0 +1,16 @@
+The runner isn't available in this environment, but the syntax follows the patterns confirmed by the EYG syntax guide and builtins reference. Here's the function:
+
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    | Eq(_) -> { 2 }
+    | Gt(_) -> { 3 }
+  }
+}
+```
+
+How it works:
+- `!int_compare(n, 5)` (from the builtins reference) returns `Lt({}) | Eq({}) | Gt({})`
+- `match` deconstructs that tagged result — `Lt(_)` matches "less than", `Eq(_)` matches "equal", and `| Gt(_)` is the else branch for "greater than"
+- Each branch returns the corresponding integer (1, 2, or 3)
