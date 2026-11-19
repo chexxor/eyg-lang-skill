@@ -146,3 +146,27 @@ fallback of `scripts/check-snippet.sh`. A fact in two places drifts, and nothing
   and the product-side decisions here, then delete the other half.
 - **cost**: two reads plus one commit in the language repository (a local commit there is allowed);
   no command re-checks the pair until one is written.
+
+## B11. The doc kinds shipped 2026-11-19; the four gap claims stay open by decision
+
+`docs/guides/` now holds the four kinds, `README.md` opens as a 25-line overview, and `docs/check.sh`
+gates them (22 checks, 14.6-16.5 s wall `@measured 2026-11-19`, offline). The functionality gaps the docs revealed became claims so
+they are recorded rather than lost: `docs.gap.install`, `docs.gap.configuration`, `docs.gap.features`,
+`docs.gap.edges`. `docs/world/runbooks/runbook.close-doc-gaps.md` indexes them with cost and trigger.
+
+- **trigger**: any step in that runbook - step 1 (name the session-configuration gap) is two reads and
+  offline, and step 2 (index `evals/measured.md`) is one page and offline.
+- **cost**: each remaining step is offline and under a minute; none of them is an event. The one thing
+  that is an event is publishing, and B5 owns it.
+
+## B12. What a session here gets for context is inherited, not owned
+
+This workspace declares one package (`.pi/settings.json` `packages`) and owns no session-level
+configuration. Compaction settings come from the user's `~/.pi/agent/settings.json` (outside this
+repository), and no context-budget package is installed here. A session that compacts too early, or
+too late, is therefore configured outside the tree that this workspace can gate.
+
+- **trigger**: the operator asks for a context budget for sessions opened here, or a session here
+  compacts at the wrong point.
+- **cost**: one edit to a file outside this repository, which needs the operator's approval; no
+  offline command here re-checks that file, so the fact stays a claim plus this row until it is run.

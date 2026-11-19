@@ -1,0 +1,30 @@
+=== pi --world-model-check ===
+rc=0
+=== world_lint ===
+world lint: clean (/home/chexxor/Git/pi-eyg-expressions/docs/world)
+rc=0
+=== world_map --check ===
+world map: current.
+rc=0
+=== world_verify --all ===
+35 claim(s) checked, 0 failed.
+rc=0
+=== harness parses ===
+parse ok
+=== snippet gate ===
+67 blocks checked, 0 failed
+=== subject suite ===
+100 passed, 0 failed
+=== fixture dirt ===
+0
+=== budgets ===
+  138 AGENTS.md
+   25 README.md
+   57 docs/guides/explanation.md
+   85 docs/guides/how-to.md
+   81 docs/guides/reference.md
+   65 docs/guides/start-here.md
+   62 docs/world/runbooks/runbook.close-doc-gaps.md
+  513 total
+=== suspect ===
+48:- suspect right now: none

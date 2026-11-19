@@ -1,0 +1,24 @@
+docs-gates-2026-11-19 - the doc gate, written and run the same day, in three states.
+
+red.txt   : the gate as first written, 8 failing of 16. Four guide pages, the README length
+            and the four gap claims did not exist yet, and the link check tested every link
+            from the repository root, which reported the guide links as broken.
+green.txt : the same gate after the pages were written and after the link check was fixed to
+            resolve each link against the file that holds it: 20 checks, 0 failing.
+green-22-checks.txt : the gate after two more checks were added, `agents-budget` and
+            `workspace-skills-budget`: 22 checks, 0 failing. This is the current state.
+gates.txt : the other gates of the workspace after the same change (world trio, harness parse,
+            snippet gate 67 blocks 0 failed, subject suite 100 passed 0 failed, fixture dirt 0).
+
+The oracle fix is in the same commit; a gate that disagrees with how a renderer resolves links
+is a gate that lies about the docs, so the check changed before any page was blamed on it.
+
+A gate transcript is never rewritten: each run of the gate wrote its own file, so the numbers in
+the file names are how the gate grew, and a later run that rewrites a committed transcript would
+move a record.
+
+green-final.txt : the gate after the guide-attribution check was strengthened (a guide must name at
+            least 3 claim ids read from the claim pages, not merely contain the string "docs/world/")
+            and after the runbook ordering, the ADR status and the check counts were corrected: 22
+            checks, 0 failing, 14.6 s wall. gates-final.txt is the rest of the workspace gates at the
+            same moment (35 claims 0 failing, 67 blocks 0 failed, 100 passed 0 failed, dirt 0).

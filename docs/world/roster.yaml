@@ -9,4 +9,4 @@ human:
   human: [invariants, 00-map, decisions]
 
 agents:
-  delegate: [lab.instrument, lab.workspace, lab.context, ADR-001-instrument-outside-language-repo, ADR-002-world-model-tool-vendored, runbook.finish-the-goal-here, layout-provenance, invariant.skill-line-budget, invariant.subject-left-clean, invariant.harness-parses]
+  delegate: [docs.gap.install, docs.gap.configuration, docs.gap.features, docs.gap.edges, ADR-003-doc-audiences-and-kinds, runbook.close-doc-gaps, lab.instrument, lab.workspace, lab.context, ADR-001-instrument-outside-language-repo, ADR-002-world-model-tool-vendored, runbook.finish-the-goal-here, layout-provenance, invariant.skill-line-budget, invariant.subject-left-clean, invariant.harness-parses]

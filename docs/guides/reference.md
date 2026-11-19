@@ -1,0 +1,81 @@
+# Reference: every command and what it proves
+
+Costs are wall time, `@measured 2026-11-19` on this host unless the line says otherwise. A number
+under a second is a loop you can run after every edit; anything slower is an event and says so.
+Each fact names the claim id that owns it, linked into [`docs/world/`](../world/00-map.md).
+
+## The gates
+
+| Command | Proves | Wall |
+| --- | --- | --- |
+| `node pi-simple-world-model/bin/world_lint.mjs` | every claim matches the record schema, and every link inside `docs/world/**` resolves | 0.05-0.07 s |
+| `node pi-simple-world-model/bin/world_map.mjs --check` | the generated region of `docs/world/00-map.md` is current | 0.05-0.08 s |
+| `node pi-simple-world-model/bin/world_map.mjs` | rewrites that region after a claim moved | 0.05-0.08 s |
+| `node pi-simple-world-model/bin/world_verify.mjs --all` | every claim's own `verify:` command exits 0 | 0.4-0.8 s |
+| `pi --world-model-check` | lint clean plus the tool registration for this session | 0.67 s |
+| `sh docs/check.sh` | the doc rules below, the product fences, the subject suite, and an unedited subject | 14.6-16.5 s |
+| `bash -n instrument/*.sh && node --check instrument/*.mjs` | the harness still parses | 0.1 s |
+
+## The gates the docs own
+
+`docs/check.sh` gates the doc rules, and prints PASS or FAIL per check. Each check exists
+because a page no reader can reach is not documentation:
+
+| Check | Rule |
+| --- | --- |
+| `kind-*` | the four pages of [start-here](start-here.md), [how-to](how-to.md), [reference](reference.md), [explanation](explanation.md) exist |
+| `readme-brief` | `README.md` is at most 32 lines |
+| `readme-reach` | the README links all four kinds |
+| `links-resolve` | every relative markdown link in the README and `docs/guides/**` points at a file |
+| `*-claims` | every guide names at least 3 distinct claim ids from `docs/world/`, so its facts have an owner |
+| `gap-claims`, `gap-runbook` | the four gap claims exist, and `runbook.close-doc-gaps` indexes them |
+| `agents-budget`, `workspace-skills-budget` | `AGENTS.md` is at or under 160 lines, and each workspace skill at or under 80 |
+| `world-lint`, `map-current`, `claims-verify` | the world model gates above |
+| `product-gate`, `subject-suite`, `subject-clean`, `records-quiet` | the product did not move out of scope, the subject's own suite passes, the subject is unedited, and no tracked record moved |
+
+## The product gate and the subject
+
+`invariant.subject-left-clean` owns the clean-subject rule and `ADR-001-instrument-outside-language-repo`
+owns why the subject is a detached worktree; `invariant.skill-line-budget` owns the line budget the
+product gate protects.
+
+| Command | Proves | Wall |
+| --- | --- | --- |
+| `cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1` | every snippet in the shipped skill executes; 67 blocks, 0 failed today | 6.4-8.0 s |
+| `cd fixtures/d6752f1 && eyg script entry.eyg` | the subject's own suite: 100 passed, 0 failed | 6.1-6.2 s |
+| `git -C fixtures/d6752f1 status --porcelain \| wc -l` | the subject is unedited; must print 0 | 0.02 s |
+
+## The instrument
+
+`lab.instrument` owns the harness and its costs; `layout-provenance` owns the rule that a measured
+table without its fixture cannot be re-run.
+
+| Command | Proves | Cost |
+| --- | --- | --- |
+| `instrument/sweep.sh --provider <p> --model <m> --repeat 5 --chunk 5 --retry-429 3 --cwd fixtures/d6752f1 --out <run>` | one `pi -p` call per case per arm, writing `<case>.<arm>[.<n>].{txt,err,stat}` | 1161-1321 s per 13-case pass, an event |
+| `instrument/grade.sh --repo-cwd fixtures/d6752f1 --contexts evals/contexts <answers>` | executes every EYG block an answer produced and counts exits | 216-282 s |
+| `node instrument/score.mjs <run-dir> --verbose` | per-case table plus one line per behaviour | 0.06 s |
+| `node instrument/aggregate.mjs <run-dir> <more...>` | folds passes, and prints `read N behaviours` per card | 0.03-0.05 s |
+
+## Configuration
+
+| Fact | Command that shows it | Owner |
+| --- | --- | --- |
+| The package list in `.pi/settings.json` resolves paths against that file's directory | `test -e .pi/../pi-simple-world-model` is true while `test -e ../pi-simple-world-model` is false | [`docs.gap.configuration`](../world/entities/docs.gap.configuration.md) |
+| The declared world-model copy is version 1.0.0, and this tree vendors it | `grep -m1 '"version"' pi-simple-world-model/package.json` | [`ADR-002-world-model-tool-vendored`](../world/decisions/ADR-002-world-model-tool-vendored.md) |
+| Nothing is published from here | `git remote -v` prints nothing | [`docs.gap.install`](../world/entities/docs.gap.install.md) |
+| `fixtures/` is transient and gitignored | `grep -n '^fixtures/' .gitignore` answers line 1 | [`docs.gap.edges`](../world/entities/docs.gap.edges.md) |
+| Session-level configuration lives in your own `~/.pi/agent/settings.json` | outside this repository, so no offline command here re-checks it | not a claim; `BACKLOG.md` B12 records it |
+
+## Where things live
+
+`lab.workspace` owns what this directory is; `docs.gap.features` names the four runnable areas.
+
+| Path | What it holds |
+| --- | --- |
+| `skills/eyg-expressions/` | the product: `SKILL.md` at 79 of 80 lines (`invariant.skill-line-budget`), `references/` one hop deep, `scripts/` |
+| `instrument/` | the harness: `sweep.sh`, `grade.sh`, `score.mjs`, `aggregate.mjs`; never loaded by an agent (`lab.instrument`) |
+| `evals/` | 13 case files, `contexts/`, `runs/`, and `measured.md` (`layout-provenance` owns the fixture rule) |
+| `docs/world/` | 35 claims: 7 entity pages, 4 invariants, 4 ADRs, 2 runbooks, 18 traps (`ADR-000-world-model`) |
+| `docs/guides/` | the four kinds of `ADR-003-doc-audiences-and-kinds`, plus `docs/check.sh`, the gate that gates them |
+| `notes/` | decisions and trade-offs the code cannot show, with `name`/`description`/`date` (`lab.context`) |

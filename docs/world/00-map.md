@@ -8,7 +8,7 @@ the command that re-checks each one. Task state and session narrative do not bel
 
 | directory | purpose |
 | --- | --- |
-| docs/ | The world model for this workspace: 00-map.md plus the claim pages, checked by the vendored world CLIs in ./pi-simple-world-model/ run from this root (no --root needed). |
+| docs/ | Two trees in one directory. docs/world/ is the world model: 00-map.md plus the claim pages, checked by the vendored world CLIs in ./pi-simple-world-model/ run from this root (no --root needed). docs/guides/ is the human documentation, the four kinds of ADR-003, and docs/check.sh is the gate that checks those pages. |
 | evals/ | The measurement records: one JSON per eval case, evals/contexts/<case>/ prepared-grading contexts, evals/runs/<name>/ recorded arms and grades, and the measured tables in evals/measured.md. |
 | instrument/ | Dev-only measurement harness: sweep.sh (one arm = one pi -p over one case query), grade.sh (execute every produced EYG block), score.mjs (grades -> per-case table). Never loaded by an agent. |
 | notes/ | Design notes with name/description/date front-matter; the trade-offs this workspace's code cannot show. |
@@ -24,6 +24,10 @@ the command that re-checks each one. Task state and session narrative do not bel
 
 | id | one line | owner | verified_at |
 | --- | --- | --- | --- |
+| docs.gap.configuration | No page states the configuration a session in this tree gets. | delegate | 2026-11-19 |
+| docs.gap.edges | Three behaviours of this tree surprise every new reader, and no page states them. | delegate | 2026-11-19 |
+| docs.gap.features | Nothing states, in one place, what this package can do. | delegate | 2026-11-19 |
+| docs.gap.install | No page today tells a reader what an installed session gets, or how the package gets there. | delegate | 2026-11-19 |
 | lab.context | A session opened in this workspace gets its own context, not the language repository's: `AGENTS.md` at this root (the ... | delegate | 2026-11-19 |
 | lab.instrument | `instrument/sweep.sh` runs one `pi -p` call per case per arm and writes `<case>.<arm>[.<n>].{txt,err,stat}` under an ... | delegate | 2026-11-19 |
 | lab.workspace | The directory is `~/Git/pi-eyg-expressions` and `package.json` carries the same `name`, which is how the other pi ... | delegate | 2026-11-19 |
@@ -34,11 +38,13 @@ the command that re-checks each one. Task state and session narrative do not bel
 | ADR-000-world-model | ## Context Agents rediscover the layout, act on stale assumptions, and re-litigate settled decisions. | human | 2026-11-19 |
 | ADR-001-instrument-outside-language-repo | The instrument, its fixture (a detached worktree of the language repo) and its subject (the same tree) shared one ... | delegate | 2026-11-19 |
 | ADR-002-world-model-tool-vendored | ## Context Every gate of this workspace was `node ../eyg-lang/pi-simple-world-model/bin/world_*.mjs --root .` until ... | delegate | 2026-11-19 |
+| ADR-003-doc-audiences-and-kinds | ## Decision Name four audiences, give each one entry point, and let one page own one fact. | delegate | 2026-11-19 |
+| runbook.close-doc-gaps | This indexes the four gap claims and the doc work still open, each with its cost and the thing that makes it resolvable. | delegate | 2026-11-19 |
 | runbook.finish-the-goal-here | The goal paused in `~/Git/eyg-lang` on 2026-11-18 with every non-gated requirement done and committed; what remains ... | delegate | 2026-11-19 |
 
 ## Where to look for a claim
 
-- entities: 3 · invariants: 4 · decisions: 3 · runbooks: 1 · traps: 18
+- entities: 7 · invariants: 4 · decisions: 4 · runbooks: 2 · traps: 18
 - suspect right now: none
 - re-check everything: `npm run world` · gate: `npm run world:lint` · regenerate this index: `npm run world:map`
 <!-- END GENERATED -->

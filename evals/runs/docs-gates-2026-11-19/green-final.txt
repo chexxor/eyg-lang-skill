@@ -1,0 +1,23 @@
+PASS kind-start-here   65 lines
+PASS kind-how-to       85 lines
+PASS kind-reference    81 lines
+PASS kind-explanation  57 lines
+PASS readme-brief      25 lines (cap 32)
+PASS readme-reach      all four guides linked from README
+PASS links-resolve     0 broken links in README.md and docs/guides/**
+PASS explanation-claims 3 of 17 claim ids named
+PASS how-to-claims     15 of 17 claim ids named
+PASS reference-claims  15 of 17 claim ids named
+PASS start-here-claims 7 of 17 claim ids named
+PASS gap-claims        4 of 4 gap claim ids present
+PASS gap-runbook       runbook.close-doc-gaps indexes all 4 gap ids
+PASS agents-budget     AGENTS.md 138 lines (cap 160)
+PASS workspace-skills-budget 2 workspace skills at or under 80 lines
+PASS world-lint        clean
+PASS map-current       tier-0 index current
+PASS claims-verify     every claim's own command exits 0
+PASS product-gate      the shipped skill's snippets still execute
+PASS subject-suite     the subject's own suite still passes
+PASS subject-clean     the detached subject is unedited
+PASS records-quiet     no tracked record under evals/runs moved
+docs gate: green (22 checks)

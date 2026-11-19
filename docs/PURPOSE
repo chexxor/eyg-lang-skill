@@ -1,1 +1,1 @@
-The world model for this workspace: 00-map.md plus the claim pages, checked by the vendored world CLIs in ./pi-simple-world-model/ run from this root (no --root needed).
+Two trees in one directory. docs/world/ is the world model: 00-map.md plus the claim pages, checked by the vendored world CLIs in ./pi-simple-world-model/ run from this root (no --root needed). docs/guides/ is the human documentation, the four kinds of ADR-003, and docs/check.sh is the gate that checks those pages.

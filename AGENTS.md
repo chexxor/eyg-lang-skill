@@ -6,7 +6,8 @@ taken. The language it measures lives in `~/Git/eyg-lang`; a detached worktree o
 lives here under `fixtures/` so an eval arm can never read the skill it is measuring
 nor edit the library it is measuring against.
 
-Read [README](./README.md) for the three roles (subject / instrument / skill) and
+A human reader starts at [docs/guides/start-here.md](./docs/guides/start-here.md); this file is the
+always-loaded layer for agents. Read [README](./README.md) for the three roles (subject / instrument / skill) and
 [BACKLOG.md](./BACKLOG.md) for work that is parked - every item there names its trigger
 and its cost. `docs/world/runbooks/runbook.finish-the-goal-here.md` is the ordered plan
 for resuming the paused shipping goal in a session opened here.
@@ -56,12 +57,13 @@ Anything under a second is a loop; anything slower is an event and names its cos
 | the schema gate | `node pi-simple-world-model/bin/world_lint.mjs` | 0.05 s, offline, no token |
 | index freshness | `node pi-simple-world-model/bin/world_map.mjs --check` | 0.07 s |
 | every claim re-derived | `node pi-simple-world-model/bin/world_verify.mjs --all` | 0.3-1 s - the commands the claims name dominate |
-| the product (every snippet executed) | `cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1` | 6.4-7.3 s, 59 blocks, 0 failed |
+| the product (every snippet executed) | `cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1` | 6.4-8.0 s, 67 blocks, 0 failed |
 | the subject is unedited | `git -C fixtures/d6752f1 status --porcelain \| wc -l` | must print 0 |
 | the harness parses | `bash -n instrument/*.sh && node --check instrument/score.mjs` | offline |
 | the suite of the subject | `cd fixtures/d6752f1 && eyg script entry.eyg` | 6.1 s, 100 passed 0 failed |
 | one eval pass over 13 cases | `instrument/sweep.sh` + `instrument/grade.sh` | **an event**: sweep 1190-1321 s plus grade 216-259 s, ~130 provider requests |
 | folding passes | `instrument/aggregate.mjs` | 0.03 s, 0 requests |
+| the doc rules | `sh docs/check.sh` | 14.6-16.5 s wall, 22 checks, offline, 0 requests `@measured 2026-11-19` |
 | a one-line change to product prose | the 6.4 s snippet gate above | the loop that keeps references from drifting |
 
 The generated `00-map.md` footer names `npm run world`, `npm run world:lint` and `npm run world:map`
@@ -102,6 +104,7 @@ A change here is done when each line is true and stated with its command:
 - [ ] the matching skill was read, not recalled;
 - [ ] `pi --world-model-check` exits 0 and `world_lint.mjs` is clean on every claim page
       touched - UNVERIFIED is not PASS;
+- [ ] `sh docs/check.sh` exits 0 after any page under `README.md` or `docs/guides/**` moved;
 - [ ] `world_map.mjs` regenerated after any claim moved, and `--check` answers current;
 - [ ] the product gate shows the block count moving by the fences added, still 0 failed;
 - [ ] every snapshot/diff of a record was read line by line and is explained;

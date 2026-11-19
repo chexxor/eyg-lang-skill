@@ -1,0 +1,17 @@
+FAIL kind-start-here   docs/guides/start-here.md does not exist
+FAIL kind-how-to       docs/guides/how-to.md does not exist
+FAIL kind-reference    docs/guides/reference.md does not exist
+FAIL kind-explanation  docs/guides/explanation.md does not exist
+FAIL readme-brief      README.md is 38 lines; the overview cap is 32
+FAIL readme-reach      4 of four guides are not linked from README.md
+PASS links-resolve     0 broken links in README.md and docs/guides/**
+FAIL gap-claims        only 0 of 4 gap claim ids exist in docs/world
+FAIL gap-runbook       0 of 4 gap ids are indexed by docs/world/runbooks/runbook.close-doc-gaps.md
+PASS world-lint        clean
+PASS map-current       tier-0 index current
+PASS claims-verify     every claim's own command exits 0
+PASS product-gate      the shipped skill's snippets still execute
+PASS subject-suite     the subject's own suite still passes
+PASS subject-clean     the detached subject is unedited
+PASS records-quiet     no tracked record under evals/runs moved
+docs gate: red (8 failing of 16)

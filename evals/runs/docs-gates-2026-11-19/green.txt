@@ -1,0 +1,42 @@
+PASS kind-start-here   62 lines
+PASS kind-how-to       72 lines
+PASS kind-reference    70 lines
+PASS kind-explanation  57 lines
+PASS readme-brief      25 lines (cap 32)
+PASS readme-reach      all four guides linked from README
+PASS links-resolve     0 broken links in README.md and docs/guides/**
+PASS explanation-claims 4 links into docs/world
+PASS how-to-claims     7 links into docs/world
+PASS reference-claims  3 links into docs/world
+PASS start-here-claims 2 links into docs/world
+PASS gap-claims        4 of 4 gap claim ids present
+PASS gap-runbook       runbook.close-doc-gaps indexes all 4 gap ids
+PASS world-lint        clean
+PASS map-current       tier-0 index current
+PASS claims-verify     every claim's own command exits 0
+PASS product-gate      the shipped skill's snippets still execute
+PASS subject-suite     the subject's own suite still passes
+PASS subject-clean     the detached subject is unedited
+PASS records-quiet     no tracked record under evals/runs moved
+docs gate: green (20 checks)
+PASS kind-start-here   62 lines
+PASS kind-how-to       72 lines
+PASS kind-reference    70 lines
+PASS kind-explanation  57 lines
+PASS readme-brief      25 lines (cap 32)
+PASS readme-reach      all four guides linked from README
+PASS links-resolve     0 broken links in README.md and docs/guides/**
+PASS explanation-claims 4 links into docs/world
+PASS how-to-claims     7 links into docs/world
+PASS reference-claims  3 links into docs/world
+PASS start-here-claims 2 links into docs/world
+PASS gap-claims        4 of 4 gap claim ids present
+PASS gap-runbook       runbook.close-doc-gaps indexes all 4 gap ids
+PASS world-lint        clean
+PASS map-current       tier-0 index current
+PASS claims-verify     every claim's own command exits 0
+PASS product-gate      the shipped skill's snippets still execute
+PASS subject-suite     the subject's own suite still passes
+PASS subject-clean     the detached subject is unedited
+PASS records-quiet     no tracked record under evals/runs moved
+docs gate: green (20 checks)
