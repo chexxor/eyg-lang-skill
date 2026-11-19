@@ -1,7 +1,9 @@
 # BACKLOG - work deferred from 2026-11-18, each item names its trigger and its cost
 
 Not a plan of tasks; a parking list. An item without a trigger and a cost is lost, not parked.
-Nothing below is started. Resume one by saying which one and running its command.
+Nothing below is started. Resume one by saying which one and running its command - or open a
+session in this workspace and follow `docs/world/runbooks/runbook.finish-the-goal-here.md`,
+which orders B2 -> B3 -> B1 and names the gate commands and the done criteria.
 
 ## B1. The G6 delta gate that the operator accepted as a measured FAIL
 
@@ -46,15 +48,20 @@ still missing, both with premises run in the fixture on 2026-11-18:
   wording from `spec/` rather than from a guess (this is a language-surface question, so escalate
   before writing it).
 
-## B4. The workspace depends on `../eyg-lang` for its world-model CLIs
+## B4. RESOLVED 2026-11-18: the workspace no longer depends on `../eyg-lang` for its world-model CLIs
 
-Every lab gate is `node ../eyg-lang/pi-simple-world-model/bin/world_{lint,map,verify}.mjs --root .`.
-Renaming or moving either repo breaks all three at once. `docs/world/decisions/ADR-001-world-model-import.md`
-in the language repo records why a workspace carries a COPY of the tool rather than a path into another.
-
-- **trigger**: the first time a gate cannot run because the sibling repo is absent or renamed.
-- **fix**: vendor `pi-simple-world-model/` into this workspace (declared with `pi install ./pi-simple-world-model -l`)
-  and re-point the three commands; cost 0.04-0.9 s wall, offline, no token.
+- **was**: every lab gate was `node ../eyg-lang/pi-simple-world-model/bin/world_{lint,map,verify}.mjs --root .`
+  - renaming or moving either repo broke all three at once.
+- **fix taken**: `pi-simple-world-model/` is vendored into this workspace and declared by
+  `.pi/settings.json` (`pi install ./pi-simple-world-model -l`, which writes
+  `"packages": ["../pi-simple-world-model"]` - the path is relative to `.pi/`, so it names this
+  tree's copy). `docs/world/decisions/ADR-002-world-model-tool-vendored.md` records why a copy
+  rather than a cross-workspace declaration, and the same reasoning as the language repo's own
+  `ADR-001-world-model-import`.
+- **gate now**: `pi --world-model-check` from this root exits 0 (0.92 s wall `@measured 2026-11-18`);
+  `node pi-simple-world-model/bin/world_lint.mjs` needs no `--root`.
+- **still open**: two copies of one tool drift invisibly - revisit when the tool gets a real fix
+  or a third workspace wants it, by publishing it instead of copying it.
 
 ## B5. Publishing this package (operator grant, not started)
 
@@ -83,3 +90,29 @@ visible to a later pass when the revert was not taken before launch (named for t
 - **trigger**: any sweep launch.
 - **fix**: before launching, `git -C fixtures/d6752f1 status --porcelain` must print 0 lines, and the
   pass writes its own dirt list into `<run-dir>/fixture-dirt.txt` before grading.
+
+## B8. A session here gets builtin JavaScript codemode, not the EYG-gated one
+
+`.pi/settings.json` declares only packages, so a session opened in this workspace keeps pi's builtin
+`codemode` tool; the language repository declares `../pi-eyg-codemode` plus
+`"extensions": ["-builtin:codemode"]`, which replaces it with EYG whose every effect a host policy
+module gates. Nothing here has that channel, so nothing here is measured through it.
+
+- **trigger**: wanting the same channel in this workspace - the copy-not-declare decision of
+  `ADR-002-world-model-tool-vendored` applies again (vendor `pi-eyg-codemode/` here), and then
+  `.pi/settings.json` changes which tools a session gets, so the operator approves that edit.
+- **cost**: one `cp -r` plus one `pi install` (about 1 s, offline); the effect it unlocks has never
+  been measured in this workspace.
+
+## B9. The language repository still owns a copy of this workspace's note
+
+`~/Git/eyg-lang/notes/eyg-expressions-skill.md` and `notes/eyg-expressions-skill.md` here record the
+same subject: one skill instead of two, the 80-line budget and `references/`, the CLI-resolution
+fallback of `scripts/check-snippet.sh`. A fact in two places drifts, and nothing re-checks the pair
+(`bin/agent/audit.sh` lists stale notes only in the language repository).
+
+- **trigger**: the next time the note is touched on either side - merge by keeping the language-side
+  facts (the `guides/syntax.md` `{..record}` fix, the `eyg check todo` behaviour) in that repository
+  and the product-side decisions here, then delete the other half.
+- **cost**: two reads plus one commit in the language repository (a local commit there is allowed);
+  no command re-checks the pair until one is written.

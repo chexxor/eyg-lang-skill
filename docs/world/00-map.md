@@ -8,9 +8,11 @@ the command that re-checks each one. Task state and session narrative do not bel
 
 | directory | purpose |
 | --- | --- |
-| docs/ | The world model for this workspace: 00-map.md plus the claim pages, checked by the language repository's world CLIs run with --root <this lab>. |
+| docs/ | The world model for this workspace: 00-map.md plus the claim pages, checked by the vendored world CLIs in ./pi-simple-world-model/ run from this root (no --root needed). |
 | evals/ | The measurement records: one JSON per eval case, evals/contexts/<case>/ prepared-grading contexts, evals/runs/<name>/ recorded arms and grades, and the measured tables in evals/measured.md. |
 | instrument/ | Dev-only measurement harness: sweep.sh (one arm = one pi -p over one case query), grade.sh (execute every produced EYG block), score.mjs (grades -> per-case table). Never loaded by an agent. |
+| notes/ | Design notes with name/description/date front-matter; the trade-offs this workspace's code cannot show. |
+| pi-simple-world-model/ | Vendored copy of the pi package that implements the world model: bin CLIs, lib parser, one extension, one skill, one prompt, templates. Declared by .pi/settings.json; run from this root. |
 | skills/ | The pi package's product: skills/<name>/SKILL.md (loaded), one-level-deep references/ and the scripts/ an agent runs to check its own snippets. |
 
 ## Commands you can run
@@ -22,16 +24,21 @@ the command that re-checks each one. Task state and session narrative do not bel
 
 | id | one line | owner | verified_at |
 | --- | --- | --- | --- |
-| lab.instrument | `instrument/sweep.sh` runs one `pi -p` call per case per arm and writes `<case>.<arm>[.<n>].{txt,err,stat}` under an ... | delegate | 2026-11-18 |
-| lab.workspace | The directory is `~/Git/pi-eyg-expressions` and `package.json` carries the same `name`, which is how the other pi ... | delegate | 2026-11-18 |
-| invariant.example | Replace this record with the real invariant, and give it a command that can fail. | human | 2026-11-18 |
-| layout-provenance | A measured table without the fixture it was measured on cannot be re-run. | delegate | 2026-11-18 |
-| ADR-000-world-model | ## Context Agents rediscover the layout, act on stale assumptions, and re-litigate settled decisions. | human | 2026-11-18 |
-| ADR-001-instrument-outside-language-repo | The instrument, its fixture (a detached worktree of the language repo) and its subject (the same tree) shared one ... | delegate | 2026-11-18 |
+| lab.context | A session opened in this workspace gets its own context, not the language repository's: `AGENTS.md` at this root (the ... | delegate | 2026-11-19 |
+| lab.instrument | `instrument/sweep.sh` runs one `pi -p` call per case per arm and writes `<case>.<arm>[.<n>].{txt,err,stat}` under an ... | delegate | 2026-11-19 |
+| lab.workspace | The directory is `~/Git/pi-eyg-expressions` and `package.json` carries the same `name`, which is how the other pi ... | delegate | 2026-11-19 |
+| layout-provenance | A measured table without the fixture it was measured on cannot be re-run. | delegate | 2026-11-19 |
+| invariant.skill-line-budget | Overflow goes to `references/`, one hop away, not into the body: a skill body that reads as two pages is a skill whose ... | delegate | 2026-11-19 |
+| invariant.subject-left-clean | An arm that edits `fixtures/d6752f1` edits the library it is measuring, and the next measurement is of a different ... | delegate | 2026-11-19 |
+| invariant.harness-parses | A sweep that starts with a syntax error silently measures nothing, and a scorecard of nothing looks like a scorecard of ... | delegate | 2026-11-19 |
+| ADR-000-world-model | ## Context Agents rediscover the layout, act on stale assumptions, and re-litigate settled decisions. | human | 2026-11-19 |
+| ADR-001-instrument-outside-language-repo | The instrument, its fixture (a detached worktree of the language repo) and its subject (the same tree) shared one ... | delegate | 2026-11-19 |
+| ADR-002-world-model-tool-vendored | ## Context Every gate of this workspace was `node ../eyg-lang/pi-simple-world-model/bin/world_*.mjs --root .` until ... | delegate | 2026-11-19 |
+| runbook.finish-the-goal-here | The goal paused in `~/Git/eyg-lang` on 2026-11-18 with every non-gated requirement done and committed; what remains ... | delegate | 2026-11-19 |
 
 ## Where to look for a claim
 
-- entities: 2 · invariants: 2 · decisions: 2 · runbooks: 0 · traps: 14
+- entities: 3 · invariants: 4 · decisions: 3 · runbooks: 1 · traps: 16
 - suspect right now: none
 - re-check everything: `npm run world` · gate: `npm run world:lint` · regenerate this index: `npm run world:map`
 <!-- END GENERATED -->

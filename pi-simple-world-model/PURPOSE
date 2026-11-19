@@ -1,0 +1,1 @@
+Vendored copy of the pi package that implements the world model: bin CLIs, lib parser, one extension, one skill, one prompt, templates. Declared by .pi/settings.json; run from this root.

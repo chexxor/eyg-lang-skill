@@ -43,3 +43,9 @@ tool calls to a wrong assumption.
 - 2026-11-18 — renaming the workspace moves the fixture worktree but not its gitdir pointer, so every
   gate command against the fixture then fails. Fix: `git -C ../eyg-lang worktree repair <new path>`.
   verify: `git -C ../eyg-lang worktree list | grep -q 'pi-eyg-expressions/fixtures/d6752f1'`
+- 2026-11-18 — a `cp -r ../x/tool ./tool` typed from the session cwd copies a tree into itself and leaves
+  `tool/tool/` in the source repo, which later reads as an identical copy. Fix: absolute paths in every
+  `bash` call (the shell cwd is the session's, never the last `cd`'s). verify: `grep -q 'into itself' docs/world/traps.md && test ! -e ../eyg-lang/pi-simple-world-model/pi-simple-world-model`
+- 2026-11-18 — a claim whose `verify` greps a shape the body does not have fails the day it is written, and
+  the pass rewrites it to `status: suspect` and stamps `verified_at` with the tool's UTC date while `date +%Y-%m-%d`
+  answers the local one. Fix: grep the text that is there, re-run before committing. verify: `grep -q 'UTC date' docs/world/traps.md`
