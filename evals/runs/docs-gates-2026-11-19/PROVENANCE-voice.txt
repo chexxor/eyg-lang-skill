@@ -1,0 +1,21 @@
+PROVENANCE - the voice checks added to docs/check.sh, 2026-11-19
+
+Why the four checks exist: ADR-003-doc-audiences-and-kinds states the Google developer
+documentation style rules, and no command checked them. A gate that has never failed proves
+nothing, so the run order is recorded: red first, then green after the pages were edited.
+
+Files in this record:
+- voice-selftest.txt  `sh docs/check.sh --voice-selftest`: the four checks run over a page of
+  planted violations (a 41-word sentence, a Title Case heading, a heading that skips a level,
+  the link text "click here", one emoji). All four fired, so none is a vacuous green.
+- red-voice-checks.txt the full gate with the voice checks in it, before any page was edited:
+  27 checks, 1 failing, 7 sentences over 26 words.
+
+The gate also answers `voice-scanners-parse`: a scanner that dies on a syntax error prints
+nothing and would leave the four checks green by accident. That happened once during this
+change (a `gsub` target that awk rejects), the parse check caught it, and the fix was to assign
+`line = $0` before the substitution instead of inside it.
+
+Scope note: the policed pages are README.md and docs/guides/** only. The same scan over
+docs/world/** and AGENTS.md finds long sentences, and they are reported here rather than
+rewritten, because those pages have owners who edit them.

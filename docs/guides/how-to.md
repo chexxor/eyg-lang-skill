@@ -33,9 +33,10 @@ The line budget is `invariant.skill-line-budget`, and the four areas you can cha
 
 ## Run a measurement pass
 
-A pass is an event, not a loop: 13 cases x 2 arms x 5 repeats costs about 1161 s of sweep plus
-282 s of grading, roughly 130 model requests. `lab.instrument` owns the instrument and its costs,
-and `ADR-001-instrument-outside-language-repo` owns why the pass runs in the subject.
+A pass is an event, not a loop. Thirteen cases, two arms and five repeats cost about 1161 s of
+sweep plus 282 s of grading. That is roughly 130 model requests. `lab.instrument` owns the
+instrument and its costs, and `ADR-001-instrument-outside-language-repo` owns why the pass runs in
+the subject.
 
 1. Confirm the subject is clean, and stop if it is not (`invariant.subject-left-clean` is that rule):
 
@@ -67,9 +68,9 @@ and `ADR-001-instrument-outside-language-repo` owns why the pass runs in the sub
    node instrument/aggregate.mjs <run-dir> <earlier-run-dir> ...
    ```
 
-7. Name the fixture and the cases in the record, or the table cannot be re-run (`layout-provenance`
-   owns that rule), and expect some cases to report `(k/5)` because fewer passes covered them
-   (`docs.gap.edges` states which).
+7. Name the fixture and the cases in the record, or the table cannot be re-run. `layout-provenance`
+   owns that rule. Expect some cases to report `(k/5)` because fewer passes covered them;
+   `docs.gap.edges` states which.
 
 ## Write a doc page
 

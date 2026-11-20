@@ -3,6 +3,7 @@
 Costs are wall time, `@measured 2026-11-19` on this host unless the line says otherwise. A number
 under a second is a loop you can run after every edit; anything slower is an event and says so.
 Each fact names the claim id that owns it, linked into [`docs/world/`](../world/00-map.md).
+To find one measurement's verdict without reading the records, open [the measured index](measured-index.md).
 
 ## The gates
 
@@ -13,7 +14,7 @@ Each fact names the claim id that owns it, linked into [`docs/world/`](../world/
 | `node pi-simple-world-model/bin/world_map.mjs` | rewrites that region after a claim moved | 0.05-0.08 s |
 | `node pi-simple-world-model/bin/world_verify.mjs --all` | every claim's own `verify:` command exits 0 | 0.4-0.8 s |
 | `pi --world-model-check` | lint clean plus the tool registration for this session | 0.67 s |
-| `sh docs/check.sh` | the doc rules below, the product fences, the subject suite, and an unedited subject | 14.6-16.5 s |
+| `sh docs/check.sh` | the doc rules below, the product fences, the subject suite, and an unedited subject | 12.8-15.0 s |
 | `bash -n instrument/*.sh && node --check instrument/*.mjs` | the harness still parses | 0.1 s |
 
 ## The gates the docs own
@@ -30,8 +31,15 @@ because a page no reader can reach is not documentation:
 | `*-claims` | every guide names at least 3 distinct claim ids from `docs/world/`, so its facts have an owner |
 | `gap-claims`, `gap-runbook` | the four gap claims exist, and `runbook.close-doc-gaps` indexes them |
 | `agents-budget`, `workspace-skills-budget` | `AGENTS.md` is at or under 160 lines, and each workspace skill at or under 80 |
+| `voice-sentence-length`, `voice-headings`, `voice-link-text`, `voice-no-emoji` | the Google style rules ADR-003 states, over `README.md` and `docs/guides/**` only; 0.13 s of the scan, offline |
+| `voice-scanners-parse` | a scanner that dies on a syntax error is caught; a scanner printing nothing would leave the four checks green by accident |
+| `--voice-selftest` | `sh docs/check.sh --voice-selftest` runs the four voice checks over planted violations and exits 0 only when all four fire; 0.02 s, 0 requests |
+| `index-page`, `index-reach` | `docs/guides/measured-index.md` exists, and `README.md` and `reference.md` link it |
 | `world-lint`, `map-current`, `claims-verify` | the world model gates above |
-| `product-gate`, `subject-suite`, `subject-clean`, `records-quiet` | the product did not move out of scope, the subject's own suite passes, the subject is unedited, and no tracked record moved |
+| `product-gate`, `subject-suite`, `subject-clean`, `records-quiet` | the product did not move, the subject suite passes, the subject is unedited, and no tracked record moved |
+
+`docs.gap.features` owns the four runnable areas this package has. It also owns the negative facts:
+this workspace ships no Gleam, and no EYG effect runs a shell command.
 
 ## The product gate and the subject
 

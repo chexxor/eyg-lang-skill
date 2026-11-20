@@ -21,6 +21,107 @@ total=0
 pass() { total=$((total + 1)); printf '%-22s %s\n' "PASS $1" "$2"; }
 fail() { total=$((total + 1)); fails=$((fails + 1)); printf '%-22s %s\n' "FAIL $1" "$2"; }
 report() { if [ "$1" = 0 ]; then pass "$2" "$3"; else fail "$2" "$3"; fi; }
+voice_limit=26
+voice_err=$(mktemp)
+trap 'rm -f "$voice_err"' EXIT
+voice_scan() {
+  voice_prose=""; voice_head=""; voice_link=""; voice_emoji=""
+  for f in "$@"; do
+    [ -f "$f" ] || continue
+    voice_prose="$voice_prose$(awk -v limit="$voice_limit" -v name="$f" '
+      /^```/ { fence = 1 - fence; next }
+      fence { next }
+      /^#/ { next }
+      {
+        row = ($0 ~ /^[ \t]*\|/)
+        line = $0
+        gsub(/`[^`]*`/, " ", line)
+        gsub(/\]\([^)]*\)/, ")", line)
+        gsub(/[*_|>]/, " ", line)
+        if (row) {
+          if (para != "") { emit(para, pstart); para = "" }
+          emit(line, NR)
+          next
+        }
+        if (line ~ /^[ \t]*$/) {
+          if (para != "") { emit(para, pstart); para = "" }
+          next
+        }
+        if (para == "") pstart = NR
+        para = (para == "" ? "" : para " ") line
+      }
+      END { if (para != "") emit(para, pstart) }
+      function emit(p, st,   n, i, w, parts) {
+        n = split(p " ", parts, /[.?!]+[ \t]+/)
+        for (i = 1; i <= n; i++) {
+          w = split(parts[i], scratch, /[ \t]+/)
+          if (w > limit) printf "%s:%d %dw %.70s\n", name, st, w, parts[i]
+        }
+      }' "$f" 2>>"$voice_err")"
+    voice_head="$voice_head$(awk -v name="$f" '
+      /^```/ { fence = 1 - fence; next }
+      fence { next }
+      /^#{1,6} / {
+        level = 0; txt = $0
+        while (substr(txt, 1, 1) == "#") { level++; txt = substr(txt, 2) }
+        sub(/^ +/, "", txt)
+        if (prev && level > prev + 1) printf "%s:%d heading skips level %d to %d\n", name, NR, prev, level
+        prev = level
+        n = split(txt, ws, /[ \t]+/)
+        first = 1
+        for (i = 1; i <= n; i++) {
+          w = ws[i]
+          if (w ~ /^[0-9]+\.?$/) continue
+          if (first) { first = 0; continue }
+          if (w !~ /^[A-Z][a-z]/ || w ~ /^[A-Z][A-Z0-9]+$/) continue
+          if (index(" Diataxis Diátaxis Google Gleam Pi Eyg ", " " w " ") == 0)
+            printf "%s:%d heading word %d: %s\n", name, NR, i, w
+        }
+      }' "$f" 2>>"$voice_err")"
+    voice_link="$voice_link$(grep -oE '\[[^]]+\]\(' "$f" | sed 's/^\[//; s/\]($//' |
+      grep -iE '^(here|click here|this|that|link|read more|more|above|below|top|bottom|previous|next)$' |
+      sed "s|^|$f |" 2>>"$voice_err" || true)"
+    voice_emoji="$voice_emoji$(c=$(grep -cP '[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{FE0F}]' "$f"); [ "$c" -gt 0 ] && printf '%s %s emoji\n' "$f" "$c" 2>>"$voice_err")"
+  done
+}
+vcount() { printf '%s\n' "$1" | grep -c .; }
+voice_report() {
+  [ -s "$voice_err" ] && fail "voice-scanners-parse" "a voice scanner errored: $(head -2 "$voice_err")" \
+    || pass "voice-scanners-parse" "every voice scanner parsed and ran"
+  [ -z "$voice_prose" ] && pass "voice-sentence-length" "no sentence over $voice_limit words" \
+    || fail "voice-sentence-length" "$(vcount "$voice_prose") sentences over $voice_limit words: $(printf '%s\n' "$voice_prose" | head -8)"
+  [ -z "$voice_head" ] && pass "voice-headings" "every heading sentence-case, no level skipped" \
+    || fail "voice-headings" "$(vcount "$voice_head") heading faults: $(printf '%s\n' "$voice_head" | head -4)"
+  [ -z "$voice_link" ] && pass "voice-link-text" "no link text that is 'here' or a direction word" \
+    || fail "voice-link-text" "$(vcount "$voice_link") link texts out of context: $(printf '%s\n' "$voice_link" | head -4)"
+  [ -z "$voice_emoji" ] && pass "voice-no-emoji" "no emoji in the policed pages" \
+    || fail "voice-no-emoji" "$(vcount "$voice_emoji") pages carry emoji: $(printf '%s\n' "$voice_emoji" | head -4)"
+}
+voice_selftest() {
+  tmp=$(mktemp -d)
+  printf '%s\n' \
+    '# Voice self-test' '' '## Run A Measurement Pass' '' \
+    'The gate polices prose because a page no reader can reach is not documentation, and a sentence that needs a second reading is not enjoyable, and a third clause makes the reader hold the whole idea at once, so this planted fault is real.' '' \
+    '#### A heading that skips a level' '' 'Open [click here](start-here.md) to read it.' > "$tmp/planted.md"
+  printf '\xe2\x9c\x85\n' >> "$tmp/planted.md"
+  voice_scan "$tmp/planted.md"
+  fired=0
+  [ -n "$voice_prose" ] && fired=$((fired + 1))
+  [ -n "$voice_head" ] && fired=$((fired + 1))
+  [ -n "$voice_link" ] && fired=$((fired + 1))
+  [ -n "$voice_emoji" ] && fired=$((fired + 1))
+  rm -rf "$tmp"
+  return $((4 - fired))
+}
+if [ "${1:-}" = "--voice-selftest" ]; then
+  voice_selftest
+  rc=$?
+  echo "voice self-test: $((4 - rc)) of 4 checks fired on planted violations"
+  if [ "$rc" = 0 ]; then echo "voice self-test: green (all four checks can fail)"; exit 0; fi
+  echo "voice self-test: red ($rc check(s) cannot fail and are not checks)"
+  exit 1
+fi
+
 
 # --- the four doc kinds exist, and the README opens with a brief overview ----------
 for kind in start-here how-to reference explanation; do
@@ -85,6 +186,28 @@ if [ -f docs/world/runbooks/runbook.close-doc-gaps.md ] && [ "$indexed" = 4 ]; t
 else
   fail "gap-runbook" "$indexed of 4 gap ids are indexed by docs/world/runbooks/runbook.close-doc-gaps.md"
 fi
+
+# the measured index page exists, and two pages link it
+[ -f docs/guides/measured-index.md ] && pass "index-page" "docs/guides/measured-index.md exists" \
+  || fail "index-page" "the measured index page is missing"
+linked=0
+for f in README.md docs/guides/reference.md; do
+  grep -q 'measured-index\.md' "$f" && linked=$((linked + 1))
+done
+[ "$linked" -ge 2 ] && pass "index-reach" "README.md and reference.md both link the measured index" \
+  || fail "index-reach" "$linked of 2 pages link the measured index"
+
+# --- the voice rules ADR-003 states, now gated -----------------------------------
+# ADR-003 states the Google style rules, and until now nothing checked them: a 40-word
+# sentence sat in a guide and the gate stayed green. The policed set is README.md and
+# docs/guides/** only; a fault in a claim page or in AGENTS.md is reported to whoever
+# owns that page and is never rewritten here. Code fences and code spans are skipped so
+# a command is never scored as prose, a table row is scored as one unit, and a sentence
+# is counted per paragraph so a wrapped sentence still counts whole.
+# `sh docs/check.sh --voice-selftest` runs the same four checks over planted violations
+# and exits 0 only when all four fire; that run costs 0.03 s offline and 0 requests.
+voice_scan README.md docs/guides/*.md
+voice_report
 
 # --- the always-loaded layers keep their line budgets ------------------------------
 # A guide can grow without end and the README stays reachable; the always-loaded layers cannot,

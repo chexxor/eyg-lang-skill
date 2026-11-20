@@ -7,7 +7,7 @@ id: layout-provenance
 type: invariant
 owner: delegate
 status: current
-verified_at: 2026-11-19
+verified_at: 2026-11-20
 verify: "test -f evals/runs/2026-11-18-clean-baseline-di/fixture.txt"
 confidence: high
 sources: [evals/runs/2026-11-18-clean-baseline-di/fixture.txt, instrument/sweep.sh]
@@ -25,7 +25,7 @@ id: invariant.skill-line-budget
 type: invariant
 owner: delegate
 status: current
-verified_at: 2026-11-19
+verified_at: 2026-11-20
 verify: "test \"$(wc -l < skills/eyg-expressions/SKILL.md)\" -le 80"
 confidence: high
 sources: [skills/eyg-expressions/SKILL.md, notes/eyg-expressions-skill.md]
@@ -43,7 +43,7 @@ id: invariant.subject-left-clean
 type: invariant
 owner: delegate
 status: current
-verified_at: 2026-11-19
+verified_at: 2026-11-20
 verify: "test \"$(git -C fixtures/d6752f1 status --porcelain | wc -l)\" -eq 0 && grep -q 'checkout HEAD' evals/measured.md"
 confidence: high
 sources: [evals/measured.md, instrument/sweep.sh, docs/world/traps.md]
@@ -62,7 +62,7 @@ id: invariant.harness-parses
 type: invariant
 owner: delegate
 status: current
-verified_at: 2026-11-19
+verified_at: 2026-11-20
 verify: "test -x instrument/sweep.sh && test -x instrument/grade.sh && bash -n instrument/sweep.sh && bash -n instrument/grade.sh && node --check instrument/score.mjs && node --check instrument/aggregate.mjs"
 confidence: high
 sources: [instrument/sweep.sh, instrument/grade.sh, instrument/score.mjs, instrument/aggregate.mjs]

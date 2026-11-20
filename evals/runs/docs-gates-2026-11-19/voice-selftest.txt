@@ -1,0 +1,2 @@
+voice self-test: 4 of 4 checks fired on planted violations
+voice self-test: green (all four checks can fail)

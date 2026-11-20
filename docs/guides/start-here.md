@@ -29,7 +29,7 @@ git worktree add --detach fixtures/<sha> <sha>
 ```
 
 The rule that keeps the measurement honest lives in
-[invariant.subject-left-clean](../world/invariants.md): a pass that edits the subject edits
+[invariant.subject-left-clean](../world/invariants.md). A pass that edits the subject edits
 the library it is measuring, and the next measurement is of a different thing.
 
 ## 3. Run the gates

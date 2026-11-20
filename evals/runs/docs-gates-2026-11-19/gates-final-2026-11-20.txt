@@ -1,0 +1,19 @@
+node pi-simple-world-model/bin/world_lint.mjs        rc=0   wall=.06s
+world lint: clean (/home/chexxor/Git/pi-eyg-expressions/docs/world)
+node pi-simple-world-model/bin/world_map.mjs         rc=0   wall=.07s
+world map: the generated region is current
+node pi-simple-world-model/bin/world_map.mjs --check rc=0   wall=.07s
+world map: current.
+node pi-simple-world-model/bin/world_verify.mjs --all rc=0   wall=.65s
+| claim | status | verify | result | source | source commit |
+| --- | --- | --- | --- | --- | --- |
+bash -n instrument/sweep.sh                          rc=0   wall=0s
+node --check instrument/score.mjs                    rc=0   wall=.04s
+sh docs/check.sh                                     rc=1   wall=15.42s
+PASS kind-start-here   65 lines
+PASS kind-how-to       86 lines
+pi --world-model-check:
+rc=0 wall=1.14s
+world model: lint clean, 35 claims, 0 failing
+  generated region current
+  tool registered: yes (21 tools active in this session)

@@ -1,0 +1,34 @@
+PASS kind-start-here   65 lines
+PASS kind-how-to       85 lines
+PASS kind-reference    81 lines
+PASS kind-explanation  57 lines
+PASS readme-brief      25 lines (cap 32)
+PASS readme-reach      all four guides linked from README
+PASS links-resolve     0 broken links in README.md and docs/guides/**
+PASS explanation-claims 3 of 17 claim ids named
+PASS how-to-claims     15 of 17 claim ids named
+PASS reference-claims  15 of 17 claim ids named
+PASS start-here-claims 7 of 17 claim ids named
+PASS gap-claims        4 of 4 gap claim ids present
+PASS gap-runbook       runbook.close-doc-gaps indexes all 4 gap ids
+PASS voice-scanners-parse every voice scanner parsed and ran
+FAIL voice-sentence-length 7 sentences over 26 words: docs/guides/explanation.md:11 28w - an arm that runs inside the language repository can read that reposi
+docs/guides/explanation.md:24 32w Grading never trusts an answer that says it verified itself, and never
+docs/guides/explanation.md:30 27w Its rules are in [invariant.harness-parses): a sweep that starts with 
+docs/guides/explanation.md:36 34w That is why it keeps its own budget and its own gate:   is at 79 of 80
+docs/guides/explanation.md:45 27w That is why the verdict is stated as a measured FAIL rather than tuned
+docs/guides/explanation.md:54 33w The page set splits by the reader's need: a tutorial gets you to a wordocs/guides/how-to.md:36 31w A pass is an event, not a loop: 13 cases x 2 arms x 5 repeats costs ab
+docs/guides/how-to.md:70 33w Name the fixture and the cases in the record, or the table cannot be rdocs/guides/reference.md:34 27w    ,  ,  ,     the product did not move out of scope, the subject's owdocs/guides/start-here.md:31 31w The rule that keeps the measurement honest lives in [invariant.subject
+PASS voice-headings    every heading sentence-case, no level skipped
+PASS voice-link-text   no link text that is 'here' or a direction word
+PASS voice-no-emoji    no emoji in the policed pages
+PASS agents-budget     AGENTS.md 138 lines (cap 160)
+PASS workspace-skills-budget 2 workspace skills at or under 80 lines
+PASS world-lint        clean
+PASS map-current       tier-0 index current
+PASS claims-verify     every claim's own command exits 0
+PASS product-gate      the shipped skill's snippets still execute
+PASS subject-suite     the subject's own suite still passes
+PASS subject-clean     the detached subject is unedited
+PASS records-quiet     no tracked record under evals/runs moved
+docs gate: red (1 failing of 27)

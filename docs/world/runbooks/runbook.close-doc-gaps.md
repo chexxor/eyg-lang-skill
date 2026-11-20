@@ -3,10 +3,10 @@ id: runbook.close-doc-gaps
 type: runbook
 owner: delegate
 status: current
-verified_at: 2026-11-19
+verified_at: 2026-11-20
 verify: "grep -q docs.gap.install docs/world/runbooks/runbook.close-doc-gaps.md && grep -q docs.gap.configuration docs/world/runbooks/runbook.close-doc-gaps.md && grep -q docs.gap.features docs/world/runbooks/runbook.close-doc-gaps.md && grep -q docs.gap.edges docs/world/runbooks/runbook.close-doc-gaps.md"
 confidence: high
-sources: [docs/guides/reference.md, docs/guides/start-here.md, docs/world/entities/docs.gap.install.md, docs/world/decisions/ADR-003-doc-audiences-and-kinds.md]
+sources: [docs/guides/reference.md, docs/guides/measured-index.md, docs/guides/start-here.md, docs/world/entities/docs.gap.install.md, docs/world/decisions/ADR-003-doc-audiences-and-kinds.md]
 ---
 
 # Close the documentation gaps, cheapest first
@@ -15,19 +15,25 @@ This indexes the four gap claims and the doc work still open, each with its cost
 makes it resolvable. Nothing here is started by reading this page; a claim that has never been
 re-derived is stale, not true.
 
-## Done on 2026-11-19, with the gate that shows it
+## Done, with the gate that shows it
 
 - ADR-003 named the audiences, mapped the four kinds, and applied the Google developer
   documentation style guide.
-- `docs/guides/` holds the four kinds; `README.md` opens as a 25-line overview (the cap is 32) with a
-  links table.
-- `docs/check.sh` gates the doc rules: 22 checks, 14.6-16.5 s wall `@measured 2026-11-19`, offline, no
-  model request. Two of the 22 were added the same day: `agents-budget` and `workspace-skills-budget`.
-- The gate went red first, at 8 failing checks of 16 (`evals/runs/docs-gates-2026-11-19/red.txt`),
-  green at 20 checks (`green.txt`), and green at 22 checks after two budget checks were added
-  (`green-22-checks.txt`, the current state). `PROVENANCE.txt` in that run dir explains the three
-  states and the link-oracle fix between them. Red before green is the point: a gate that has never
-  failed proves nothing.
+- `docs/guides/` holds the four kinds plus `measured-index.md`, which indexes 40 of the 44 headings
+  of `evals/measured.md` with a verdict and a proof each. `README.md` links all five pages (26 lines,
+  cap 32), and `docs/guides/reference.md` links the index too.
+- `docs/check.sh` gates the doc rules: 30 checks, 12.8-14.4 s wall `@measured 2026-11-20`, offline,
+  no model request. Added on 2026-11-19: `agents-budget`, `workspace-skills-budget`. Added on
+  2026-11-20: `index-page`, `index-reach`, and the five voice checks (`voice-sentence-length`,
+  `voice-headings`, `voice-link-text`, `voice-no-emoji`, `voice-scanners-parse`).
+- The voice scan itself costs 0.13 s over the five policed pages, and `sh docs/check.sh --voice-selftest`
+  fires all four voice checks on planted violations in 0.02 s (`voice-selftest.txt`): a check that
+  cannot fail is not a check. The scans went red at first (`red-voice-checks.txt`, 7 long sentences),
+  and green after the pages were rewritten (`green-voice-fixes.txt`).
+- The gate went red first at 8 failing of 16 (`red.txt`), green at 20 (`green.txt`), at 22
+  (`green-22-checks.txt`), then red again at 1 of 27 for the voice rules (`red-voice-checks.txt`),
+  and green at 30 checks (`green-voice-fixes.txt`). Red before green is the point: a gate that has
+  never failed proves nothing. `PROVENANCE.txt` and `PROVENANCE-voice.txt` explain the states.
 
 ## The gap claims, cheapest to close first
 
@@ -36,22 +42,20 @@ because it waits on an operator grant.
 
 | Claim | Status today | What remains | Cost to close | Trigger |
 | --- | --- | --- | --- | --- |
-| `docs.gap.features` | open, mostly closed | the negative facts (no Gleam shipped, no EYG effect runs a shell command) are in the reference page but not yet in one claims sentence | 0 s, one sentence, offline | a reader asks what the package can do |
-| `docs.gap.configuration` | open | what a session in this tree gets is stated by `docs.gap.configuration`; the session-level half lives outside this repository | one page section plus `BACKLOG.md` B12, offline, under a minute | anyone reads `.pi/settings.json` and asks what it declares |
-| `docs.gap.edges` | open, stated | the compaction budget a session inherits is not a claim here; `BACKLOG.md` B12 owns it, and no offline command in this tree re-checks a home file | one operator-approved edit outside this repository, or 0 s to leave it recorded | a session here compacts at the wrong budget |
-| `docs.gap.install` | open, blocked | no install command for this package has ever been run, because nothing is published | an operator grant (`BACKLOG.md` B5) plus a publish, which is an event; the page section after it is offline | the operator opens a remote and grants the publish |
+| `docs.gap.features` | stated 2026-11-20 (closed) | the four runnable areas and both negative facts are on the claim page, and the reference page states them in one attributed sentence | done: one sentence, offline | a reader asks what the package can do |
+| `docs.gap.edges` | stated 2026-11-20 (closed) | all three behaviours are stated on the claim page and explained in `docs/guides/explanation.md` | done: offline | a new reader trips on one of them |
+| `docs.gap.configuration` | open, mostly closed | only the session-level half remains: compaction and providers come from `~/.pi/agent/settings.json`, outside this repository, and `BACKLOG.md` B12 owns that escalation | one operator-approved edit outside this repository | a session here compacts at the wrong budget |
+| `docs.gap.install` | open, blocked | no install command has ever been run, because nothing is published here | an operator grant (`BACKLOG.md` B5) plus a publish, an event of ~25 min; the page section after it is offline | the operator opens a remote and grants the publish |
 
 ## Next, in order
 
-1. State the negative-fact sentence for `docs.gap.features` in the reference page. Cost: one
-   sentence, offline, 0 s.
-2. Name the session-level configuration gap in a workspace page, without editing the file that
-   decides it (`BACKLOG.md` B12 names the escalation). Cost: two reads, offline.
-3. Index `evals/measured.md`. Its dated sections have no table of contents, so an evaluator reads
-   all of them for one verdict. Cost: one page, offline, no token.
-4. Add a doc-kind page per audience only if a newcomer page stops being enough. Cost: one page plus
-   the `readme-reach` gate; rejected so far by ADR-003, so re-read that ADR before starting.
-5. Never close a gap claim by restating it in a guide. The claim owns the fact; the guide links it.
+1. Close `docs.gap.configuration` only by an operator-approved edit of the home file `BACKLOG.md` B12
+   names. Cost: one edit outside this repository, plus the sentence that records it.
+2. Add a doc-kind page per audience only if the newcomer page stops being enough. Cost: one page plus
+   the `readme-reach` gate; ADR-003 rejects it so far, so re-read that ADR before starting.
+3. Publish, and write the install page from a run that worked. Cost: `BACKLOG.md` B5, and it is an
+   event needing a signatory.
+4. Never close a gap claim by restating it in a guide. The claim owns the fact; the guide links it.
 
 ## Gates to run after any step here
 

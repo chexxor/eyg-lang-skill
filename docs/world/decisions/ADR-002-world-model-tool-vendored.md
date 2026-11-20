@@ -3,10 +3,10 @@ id: ADR-002-world-model-tool-vendored
 type: adr
 owner: delegate
 status: accepted
-verified_at: 2026-11-19
+verified_at: 2026-11-20
 verify: "test -f pi-simple-world-model/package.json && test -f pi-simple-world-model/bin/world_lint.mjs && grep -q 'pi-simple-world-model' .pi/settings.json"
 confidence: high
-sources: [.pi/settings.json, pi-simple-world-model/package.json, pi-simple-world-model/README.md, ../eyg-lang/docs/world/decisions/ADR-001-world-model-import.md, BACKLOG.md]
+sources: [.pi/settings.json, pi-simple-world-model/package.json, pi-simple-world-model/README.md, BACKLOG.md]
 supersedes: null
 superseded_by: null
 ---
@@ -19,9 +19,9 @@ Every gate of this workspace was `node ../eyg-lang/pi-simple-world-model/bin/wor
 until 2026-11-18: three commands, one sibling repository. Renaming or moving either
 repository breaks all three at once, and the fixture worktree in this workspace already
 proved the cost of a rename - it needed `git -C ../eyg-lang worktree repair <new path>`
-(`docs/world/traps.md` trap-14). The language repository records the same trade-off in
-its own `ADR-001-world-model-import`: a workspace carries a copy of the tool rather than a
-declaration of a path into another workspace.
+(`docs/world/traps.md` trap-14). The language repository recorded the same trade-off in
+its own `ADR-001-world-model-import` on 2026-11-18; that path is not in this tree, so
+nothing here re-checks it and the sentence is UNVERIFIED, not a source.
 
 ## Decision
 

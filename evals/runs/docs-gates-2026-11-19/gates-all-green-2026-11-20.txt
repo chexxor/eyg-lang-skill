@@ -1,0 +1,43 @@
+all gates after the voice and index change, taken 2026-11-20 in /home/chexxor/Git/pi-eyg-expressions
+cd /home/chexxor/Git/pi-eyg-expressions && node pi-simple-world-model/bin/world_lint.mjs rc=0 wall=.07s
+  | world lint: clean (/home/chexxor/Git/pi-eyg-expressions/docs/world)
+cd /home/chexxor/Git/pi-eyg-expressions && node pi-simple-world-model/bin/world_map.mjs rc=0 wall=.08s
+  | world map: the generated region is current
+cd /home/chexxor/Git/pi-eyg-expressions && node pi-simple-world-model/bin/world_map.mjs --check rc=0 wall=.09s
+  | world map: current.
+cd /home/chexxor/Git/pi-eyg-expressions && node pi-simple-world-model/bin/world_verify.mjs --all rc=0 wall=.66s
+  | | claim | status | verify | result | source | source commit |
+  | | --- | --- | --- | --- | --- | --- |
+  | | ADR-000-world-model | accepted | `test -f docs/world/00-map.md && test -f docs/world/roster.yaml` | pass | docs/world/00-map.md, docs/world/roster.yaml | 79fd640 79fd640 |
+cd /home/chexxor/Git/pi-eyg-expressions && pi --world-model-check rc=0 wall=1.32s
+  | world model: lint clean, 35 claims, 0 failing
+  |   generated region current
+  |   tool registered: yes (21 tools active in this session)
+cd /home/chexxor/Git/pi-eyg-expressions && bash -n instrument/sweep.sh rc=0 wall=0s
+cd /home/chexxor/Git/pi-eyg-expressions && bash -n instrument/grade.sh rc=0 wall=0s
+cd /home/chexxor/Git/pi-eyg-expressions && node --check instrument/score.mjs rc=0 wall=.03s
+cd /home/chexxor/Git/pi-eyg-expressions && node --check instrument/aggregate.mjs rc=0 wall=.03s
+cd /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1 rc=0 wall=8.79s
+  | block fence     line      source                                       exit
+  | 1     sh        14        SKILL.md                                     0 PASS
+  | 2     eyg       20        SKILL.md                                     0 PASS
+cd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 && eyg script entry.eyg rc=0 wall=6.02s
+  | welcome to the EYG repo
+  | PASS  equal returns its first arg when values match
+  | PASS  equal_string passes on equal strings
+cd /home/chexxor/Git/pi-eyg-expressions && sh docs/check.sh rc=0 wall=15.40s
+  | PASS kind-start-here   65 lines
+  | PASS kind-how-to       86 lines
+  | PASS kind-reference    89 lines
+fixture dirt lines (must be 0): 0
+suspect claims: 1
+page lines:    26 README.md
+  138 AGENTS.md
+   57 docs/guides/explanation.md
+   86 docs/guides/how-to.md
+   77 docs/guides/measured-index.md
+   89 docs/guides/reference.md
+   65 docs/guides/start-here.md
+  538 total
+voice self-test: 4 of 4 checks fired on planted violations
+voice self-test: green (all four checks can fail)

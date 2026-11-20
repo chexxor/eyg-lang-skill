@@ -63,7 +63,7 @@ Anything under a second is a loop; anything slower is an event and names its cos
 | the suite of the subject | `cd fixtures/d6752f1 && eyg script entry.eyg` | 6.1 s, 100 passed 0 failed |
 | one eval pass over 13 cases | `instrument/sweep.sh` + `instrument/grade.sh` | **an event**: sweep 1190-1321 s plus grade 216-259 s, ~130 provider requests |
 | folding passes | `instrument/aggregate.mjs` | 0.03 s, 0 requests |
-| the doc rules | `sh docs/check.sh` | 14.6-16.5 s wall, 22 checks, offline, 0 requests `@measured 2026-11-19` |
+| the doc rules | `sh docs/check.sh` | 12.8-15.0 s wall, 30 checks, offline, 0 requests `@measured 2026-11-20` |
 | a one-line change to product prose | the 6.4 s snippet gate above | the loop that keeps references from drifting |
 
 The generated `00-map.md` footer names `npm run world`, `npm run world:lint` and `npm run world:map`

@@ -3,7 +3,7 @@ id: docs.gap.features
 type: entity
 owner: delegate
 status: current
-verified_at: 2026-11-19
+verified_at: 2026-11-20
 verify: "test -f instrument/sweep.sh && test -f instrument/grade.sh && test -f skills/eyg-expressions/SKILL.md && test -f pi-simple-world-model/bin/world_lint.mjs && [ \"$(ls evals/*.json | wc -l)\" -eq 13 ]"
 confidence: high
 sources: [instrument, skills, evals, docs/guides/reference.md]
@@ -24,6 +24,18 @@ Nothing states, in one place, what this package can do. This claim names the run
 - The measurement: 13 case files in `evals/`, run records in `evals/runs/`, and every score ever
   taken in `evals/measured.md`.
 - The world model: `pi-simple-world-model/` (lint, map, verify, the tool that returns claim records).
+
+## The negative facts
+
+Two absences are part of this claim, not an omission in it:
+
+- No Gleam ships from this workspace. `AGENTS.md` says the language repository's `gleam-gate` skill
+  was not ported here, and `BACKLOG.md` B6 keeps any claim about a Gleam package UNVERIFIED because
+  `which escript erl` exits 2 on this host.
+- No EYG effect runs a shell command. The language has no effect that calls a shell; bash is the
+  tool the gates above run, and EYG stays the language under test.
+
+`docs/guides/reference.md` states both absences in one sentence and attributes them here.
 
 ## Not this
 

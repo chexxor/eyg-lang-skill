@@ -8,6 +8,7 @@ If you are an agent working in it, read [AGENTS.md](AGENTS.md) instead.
 | --- | --- |
 | to install the package and run a first gate | [docs/guides/start-here.md](docs/guides/start-here.md) |
 | to run, grade or fold a measurement | [docs/guides/how-to.md](docs/guides/how-to.md) |
+| the verdict of one measurement, without reading every record | [measured index](docs/guides/measured-index.md) |
 | every command, its cost, and what it proves | [docs/guides/reference.md](docs/guides/reference.md) |
 | why the tree is split this way | [docs/guides/explanation.md](docs/guides/explanation.md) |
 | claims with the command that re-checks each | [docs/world/00-map.md](docs/world/00-map.md) |
