@@ -6,8 +6,7 @@ A builtin is pure and portable; an effect is the host's job. If a value has a
 ## perform and handle
 
 `perform Name(payload)` sends an effect; the name starts uppercase. `handle Name`
-returns a handler function, used when embedding EYG in a host (`handle` alone is
-also why `let handle = ...` fails to parse - see `syntax.md`).
+returns a handler function, used when embedding EYG in a host.
 
 ```eyg-run
 perform StandardOut("hello\n")

@@ -1,0 +1,20 @@
+the skill body after the "Read first" change, 2026-11-20 UTC, offline.
+$ wc -l skills/eyg-expressions/SKILL.md
+80
+$ sh skills/eyg-expressions/scripts/check-skill.sh
+green (0 failing of 4 SKILL.md files) rc=0
+$ cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1
+67 blocks checked, 0 failed  (6.1 s)
+The block count did not move: this edit added no fence. The next edit (references/builtins.md) will move it and that move is recorded with it.
+$ SKILLS_DIR=skills/eyg-expressions bash fixtures/d6752f1/bin/agent/audit.sh
+audit: clean, 6 warning(s) rc=0 - still no "no verified: date" line
+$ git -C fixtures/d6752f1 status --porcelain | wc -l
+0
+
+Read of the record:
+The first section a reader meets is "Read first", which names references/syntax.md and
+references/builtins.md by path, and names the four measured traps: an invented builtin,
+an infix +, a match without braces, an invented attempt or .value. The three traps that were
+restated twice were folded, which is what kept the file at 80 lines: the detail lives in
+references/traps.md, one hop away. Lines removed from the body are lines the language
+still answers from traps.md, so no fact was dropped, only re-homed.

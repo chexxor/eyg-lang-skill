@@ -96,8 +96,8 @@ factorial(5)
 
 Integers only. A number literal is digits, optionally with a leading `-`; there is no decimal
 point, no `Float`, and no `!float_parse` - `guides/syntax.md` lists Integers as the only number
-literal, and `guides/builtins_reference.md` names no Float builtin. A `.` in a literal is a parse
-error at the `.`. Scale instead: cents, not dollars.
+literal, and `guides/builtins_reference.md` names no Float builtin. Scale instead: cents, not
+dollars.
 
 ```eyg
 let cents = 1875
@@ -186,7 +186,7 @@ match Ok(1) {
 }
 ```
 
-Each of these is a parse error - see `traps.md` for the replacement:
+Each of these is a parse error - see `references/traps.md` for the replacement:
 
 ```eyg-fail
 match 2 { 2 -> { 1 } }

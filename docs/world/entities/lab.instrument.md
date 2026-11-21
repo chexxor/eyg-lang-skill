@@ -3,7 +3,7 @@ id: lab.instrument
 type: entity
 owner: delegate
 status: current
-verified_at: 2026-11-20
+verified_at: 2026-11-21
 verify: "test -x instrument/sweep.sh && test -x instrument/grade.sh && bash -n instrument/sweep.sh && bash -n instrument/grade.sh && node --check instrument/score.mjs && node --check instrument/aggregate.mjs && test -x instrument/selftest-retry.sh && bash -n instrument/selftest-retry.sh && node --check instrument/score.mjs"
 confidence: high
 sources: [instrument/sweep.sh, instrument/grade.sh, instrument/score.mjs, instrument/aggregate.mjs, instrument/selftest-retry.sh, skills/eyg-expressions/scripts/verify-snippets.sh, evals/measured.md]

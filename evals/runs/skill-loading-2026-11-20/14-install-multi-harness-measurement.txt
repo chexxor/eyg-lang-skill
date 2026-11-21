@@ -1,0 +1,167 @@
+14 - install-multi-harness: the raw measurement behind 14-install-multi-harness.txt
+task: install-multi-harness (goal mwpk1ldn-ozut17)  date: 2026-11-21 UTC  model requests: 0
+workspace: ~/Git/pi-eyg-expressions   driver: ./disc14.sh   writes: /tmp/eyg-install-14 only
+
+
+== 0. the package as installed by pi, and the pi release this record was taken on
+$ /home/chexxor/.pi/agent/install/releases/1.6.0/node_modules/@earendil-works/pi-coding-agent/dist/core/skills.js
+$ pi --version
+1.6.0
+$ one canonical skill directory in this repository:
+/home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions
+/home/chexxor/Git/pi-eyg-expressions/skills/PURPOSE
+$ its contents (one copy, all its files): 16 files, 63082 bytes
+
+== 1. the harness table the installer knows (--list)
+$ /home/chexxor/Git/pi-eyg-expressions/install-skill.sh --list
+pi                 PI-PACKAGE
+                   pi reads this repo as a package: pi install /home/chexxor/Git/pi-eyg-expressions
+claude             /home/chexxor/.claude/skills
+                   Claude Code docs: personal ~/.claude/skills, project .claude/skills
+claude-project     /home/chexxor/Git/pi-eyg-expressions/evals/runs/skill-loading-2026-11-20/.claude/skills
+                   Claude Code docs: personal ~/.claude/skills, project .claude/skills
+codex              /home/chexxor/.codex/skills
+                   Codex CLI: personal ~/.codex/skills, project .codex/skills
+codex-project      /home/chexxor/Git/pi-eyg-expressions/evals/runs/skill-loading-2026-11-20/.codex/skills
+                   Codex CLI: personal ~/.codex/skills, project .codex/skills
+opencode           /home/chexxor/.config/opencode/skills
+                   opencode.ai/docs/skills: ~/.config/opencode/skills, .opencode/skills; it also scans ~/.claude/skills and ~/.agents/skills
+opencode-project   /home/chexxor/Git/pi-eyg-expressions/evals/runs/skill-loading-2026-11-20/.opencode/skills
+                   opencode.ai/docs/skills: ~/.config/opencode/skills, .opencode/skills; it also scans ~/.claude/skills and ~/.agents/skills
+agents             /home/chexxor/.agents/skills
+                   cross-tool store ~/.agents/skills and .agents/skills, scanned by opencode and by Hermes external_dirs
+agents-project     /home/chexxor/Git/pi-eyg-expressions/evals/runs/skill-loading-2026-11-20/.agents/skills
+                   cross-tool store ~/.agents/skills and .agents/skills, scanned by opencode and by Hermes external_dirs
+hermes             /home/chexxor/.hermes/skills
+                   ~/.hermes/skills is the copy; no copy at all if ~/.hermes/config.yaml sets skills.external_dirs to this repo's skills/
+exit=0
+
+== 2. dry run is the default: the operator's harness roots do not move
+$ file counts under the real harness roots before: .claude=absent .agents=absent .hermes=336
+$ /home/chexxor/Git/pi-eyg-expressions/install-skill.sh
+claude: Claude Code docs: personal ~/.claude/skills, project .claude/skills
+would copy /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions -> /home/chexxor/.claude/skills/eyg-expressions
+exit=0
+$ /home/chexxor/Git/pi-eyg-expressions/install-skill.sh --harness claude
+claude: Claude Code docs: personal ~/.claude/skills, project .claude/skills
+would copy /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions -> /home/chexxor/.claude/skills/eyg-expressions
+exit=0
+$ /home/chexxor/Git/pi-eyg-expressions/install-skill.sh --harness hermes
+hermes: ~/.hermes/skills is the copy; no copy at all if ~/.hermes/config.yaml sets skills.external_dirs to this repo's skills/
+would copy /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions -> /home/chexxor/.hermes/skills/eyg-expressions
+exit=0
+$ file counts after the three dry runs:           .claude=absent .agents=absent .hermes=336
+
+== 3. one real install, into a temp HOME only (the operator's harness is not touched)
+$ /home/chexxor/Git/pi-eyg-expressions/install-skill.sh --into /tmp/eyg-install-14/home/.claude/skills --apply
+copied   /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions -> /tmp/eyg-install-14/home/.claude/skills/eyg-expressions (16 files)
+         PASS eyg-expressions/SKILL.md
+         skill front matter: green (0 failing of 1 SKILL.md files)
+exit=0
+$ find /tmp/eyg-install-14/home/.claude/skills -type f | sort | head -6 ; total files
+   /tmp/eyg-install-14/home/.claude/skills/eyg-expressions/examples/minimal.eyg
+   /tmp/eyg-install-14/home/.claude/skills/eyg-expressions/examples/tricky.eyg
+   /tmp/eyg-install-14/home/.claude/skills/eyg-expressions/examples/typical.eyg
+   /tmp/eyg-install-14/home/.claude/skills/eyg-expressions/references/builtins.md
+   /tmp/eyg-install-14/home/.claude/skills/eyg-expressions/references/effects.md
+   /tmp/eyg-install-14/home/.claude/skills/eyg-expressions/references/syntax.md
+   16 files total
+$ the copy and the source are byte-identical per file:
+   identical, 0 differing files
+$ pi loader over the harness root the copy was installed into:
+$ node /home/chexxor/Git/pi-eyg-expressions/evals/runs/skill-loading-2026-11-20/loader-probe.mjs /home/chexxor/.pi/agent/install/releases/1.6.0/node_modules/@earendil-works/pi-coding-agent/dist/core/skills.js /tmp/eyg-install-14/home/.claude/skills
+/tmp/eyg-install-14/home/.claude/skills -> {"names":["eyg-expressions"],"diag":[]}
+exit=0
+
+== 4. what the installer refuses
+$ a copy inside this repository (a second committed copy is the thing forbidden):
+$ /home/chexxor/Git/pi-eyg-expressions/install-skill.sh --harness claude-project --project /home/chexxor/Git/pi-eyg-expressions --apply
+claude-project: Claude Code docs: personal ~/.claude/skills, project .claude/skills
+REFUSED /home/chexxor/Git/pi-eyg-expressions/.claude/skills/eyg-expressions
+          a copy inside this repository would be a second copy of the skill; install into a harness path, or into --project <another repo>
+exit=2
+$ the same with --into pointing inside the repo:
+REFUSED /home/chexxor/Git/pi-eyg-expressions/.agents/skills/eyg-expressions
+          a copy inside this repository would be a second copy of the skill; install into a harness path, or into --project <another repo>
+exit=2
+$ an existing target without --replace:
+would copy /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions -> /tmp/eyg-install-14/home/.claude/skills/eyg-expressions
+exit=0 (no --replace, dry run)
+REFUSED /tmp/eyg-install-14/home/.claude/skills/eyg-expressions already exists (pass --replace to overwrite)
+exit=3 (--apply over an existing target, still no --replace)
+$ pi is not a copy target:
+pi: pi reads this repo as a package: pi install /home/chexxor/Git/pi-eyg-expressions
+pi  no copy: /home/chexxor/Git/pi-eyg-expressions is a pi package, install it with: pi install /home/chexxor/Git/pi-eyg-expressions
+exit=0
+$ an unknown harness name:
+unknown harness: kittycat (try --list)
+exit=1
+
+== 5. the installer's own self-test, and the parse check
+$ bash -n /home/chexxor/Git/pi-eyg-expressions/install-skill.sh
+exit=0
+$ time /home/chexxor/Git/pi-eyg-expressions/install-skill.sh --self-test
+PASS dry run created 0 files under the temp HOME
+PASS --all --apply put SKILL.md at 5 of 5 harness paths (got 5)
+PASS the installed copy passes the front-matter gate (rc 0)
+PASS the copy carries references/ and examples/, not just SKILL.md
+     the refusal says: REFUSED /home/chexxor/Git/pi-eyg-expressions/.claude/skills/eyg-expressions
+PASS a --project of this repository is refused with exit 2 (got 2)
+PASS no second copy of eyg-expressions appeared in the repository
+PASS an unknown harness name exits non-zero (got 1)
+PASS the source package is byte-identical after the self-test
+install self-test: 7 of 7 checks fired clean, 0 failed
+install self-test: green
+
+real	0m0.632s
+user	0m0.355s
+sys	0m0.306s
+exit=0
+
+== 6. pi install of a scratch copy from a local path, and pi list naming it
+$ cd /tmp/eyg-install-14/scratch && ls pkg
+CHANGELOG.md
+package.json
+skills
+$ cd /tmp/eyg-install-14/scratch && time pi install ./pkg --local
+Installing ./pkg...
+Installed ./pkg
+
+real	0m0.314s
+user	0m0.318s
+sys	0m0.077s
+exit=0
+$ cat .pi/settings.json (written by pi in the scratch workspace, not here):
+   {
+     "packages": [
+       "../pkg"
+     ]
+   }$ pi list --approve (tail: the project section)
+   Project packages:
+     ../pkg
+       /tmp/eyg-install-14/scratch/pkg
+$ pi loader over the installed package skills dir:
+$ node /home/chexxor/Git/pi-eyg-expressions/evals/runs/skill-loading-2026-11-20/loader-probe.mjs /home/chexxor/.pi/agent/install/releases/1.6.0/node_modules/@earendil-works/pi-coding-agent/dist/core/skills.js /tmp/eyg-install-14/scratch/pkg/skills
+/tmp/eyg-install-14/scratch/pkg/skills -> {"names":["eyg-expressions"],"diag":[]}
+exit=0
+
+== 7. the repository afterwards - nothing here moved
+$ package digest before 36838621db9fa8dd, after 36838621db9fa8dd
+$ .pi/settings.json sha before a875f859c6abd6f0, after a875f859c6abd6f0
+$ git status --porcelain | wc -l: before 38, after 38
+$ directories named eyg-expressions under this root (depth 6, .git excluded):
+   /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions
+$ the last one, if any, is the subject worktree: a separate checkout of the language
+  repository, not a copy this repository commits. Of the paths above, 1 are
+  in this repository outside fixtures/, and that is the one canonical copy.
+$ git -C /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 status --porcelain
+exit=0
+$ ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1
+81 blocks checked, 0 failed
+exit=0
+$ sh skills/eyg-expressions/scripts/check-skill.sh
+skill front matter: green (0 failing of 4 SKILL.md files)
+exit=0
+$ ./skills/eyg-expressions/scripts/check-budget.sh | grep -E "TOTAL|code spans"
+TOTAL                             33600    40000      -      - PASS
+  code spans appearing in more than one file: 17

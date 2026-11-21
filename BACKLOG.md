@@ -159,14 +159,59 @@ they are recorded rather than lost: `docs.gap.install`, `docs.gap.configuration`
 - **cost**: each remaining step is offline and under a minute; none of them is an event. The one thing
   that is an event is publishing, and B5 owns it.
 
-## B12. What a session here gets for context is inherited, not owned
+## B12. What a session here gets for context is partly inherited, not owned
 
-This workspace declares one package (`.pi/settings.json` `packages`) and owns no session-level
-configuration. Compaction settings come from the user's `~/.pi/agent/settings.json` (outside this
-repository), and no context-budget package is installed here. A session that compacts too early, or
-too late, is therefore configured outside the tree that this workspace can gate.
+The trigger fired on 2026-11-20: a session here compacted mid-goal, and the operator asked for a
+context budget for sessions opened here. Split what the tree owns now from what it still does not.
 
-- **trigger**: the operator asks for a context budget for sessions opened here, or a session here
-  compacts at the wrong point.
-- **cost**: one edit to a file outside this repository, which needs the operator's approval; no
-  offline command here re-checks that file, so the fact stays a claim plus this row until it is run.
+- **owned here**: `.pi/settings.json` declares `npm:@woksin/pi-context-budget`, so a session opened here
+  registers the `context_handoff` tool (`pi --world-model-check` prints 22 active tools, not 21). The
+  same file sets a compaction `reserveTokens` of 20480 for this host's model, which moves pi's own
+  compaction later than the handoff point the budget config names.
+- **not owned here**: the handoff thresholds live in `~/.pi/agent/context-budget.json` and the model's
+  context window in `~/.pi/agent/models.json`. No command in this repository re-checks either file.
+- **still open**: nothing has measured a handoff in this workspace, and the installed copy sits under
+  `.pi/npm/`, which `.gitignore` keeps out of git, so a fresh clone must run the install again.
+- **cost to close**: one session here that reaches its handoff point and records the numbers, plus one
+  row naming them. No new grant is needed; the config file itself stays outside the tree.
+- **the old wording** (a session here owned no configuration at all) is kept in the 2026-11-20 record
+  under `evals/runs/skill-loading-2026-11-20/` so the change is attributable.
+
+## B13. A fresh baseline-versus-skill pass with the changed skill (not launched)
+
+The 13 cases were last measured against the skill as it stood 2026-11-18. The skill has since
+gained a builtins page, an examples directory, a traps-and-diagnosis fold and a "Read first"
+opening, and its block count moved 67 to 81. Nothing measured whether any of that helps.
+
+- **trigger**: the operator asks whether the changed skill is worth its bytes, or a reduction is
+  proposed that offline proof cannot carry (`12-shrink-provable.txt` names three such refusals).
+- **cost**: one pass over 13 cases, two arms, five repeats: 130 arms, sweep 1190-1321 s wall plus
+  grade 216-259 s, about 130 provider requests `@measured 2026-11-18 by instrument/sweep.sh`.
+- **blocker**: the operator's go-ahead (an event, not a loop), and a provider that answers.
+- **closes when**: a new `evals/runs/<name>/` plus a folded row in `evals/measured.md` naming its
+  fixture, model, repeat count and cases sha.
+
+## B14. The leave-one-out ablation of the skill's own sections (generated, never run)
+
+`instrument/ablate.sh` renders 14 variant skill trees offline - one named section removed each -
+and verifies each variant still loads. It never calls `pi`, so it has spent nothing.
+
+- **trigger**: anyone proposes deleting a section, or B13 shows a case that got worse.
+- **cost**: 14 variants x 13 cases = 182 arms: about 1666-1849 s of sweep plus 302-362 s of grading,
+  scaled from the 2026-11-18 pass `@measured 2026-11-21 by 13-ablation-harness.txt`. The offline half
+  is already paid: `--emit` costs 2.4 s and 1.4 MB under `/tmp`.
+- **blocker**: the operator's go-ahead; it is 14 times the cost of one arm pass, or a chosen subset.
+- **closes when**: a per-section delta table under `evals/runs/`, and `ADR-004` amended with what
+  the deltas say about the idiom sheet and the example cells.
+
+## B15. Loaded tokens are still UNVERIFIED (1 request, 30 s)
+
+Every size figure in this tree is bytes, lines and fences. `check-budget.sh` says so in its own
+output. A real token count needs one `pi -p` probe, and this goal ran 0 model requests.
+
+- **trigger**: anyone argues the package is too big in tokens, or a budget ceiling is moved.
+- **cost**: 1 provider request, about 30 s; run it beside the byte table so the proxy and the real
+  figure sit in one record.
+- **blocker**: the operator's go-ahead for any model request in this workspace.
+- **closes when**: one printed count in `evals/runs/`, and `invariant.package-fits-budget` amended to
+  name it (bytes stay the gate, because they need no request to re-check).

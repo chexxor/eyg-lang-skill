@@ -14,7 +14,7 @@ To find one measurement's verdict without reading the records, open [the measure
 | `node pi-simple-world-model/bin/world_map.mjs` | rewrites that region after a claim moved | 0.05-0.08 s |
 | `node pi-simple-world-model/bin/world_verify.mjs --all` | every claim's own `verify:` command exits 0 | 0.4-0.8 s |
 | `pi --world-model-check` | lint clean plus the tool registration for this session | 0.67 s |
-| `sh docs/check.sh` | the doc rules below, the product fences, the subject suite, and an unedited subject | 12.8-15.0 s |
+| `sh docs/check.sh` | the doc rules below, the product fences, the subject suite, and an unedited subject | 14.9-17.2 s |
 | `bash -n instrument/*.sh && node --check instrument/*.mjs` | the harness still parses | 0.1 s |
 
 ## The gates the docs own
@@ -70,10 +70,13 @@ table without its fixture cannot be re-run.
 | Fact | Command that shows it | Owner |
 | --- | --- | --- |
 | The package list in `.pi/settings.json` resolves paths against that file's directory | `test -e .pi/../pi-simple-world-model` is true while `test -e ../pi-simple-world-model` is false | [`docs.gap.configuration`](../world/entities/docs.gap.configuration.md) |
+| This tree declares two packages, the second one the context-handoff extension | `grep -o 'npm:@woksin/pi-context-budget' .pi/settings.json` prints it once | [`docs.gap.configuration`](../world/entities/docs.gap.configuration.md) |
+| A session opened here gets the `context_handoff` tool, so 21 tools becomes 22 | `pi --world-model-check` prints the active tool count | [`docs.gap.configuration`](../world/entities/docs.gap.configuration.md) |
+| Compaction reserve for this host's model is a workspace knob: 20480 | `python3 -m json.tool .pi/settings.json \| grep -q 20480 && echo set` | [`docs.gap.configuration`](../world/entities/docs.gap.configuration.md) |
+| The context window and the handoff thresholds live outside this tree | no command here re-checks `~/.pi/agent/` | not a claim; `BACKLOG.md` B12 records it |
 | The declared world-model copy is version 1.0.0, and this tree vendors it | `grep -m1 '"version"' pi-simple-world-model/package.json` | [`ADR-002-world-model-tool-vendored`](../world/decisions/ADR-002-world-model-tool-vendored.md) |
 | Nothing is published from here | `git remote -v` prints nothing | [`docs.gap.install`](../world/entities/docs.gap.install.md) |
 | `fixtures/` is transient and gitignored | `grep -n '^fixtures/' .gitignore` answers line 1 | [`docs.gap.edges`](../world/entities/docs.gap.edges.md) |
-| Session-level configuration lives in your own `~/.pi/agent/settings.json` | outside this repository, so no offline command here re-checks it | not a claim; `BACKLOG.md` B12 records it |
 
 ## Where things live
 
@@ -81,7 +84,7 @@ table without its fixture cannot be re-run.
 
 | Path | What it holds |
 | --- | --- |
-| `skills/eyg-expressions/` | the product: `SKILL.md` at 79 of 80 lines (`invariant.skill-line-budget`), `references/` one hop deep, `scripts/` |
+| `skills/eyg-expressions/` | the product: `SKILL.md` at 80 of 80 lines (`invariant.skill-line-budget`), `references/` one hop deep, `scripts/` |
 | `instrument/` | the harness: `sweep.sh`, `grade.sh`, `score.mjs`, `aggregate.mjs`; never loaded by an agent (`lab.instrument`) |
 | `evals/` | 13 case files, `contexts/`, `runs/`, and `measured.md` (`layout-provenance` owns the fixture rule) |
 | `docs/world/` | 35 claims: 7 entity pages, 4 invariants, 4 ADRs, 2 runbooks, 18 traps (`ADR-000-world-model`) |

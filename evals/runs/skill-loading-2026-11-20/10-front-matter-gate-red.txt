@@ -1,0 +1,31 @@
+front-matter gate, RED state, taken 2026-11-20 UTC. Offline, 0 model requests.
+the gate is skills/eyg-expressions/scripts/check-skill.sh (PyYAML parse plus the Agent Skills spec rules)
+$ time sh skills/eyg-expressions/scripts/check-skill.sh
+PASS .agents/skills/eyg-run/SKILL.md
+PASS .agents/skills/note-keeping/SKILL.md
+FAIL pi-simple-world-model/skills/project-world-model/SKILL.md
+     verified is missing: this repo's own audit tool warns on it
+FAIL skills/eyg-expressions/SKILL.md
+     front matter is not parseable YAML: mapping values are not allowed here   in "<unicode string>", line 2, column 51:      ... , read and fix EYG (.eyg) source: expressions, !builtins, match, ...                                           ^
+skill front matter: red (2 failing of 4 SKILL.md files)
+
+real	0m0.048s
+user	0m0.038s
+sys	0m0.010s
+rc=1
+
+--- second run, after verified: was made a warning instead of a failure
+a vendored skill (pi-simple-world-model/skills/project-world-model) carries no verified: date; the gate reports that as a warn, not as a reason not to load.
+$ time sh skills/eyg-expressions/scripts/check-skill.sh
+PASS .agents/skills/eyg-run/SKILL.md
+PASS .agents/skills/note-keeping/SKILL.md
+PASS pi-simple-world-model/skills/project-world-model/SKILL.md
+     warn: no verified: date (the subject's own audit tool warns on this too)
+FAIL skills/eyg-expressions/SKILL.md
+     front matter is not parseable YAML: mapping values are not allowed here   in "<unicode string>", line 2, column 51:      ... , read and fix EYG (.eyg) source: expressions, !builtins, match, ...                                           ^
+skill front matter: red (1 failing of 4 SKILL.md files)
+
+real	0m0.044s
+user	0m0.031s
+sys	0m0.013s
+rc=1

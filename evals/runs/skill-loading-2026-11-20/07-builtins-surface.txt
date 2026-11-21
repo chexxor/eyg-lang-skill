@@ -1,0 +1,43 @@
+builtins surface, 2026-11-21 UTC (session crossed UTC midnight; the earlier files in this directory are 2026-11-20), offline, 0 model requests.
+New: references/builtins.md, scripts/check-builtins.sh. Two dangling hops fixed: bare syntax.md in
+references/effects.md and bare traps.md in references/syntax.md now name the package-root form.
+
+$ ./scripts/check-builtins.sh --subject ../../fixtures/d6752f1
+rc=0 wall=0.03s
+package table: 29 names
+subject table:  29 names (../../fixtures/d6752f1/guides/builtins_reference.md)
+builtins: green, 29 names match the subject in both directions
+sourced count: 29
+
+$ ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1 | tail -2
+rc=0 wall=8.62s
+70    eyg-parse 297       traps.md                                     0 PASS
+70 blocks checked, 0 failed
+
+$ python3 scripts/audit-package.py --subject ../../fixtures/d6752f1 | sed -n '/hops written/,/resolves nowhere/p' | tail -4
+rc=0 wall=0.03s
+  guides/json.md                                        subject  from references/syntax.md
+  guides/embedding_in_gleam.md                          subject  from references/syntax.md
+  guides/file_resolution.md                             subject  from references/syntax.md
+  resolves inside the package: 6; resolves only in the subject tree: 10; resolves nowhere here: 0
+
+$ python3 scripts/audit-package.py --subject ../../fixtures/d6752f1 | sed -n '/MISSING paths/p'
+rc=0 wall=0.03s
+
+
+$ git -C ../../fixtures/d6752f1 status --porcelain | wc -l
+rc=0 wall=0.01s
+0
+
+Read of the record:
+references/builtins.md is 29 table rows in four sections plus three executed fences, 4805 bytes,
+inside the 6,000-byte ceiling ADR-004 set for it. Every name matches the subject table in both
+directions, which check-builtins.sh proves in 0.03 s rather than asserting from the copy.
+The block count moved 67 to 70: the three new fences are the UndefinedBuiltin trap, the
+!string_split record shape, and the !list_pop match. The first cut of the match fence used
+parenthesised patterns, (Error({})) and (Ok(row)), and the gate took it as a parse error at
+position 24 - the package own match-arm trap, caught by the gate rather than by memory. The
+shipped form is Ok(r) -> { r.head } | (e) -> { 0 }, confirmed by eyg check -c before the file was
+edited. The audit now reports no missing hop: references/builtins.md, named by "Read first", now
+resolves. Ten hops still resolve only in the subject tree, which docs.gap.install already owns.
+Fixture dirt stayed 0; the subject was read, never written.

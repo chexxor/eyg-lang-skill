@@ -1,0 +1,162 @@
+Session context configuration, 2026-11-20 UTC, offline, 0 model requests.
+
+The operator asked that this workspace be configured so a session here stops auto-compacting.
+This file is the record of what was found, what was changed, and what was left outside the tree.
+
+## What was true before the change
+
+$ pi list                      # Project packages: ../pi-simple-world-model only
+$ ls ~/.pi/agent/context-budget.json         # exists, mode enforce
+$ python3 -c "print('/home/chexxor/Git/pi-eyg-expressions' in json.load(open(...))['enforceCwds'])"
+True                            # this cwd was already listed for enforcement
+$ cat ~/.pi/agent/context-budget.json | models."strata/qwen3.8-flash-next-iq3_s"
+main: soft 140000, handoff 160000, hard 180000, minProgress 40000
+
+So the budget config already named this workspace, but no package was installed here to read it:
+7 other workspaces hold `.pi/npm/node_modules/@woksin/pi-context-budget` and this one did not.
+The enforceCwds entry was inert in this tree, and pi's own compaction was the only mechanism.
+
+## The numbers that decide the order
+
+$ python3 - <<PY   # last usage line of $PI_SESSION_FILE
+context now: 82711 tokens
+$ python3 -c "contextWindow" from ~/.pi/agent/models.json for strata/qwen3.8-flash-next-iq3_s
+contextWindow 204800, maxTokens 32768
+$ compaction in ~/.pi/agent/settings.json for that model
+reserveTokens 40960, keepRecentTokens 24000
+
+pi compacts when context exceeds contextWindow minus reserveTokens, so before the change a session
+here compacted at 163840. The budget config hands off at 160000, 3840 tokens earlier, and nothing
+in this workspace was installed to act at 160000. The compaction therefore won every time.
+
+## What was changed here, and only here
+
+$ pi install npm:@woksin/pi-context-budget --local
+Installing npm:@woksin/pi-context-budget... added 1 package in 1s
+Installed npm:@woksin/pi-context-budget         # version 0.13.0, declared in .pi/settings.json
+
+`.pi/settings.json` (a tracked file) now carries the package and a project compaction override for
+this host's model: reserveTokens 20480, keepRecentTokens 24000. Project settings merge over user
+settings, so the other 7 workspaces keep their own numbers untouched. New order for a session here:
+
+  soft 140000 warn, handoff 160000, hard 180000, pi compaction 184320 (last resort, not the path)
+
+## Proof the package loads for a session opened here
+
+$ pi list
+Project packages: ../pi-simple-world-model, npm:@woksin/pi-context-budget
+  /home/chexxor/Git/pi-eyg-expressions/.pi/npm/node_modules/@woksin/pi-context-budget
+$ pi --world-model-check
+world model: lint clean, 35 claims, 0 failing
+  generated region current
+  tool registered: yes (22 tools active in this session)   # was 21 before the install
+
+The extension registers one tool, `context_handoff` (grep of its src/extension.ts). The tool count
+moving from 21 to 22 is the offline proof that a session opened in this tree loads it.
+
+## What is NOT true yet, stated as UNVERIFIED
+
+- The running session does not have the tool. The package README states installing does not inject
+  code into already-running sessions, and warns against reloading a busy session just to add it.
+  This session keeps pi's compaction until it ends or the operator runs /reload deliberately.
+- No handoff has ever been measured in this workspace, so the 160000 figure is configuration, not a
+  measurement. `BACKLOG.md` B12 keeps that open with its cost.
+- The thresholds and the model's context window live in `~/.pi/agent/`, outside this repository.
+  No command here re-checks them, so they are not world-model claims.
+- `.pi/npm/` is gitignored (`.gitignore` line 14), so a fresh clone gets no tool until someone runs
+  the install line again. Recorded in `docs.gap.configuration` and in B12.
+
+## The gate battery re-run after the edits
+$ node pi-simple-world-model/bin/world_lint.mjs
+rc=0 wall=0.09s
+world lint: clean (/home/chexxor/Git/pi-eyg-expressions/docs/world)
+
+$ node pi-simple-world-model/bin/world_map.mjs --check
+rc=0 wall=0.09s
+world map: current.
+
+$ node pi-simple-world-model/bin/world_verify.mjs --all
+rc=0 wall=0.74s
+| trap-17 | current | `grep -q 'provider_not_found' evals/measured.md && grep -q 'auth-probe' evals/measured.md` | pass | - | - |
+| trap-18 | current | `grep -q "read 0 behaviours" evals/measured.md && grep -q "takes .--verbose. AFTER the run dir" evals/measured.md` | pass | - | - |
+35 claim(s) checked, 0 failed.
+
+$ sh docs/check.sh
+rc=0 wall=14.91s
+PASS subject-clean     the detached subject is unedited
+PASS records-quiet     no tracked record under evals/runs moved
+docs gate: red (2 failing of 30)
+
+$ git -C fixtures/d6752f1 status --porcelain | wc -l
+rc=0 wall=0.02s
+0
+
+$ wc -l AGENTS.md docs/guides/reference.md docs/guides/measured-index.md README.md skills/eyg-expressions/SKILL.md
+  138 AGENTS.md
+   92 docs/guides/reference.md
+   77 docs/guides/measured-index.md
+   26 README.md
+   80 skills/eyg-expressions/SKILL.md
+  413 total
+
+## Two checks went red and what fixed them
+The first run above was red: 2 failing of 30. The failures were named before any fix:
+  FAIL voice-sentence-length  docs/guides/reference.md:76 31 words
+  FAIL map-current             the generated region of 00-map.md is stale
+The voice failure was one table row joining to 31 words; it was split, not shortened in meaning.
+The map failure was real: the docs.gap.configuration body changed, so 00-map.md is regenerated.
+$ node pi-simple-world-model/bin/world_map.mjs --check
+rc=0 wall=0.10s
+world map: current.
+$ sh docs/check.sh | tail -1
+rc=0 wall=17.15s
+docs gate: green (30 checks)
+$ sh docs/check.sh --voice-selftest | tail -1
+rc=0 wall=0.02s
+voice self-test: green (all four checks can fail)
+$ node pi-simple-world-model/bin/world_verify.mjs --all | tail -1
+rc=0 wall=0.55s
+35 claim(s) checked, 0 failed.
+$ node pi-simple-world-model/bin/world_lint.mjs | tail -1
+rc=0 wall=0.08s
+world lint: clean (/home/chexxor/Git/pi-eyg-expressions/docs/world)
+
+## Final state after the count rows were corrected
+$ sh docs/check.sh | tail -1
+rc=0 wall=16.41s
+docs gate: green (30 checks)
+$ node pi-simple-world-model/bin/world_map.mjs --check | tail -1
+rc=0 wall=0.08s
+world map: current.
+$ pi --world-model-check | tail -3
+rc=0 wall=1.44s
+world model: lint clean, 35 claims, 0 failing
+  generated region current
+  tool registered: yes (22 tools active in this session)
+$ git status --porcelain (nothing is committed yet; gates-and-commit carries this work)
+   M .pi/settings.json
+   M AGENTS.md
+   M BACKLOG.md
+   M docs/guides/reference.md
+   M docs/world/00-map.md
+   M docs/world/decisions/ADR-000-world-model.md
+   M docs/world/decisions/ADR-001-instrument-outside-language-repo.md
+   M docs/world/decisions/ADR-002-world-model-tool-vendored.md
+   M docs/world/decisions/ADR-003-doc-audiences-and-kinds.md
+   M docs/world/entities/docs.gap.configuration.md
+   M docs/world/entities/docs.gap.edges.md
+   M docs/world/entities/docs.gap.features.md
+   M docs/world/entities/docs.gap.install.md
+   M docs/world/entities/lab.context.md
+   M docs/world/entities/lab.instrument.md
+   M docs/world/entities/lab.workspace.md
+   M docs/world/invariants.md
+   M docs/world/runbooks/runbook.close-doc-gaps.md
+   M docs/world/runbooks/runbook.finish-the-goal-here.md
+   M skills/eyg-expressions/SKILL.md
+  ?? evals/runs/skill-loading-2026-11-20/
+  ?? skills/eyg-expressions/scripts/check-skill.sh
+$ wc -l AGENTS.md docs/guides/reference.md
+    142 AGENTS.md
+     92 docs/guides/reference.md
+    234 total

@@ -1,0 +1,48 @@
+the subject owns an anti-rot linter: fixtures/d6752f1/bin/agent/audit.sh. It parses front matter the way
+eyg_packages/overlay/skills.eyg and Pi do (awk, one line per key) and warns on a missing verified: date.
+Run at THIS root with SKILLS_DIR pointed at the product package, read-only, 0.1 s.
+$ cd /home/chexxor/Git/pi-eyg-expressions && time SKILLS_DIR=skills/eyg-expressions bash fixtures/d6752f1/bin/agent/audit.sh
+WARN  could not read packages/gleam_cli/src/eyg/cli/args.gleam, command check skipped
+WARN  the AGENTS.md index lists 'eyg-expressions' but skills/eyg-expressions/eyg-expressions/SKILL.md is not there
+WARN  the AGENTS.md index lists 'eyg-run' but skills/eyg-expressions/eyg-run/SKILL.md is not there
+WARN  the AGENTS.md index lists 'note-keeping' but skills/eyg-expressions/note-keeping/SKILL.md is not there
+WARN  the AGENTS.md index lists 'project-world-model' but skills/eyg-expressions/project-world-model/SKILL.md is not there
+awk: fatal: cannot open file `entry.eyg' for reading: No such file or directory
+WARN  eyg_packages not run by the root entry.eyg: *
+note  AGENTS.md is 138 lines; 18 in-repo paths checked, 1 references to other workspaces skipped
+
+audit: clean, 6 warning(s)
+
+real	0m0.039s
+user	0m0.017s
+sys	0m0.028s
+rc=0
+
+BEFORE the front matter is rewritten. Read of the record:
+The linter found name, description and verified in the product file even though YAML does not parse -
+its parser is line-based awk, so it is the tool that would have caught a missing verified: date, not a bad YAML.
+Pi parses YAML, so the same file loads in Pi and does not load here. Both parsers are recorded.
+
+AFTER the front matter rewrite. Same command:
+$ time SKILLS_DIR=skills/eyg-expressions bash fixtures/d6752f1/bin/agent/audit.sh
+WARN  could not read packages/gleam_cli/src/eyg/cli/args.gleam, command check skipped
+WARN  the AGENTS.md index lists 'eyg-expressions' but skills/eyg-expressions/eyg-expressions/SKILL.md is not there
+WARN  the AGENTS.md index lists 'eyg-run' but skills/eyg-expressions/eyg-run/SKILL.md is not there
+WARN  the AGENTS.md index lists 'note-keeping' but skills/eyg-expressions/note-keeping/SKILL.md is not there
+WARN  the AGENTS.md index lists 'project-world-model' but skills/eyg-expressions/project-world-model/SKILL.md is not there
+awk: fatal: cannot open file `entry.eyg' for reading: No such file or directory
+WARN  eyg_packages not run by the root entry.eyg: *
+note  AGENTS.md is 138 lines; 18 in-repo paths checked, 1 references to other workspaces skipped
+
+audit: clean, 6 warning(s)
+
+real	0m0.043s
+user	0m0.012s
+sys	0m0.036s
+rc=0
+
+$ the subject was not touched:
+$ git -C fixtures/d6752f1 status --porcelain | wc -l
+0
+$ git -C fixtures/d6752f1 rev-parse HEAD (the detached commit read only)
+d6752f1aa983769a9850c27d7c5f6bebdab057a9

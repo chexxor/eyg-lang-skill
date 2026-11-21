@@ -1,0 +1,46 @@
+$ # reconstructed skills/eyg-expressions from 12-before/ in /tmp/tmp.C6V6F31Z14, then:
+$ /tmp/tmp.C6V6F31Z14/scripts/check-budget.sh
+== size budget for /tmp/tmp.C6V6F31Z14 (ceilings from ADR-004-skill-content-budget.md)
+file                              bytes  ceiling  lines    max verdict
+SKILL.md                           4677     6000     80     80 PASS
+references/syntax.md               5475     9000    233      - PASS
+references/builtins.md             4952     6000     91      - PASS
+references/effects.md              2396     6000     75      - PASS
+references/traps.md               11756    13000    374      - PASS
+examples/minimal.eyg                310     1500      8      - PASS
+examples/typical.eyg               1126     1500     39      - PASS
+examples/tricky.eyg                2472     2500     70      - PASS
+traps/not-a-script.eyg              655     1500     13      - PASS
+traps/bad-exit-code.eyg             641     1500     14      - PASS
+TOTAL                             34460    40000      -      - PASS
+note: bytes, lines and fences proxy the loaded text. Loaded model tokens are
+      UNVERIFIED here - no tokenizer on this host, and one probe request is a
+      BACKLOG event. The byte figure is a floor, not the number.
+
+== files no written path reaches from SKILL.md (the auditor's heuristic)
+  none
+== duplicate-fact candidates (same code span in more than one file)
+  !fix                                         in references/builtins.md, references/syntax.md, references/traps.md
+  !float_parse                                 in references/syntax.md, references/traps.md
+  !int_add(1, 2)                               in SKILL.md, references/traps.md
+  !int_compare                                 in references/builtins.md, references/traps.md
+  !int_divide                                  in references/builtins.md, references/syntax.md
+  !int_divide(150, 100)                        in references/syntax.md, references/traps.md
+  !int_parse                                   in references/builtins.md, references/traps.md
+  !list_fold                                   in references/builtins.md, references/traps.md
+  !list_map(xs, f)                             in SKILL.md, references/traps.md
+  !list_pop                                    in references/builtins.md, references/traps.md
+  !name                                        in SKILL.md, references/builtins.md
+  !str_len(s)                                  in SKILL.md, references/traps.md
+  eyg check                                    in SKILL.md, references/syntax.md, references/traps.md
+  eyg check -c                                 in SKILL.md, references/builtins.md, references/traps.md
+  eyg eval -c                                  in SKILL.md, references/effects.md
+  eyg parse                                    in references/syntax.md, references/traps.md
+  eyg run -c                                   in SKILL.md, references/effects.md
+  eyg script                                   in SKILL.md, references/effects.md, references/traps.md
+  code spans appearing in more than one file: 18
+exit=0
+$ diff of the reconstruction against the live package, names only
+Files before/references/effects.md and after/references/effects.md differ
+Files before/references/syntax.md and after/references/syntax.md differ
+Files before/references/traps.md and after/references/traps.md differ

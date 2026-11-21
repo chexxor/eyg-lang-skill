@@ -1,0 +1,70 @@
+// tricky.eyg - a script module: recursion, fallible division, matched effects.
+// gate: eyg-script
+//
+// check: eyg check ./tricky.eyg   (`eyg script` does NOT type check - check first)
+// run:   eyg script ./tricky.eyg  the script's value is the exit code
+//
+// A script file is a record with a `script` field: (List(String)) -> Int. Keep
+// the effects inside that function; the module value itself stays pure.
+let amounts = [450, 1200, 75]
+
+// There is no !list_length, and recursion has no name: !fix hands the function
+// to itself as its first parameter.
+let length = !fix((self, xs) -> {
+  match !list_pop(xs) {
+    Ok(cell) -> { !int_add(1, self(cell.tail)) }
+    | (empty) -> { 0 }
+  }
+})
+
+let cents = !list_fold(amounts, 0, (n, acc) -> { !int_add(n, acc) })
+
+// No `/`: division is a builtin that can fail, and it rounds down.
+let dollars = match !int_divide(cents, 100) {
+  Ok(q) -> { q }
+  | (none) -> { 0 }
+}
+
+let report =
+  !string_append(
+    !string_append(!int_to_string(length(amounts)), " amounts, $"),
+    !string_append(!int_to_string(dollars), " total\n")
+  )
+
+{
+  // Bind an effect result, then match it. To read the reason out, use an
+  // explicit `Error(reason) ->` arm: the else arm `| (name)` catches the rest
+  // but cannot see the payload.
+  script: (arguments) -> {
+    let _ = perform StandardOut(!string_append(!int_to_string(length(arguments)), " arguments\n"))
+    let written = perform WriteFile({path: "tricky-report.txt", contents: !string_to_binary(report)})
+    let status = match written {
+      Ok(_) -> {
+        let read_back = perform ReadFile({path: "tricky-report.txt", offset: 0, limit: 1000})
+        match read_back {
+          Ok(bytes) -> {
+            match !string_from_binary(bytes) {
+              Ok(text) -> { text }
+              Error(not_utf8) -> { "the file is not utf-8\n" }
+            }
+          }
+          Error(read_why) -> { read_why }
+        }
+      }
+      Error(write_why) -> { write_why }
+    }
+    let _ = perform StandardOut(!string_append("read back: ", status))
+    // DeleteFile answers Error for a file that is not there: match it and
+    // cleanup is idempotent.
+    let removed = perform DeleteFile("tricky-report.txt")
+    let note = match removed {
+      Ok(_) -> { "cleaned up\n" }
+      Error(gone) -> { "nothing to clean up\n" }
+    }
+    let _ = perform StandardOut(note)
+    match !string_starts_with(status, report) {
+      True({}) -> { 0 }
+      | (nope) -> { 1 }
+    }
+  }
+}

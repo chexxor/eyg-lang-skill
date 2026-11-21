@@ -1,0 +1,126 @@
+13 - ablation-harness: an offline arm generator for leave-one-out, and the run it prices
+task: ablation-harness (goal mwpk1ldn-ozut17)  date: 2026-11-21 UTC  model requests: 0  arms run: 0
+workspace: ~/Git/pi-eyg-expressions
+generator: ./disc13.sh - every figure below is a line of `13-ablation-harness-measurement.txt`,
+  which runs the harness three ways (self-test, dry-run, --emit), then re-runs every gate.
+
+== 1. why this exists, and what it does not do
+
+ADR-004 ordered the edits: loadable, reachable, additive, budgeted, reduced, measured. Step 5
+(record 12) is done and stopped exactly where offline proof stops. Everything the pass refused to
+cut - `SKILL.md`'s idiom sheet, `traps.md`'s 1,802 bytes of example cells, the two-home
+perform bullet - is a decision about what a section does to an arm, and only an arm can say that.
+The expensive half of an ablation is not the requests, it is assembling arms that differ in one
+named thing. `instrument/ablate.sh` does that half offline.
+
+It does NOT run an arm and cannot: it never calls `pi`, never opens a socket, and prints launch
+commands for `instrument/sweep.sh` for the operator to run (BACKLOG.md keeps the cost row).
+
+== 2. the harness
+
+`instrument/ablate.sh` (dev-only, under `instrument/`, never loaded by an agent):
+
+  instrument/ablate.sh                     # plan: the manifest, the cost, the commands. dry-run, writes nothing
+  instrument/ablate.sh --emit [--work DIR] # write the variant trees and verify each (default work: $TMPDIR/eyg-ablation)
+  instrument/ablate.sh --variant ID ...    # restrict
+  instrument/ablate.sh --self-test         # temp dir only; includes a planted bad variant that MUST fail
+
+A variant is a copy of `skills/eyg-expressions/` with exactly ONE unit removed: one `## heading`
+region (`h2`), one markdown table (`table`), or one file or directory (`file`). The copy keeps the
+directory name `eyg-expressions` because a loader requires the front-matter `name:` to equal the
+folder, so a variant that renames the folder would measure a skill that never loads.
+
+14 units, each with the hypothesis one arm per case would settle (printed by the plan):
+  skill-idiom-sheet, skill-false-friends, skill-read-first, skill-workflow, skill-do-not,
+  builtins-page, traps-table, traps-donot, traps-proveit, syntax-match, syntax-numbers,
+  effects-list, examples-dir, traps-dir.
+`skill-idiom-sheet` is deliberately the cut record 12 refused to make. `traps-proveit` is the
+42 executed fences. `builtins-page` is the page `notes/client-report-skill-loading.md` implicates.
+
+What a variant must survive, per `verify()` in the script:
+  - `check-skill.sh --root <variant parent>` stays green - a variant a loader would not advertise
+    measures nothing, and this is the gate the contract asks for;
+  - the removed unit's marker is absent from the copy, and the removal took more than 0 bytes;
+  - exactly the intended files differ from the package, by sha256 of every file, so a renderer
+    cannot quietly edit two sections;
+  - `check-budget.sh --package <variant>` goes RED for a whole-file variant and stays green for a
+    section variant: the ceiling table names a file that is gone, which is the disagreement that
+    gate is built to catch - so a variant that leaves the budget gate green after deleting a file
+    is reported as a failure of the harness;
+  - a selector that matches nothing raises instead of rendering an unchanged package. A silent
+    no-op variant would measure the real skill and be labelled an ablation. The self-test plants
+    `## No Such Section As This` and requires the refusal.
+
+== 3. what it measured about the package (offline, and it agrees with the other gates)
+
+  package fences 76; the snippet gate reports 81 blocks = 76 fences + 5 whole files - the two
+    counters, written independently, land on the same tree.
+  the unit sizes an ablation would move: traps-proveit 5,406 B (and 42 fences), builtins-page
+    4,952 B, examples-dir 3,908 B, traps-table 3,367 B, traps-donot 1,266 B, traps-dir 1,296 B,
+    syntax-numbers 839, skill-workflow 852, syntax-match 766, skill-idiom-sheet 538,
+    skill-false-friends 462, effects-list 436, skill-do-not 375, skill-read-first 286.
+  dangling pointers a whole-file variant leaves, counted and printed as a caveat rather than
+    hidden: builtins-page 2 lines (`SKILL.md:13`, `references/traps.md:33`), examples-dir 1
+    (`SKILL.md:76`), traps-dir 2 (`SKILL.md:76`, `references/traps.md:5`). An arm reading a
+    pointer to a page that is not there is a different experiment from an arm never being told
+    about it; the caveat says which one is being launched.
+
+== 4. the arms it would produce, priced
+
+  14 variants x 13 cases x 1 repeat = 182 arms = 182 requests.
+  Scaled from the one recorded pass of that shape (13 cases x 2 arms x 3 repeats ~130 requests,
+  sweep 1190-1321 s plus grade 216-259 s, @measured 2026-11-18 in AGENTS.md): this plan is 1.40x,
+  so ~1,666-1,849 s of sweep plus ~302-362 s of grading. That line is a scale, not a measurement:
+  this script made 0 requests and ran 0 arms.
+  Compare each variant arm against the whole-package skill arm already on record
+  (`evals/runs/2026-11-18-clean-baseline-di` and the passes AGENTS.md names) instead of launching
+  a fresh baseline: that halves the requests and the baseline is already graded.
+  `--emit` cost 2.4 s and 1.4 MB under /tmp; `--self-test` 1.8 s; dry-run 0.12 s and nothing written.
+
+== 5. the incident this task has to own, not smooth over
+
+The first draft of `render()` copied the package and then removed the unit at
+`os.path.join(pkg, path)` - the SOURCE, not the copy. Its first `--self-test` therefore deleted
+`references/builtins.md`, `examples/` and `traps/` from the working tree: 3 paths, 6 files, 10,156
+bytes of the product (4952 + 310 + 1126 + 2472 + 655 + 641). The self-test caught it (dirt count
+36 -> 33) because it compares dirt, which is the only reason it was found in the same tool call
+rather than at the end of the goal.
+
+Recovery, and the proof it was faithful (section 5 of the measurement file):
+  - the session log `~/.pi/agent/sessions/--home-chexxor-Git-pi-eyg-expressions--/`
+    `2026-11-19T01-03-47-496Z_01a1f154-....jsonl` carries every `write` and `edit` argument; a
+    replay in log order (writes set the text, edits apply `oldText -> newText` in order) rebuilt
+    all six files. Events used: write at lines 1125, 1232, 1235, 1323 and edits at 1129, 1133,
+    1141, 1326, 1340.
+  - the rebuilt sizes equal the sizes the budget gate had already recorded on 2026-11-21,
+    file by file: builtins.md 4952, examples 310/1126/2472, traps 655/641, and the gate prints
+    them again as PASS at the same figures;
+  - the snippet gate returned to 81 blocks, 0 failed, and `check-builtins.sh` to "29 names match
+    the subject in both directions". A rebuilt page that had lost a row would not have produced
+    both of those;
+  - sha256 prefixes of the six files as they now stand are in the measurement file, so a future
+    drift is detectable against this record.
+  - the gate `docs/check.sh` green (30 checks) and `world_verify.mjs --all` 38 claims 0 failed
+    after the incident, which is also a content check: `references/builtins.md` is named by
+    claims and by the duplicate-span report, both of which came back with the same 17 spans.
+
+Fixes made to the harness, not just to the tree: every write path is derived from the copy and the
+renderer raises if that path resolves inside the package ("refusing to write inside the package");
+the self-test now digests the whole package before and after and fails on any byte of change; and
+the trap is on the world model page (`docs/world/traps.md`, 19 entries now, verify runs the
+harness self-test), so the next renderer starts where this one ended.
+
+== 6. gates after this task (from section 4 of the measurement file, plus the traps edit)
+
+snippet gate 81 blocks, 0 failed; check-builtins 29/29 both directions; check-budget TOTAL 33,600
+of 40,000, every file PASS; `docs/check.sh` green (30 checks); `world_lint.mjs` clean;
+`world_map.mjs --check` current after regenerating for the 19th trap; `world_verify.mjs --all`
+38 claims, 0 failed; `git -C fixtures/d6752f1 status --porcelain` empty; package digest unchanged
+by the harness run itself (36838621db9fa8dd before and after).
+
+== 7. what the operator decides
+
+Launching the ablation is one event: ~1,825 s of sweep plus ~330 s of grading, ~182 requests, on a
+provider and model the operator names, with `--emit` trees under a path the operator picks. This
+goal's budget is 0 model requests, so the harness is built, priced and parked; the row that names
+it lives in BACKLOG.md (task backlog-sweep-row).

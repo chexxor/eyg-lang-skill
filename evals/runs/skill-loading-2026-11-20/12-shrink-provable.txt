@@ -1,0 +1,149 @@
+12 - shrink-provable: the cuts that are provable offline, and the ones that are not
+task: shrink-provable (goal mwpk1ldn-ozut17)  date: 2026-11-21 UTC  model requests: 0
+workspace: ~/Git/pi-eyg-expressions
+generator: ./disc12.sh (modes: before = snapshot the three pages; baseline = rebuild the pre-cut
+  package in a temp dir from those snapshots and measure it; after = diff against the snapshots
+  and re-run every gate). Raw output of the two measurement passes is kept beside this record:
+  `12-baseline-measurement.txt` (before) and `12-after-measurement.txt` (after).
+  A first `before` pass is NOT kept: its section 4 ran two gates from the wrong cwd and its
+  section 3 grep patterns were malformed; `baseline` supersedes it. Nothing transcribed below
+  was typed from memory - every figure is a line of those two files.
+
+== 1. what the task allows
+
+"Every deletion names its evidence class (duplicate fact, prose restating an executed fence,
+unreachable file) and shows the before and after size plus the snippet gate at 0 failed with
+the expected block count; no deletion of an example or snippet is made in this goal; anything
+whose removal could change behaviour is written up as a proposal, not applied."
+
+ADR-004 fixes the classes a cut may claim (S12/F12) and the rules: a fence is never paraphrased
+or lexically compressed; prose is cut before examples; rules stay near 7 per page.
+
+What "provable offline" means here, stated plainly: the proof is about **information content**,
+not about effect. A cut is applied when the fact it removes is still in the same package, stated
+once, in a home a reader reaches, and when the surviving copy is either an executed fence or a
+table row whose exit status the gate re-derives. No offline command can show that 860 fewer bytes
+changed nothing in an arm - that is the ablation in ADR-004 step 6, an event parked in BACKLOG.md.
+
+== 2. the three classes, and what each yielded
+
+class: unreachable file -> YIELDS NOTHING, measured. `audit-package.py` prints
+  "files no written path reaches from SKILL.md: none" for .md, examples/*.eyg and traps/*.eyg
+  (both measurement files, section 1). Nothing in this package sits at the wrong hop distance
+  either: the reference split already put rarely-used material one hop away.
+
+class: duplicate fact (same fact with two homes) -> TWO found, both applied in direction, and
+  one named pair deliberately left alone (section 5). `audit-package.py` printed 18 duplicate
+  code spans before and 17 after; the one that dropped is `!float_parse`, which now has one
+  home (`references/syntax.md`) instead of two.
+
+class: prose restating an executed fence -> 13 bullets in `references/traps.md`'s `Do not`, of
+  which 9 restated rows of the table 30 lines above them, each of which is again shown as a pair
+  of executed fences under `Prove it`; and two small paragraphs restating a fence in their own
+  section. Applied.
+
+== 3. the cuts applied, each with its class and its bytes
+
+A. references/traps.md `Do not`: 13 bullets -> 6 bullets + one coverage sentence naming the
+   nine rows that are not restated.
+   class: duplicate fact + prose restating an executed fence (a prose duplicate of the shape and
+   operator list the page already carries twice); also ADR-004's cap near 7 rules per page, which
+   13 bullets blew.
+   section bytes 1886 -> 1257 (delta -629), bullets 13 -> 6, lines 30 -> 21.
+   file bytes 11756 -> 11036 (delta -720), 84.9% of its 13000 ceiling, was 90.4%.
+   deleted -> where the fact still lives (printed as greps in 12-after-measurement.txt section 3):
+     chaining match arms with `|`     -> traps.md row "a second match arm after a pipe" + row
+                                        "`_` as a match case" + fences `### a pipe introduces the
+                                        else branch...`, `### match needs an else branch, not _`
+     two types in one list            -> row "a heterogeneous list" + fence `### one list holds
+                                        one type`; syntax.md's `[1, "a"]` eyg-fail fence
+     comma after a `..spread`         -> row "comma after a spread" + fence `### no comma after a
+                                        .. spread`; syntax.md's eyg-fail fence
+     a type annotation                -> row "a type annotation" + fence `### types are inferred,
+                                        never annotated` (both wrong shapes are in that fence)
+     `if`, `true`, `false`            -> row "an if or a boolean literal" + fence `### there is no
+                                        if and no true - match on a tag`; `True({})`/`False({})`
+                                        remain in builtins.md and syntax.md
+     a decimal literal                -> row "a decimal literal" + fence `### no decimal literal -
+                                        scale to integers`, and the owner of the grammar is now
+                                        syntax.md's Numbers section (the one place that names
+                                        `Float` and `!float_parse`)
+     `| (name) ->` as an else arm     -> row "reading the reason out of an else arm" + fence pair
+                                        `### the else arm catches the rest...`
+     `eyg script` on a plain program, -> rows "eyg script on a plain program" and "a script that
+     a script returning a non-Int      hands back a non-Int" + the whole-file pair
+                                        `traps/not-a-script.eyg`, `traps/bad-exit-code.eyg`, which
+                                        the gate runs in order to fail
+   kept in the list, because no table row covers them: the operator menu `+ - * / == != && || |>`,
+   `each`/`for`/`while`, matching on `[]` and the `!list_pop`/`!int_compare` hint, `let {}` as a
+   rest pattern, "do not shell out", "do not assume a `perform` worked".
+
+B. references/traps.md, the `Prove it` lead: dropped the sentence restating the page opening's
+   "executed today, not kept from an older session" claim. That claim is stated once now, at the
+   top of the page, where the gate and the staleness rule are named. The lead paragraph went
+   299 -> 208 bytes (-91).
+
+C. references/effects.md, `perform and handle`: dropped the parenthetical "`handle` alone is also
+   why `let handle = ...` fails to parse - see references/syntax.md".
+   class: duplicate fact with a second home - traps.md row "binding a keyword" + its executed fence
+   pair, and syntax.md's keyword note + its own eyg-fail fence. The effects page now says what
+   `handle Name` is and leaves the parse error to the page that maps parse errors.
+   file bytes 2396 -> 2304 (delta -92).
+
+D. references/syntax.md, Numbers: dropped "A `.` in a literal is a parse error at the `.`."
+   class: prose restating the executed `eyg-fail` fence four lines below it (`let half = 1.5`),
+   whose exit status traps.md's table prints verbatim as `unexpected '.' at position 12`.
+   file bytes 5475 -> 5427 (delta -48).
+
+package total 34460 -> 33600 bytes (-860) against ADR-004's 40000; every per-file verdict PASS
+in both measurements; `diff -rq` of the reconstruction against the live package names exactly
+three files, so nothing else moved.
+
+== 4. the gates after the cuts (12-after-measurement.txt section 4)
+
+snippet gate        81 blocks checked, 0 failed   <- same block count as before the pass, which
+                                                    is the point: no fence was touched
+check-skill.sh      green (0 failing of 4 SKILL.md files)
+check-builtins.sh   green, 29 names match the subject in both directions
+bash -n             clean over all 5 scripts
+docs/check.sh       docs gate: green (30 checks)
+world               lint clean; map current; 37 claims checked, 0 failed
+subject             git -C fixtures/d6752f1 status --porcelain -> 0 lines
+
+== 5. what this pass priced and did NOT cut (proposals, with their figures)
+
+- SKILL.md's four-trap table, 3 rows of it shared with traps.md (`!int_add(1, 2)`,
+  `!list_map(xs, f)`, `!str_len(s)`, 4677 bytes for the page). Not cut: SKILL.md is pinned at
+  exactly 80 lines by this goal's constraints, and it is the page loaded on every trigger while
+  traps.md is one hop away. ADR-004 step 3 added that idiom sheet on the strength of
+  `notes/client-report-skill-loading.md`; removing it is exactly the kind of change whose effect
+  only an ablation can measure. Proposal: if the sweep shows the loaded page's idiom sheet is
+  what cut invented-builtin errors, the traps.md table rows are the redundant copy, not the
+  other way round.
+- traps.md's table Wrong+Right cells: 23 data rows, 1802 bytes of wrong-and-right shapes, and the
+  page repeats 21 of those rows again as 42 executed fences under `Prove it` (the other 2 rows are
+  the command-shaped ones, whose programs are the two files under `traps/`). That is the largest
+  duplicate in the package.
+  Not cut: the cells are example-shaped, and this goal forbids deleting an example or snippet;
+  deleting them also removes the exit-status column's anchor. Proposal: after the ablation, either
+  the table drops its example columns and keeps the error strings, or `Prove it` drops the pairs
+  whose row already shows both shapes. Either way it is a measurement decision, not an offline one.
+- "do not assume a `perform` worked" (traps.md) vs "do not assume the effect happened"
+  (effects.md, with the executed Ok/Error fence): a real two-home fact, ~130 bytes. Not cut:
+  the traps.md copy is the diagnosis framing ("an Error value, not a crash") and the effects.md
+  copy is the semantics framing; which one a reader needs depends on how they arrived. Proposal,
+  priced, waiting on the same ablation.
+- the 13 remaining shared *names* (`!fix`, `!int_compare`, `!int_divide`, `!list_fold`,
+  `!list_pop`, `!int_parse`, `eyg check -c`, `eyg script`, ...): not duplicate facts. A name is
+  vocabulary, and a page that tells you to run a command has to name it. Cutting a name from a
+  page would make that page unrunnable. Measured: 17 spans, 13 of them vocabulary.
+- every file under `examples/` and `traps/`, and every fence in the package: forbidden by the
+  task boundary, and the block count (81) proves none was touched.
+
+== 6. the honest limit of this pass
+
+860 bytes is 2.5% of the package and 0.2% of a 204800-token context. The cut removed no fact,
+which is provable offline and shown above row by row; whether it changed an arm's behaviour is
+not provable offline at all. Bytes are a floor for loaded tokens, not the figure - no tokenizer
+on this host, and one probe request is a BACKLOG event. If the sweep says any of these four cuts
+hurt, `12-before/` holds the exact pre-cut text of all three pages and the cut is one `cp` away.

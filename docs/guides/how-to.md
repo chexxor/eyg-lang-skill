@@ -31,6 +31,29 @@ The line budget is `invariant.skill-line-budget`, and the four areas you can cha
    Expect the block count to move by the fences you added, and 0 failed. Save the output under
    `evals/runs/verify-snippets-<date>/`.
 
+## Install the skill into a harness
+
+One copy of the skill lives in the package: `skills/eyg-expressions/`. `./install-skill.sh` puts
+that directory at a harness path. The default is a dry run, and a target inside this repository is
+refused, so a second copy cannot be committed here. `lab.install` owns the path table and its
+sources, each read 2026-11-21; `docs.gap.install` stays open until anything is published.
+
+```sh
+./install-skill.sh --list            # every harness root, one note per harness
+./install-skill.sh --harness claude  # dry run: prints the plan, writes nothing
+./install-skill.sh --harness hermes --apply
+./install-skill.sh --all --apply     # every harness root found under $HOME
+./install-skill.sh --harness codex-project --project ~/work/app --apply
+./install-skill.sh --self-test       # the same paths inside a temp HOME, 7 checks
+```
+
+pi needs no copy: it reads this repository as a package, so `pi install <this repo>` is the
+install. opencode, Hermes and the shared `~/.agents/skills` store can also scan extra roots, so a
+clone can be pointed at instead of copied. `lab.install` names each config key and marks that path
+UNVERIFIED: none of the three harnesses is installed on this host.
+
+Read the harness's own page before repeating a path: [Claude Code skills](https://code.claude.com/docs/en/skills), [opencode skills discovery](https://opencode.ai/docs/skills/), [Hermes skills](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills), [Codex CLI skill paths](https://www.agensi.io/learn/where-are-codex-cli-skills-stored), the [Agent Skills specification](https://agentskills.io/specification).
+
 ## Run a measurement pass
 
 A pass is an event, not a loop. Thirteen cases, two arms and five repeats cost about 1161 s of

@@ -3,7 +3,7 @@ id: docs.gap.install
 type: entity
 owner: delegate
 status: current
-verified_at: 2026-11-20
+verified_at: 2026-11-21
 verify: "grep -q '\"skills\":' package.json && grep -q './CHANGELOG.md' package.json && [ -z \"$(git remote -v)\" ]"
 confidence: high
 sources: [package.json, .pi/settings.json, docs/guides/start-here.md]
@@ -23,13 +23,16 @@ This claim carries the facts that a future page must not contradict.
   signatory and the administrator grant the operator holds.
 - The mechanism used in this tree is a project declaration: `.pi/settings.json` lists packages whose
   paths resolve relative to that file. `docs/gap.configuration` carries that rule.
+- A local-path install works and is recorded: from a scratch workspace, `pi install ./pkg --local`
+  exits 0 in 0.31 s and `pi list --approve` names the package
+  (`evals/runs/skill-loading-2026-11-20/14-install-multi-harness.txt`).
 - The pi harness documents `pi install npm:...` and `pi install git:...` forms; neither has been run
-  for this package, so no install command for it is claimed as working.
+  for this package, because nothing is published. They stay UNVERIFIED, so this gap is not closed.
 
 ## Not this
 
-- It is not an install guide. `docs/guides/start-here.md` gives the steps that are true today, and
-  says which steps are unverified.
+- It is not an install guide. The steps a human types are in `docs/guides/how-to.md` under
+  "Install the skill into a harness", and `lab.install` owns the path table they lean on.
 - It does not own the publishing decision. `BACKLOG.md` B5 and its operator grant own that.
 - It does not claim `pi install npm:pi-eyg-expressions` works; no such publish has happened, and an
   unpublished package has no npm address to install from.

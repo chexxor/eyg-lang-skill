@@ -1,5 +1,14 @@
 {
   "packages": [
-    "../pi-simple-world-model"
-  ]
+    "../pi-simple-world-model",
+    "npm:@woksin/pi-context-budget"
+  ],
+  "compaction": {
+    "modelOverrides": {
+      "strata/qwen3.8-flash-next-iq3_s": {
+        "reserveTokens": 20480,
+        "keepRecentTokens": 24000
+      }
+    }
+  }
 }

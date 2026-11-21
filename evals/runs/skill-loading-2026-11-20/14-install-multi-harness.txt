@@ -1,0 +1,119 @@
+14 - install-multi-harness: one canonical directory, one install path per harness
+task: install-multi-harness (goal mwpk1ldn-ozut17)  date: 2026-11-21 UTC  model requests: 0
+workspace: ~/Git/pi-eyg-expressions
+every figure below is a line of `14-install-multi-harness-measurement.txt`, taken by `./disc14.sh`
+on 2026-11-21. `./loader-probe.mjs` is the probe that runs pi's own loader over a directory.
+
+== 1. what was added, and the rule the tool enforces
+
+`install-skill.sh` (repo root, 204 lines, executable) copies the one canonical skill directory
+`skills/eyg-expressions/` to one named harness path. It is the only copy mechanism in the
+package; no harness-specific copy of the skill is committed anywhere in this repository.
+
+The rule "no duplicated copy of the skill is committed into the repo" is not left to discipline:
+the installer resolves the target with `realpath -m` and refuses any target inside the repository
+this script sits in (exit 2), before it writes, and it refuses an existing target unless
+`--replace` is given (exit 3). Record 13's near-miss - an early `ablate.sh` that edited the
+source instead of a copy - is why the installer digests the package before and after its own
+self-test and requires the digests to match.
+
+== 2. the harness table, and where each path came from
+
+All paths read 2026-11-21; the search that found them was run 2026-11-20 in this session.
+
+| harness name    | skills root                              | where the path is stated |
+| --- | --- | --- |
+| pi              | no copy - `pi install <this repo>`       | `package.json` `pi.skills = ["./skills"]`; `pi install --help` |
+| claude          | `~/.claude/skills/<name>`                | https://code.claude.com/docs/en/skills (personal), `.claude/skills` (project) |
+| codex           | `~/.codex/skills/<name>`                 | https://www.agensi.io/learn/where-are-codex-cli-skills-stored, https://blog.fsck.com/2025/12/19/codex-skills/ (personal; project `.codex/skills`) |
+| opencode        | `~/.config/opencode/skills/<name>`       | https://opencode.ai/docs/skills "Discovery" table |
+| agents          | `~/.agents/skills/<name>`                | https://opencode.ai/docs/skills (compatibility root), https://github.com/Rylaispirit/rylai-codex-hermes-skills, https://llmbase.ai/skills/vtmocanu/skills/ (community convention) |
+| hermes          | `~/.hermes/skills/<name>`                | https://hermes-agent.nousresearch.com/docs/user-guide/features/skills |
+| `*-project`     | `<project>/.claude|.codex|.opencode|.agents/skills` | the same pages; Hermes reads `<root>/.hermes/skills` and `<root>/.agents/skills` behind `hermes skills trust` |
+
+Two harnesses need no copy at all, and the installer says so instead of copying:
+
+- pi reads this repository as a package (`pi install /home/chexxor/Git/pi-eyg-expressions`).
+- Hermes scans `skills.external_dirs` (`~/.hermes/config.yaml`) and installs from a GitHub tap
+  whose default path is `skills/` - the layout this repository already has.
+- opencode scans extra roots from the `skills` array in any `opencode.json`.
+
+== 3. what this host actually has (measured, not assumed)
+
+`command -v` finds `pi` and `hermes` and finds no `claude`, `codex` or `opencode`.
+`~/.claude`, `~/.codex` and `~/.config/opencode` are absent; `~/.agents` and `~/.hermes/skills`
+exist, the latter with 336 files. `~/.agents/.skill-lock.json` (`"version": 3`) carries a
+`lastSelectedAgents` list naming amp, cline, codex, cursor, droid, fx, gemini-cli,
+github-copilot, kilo, kimi-code-cli, opencode, pi, warp, zed: the cross-harness skills CLI
+convention is already in use on this machine, which is why the canonical store is
+`~/.agents/skills` and the per-harness roots are symlinks or copies of it.
+`~/.hermes/config.yaml` line 1188 carries `# external_dirs:` commented out - the copy-free path
+is available on this host and is not switched on.
+
+== 4. dry run is the default, and that is a measured claim
+
+Three dry runs - the bare `./install-skill.sh` (which defaults to `--harness claude`), then
+`--harness claude`, then `--harness hermes` - over the operator's real roots: file counts before `.claude=absent .agents=absent .hermes=336`, after
+`.claude=absent .agents=absent .hermes=336`. The plan line prints the source and the destination
+and writes nothing.
+
+== 5. one real install, into a temp HOME only
+
+`--into /tmp/eyg-install-14/home/.claude/skills --apply` copied 16 files. Per-file `sha256sum`
+diff of source against copy: 0 differing files. The front-matter gate run over the installed
+root: `PASS eyg-expressions/SKILL.md`, green, 0 failing of 1. pi's own loader over that harness
+root: `{"names":["eyg-expressions"],"diag":[]}` - the same directory a Claude Code user would
+have, advertised by a second harness's loader, with no diagnostics.
+Installing into the operator's real `~/.hermes/skills` was deliberately not done: that is the
+operator's harness, and the docs give the one-line command instead.
+
+== 6. the refusals, each with its exit code
+
+| command | exit | printed |
+| --- | --- | --- |
+| `--harness claude-project --project <this repo> --apply` | 2 | `REFUSED .../.claude/skills/eyg-expressions - a copy inside this repository would be a second copy of the skill` |
+| `--into <this repo>/.agents/skills --apply` | 2 | same refusal |
+| `--into <a root that already holds the copy> --apply` | 3 | `already exists (pass --replace to overwrite)` |
+| `--harness kittycat` | 1 | `unknown harness: kittycat (try --list)` |
+| `--harness pi` | 0 | `no copy: ... is a pi package, install it with: pi install <this repo>` |
+
+== 7. the installer's self-test
+
+`install-skill.sh --self-test`, 0.63 s, writes only under `mktemp -d` (it also overrides `HOME`
+for the child runs, so even the detection path stays in the temp dir). 7 of 7 checks green:
+dry run created 0 files; `--all --apply` reached 5 of 5 harness roots; the installed copy passes
+the front-matter gate; the copy carries `references/` and `examples/`, not just `SKILL.md`; a
+`--project` of this repository is refused with exit 2; no second copy appeared in the repository;
+an unknown harness exits non-zero; the source package digest is unchanged.
+
+== 8. pi install of a scratch copy from a local path, and pi list naming it
+
+`cp -R package.json CHANGELOG.md skills /tmp/eyg-install-14/scratch/pkg/`, then from the scratch
+workspace `pi install ./pkg --local`: rc 0, 0.31 s, `Installed ./pkg`. pi wrote
+`/tmp/eyg-install-14/scratch/.pi/settings.json` containing `{"packages": ["../pkg"]}` and nothing
+else. `pi list --approve` from that workspace answers, in its Project packages section,
+`../pkg -> /tmp/eyg-install-14/scratch/pkg`. The loader probe over `pkg/skills` answers
+`{"names":["eyg-expressions"],"diag":[]}`.
+This repository's own `.pi/settings.json` is byte-identical before and after that block
+(sha head `a875f859c6abd6f0` both times): the install was proved in a scratch workspace, not in
+this one, because editing the tracked settings file would change what tools a session here gets.
+
+== 9. UNVERIFIED, kept UNVERIFIED
+
+- Whether Claude Code, Codex CLI or opencode actually advertise a copy placed at their path:
+  none of the three is installed on this host, so their paths are quoted from their own docs and
+  conventions, and the copy was only ever loaded by pi's loader and by the front-matter gate.
+  Not measured here, so not claimed.
+- The copy-free paths (Hermes `skills.external_dirs`, an opencode `skills` entry, a Hermes
+  `tap add` of this repository) are documented but not executed: each edits the operator's
+  configuration, and a tap needs a remote, which this workspace does not have.
+- Loaded model tokens for any harness remain UNVERIFIED, as in records 11-13: no tokenizer here.
+
+== 10. the repository after the whole run
+
+Package digest identical before and after (`36838621db9fa8dd`). One directory named
+`eyg-expressions` outside `fixtures/` - the canonical one; zero copies committed anywhere.
+`git status --porcelain | wc -l` 38 before, 38 after. Subject worktree clean (0 lines).
+Snippet gate 81 blocks, 0 failed. Front-matter gate green, 0 failing of 4 SKILL.md files.
+Budget gate `TOTAL 33600` of 40000 bytes, PASS; the installer is a root file and adds 0 bytes to
+the package it sizes.

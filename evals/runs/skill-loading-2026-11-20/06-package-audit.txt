@@ -1,0 +1,74 @@
+package audit, 2026-11-20 UTC, offline, 0 model requests. New script: skills/eyg-expressions/scripts/audit-package.py
+$ cd skills/eyg-expressions && python3 scripts/audit-package.py --subject ../../fixtures/d6752f1
+== size per file (what a harness loads when it opens it)
+file                          lines  words   bytes  fences
+SKILL.md                         80    776    4971       4
+references/effects.md            75    359    2385      10
+references/syntax.md            233    876    5464      48
+references/traps.md             300   1638    8022      72
+TOTAL                           688   3649   20842     134
+note: bytes and words are a proxy. Loaded model tokens are not measured here;
+      a novel syntax costs more per character than prose, so treat this as a floor.
+
+== hops written in the package (HEURISTIC: backticked file names)
+  references/syntax.md                                  package  from SKILL.md
+  references/builtins.md                                MISSING  from SKILL.md
+  references/traps.md                                   package  from SKILL.md
+  references/effects.md                                 package  from SKILL.md
+  guides/explore_the_file_system.md                     subject  from SKILL.md
+  guides/syntax.md                                      subject  from SKILL.md, references/syntax.md
+  guides/cli_effects_reference.md                       subject  from SKILL.md, references/effects.md
+  guides/writing_tests_with_aok.md                      subject  from SKILL.md
+  eyg_packages/overlay/policy.eyg                       subject  from SKILL.md, references/effects.md
+  scripts/check-skill.sh                                package  from SKILL.md
+  syntax.md                                             MISSING  from references/effects.md
+  scripts/verify-snippets.sh                            package  from references/syntax.md
+  guides/builtins_reference.md                          subject  from references/syntax.md
+  guides/json.md                                        subject  from references/syntax.md
+  traps.md                                              MISSING  from references/syntax.md
+  guides/embedding_in_gleam.md                          subject  from references/syntax.md
+  guides/file_resolution.md                             subject  from references/syntax.md
+  resolves inside the package: 5; resolves only in the subject tree: 9; resolves nowhere here: 3
+  MISSING paths: references/builtins.md, syntax.md, traps.md
+
+== package files no written path reaches (HEURISTIC)
+  none
+
+== duplicate-fact candidates (HEURISTIC: identical code spans / headings in >1 file)
+  !fix                                         in references/syntax.md, references/traps.md
+  !float_parse                                 in references/syntax.md, references/traps.md
+  !int_add(1, 2)                               in SKILL.md, references/traps.md
+  !int_divide(150, 100)                        in references/syntax.md, references/traps.md
+  eyg check                                    in SKILL.md, references/syntax.md, references/traps.md
+  eyg check -c                                 in SKILL.md, references/traps.md
+  eyg eval -c                                  in SKILL.md, references/effects.md
+  eyg parse                                    in references/syntax.md, references/traps.md
+  eyg run -c                                   in SKILL.md, references/effects.md
+  eyg script                                   in SKILL.md, references/effects.md
+  code spans appearing in more than one file: 10
+  heading reused: Do not in SKILL.md, references/traps.md
+rc=0 wall=.025131376s
+
+Read of the record, line by line:
+The loaded set today is 20,842 bytes / 3,649 words / 688 lines across 4 markdown files, and
+134 fences = the 67 blocks the snippet gate executes. SKILL.md alone is 4,971 bytes: the
+research budget in S12 puts a SKILL.md at 1.5-2..5k tokens, and 4,971 bytes of mostly code is
+near that ceiling, so the package is not bloated at the top - the mass sits in traps.md (8,022
+bytes, 36 blocks) and syntax.md (5,464 bytes, 24 blocks), both one hop away and both all code.
+The hop graph found three dangling paths, and they are different bugs. references/builtins.md is
+named by "Read first" and does not exist yet: that is the builtins-surface task, and the audit
+proves the defect independently of the task list. Bare "syntax.md" (from references/effects.md)
+and "traps.md" (from references/syntax.md) do exist, but relative to the referencing file, not
+the package root: a harness that resolves from the skill directory sends the reader nowhere. Both
+must be rewritten to the package-root form. Nine other hops resolve only in the subject tree
+(guides/, eyg_packages/): correct in a checkout that ships the language, dead in a fresh clone of
+this package, which is the fact docs.gap.install already owns.
+Duplicate facts: 10 code spans appear in more than one file, and the command spellings
+(eyg check, eyg check -c, eyg eval -c, eyg run -c, eyg script, eyg parse) are most of them.
+A repeated command is not a duplicated fact worth a deletion - it is the same instruction in two
+reading paths. The one heading reused is "Do not", in SKILL.md and references/traps.md.
+No package file is unreachable from SKILL.md.
+Not measured, and stated as UNVERIFIED: loaded model tokens. No tokenizer is installed on this
+host, and recorded arms under evals/runs/ carry exit and wall only, so no committed record holds
+a token figure. One pi -p probe (1 request, about 30 s) would give the real number: an event, in
+BACKLOG.md, needing the operator.

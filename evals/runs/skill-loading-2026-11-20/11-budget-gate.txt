@@ -1,0 +1,135 @@
+11 - budget-gate: an offline size gate, its self-test, and the lists a cut must name
+task: budget-gate (goal mwpk1ldn-ozut17)  date: 2026-11-21 UTC  model requests: 0
+workspace: ~/Git/pi-eyg-expressions
+
+== 1. what was added
+
+skills/eyg-expressions/scripts/check-budget.sh - the ceilings of
+  docs/world/decisions/ADR-004-skill-content-budget.md copied into a script, a
+  verdict per file, and two rules with no exception: a file with no declared ceiling
+  fails, and a ceiling naming a file that is gone fails. Bytes, lines and fences are
+  a proxy; the loaded model-token figure is UNVERIFIED on this host (no tokenizer;
+  one probe request is a BACKLOG event).
+audit-package.py grew --package DIR (measure a copy), a whole-file .eyg section, and
+  it now counts examples/ and traps/ files in the unreachable list.
+
+== 2. the gate on the real tree
+
+$ ./skills/eyg-expressions/scripts/check-budget.sh
+== size budget for /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions (ceilings from ADR-004-skill-content-budget.md)
+file                              bytes  ceiling  lines    max verdict
+SKILL.md                           4677     6000     80     80 PASS
+references/syntax.md               5475     9000    233      - PASS
+references/builtins.md             4952     6000     91      - PASS
+references/effects.md              2396     6000     75      - PASS
+references/traps.md               11756    13000    374      - PASS
+examples/minimal.eyg                310     1500      8      - PASS
+examples/typical.eyg               1126     1500     39      - PASS
+examples/tricky.eyg                2472     2500     70      - PASS
+traps/not-a-script.eyg              655     1500     13      - PASS
+traps/bad-exit-code.eyg             641     1500     14      - PASS
+TOTAL                             34460    40000      -      - PASS
+note: bytes, lines and fences proxy the loaded text. Loaded model tokens are
+      UNVERIFIED here - no tokenizer on this host, and one probe request is a
+      BACKLOG event. The byte figure is a floor, not the number.
+
+== files no written path reaches from SKILL.md (the auditor's heuristic)
+  none
+== duplicate-fact candidates (same code span in more than one file)
+  !fix                                         in references/builtins.md, references/syntax.md, references/traps.md
+  !float_parse                                 in references/syntax.md, references/traps.md
+  !int_add(1, 2)                               in SKILL.md, references/traps.md
+  !int_compare                                 in references/builtins.md, references/traps.md
+  !int_divide                                  in references/builtins.md, references/syntax.md
+  !int_divide(150, 100)                        in references/syntax.md, references/traps.md
+  !int_parse                                   in references/builtins.md, references/traps.md
+  !list_fold                                   in references/builtins.md, references/traps.md
+  !list_map(xs, f)                             in SKILL.md, references/traps.md
+  !list_pop                                    in references/builtins.md, references/traps.md
+  !name                                        in SKILL.md, references/builtins.md
+  !str_len(s)                                  in SKILL.md, references/traps.md
+  eyg check                                    in SKILL.md, references/syntax.md, references/traps.md
+  eyg check -c                                 in SKILL.md, references/builtins.md, references/traps.md
+  eyg eval -c                                  in SKILL.md, references/effects.md
+  eyg parse                                    in references/syntax.md, references/traps.md
+  eyg run -c                                   in SKILL.md, references/effects.md
+  eyg script                                   in SKILL.md, references/effects.md, references/traps.md
+  code spans appearing in more than one file: 18
+exit=0
+
+== 3. the self-test: green on the copy, red on the copy with one oversized file
+   and one undeclared file, all inside a temp dir
+
+$ ./skills/eyg-expressions/scripts/check-budget.sh --self-test
+self-test on a copy at /tmp/tmp.L4ov2tcvRl - clean copy must pass, padded copy must fail
+--- pass 1: the clean copy
+file                              bytes  ceiling  lines    max verdict
+references/traps.md               11756    13000    374      - PASS
+TOTAL                             34460    40000      -      - PASS
+      BACKLOG event. The byte figure is a floor, not the number.
+--- pass 2: references/traps.md padded past 13000, references/extra.md undeclared
+file                              bytes  ceiling  lines    max verdict
+references/traps.md               30247    13000    675      - FAIL
+      30247 > 13000 bytes
+references/extra.md                  90     none      3      - FAIL
+      no declared ceiling - size it in ADR-004 and add it here
+TOTAL                             52951    40000      -      - FAIL
+      BACKLOG event. The byte figure is a floor, not the number.
+self-test passed: the gate is green on the real tree and red on an oversized one
+
+== 4. what it measures and how fast
+
+$ time (check-budget.sh --self-test > /dev/null && check-budget.sh > /dev/null)
+real	0m0.213s
+0.217 s for both, offline, 0 requests. The two rules that make it bite are worth
+noting: an undeclared file and a vanished file are both failures, so the gate goes
+red when the map and the tree disagree, not only when a file grows.
+
+== 5. the world model now carries the budget as an invariant
+
+docs/world/invariants.md gained invariant.package-fits-budget (5th entry; the page
+allows three to seven), verify: the self-test AND the real run, so a passing claim
+means the gate can fail and the tree is inside budget.
+
+$ node pi-simple-world-model/bin/world_lint.mjs; node pi-simple-world-model/bin/world_map.mjs --check; node pi-simple-world-model/bin/world_verify.mjs --all | tail -1
+world lint: clean (/home/chexxor/Git/pi-eyg-expressions/docs/world)
+world map: current.
+37 claim(s) checked, 0 failed.
+
+AGENTS.md: the loop table gained the budget row (0.085 s) and the snippet-gate row
+was refreshed from 67 blocks / 6.4-8.0 s to 81 blocks / 8.0-10.6 s, both @measured
+2026-11-21. ADR-004 now names check-budget.sh as the gate instead of 'the budget
+gate'. AGENTS.md 143 lines, under its 160.
+
+== 6. the two lists shrink-provable has to work from, printed by the same run
+
+Unreachable: none - every .md, examples/*.eyg and traps/*.eyg is named by a path
+some page writes. So there is no deletion available under that class.
+
+Duplicate code spans in more than one file: 18 candidates, and most are not
+duplicate facts. The honest split, read line by line:
+  not a duplicate fact (a shared name, or a shared command a page has to name to
+  tell you to run it): !fix, !int_compare, !int_divide, !int_parse, !list_fold,
+  !list_pop, !name, eyg check, eyg check -c, eyg eval -c, eyg parse,
+  eyg run -c, eyg script
+  a real second home for one fact (the same wrong shape written twice):
+  !int_add(1, 2) and !list_map(xs, f) and !str_len(s) - SKILL.md's four-trap table
+  restates three rows of references/traps.md's table; and !int_divide(150, 100) and
+  !float_parse - references/syntax.md's numbers section and traps.md's decimal row.
+That is the whole of what is offline-provable at the fact level today: two rows, and
+the choice for each is which page owns it, not whether to delete the example.
+
+== 7. gates re-run after this task
+
+$ cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1 | tail -1
+81 blocks checked, 0 failed
+$ sh skills/eyg-expressions/scripts/check-skill.sh | tail -1
+skill front matter: green (0 failing of 4 SKILL.md files)
+$ cd skills/eyg-expressions && ./scripts/check-builtins.sh --subject ../../fixtures/d6752f1 | tail -1
+sourced count: 29
+$ bash -n skills/eyg-expressions/scripts/*.sh && python3 -c "import ast;ast.parse(open(\"skills/eyg-expressions/scripts/audit-package.py\").read())"
+exit=0
+$ sh docs/check.sh | tail -1
+docs gate: green (30 checks)
+$ git -C fixtures/d6752f1 status --porcelain | wc -l
+0

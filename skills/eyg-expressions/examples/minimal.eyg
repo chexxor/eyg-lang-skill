@@ -1,0 +1,8 @@
+// minimal.eyg - the smallest program that runs.
+// gate: eyg-run
+//
+// run: eyg run ./minimal.eyg   (from this file's own directory)
+//
+// A program is a sequence of `let` lines whose value is the last expression.
+// `perform` is an expression, so this needs nothing else.
+perform StandardOut("hello, eyg\n")

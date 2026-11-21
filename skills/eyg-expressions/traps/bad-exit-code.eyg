@@ -1,0 +1,14 @@
+// bad-exit-code.eyg - a script whose value is not an integer.
+// gate: eyg-script-fail
+//
+// `eyg script` type checks nothing on the way, so this runs and the bad value
+// bites only where the exit code is demanded: `error: unexpected term,
+// expected: Integer got: Error({})`. Two facts meet here - the else arm
+// `| (why)` cannot read a reason out of a failed effect, and the script's
+// value IS the process exit code, so it has to be an Int. `eyg check` catches
+// both first. references/traps.md has the rows and the shapes that fix them.
+{
+  script: (_) -> {
+    match !int_parse("x") { Ok(n) -> { "ok" } | (why) -> { why } }
+  }
+}

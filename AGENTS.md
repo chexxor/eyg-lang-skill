@@ -57,14 +57,15 @@ Anything under a second is a loop; anything slower is an event and names its cos
 | the schema gate | `node pi-simple-world-model/bin/world_lint.mjs` | 0.05 s, offline, no token |
 | index freshness | `node pi-simple-world-model/bin/world_map.mjs --check` | 0.07 s |
 | every claim re-derived | `node pi-simple-world-model/bin/world_verify.mjs --all` | 0.3-1 s - the commands the claims name dominate |
-| the product (every snippet executed) | `cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1` | 6.4-8.0 s, 67 blocks, 0 failed |
+| the product (every snippet executed) | `cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1` | 8.0-10.6 s, 81 blocks, 0 failed `@measured 2026-11-21` |
 | the subject is unedited | `git -C fixtures/d6752f1 status --porcelain \| wc -l` | must print 0 |
 | the harness parses | `bash -n instrument/*.sh && node --check instrument/score.mjs` | offline |
 | the suite of the subject | `cd fixtures/d6752f1 && eyg script entry.eyg` | 6.1 s, 100 passed 0 failed |
 | one eval pass over 13 cases | `instrument/sweep.sh` + `instrument/grade.sh` | **an event**: sweep 1190-1321 s plus grade 216-259 s, ~130 provider requests |
 | folding passes | `instrument/aggregate.mjs` | 0.03 s, 0 requests |
-| the doc rules | `sh docs/check.sh` | 12.8-15.0 s wall, 30 checks, offline, 0 requests `@measured 2026-11-20` |
-| a one-line change to product prose | the 6.4 s snippet gate above | the loop that keeps references from drifting |
+| the doc rules | `sh docs/check.sh` | 14.9-17.2 s wall, 30 checks, offline, 0 requests `@measured 2026-11-20` |
+| a one-line change to product prose | the snippet gate above | the loop that keeps references from drifting |
+| the package fits its declared budget | `./skills/eyg-expressions/scripts/check-budget.sh` (`--self-test` proves it can go red) | 0.085 s, 0 requests, 33,600 of 40,000 bytes `@measured 2026-11-21` |
 
 The generated `00-map.md` footer names `npm run world`, `npm run world:lint` and `npm run world:map`
 aliases that do not exist here: this `package.json` has no `scripts`. The real commands are the four
@@ -136,3 +137,7 @@ A change here is done when each line is true and stated with its command:
 - The world-model tool is **vendored here** (`pi-simple-world-model/`, declared in
   `.pi/settings.json`), not borrowed through `../eyg-lang`; `BACKLOG.md` B4 and
   `docs/world/decisions/ADR-002-world-model-tool-vendored.md` record why.
+- `.pi/settings.json` is tracked and declares two project packages: the vendored world-model copy
+  and `npm:@woksin/pi-context-budget`, whose installed copy sits in gitignored `.pi/npm/`. It also
+  carries the compaction reserve for this host's model. `docs/guides/reference.md` owns the numbers;
+  `BACKLOG.md` B12 keeps the half that lives in `~/.pi/agent/`.

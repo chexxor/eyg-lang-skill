@@ -3,7 +3,7 @@ id: runbook.close-doc-gaps
 type: runbook
 owner: delegate
 status: current
-verified_at: 2026-11-20
+verified_at: 2026-11-21
 verify: "grep -q docs.gap.install docs/world/runbooks/runbook.close-doc-gaps.md && grep -q docs.gap.configuration docs/world/runbooks/runbook.close-doc-gaps.md && grep -q docs.gap.features docs/world/runbooks/runbook.close-doc-gaps.md && grep -q docs.gap.edges docs/world/runbooks/runbook.close-doc-gaps.md"
 confidence: high
 sources: [docs/guides/reference.md, docs/guides/measured-index.md, docs/guides/start-here.md, docs/world/entities/docs.gap.install.md, docs/world/decisions/ADR-003-doc-audiences-and-kinds.md]
@@ -45,7 +45,7 @@ because it waits on an operator grant.
 | `docs.gap.features` | stated 2026-11-20 (closed) | the four runnable areas and both negative facts are on the claim page, and the reference page states them in one attributed sentence | done: one sentence, offline | a reader asks what the package can do |
 | `docs.gap.edges` | stated 2026-11-20 (closed) | all three behaviours are stated on the claim page and explained in `docs/guides/explanation.md` | done: offline | a new reader trips on one of them |
 | `docs.gap.configuration` | open, mostly closed | only the session-level half remains: compaction and providers come from `~/.pi/agent/settings.json`, outside this repository, and `BACKLOG.md` B12 owns that escalation | one operator-approved edit outside this repository | a session here compacts at the wrong budget |
-| `docs.gap.install` | open, blocked | no install command has ever been run, because nothing is published here | an operator grant (`BACKLOG.md` B5) plus a publish, an event of ~25 min; the page section after it is offline | the operator opens a remote and grants the publish |
+| `docs.gap.install` | open, half closed | the harness paths and the one installer are on `docs/guides/how-to.md`, and a local-path `pi install` is recorded in `14-install-multi-harness.txt`; what is missing is a published address, so `npm:` and `git:` installs stay UNVERIFIED | an operator grant (`BACKLOG.md` B5) plus a publish, an event of ~25 min; the offline half is done | the operator opens a remote and grants the publish |
 
 ## Next, in order
 
@@ -53,9 +53,11 @@ because it waits on an operator grant.
    names. Cost: one edit outside this repository, plus the sentence that records it.
 2. Add a doc-kind page per audience only if the newcomer page stops being enough. Cost: one page plus
    the `readme-reach` gate; ADR-003 rejects it so far, so re-read that ADR before starting.
-3. Publish, and write the install page from a run that worked. Cost: `BACKLOG.md` B5, and it is an
+3. Read [runbook.skill-compression](runbook.skill-compression.md) for the skill-sizing milestone: the
+   offline half is done and the open rows are model events with a price and a blocker.
+4. Publish, and write the install page from a run that worked. Cost: `BACKLOG.md` B5, and it is an
    event needing a signatory.
-4. Never close a gap claim by restating it in a guide. The claim owns the fact; the guide links it.
+5. Never close a gap claim by restating it in a guide. The claim owns the fact; the guide links it.
 
 ## Gates to run after any step here
 

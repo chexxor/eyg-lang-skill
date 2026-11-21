@@ -1,0 +1,165 @@
+10 - errors-diagnosis: one page owns every error string an agent meets in EYG
+task: errors-diagnosis (goal mwpk1ldn-ozut17)  date: 2026-11-21 UTC  model requests: 0
+workspace: ~/Git/pi-eyg-expressions  subject: fixtures/d6752f1 (detached, read-only)
+
+== 1. the contract
+
+One page maps each recorded error string to cause and fix, each with the executed
+fence that produced it, and no other page restates the fix. The page is
+references/traps.md; it already held 18 rows and 18 executed pairs. This task added
+the five strings the package did not have, from the calls recorded in
+evals/runs/skill-loading-2026-11-20/09-examples-executable.txt section 4 plus three
+more run today, and it corrected one string the package had wrong.
+
+== 2. the strings, each printed by a command, not remembered
+
+$ eyg check -c '!list_map([1, 2], (x) -> { x })' - an invented builtin, the row the contract calls UndefinedBuiltin
+error: missing variable '!list_map'
+hint: check the builtin '!list_map' exists
+
+ 1 | !list_map([1, 2], (x) -> { x })
+     ^^^^^^^^^
+exit=1
+
+$ eyg check -c 'let w = perform WriteFile({..})  match w { Ok(_) -> { "wrote" } | (reason) -> { reason } }' - reading a reason from the else arm
+error: type mismatch given: String expected: [..27]
+hint: check the expression matches the expected type
+
+ 2 | match w { Ok(_) -> { "wrote" } | (reason) -> { reason } }
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+exit=1
+
+$ eyg check -c 'match (perform WriteFile({..})) { Ok(_) -> { 0 } Error(_) -> { 1 } }' - an effect in a scrutinee
+error: unexpected `perform` at position 7
+hint: view the syntax guide
+
+ 1 | match (perform WriteFile({path: "t.txt", contents: !string_to_binary("x")})) {
+            ^
+exit=1
+
+The two script-shaped strings need a file and a command, not -c:
+
+$ eyg script ./not-a-script.eyg
+hi
+error: missing record field: script
+hint: check the record contains this field before selecting or overwriting it
+
+→ in not-a-script.eyg:13
+ 13 | perform StandardOut("hi\n")
+exit=1
+
+$ eyg script ./bad-exit-code.eyg
+error: unexpected term, expected: Integer got: Error({})
+hint: check the value passed to this operation has the expected shape
+
+→ in bad-exit-code.eyg:10
+ 14 | }
+      ^
+exit=1
+
+and the same file's other face, which is what makes the trap worth a page:
+`eyg check` catches bad-exit-code.eyg and `eyg script` runs it anyway.
+
+$ eyg check -c the body of traps/bad-exit-code.eyg - the checker does catch what 'eyg script' ran
+error: type mismatch given: String expected: [..9]
+hint: check the expression matches the expected type
+
+ 1 | { script: (_) -> { match !int_parse("x") { Ok(n) -> { "ok" } | (why) -> { why } } } }
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+exit=1
+
+== 3. where each fix now lives - one home per fact
+
+references/traps.md, the table, five rows added (18 -> 23):
+  an invented builtin            1, missing variable '!list_map'
+  reading the reason from an else arm  1, type mismatch given: String expected: [..n]
+  an effect in match (..)        1, unexpected 'perform' at position 7
+  eyg script on a plain program  1, missing record field: script
+  a script that hands back a non-Int  1, unexpected term, expected: Integer got: Error({})
+Each has a pair under 'Prove it' except the last two, which are files: 21 fence pairs
+(21 eyg-fail, 20 eyg, 1 eyg-parse = 42 blocks) plus 2 whole files = 23 executed
+artifacts for 23 rows. The three new pairs are in this commit; the page's own count
+line was updated to match, and the gate proves the count by running every one.
+
+Other pages now point instead of repeating:
+  references/builtins.md  keeps the name list and one line that the check answers
+                          'missing variable !name'; cause and fix moved to the row.
+  SKILL.md workflow item 3 lists the strings a reader will actually see; it no longer
+                          names UndefinedBuiltin, which is not what the CLI prints.
+  SKILL.md 'Read when you need more' names the two trap files by path, so they sit one
+                          hop from the loaded page - the audit prints both as
+                          'package  from SKILL.md, references/traps.md'.
+  references/effects.md   untouched: it already wrote the right arm shape
+                          'Error(reason) -> { reason }' and never restated a fix.
+
+== 4. the correction this task caught in its own package
+
+references/builtins.md said 'eyg check -c answers UndefinedBuiltin'. That is the
+subject's suite atom, not the CLI's string, and an agent that greps the CLI output
+for it finds nothing. The suite atom is real -
+  $ grep -n UndefinedBuiltin fixtures/d6752f1/spec/evaluation/builtins_suite.json
+  9:      "UndefinedBuiltin": "not_a_real_builtin"
+
+and the CLI prints:
+  error: missing variable '!not_a_real_builtin'
+hint: check the builtin '!not_a_real_builtin' exists
+while `eyg run` prints, at run time, "error: builtin undefined: !not_a_real_builtin"
+(the self-test of the snippet gate, recorded in 09-examples-executable.txt section 3).
+Both pages now say which name belongs to which tool.
+
+== 5. the gate change that made two rows executable
+
+verify-snippets.sh grew a second whole-file glob, "$skill_dir"/traps/*.eyg, and a
+new kind, eyg-script-fail (`eyg script <file>` must exit nonzero). A trap that stops
+failing is a stale claim, so it is now reported like any other. examples/ holds the
+programs that work; traps/ holds the programs whose failure is the lesson.
+
+== 6. the gates after the change
+
+$ cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1
+75    eyg-fail  347       traps.md                                     1 PASS
+76    eyg       354       traps.md                                     0 PASS
+77    eyg-run   1         minimal.eyg                                  0 PASS
+78    eyg-script 1         tricky.eyg                                   0 PASS
+79    eyg-run   1         typical.eyg                                  0 PASS
+80    eyg-script-fail 1         bad-exit-code.eyg                            1 PASS
+81    eyg-script-fail 1         not-a-script.eyg                             1 PASS
+81 blocks checked, 0 failed
+
+73 -> 81 blocks: six new fences plus two whole files, 0 failed. Self-test still red-
+on-purpose:
+$ ./scripts/verify-snippets.sh --self-test | tail -2
+2 blocks checked, 1 failed
+self-test passed: 1 of 2 planted blocks went red
+
+$ cd skills/eyg-expressions && python3 scripts/audit-package.py | head -9
+== size per file (what a harness loads when it opens it)
+file                          lines  words   bytes  fences
+SKILL.md                         80    733    4677       4
+references/builtins.md           91    852    4952       6
+references/effects.md            75    359    2396      10
+references/syntax.md            233    876    5475      48
+references/traps.md             374   2303   11756      84
+TOTAL                           853   5123   29256     152
+note: bytes and words are a proxy. Loaded model tokens are not measured here;
+
+traps.md is now at 11,756 of its 13,000 ceiling - 90%, the page nearest its budget,
+which is stated in ADR-004 next to the table because shrink-provable comes next.
+
+$ sh skills/eyg-expressions/scripts/check-skill.sh | tail -1
+skill front matter: green (0 failing of 4 SKILL.md files)
+$ cd skills/eyg-expressions && ./scripts/check-builtins.sh --subject ../../fixtures/d6752f1 | tail -1
+sourced count: 29
+$ bash -n skills/eyg-expressions/scripts/*.sh
+exit=0
+$ node pi-simple-world-model/bin/world_lint.mjs; node pi-simple-world-model/bin/world_map.mjs --check
+world lint: clean (/home/chexxor/Git/pi-eyg-expressions/docs/world)
+world map: current.
+$ git -C fixtures/d6752f1 status --porcelain | wc -l
+0
+
+== 7. not claimed
+
+Whether reading traps.md prevents these five mistakes is not measured: that is a
+sweep, an event of ~25 minutes and ~130 requests, parked in BACKLOG.md. The 23 rows
+are executed facts about the language; their effect on an arm is UNVERIFIED.

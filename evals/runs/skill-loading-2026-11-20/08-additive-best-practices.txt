@@ -1,0 +1,35 @@
+additive best practices, 2026-11-21 UTC, offline, 0 model requests. SKILL.md rewritten inside its 80-line budget.
+$ wc -l skills/eyg-expressions/SKILL.md; wc -c skills/eyg-expressions/SKILL.md
+  80 skills/eyg-expressions/SKILL.md
+  4435 skills/eyg-expressions/SKILL.md
+$ cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1 | tail -1
+  70 blocks checked, 0 failed
+$ ./scripts/check-skill.sh | tail -1
+  skill front matter: green (0 failing of 4 SKILL.md files)
+$ python3 scripts/audit-package.py | sed -n "/size per file/,/TOTAL/p"
+  file                          lines  words   bytes  fences
+  SKILL.md                         80    705    4435       4
+  references/builtins.md           88    832    4805       6
+  references/effects.md            75    359    2396      10
+  references/syntax.md            233    876    5475      48
+  references/traps.md             300   1638    8022      72
+  TOTAL                           776   4410   25133     140
+  note: bytes and words are a proxy. Loaded model tokens are not measured here;
+  fixture dirt: 0
+
+What was added, and what paid for it:
+- "One whole program, printed at exit 0": an 8-line eyg-run fence, run in the subject before it was
+  written down (it prints 13, exit 0). It carries the four shapes an agent gets wrong in one artifact:
+  a fallible builtin matched rather than unwrapped, braced arms, a (bad) catch-all, and perform for the
+  effect. A first candidate folded records onto a [] seed and the subject answered "expected: List got:
+  {head: ...}" - rejected before it reached the file, and the shape it taught would have been false.
+- "The four traps, each with the form that replaces it": a table pairing each wrong form with the form
+  EYG has. This replaces the previous prohibition list, because the research reports rules without a
+  positive example scoring worse than no rules at all (S1, F2).
+- "False friends": five lines naming where EYG looks like a familiar language and is not - the ! prefix,
+  the record brace, homogeneous lists, the zero-argument arrow, and the comment character (S1, F13).
+Paid for with prose only: the deviations list, the error-string list (references/traps.md owns those
+strings and executes them), and the read-more bullets, which lost line wraps, not facts. No fence and
+no builtin name was removed, so the block count stayed 70 rather than moving; the fence count in
+SKILL.md stayed 2, and the package grew 20,842 to 25,133 bytes, inside the 40,000-byte ceiling ADR-004 set.
+SKILL.md itself went 4,971 to 4,435 bytes at the same 80 lines: the same rules, less prose, one more program.

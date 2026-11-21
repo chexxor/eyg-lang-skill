@@ -1,0 +1,81 @@
+pi skill-loading record - taken 2026-11-20 (UTC), offline, 0 model requests
+repo: /home/chexxor/Git/pi-eyg-expressions   pi release: 1.5.2
+
+$ ls /home/chexxor/.pi/agent/install/releases/1.5.2/node_modules/@earendil-works/pi-coding-agent/dist/core/skills.d.ts
+found: pi ships its own skill loader at dist/core/skills.js (exports loadSkillsFromDir, loadSkills, formatSkillsForPrompt)
+
+== A. pi install of a scratch copy of THIS package, from a local path
+$ cd /tmp/pi-skill-probe && pi install ./pkg --local
+Installing ./pkg...
+Installed ./pkg
+
+real	0m0.219s
+user	0m0.216s
+sys	0m0.061s
+rc=0
+$ pi list
+User packages:
+  npm:pi-deepinfra
+    /home/chexxor/.pi/agent/npm/node_modules/pi-deepinfra
+  npm:awesome-pi-themes
+    /home/chexxor/.pi/agent/npm/node_modules/awesome-pi-themes
+  npm:pi-goal-x
+    /home/chexxor/.pi/agent/npm/node_modules/pi-goal-x
+  npm:@mjakl/pi-kagi-api
+    /home/chexxor/.pi/agent/npm/node_modules/@mjakl/pi-kagi-api
+$ head -4 pkg/skills/eyg-expressions/SKILL.md
+---
+name: eyg-expressions
+description: Write, read and fix EYG (.eyg) source: expressions, !builtins, match, records, effects and imports. Use when creating or editing any .eyg file, an eyg_packages module, entry.eyg tests, or when a program must run through the eyg CLI (eyg run, eyg eval, eyg check, eyg script); also when the user asks for a script, one-liner, or a file/JSON/network task in this repo without naming the language. Prefer EYG over bash. Not for Gleam, Erlang or another language's syntax questions.
+verified: 2026-11-18
+
+== B. pi OWN loader run offline over every skill dir in this repo
+the loader is dist/core/skills.js, imported directly: loadSkillsFromDir and loadSkills and formatSkillsForPrompt
+$ cd $R && time node /tmp/pi-skill-probe-loader.mjs <skills.js> <repo>
+skills -> {"names":[],"diag":["warning Nested mappings are not allowed in compact mappings at line 2, column 14: @skills/eyg-expressions/SKILL.md"]}
+skills/eyg-expressions -> {"names":[],"diag":["warning Nested mappings are not allowed in compact mappings at line 2, column 14: @skills/eyg-expressions/SKILL.md"]}
+.agents/skills -> {"names":["eyg-run","note-keeping"],"diag":[]}
+pi-simple-world-model/skills -> {"names":["project-world-model"],"diag":[]}
+loadSkills over all four -> {"names":["eyg-run","note-keeping","project-world-model"],"diag":["warning | Nested mappings are not allowed in compact mappings at line 2, column 14: | /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions/SKILL.md"]}
+formatSkillsForPrompt would advertise -> eyg-run,note-keeping,project-world-model
+== A2. what the scratch install wrote and what pi list sees
+$ ls -a /tmp/pi-skill-probe
+.
+..
+.pi
+pkg
+$ cat /tmp/pi-skill-probe/.pi/settings.json
+{
+  "packages": [
+    "../pkg"
+  ]
+}$ pi list --approve (project trust granted for this command)
+User packages:
+  npm:pi-deepinfra
+    /home/chexxor/.pi/agent/npm/node_modules/pi-deepinfra
+  npm:awesome-pi-themes
+    /home/chexxor/.pi/agent/npm/node_modules/awesome-pi-themes
+  npm:pi-goal-x
+    /home/chexxor/.pi/agent/npm/node_modules/pi-goal-x
+  npm:@mjakl/pi-kagi-api
+    /home/chexxor/.pi/agent/npm/node_modules/@mjakl/pi-kagi-api
+
+Project packages:
+  ../pkg
+    /tmp/pi-skill-probe/pkg
+
+== C. reading of the record
+The product SKILL.md front matter does not parse, so pi advertises no eyg-expressions skill anywhere.
+skills/ and skills/eyg-expressions/ both return 0 skills and one YAML warning.
+The three other skills in this repo parse: eyg-run, note-keeping, project-world-model.
+formatSkillsForPrompt is what builds the available_skills block, and it names those three only.
+The available_skills block in this session lists exactly those three, so the product skill body has never been read here.
+
+The client report words the same failure as "mapping values are not allowed here" at line 2, column 51.
+pi words it as "Nested mappings are not allowed in compact mappings at line 2, column 14" for this file.
+Same file, same line, same cause; the report was not taken on this file, so both wordings are kept and neither replaces the other.
+
+== What was NOT shown by this record
+No model request was made, so no arm ran. The claim that a session which does open a reference costs
+11 calls and pays 0 invented builtins comes from the client report only, not from this repo.
+Raw loader output is kept beside this record in pi-loader-truth.txt.

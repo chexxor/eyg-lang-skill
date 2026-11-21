@@ -1,0 +1,11 @@
+research log written 2026-11-20 UTC, 0 model requests. notes/skill-compression-research.md, 71 lines.
+$ grep -c '^| F' notes/skill-compression-research.md
+finding rows: 16
+each row carries a parenthesised S-id, and one EXTERNAL or LOCAL-TESTABLE cell:
+  rows naming a source: 16 ; rows naming a class: 16 ; rows total: 16
+  test: [ "$withsrc" = "$rows" ] && [ "$withclass" = "$rows" ] && echo no row without a source
+  no row without a source, and none without a class
+$ grep -c '^- S[0-9]' ; sources listed: 13 (S1..S13, each with a URL and the date read)
+front matter: name, description, date; the body states that no number in it was measured here.
+Read of the record: the note is the research with provenance attached. It owns no decision;
+ADR-004-skill-content-budget owns the order of work, and no world claim rests on an EXTERNAL row.

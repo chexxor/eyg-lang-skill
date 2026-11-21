@@ -1,0 +1,295 @@
+
+== 1. the harness, its self-test, its dry-run, its --emit
+$ sh /home/chexxor/Git/pi-eyg-expressions/instrument/ablate.sh --self-test
+self-test in /tmp/ablate-selftest-8_ccdqap - the repository itself must stay untouched
+planted bad variant refused as it must: no heading '## No Such Section As This'
+  ok skill-idiom-sheet    -  538 B  fences  76  front matter: skill front matter: green  budget: TOTAL                             33061    40000      -      - PASS
+  ok skill-false-friends  -  462 B  fences  76  front matter: skill front matter: green  budget: TOTAL                             33137    40000      -      - PASS
+  ok skill-read-first     -  286 B  fences  76  front matter: skill front matter: green  budget: TOTAL                             33313    40000      -      - PASS
+  ok skill-workflow       -  852 B  fences  76  front matter: skill front matter: green  budget: TOTAL                             32747    40000      -      - PASS
+  ok skill-do-not         -  375 B  fences  76  front matter: skill front matter: green  budget: TOTAL                             33224    40000      -      - PASS
+  ok builtins-page        - 4952 B  fences  73  front matter: skill front matter: green  budget: TOTAL                             28648    40000      -      - PASS
+  ok traps-table          - 3367 B  fences  76  front matter: skill front matter: green  budget: TOTAL                             30232    40000      -      - PASS
+  ok traps-donot          - 1266 B  fences  76  front matter: skill front matter: green  budget: TOTAL                             32333    40000      -      - PASS
+  ok traps-proveit        - 5406 B  fences  34  front matter: skill front matter: green  budget: TOTAL                             28193    40000      -      - PASS
+  ok syntax-match         -  766 B  fences  70  front matter: skill front matter: green  budget: TOTAL                             32833    40000      -      - PASS
+  ok syntax-numbers       -  839 B  fences  74  front matter: skill front matter: green  budget: TOTAL                             32760    40000      -      - PASS
+  ok effects-list         -  436 B  fences  76  front matter: skill front matter: green  budget: TOTAL                             33163    40000      -      - PASS
+  ok examples-dir         - 3908 B  fences  76  front matter: skill front matter: green  budget: TOTAL                             29692    40000      -      - PASS
+  ok traps-dir            - 1296 B  fences  76  front matter: skill front matter: green  budget: TOTAL                             32304    40000      -      - PASS
+repository dirt lines: before 36, after 36
+self-test: green (14 variants rendered, 0 problems)
+exit=0
+$ sh /home/chexxor/Git/pi-eyg-expressions/instrument/ablate.sh
+instrument/ablate.sh - leave-one-out variant trees, offline, 0 model requests
+mode: dry-run (nothing written)
+package: /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions
+cases:   13 under evals/: 01-happy-print-list 02-idiomatic-sum 03-trap-first-element 04-debug-infix 05-unnamed-language 06-no-trigger-gleam 07-json-decode-name 08-aok-sum-test 09-overlay-readonly 10-reproducible-import 11-two-match-arms 12-no-type-annotations 13-conditional-is-match
+
+variant              kind   unit removed                               bytes out  fences  pointers
+skill-idiom-sheet    h2     SKILL.md::The four traps, each wit               538      76         0
+skill-false-friends  h2     SKILL.md::False friends                          462      76         0
+skill-read-first     h2     SKILL.md::Read first                             286      76         0
+skill-workflow       h2     SKILL.md::Workflow                               852      76         0
+skill-do-not         h2     SKILL.md::Do not                                 375      76         0
+builtins-page        file   builtins.md                                     4952      73         2
+traps-table          table  traps.md::Trap                                  3367      76         0
+traps-donot          h2     traps.md::Do not                                1266      76         0
+traps-proveit        h2     traps.md::Prove it - every fence b              5406      34         0
+syntax-match         h2     syntax.md::Tags and match                        766      70         0
+syntax-numbers       h2     syntax.md::Numbers                               839      74         0
+effects-list         h2     effects.md::The effects the CLI ship             436      76         0
+examples-dir         file   examples                                        3908      76         1
+traps-dir            file   traps                                           1296      76         2
+
+arms this plan would produce: 14 variants x 13 cases x 1 repeat = 182 arms = 182 requests
+cost, scaled from the recorded pass (13 cases x 2 arms x 3 repeats ~130 requests, sweep
+     1190-1321 s plus grade 216-259 s, @measured 2026-11-18 in AGENTS.md): this plan is
+     1.40x that pass, so ~1666-1849 s of sweep and ~302-362 s of grading.
+     Nothing in that line was measured by this script: 0 requests, 0 arms run.
+
+the launch, per variant. sweep.sh arms differ ONLY in --skill, so a score difference is a
+section difference and nothing else:
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation/skill-idiom-sheet/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/skill-idiom-sheet
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation/skill-false-friends/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/skill-false-friends
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation/skill-read-first/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/skill-read-first
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation/skill-workflow/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/skill-workflow
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation/skill-do-not/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/skill-do-not
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation/builtins-page/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/builtins-page
+      caveat: 2 line(s) still point at the removed references/builtins.md (SKILL.md:13, references/traps.md:33)
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation/traps-table/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/traps-table
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation/traps-donot/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/traps-donot
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation/traps-proveit/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/traps-proveit
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation/syntax-match/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/syntax-match
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation/syntax-numbers/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/syntax-numbers
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation/effects-list/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/effects-list
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation/examples-dir/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/examples-dir
+      caveat: 1 line(s) still point at the removed examples (SKILL.md:76)
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation/traps-dir/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/traps-dir
+      caveat: 2 line(s) still point at the removed traps (SKILL.md:76, references/traps.md:5)
+
+nothing was written: the paths above are where --emit would put the trees (/tmp/eyg-ablation)
+compare each arm against the arm already on record for the whole package
+(evals/runs/2026-11-18-clean-baseline-di and the passes AGENTS.md names), not against a new one.
+exit=0
+$ sh /home/chexxor/Git/pi-eyg-expressions/instrument/ablate.sh --emit --work /tmp/eyg-ablation-13
+instrument/ablate.sh - leave-one-out variant trees, offline, 0 model requests
+mode: emit (variant trees written)
+package: /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions
+cases:   13 under evals/: 01-happy-print-list 02-idiomatic-sum 03-trap-first-element 04-debug-infix 05-unnamed-language 06-no-trigger-gleam 07-json-decode-name 08-aok-sum-test 09-overlay-readonly 10-reproducible-import 11-two-match-arms 12-no-type-annotations 13-conditional-is-match
+
+variant              kind   unit removed                               bytes out  fences  pointers
+skill-idiom-sheet    h2     SKILL.md::The four traps, each wit               538      76         0
+skill-false-friends  h2     SKILL.md::False friends                          462      76         0
+skill-read-first     h2     SKILL.md::Read first                             286      76         0
+skill-workflow       h2     SKILL.md::Workflow                               852      76         0
+skill-do-not         h2     SKILL.md::Do not                                 375      76         0
+builtins-page        file   builtins.md                                     4952      73         2
+traps-table          table  traps.md::Trap                                  3367      76         0
+traps-donot          h2     traps.md::Do not                                1266      76         0
+traps-proveit        h2     traps.md::Prove it - every fence b              5406      34         0
+syntax-match         h2     syntax.md::Tags and match                        766      70         0
+syntax-numbers       h2     syntax.md::Numbers                               839      74         0
+effects-list         h2     effects.md::The effects the CLI ship             436      76         0
+examples-dir         file   examples                                        3908      76         1
+traps-dir            file   traps                                           1296      76         2
+
+arms this plan would produce: 14 variants x 13 cases x 1 repeat = 182 arms = 182 requests
+cost, scaled from the recorded pass (13 cases x 2 arms x 3 repeats ~130 requests, sweep
+     1190-1321 s plus grade 216-259 s, @measured 2026-11-18 in AGENTS.md): this plan is
+     1.40x that pass, so ~1666-1849 s of sweep and ~302-362 s of grading.
+     Nothing in that line was measured by this script: 0 requests, 0 arms run.
+
+the launch, per variant. sweep.sh arms differ ONLY in --skill, so a score difference is a
+section difference and nothing else:
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation-13/skill-idiom-sheet/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/skill-idiom-sheet
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation-13/skill-false-friends/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/skill-false-friends
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation-13/skill-read-first/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/skill-read-first
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation-13/skill-workflow/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/skill-workflow
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation-13/skill-do-not/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/skill-do-not
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation-13/builtins-page/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/builtins-page
+      caveat: 2 line(s) still point at the removed references/builtins.md (SKILL.md:13, references/traps.md:33)
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation-13/traps-table/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/traps-table
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation-13/traps-donot/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/traps-donot
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation-13/traps-proveit/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/traps-proveit
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation-13/syntax-match/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/syntax-match
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation-13/syntax-numbers/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/syntax-numbers
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation-13/effects-list/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/effects-list
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation-13/examples-dir/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/examples-dir
+      caveat: 1 line(s) still point at the removed examples (SKILL.md:76)
+  instrument/sweep.sh --provider <P> --model <M> --repeat 1 --arm skill \
+      --cwd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 --skill /tmp/eyg-ablation-13/traps-dir/eyg-expressions \
+      --out evals/runs/ablation-2026-11-21/traps-dir
+      caveat: 2 line(s) still point at the removed traps (SKILL.md:76, references/traps.md:5)
+exit=0
+$ du -sh /tmp/eyg-ablation-13 ; ls /tmp/eyg-ablation-13 | wc -l
+1.4M	/tmp/eyg-ablation-13
+14
+
+== 2. two variants read by hand - the removal is real, the loader still sees a skill
+$ grep -c "^## Prove it" /tmp/eyg-ablation-13/traps-proveit/eyg-expressions/references/traps.md
+0
+$ ls /tmp/eyg-ablation-13/builtins-page/eyg-expressions/references/
+effects.md
+syntax.md
+traps.md
+$ sh /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions/scripts/check-skill.sh --root /tmp/eyg-ablation-13/skill-idiom-sheet
+PASS eyg-expressions/SKILL.md
+skill front matter: green (0 failing of 1 SKILL.md files)
+$ the idiom sheet is gone from SKILL.md there: 0
+
+== 3. what an ablation of a whole file leaves behind (the printed caveat)
+$ grep -rn --include=*.md "references/builtins.md" /tmp/eyg-ablation-13/builtins-page/eyg-expressions
+SKILL.md:13:Open `references/syntax.md` (the forms) and `references/builtins.md` (every builtin name)
+SKILL.md:43:| `!list_map(xs, f)`, `!str_len(s)` | no such builtin: fold it, and check the set in `references/builtins.md` |
+SKILL.md:75:  the CLI effect list; `references/syntax.md` - blocks, currying, records, lists, imports; `references/builtins.md` - the builtin set.
+references/traps.md:33:| an invented builtin | `!list_map(xs, f)`, `!str_len(s)` | the set is `references/builtins.md`; fold it: `!list_fold(xs, 0, (n, acc) -> { ... })` | 1, `missing variable '!list_map'` |
+
+== 4. the repository after all of it - unchanged, and still whole
+$ package digest before 36838621db9fa8dd, after 36838621db9fa8dd
+$ git status --porcelain | wc -l: before 36, after 36
+$ git -C /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 status --porcelain
+exit=0
+$ ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1
+81 blocks checked, 0 failed
+exit=0
+$ ./scripts/check-builtins.sh --subject ../../fixtures/d6752f1
+builtins: green, 29 names match the subject in both directions
+sourced count: 29
+exit=0
+$ /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions/scripts/check-budget.sh
+== size budget for /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions (ceilings from ADR-004-skill-content-budget.md)
+file                              bytes  ceiling  lines    max verdict
+SKILL.md                           4677     6000     80     80 PASS
+references/syntax.md               5427     9000    233      - PASS
+references/builtins.md             4952     6000     91      - PASS
+references/effects.md              2304     6000     74      - PASS
+references/traps.md               11036    13000    364      - PASS
+examples/minimal.eyg                310     1500      8      - PASS
+examples/typical.eyg               1126     1500     39      - PASS
+examples/tricky.eyg                2472     2500     70      - PASS
+traps/not-a-script.eyg              655     1500     13      - PASS
+traps/bad-exit-code.eyg             641     1500     14      - PASS
+TOTAL                             33600    40000      -      - PASS
+note: bytes, lines and fences proxy the loaded text. Loaded model tokens are
+      UNVERIFIED here - no tokenizer on this host, and one probe request is a
+      BACKLOG event. The byte figure is a floor, not the number.
+
+== files no written path reaches from SKILL.md (the auditor's heuristic)
+  none
+== duplicate-fact candidates (same code span in more than one file)
+  !fix                                         in references/builtins.md, references/syntax.md, references/traps.md
+  !int_add(1, 2)                               in SKILL.md, references/traps.md
+  !int_compare                                 in references/builtins.md, references/traps.md
+  !int_divide                                  in references/builtins.md, references/syntax.md
+  !int_divide(150, 100)                        in references/syntax.md, references/traps.md
+  !int_parse                                   in references/builtins.md, references/traps.md
+  !list_fold                                   in references/builtins.md, references/traps.md
+  !list_map(xs, f)                             in SKILL.md, references/traps.md
+  !list_pop                                    in references/builtins.md, references/traps.md
+  !name                                        in SKILL.md, references/builtins.md
+  !str_len(s)                                  in SKILL.md, references/traps.md
+  eyg check                                    in SKILL.md, references/syntax.md, references/traps.md
+  eyg check -c                                 in SKILL.md, references/builtins.md, references/traps.md
+  eyg eval -c                                  in SKILL.md, references/effects.md
+  eyg parse                                    in references/syntax.md, references/traps.md
+  eyg run -c                                   in SKILL.md, references/effects.md
+  eyg script                                   in SKILL.md, references/effects.md, references/traps.md
+  code spans appearing in more than one file: 17
+exit=0
+$ sh docs/check.sh
+docs gate: green (30 checks)
+exit=0
+37 claim(s) checked, 0 failed.
+
+== 5. the incident this task also has to record: an early version wrote into the package
+$ session log the replay read: /home/chexxor/.pi/agent/sessions/--home-chexxor-Git-pi-eyg-expressions--/2026-11-19T01-03-47-496Z_01a1f154-c727-73bd-9300-58b1bba82d3d.jsonl
+$ sha256 and size of the six recovered files, as they now stand
+c81e989f21faf433  4952 B  references/builtins.md
+5d4781cfcdcba2d9  310 B  examples/minimal.eyg
+c46330e06f5b01ed  1126 B  examples/typical.eyg
+b07b9fe08783596b  2472 B  examples/tricky.eyg
+f1afacfd7696c972  655 B  traps/not-a-script.eyg
+54b06cb30a55e011  641 B  traps/bad-exit-code.eyg
+$ the figures the budget gate recorded before the loss (record 11, 12) were:
+   references/builtins.md 4952, examples 310/1126/2472, traps 655/641 - and the gate says:
+references/builtins.md             4952     6000     91      - PASS
+references/effects.md              2304     6000     74      - PASS
+references/traps.md               11036    13000    364      - PASS
+examples/minimal.eyg                310     1500      8      - PASS
+examples/typical.eyg               1126     1500     39      - PASS
+examples/tricky.eyg                2472     2500     70      - PASS
+traps/not-a-script.eyg              655     1500     13      - PASS
+traps/bad-exit-code.eyg             641     1500     14      - PASS
+  !fix                                         in references/builtins.md, references/syntax.md, references/traps.md
+  !int_add(1, 2)                               in SKILL.md, references/traps.md
+  !int_compare                                 in references/builtins.md, references/traps.md
+  !int_divide                                  in references/builtins.md, references/syntax.md
+  !int_divide(150, 100)                        in references/syntax.md, references/traps.md
+  !int_parse                                   in references/builtins.md, references/traps.md
+  !list_fold                                   in references/builtins.md, references/traps.md
+  !list_map(xs, f)                             in SKILL.md, references/traps.md
+  !list_pop                                    in references/builtins.md, references/traps.md
+  !name                                        in SKILL.md, references/builtins.md
+  !str_len(s)                                  in SKILL.md, references/traps.md
+  eyg check                                    in SKILL.md, references/syntax.md, references/traps.md
+  eyg check -c                                 in SKILL.md, references/builtins.md, references/traps.md
+  eyg eval -c                                  in SKILL.md, references/effects.md
+  eyg parse                                    in references/syntax.md, references/traps.md
+  eyg run -c                                   in SKILL.md, references/effects.md
+  eyg script                                   in SKILL.md, references/effects.md, references/traps.md
+  code spans appearing in more than one file: 17

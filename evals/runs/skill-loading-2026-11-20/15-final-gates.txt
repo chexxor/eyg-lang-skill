@@ -1,0 +1,248 @@
+15 - the final offline gate transcript for goal mwpk1ldn-ozut17
+date: 2026-11-21T10:22:01Z UTC   model requests: 0   driver: ./disc15.sh
+workspace: /home/chexxor/Git/pi-eyg-expressions
+
+== 0. the tip this work sits on, and the absence of a remote
+$ git rev-parse --short HEAD
+25e6168
+$ git remote -v | wc -l
+0
+$ git log --oneline -1
+25e6168 Docs: voice rules gated, negative facts stated, measured index added
+
+== 1. pi's own world-model check
+$ time pi --world-model-check
+world model: lint clean, 42 claims, 0 failing
+  generated region current
+  tool registered: yes (22 tools active in this session)
+
+real	0m6.605s
+user	0m2.896s
+sys	0m2.374s
+exit=0
+
+== 2. the world gates: lint, index freshness, every claim re-derived
+$ time node pi-simple-world-model/bin/world_lint.mjs
+world lint: clean (/home/chexxor/Git/pi-eyg-expressions/docs/world)
+
+real	0m0.096s
+user	0m0.046s
+sys	0m0.033s
+exit=0
+$ time node pi-simple-world-model/bin/world_map.mjs --check
+world map: current.
+
+real	0m0.118s
+user	0m0.070s
+sys	0m0.031s
+exit=0
+$ time node pi-simple-world-model/bin/world_verify.mjs --all | tail -1
+42 claim(s) checked, 0 failed.
+
+real	0m4.923s
+user	0m2.234s
+sys	0m2.144s
+exit=0
+
+== 3. the documentation gate, and its voice self-test
+$ time sh docs/check.sh | tail -1
+docs gate: green (30 checks)
+
+real	0m21.268s
+user	0m12.839s
+sys	0m5.663s
+exit=0
+$ time sh docs/check.sh --voice-selftest
+voice self-test: 4 of 4 checks fired on planted violations
+voice self-test: green (all four checks can fail)
+
+real	0m0.015s
+user	0m0.010s
+sys	0m0.009s
+exit=0
+
+== 4. the front-matter gate (the loader, offline) and its self-test
+$ time sh skills/eyg-expressions/scripts/check-skill.sh
+PASS .agents/skills/eyg-run/SKILL.md
+PASS .agents/skills/note-keeping/SKILL.md
+PASS pi-simple-world-model/skills/project-world-model/SKILL.md
+     warn: no verified: date (the subject's own audit tool warns on this too)
+PASS skills/eyg-expressions/SKILL.md
+skill front matter: green (0 failing of 4 SKILL.md files)
+
+real	0m0.046s
+user	0m0.032s
+sys	0m0.014s
+exit=0
+$ time sh skills/eyg-expressions/scripts/check-skill.sh --self-test | tail -1
+self-test: green (every check can fail)
+
+real	0m0.045s
+user	0m0.028s
+sys	0m0.019s
+exit=0
+
+== 5. the size-budget gate and its self-test
+$ time ./skills/eyg-expressions/scripts/check-budget.sh | grep -E "files|TOTAL|code spans"
+TOTAL                             33600    40000      -      - PASS
+== files no written path reaches from SKILL.md (the auditor's heuristic)
+  code spans appearing in more than one file: 17
+
+real	0m0.080s
+user	0m0.040s
+sys	0m0.048s
+exit=0
+$ time ./skills/eyg-expressions/scripts/check-budget.sh --self-test | tail -2
+      BACKLOG event. The byte figure is a floor, not the number.
+self-test passed: the gate is green on the real tree and red on an oversized one
+
+real	0m0.124s
+user	0m0.052s
+sys	0m0.084s
+exit=0
+
+== 6. the builtins-drift gate against the pinned subject
+$ time cd skills/eyg-expressions && ./scripts/check-builtins.sh --subject ../../fixtures/d6752f1 | tail -1
+sourced count: 29
+
+real	0m0.015s
+user	0m0.007s
+sys	0m0.015s
+exit=0
+
+== 7. the snippet gate: every fence in the product executed
+$ time cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1 | tail -1
+81 blocks checked, 0 failed
+
+real	0m7.069s
+user	0m5.332s
+sys	0m2.038s
+exit=0
+$ the block count this goal moved, and its start:
+   start 67 blocks (evals/measured.md, 2026-11-18); now 81 blocks, 0 failed.
+   the fences added: examples/ 3 whole programs, traps/ 2, plus the additive reference fences
+   (records 08, 09, 10). No fence was deleted (record 12 names the cuts: prose only).
+$ time cd skills/eyg-expressions && ./scripts/verify-snippets.sh --self-test | tail -2
+2 blocks checked, 1 failed
+self-test passed: 1 of 2 planted blocks went red
+
+real	0m0.202s
+user	0m0.131s
+sys	0m0.087s
+exit=0
+
+== 8. the harness parses, including the two tools this goal added
+$ time bash -n instrument/*.sh && node --check instrument/score.mjs && node --check instrument/aggregate.mjs && bash -n install-skill.sh && bash -n instrument/ablate.sh && bash -n evals/runs/skill-loading-2026-11-20/disc1*.sh
+
+real	0m0.052s
+user	0m0.032s
+sys	0m0.022s
+exit=0
+$ time sh instrument/ablate.sh --self-test | tail -1
+self-test: green (14 variants rendered, 0 problems)
+
+real	0m1.730s
+user	0m0.972s
+sys	0m0.864s
+exit=0
+$ time ./install-skill.sh --self-test | tail -1
+install self-test: green
+
+real	0m0.417s
+user	0m0.242s
+sys	0m0.199s
+exit=0
+
+== 9. the subject: its own suite, and that it is unedited
+$ time cd fixtures/d6752f1 && eyg script entry.eyg | tail -1
+100 passed, 0 failed
+
+real	0m5.911s
+user	0m1.321s
+sys	0m0.317s
+exit=0
+$ time git -C fixtures/d6752f1 status --porcelain | wc -l
+0
+
+real	0m0.011s
+user	0m0.002s
+sys	0m0.010s
+exit=0
+
+== 10. page budgets
+SKILL.md      80 lines (budget 80)
+README.md     26 lines (cap 32)
+AGENTS.md     143 lines (cap 160)
+explanation.md 57 lines (cap 120)
+how-to.md      109 lines (cap 120)
+measured-index.md 77 lines (cap 120)
+reference.md   92 lines (cap 120)
+start-here.md  65 lines (cap 120)
+docs/world/traps.md entries: 19
+claims: 42 claim(s) checked, 0 failed.
+
+== 11. what is about to be committed (every path below is staged)
+    M .pi/settings.json
+    M AGENTS.md
+    M BACKLOG.md
+    M docs/guides/how-to.md
+    M docs/guides/reference.md
+    M docs/world/00-map.md
+    M docs/world/decisions/ADR-000-world-model.md
+    M docs/world/decisions/ADR-001-instrument-outside-language-repo.md
+    M docs/world/decisions/ADR-002-world-model-tool-vendored.md
+    M docs/world/decisions/ADR-003-doc-audiences-and-kinds.md
+    M docs/world/entities/docs.gap.configuration.md
+    M docs/world/entities/docs.gap.edges.md
+    M docs/world/entities/docs.gap.features.md
+    M docs/world/entities/docs.gap.install.md
+    M docs/world/entities/lab.context.md
+    M docs/world/entities/lab.instrument.md
+    M docs/world/entities/lab.workspace.md
+    M docs/world/invariants.md
+    M docs/world/roster.yaml
+    M docs/world/runbooks/runbook.close-doc-gaps.md
+    M docs/world/runbooks/runbook.finish-the-goal-here.md
+    M docs/world/traps.md
+    M skills/eyg-expressions/SKILL.md
+    M skills/eyg-expressions/references/effects.md
+    M skills/eyg-expressions/references/syntax.md
+    M skills/eyg-expressions/references/traps.md
+    M skills/eyg-expressions/scripts/verify-snippets.sh
+   ?? docs/world/decisions/ADR-004-skill-content-budget.md
+   ?? docs/world/entities/lab.install.md
+   ?? docs/world/entities/lab.reference-opening.md
+   ?? docs/world/entities/lab.skill-loads.md
+   ?? docs/world/runbooks/runbook.skill-compression.md
+   ?? evals/runs/skill-loading-2026-11-20/
+   ?? install-skill.sh
+   ?? instrument/ablate.sh
+   ?? notes/client-report-skill-loading.md
+   ?? notes/skill-compression-research.md
+   ?? skills/eyg-expressions/examples/
+   ?? skills/eyg-expressions/references/builtins.md
+   ?? skills/eyg-expressions/scripts/audit-package.py
+   ?? skills/eyg-expressions/scripts/check-budget.sh
+   ?? skills/eyg-expressions/scripts/check-builtins.sh
+   ?? skills/eyg-expressions/scripts/check-skill.sh
+   ?? skills/eyg-expressions/traps/
+$ count: 44 paths
+$ untracked under evals/runs (new records are additive; nothing tracked moved):
+1
+
+== 12. taken after the commit, then amended into that same commit
+So that exactly one commit sits above the tip and this transcript is inside it: the section
+below was appended after the commit and the commit was amended once. `git rev-parse HEAD`
+therefore names the amended commit, not the one whose output is printed here.
+
+$ git status --porcelain | wc -l
+0
+$ git remote -v | wc -l
+0
+$ git log --oneline -2
+e943d78 Skill loads, is reachable, and is sized by a budget: the goal's one commit
+25e6168 Docs: voice rules gated, negative facts stated, measured index added
+$ git rev-list --count 25e6168..HEAD
+1
+$ git diff --shortstat 25e6168..HEAD
+ 81 files changed, 6137 insertions(+), 168 deletions(-)

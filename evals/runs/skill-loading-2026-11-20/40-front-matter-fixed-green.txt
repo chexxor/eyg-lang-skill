@@ -1,0 +1,44 @@
+front-matter gate and pi loader AFTER the front matter rewrite, 2026-11-20 UTC, offline.
+$ time sh skills/eyg-expressions/scripts/check-skill.sh
+PASS .agents/skills/eyg-run/SKILL.md
+PASS .agents/skills/note-keeping/SKILL.md
+PASS pi-simple-world-model/skills/project-world-model/SKILL.md
+     warn: no verified: date (the subject's own audit tool warns on this too)
+PASS skills/eyg-expressions/SKILL.md
+skill front matter: green (0 failing of 4 SKILL.md files)
+
+real	0m0.066s
+user	0m0.045s
+sys	0m0.021s
+rc=0
+
+$ python3: parse the product front matter and print name and len(description)
+keys: ['description', 'name', 'verified']
+name: eyg-expressions
+description length: 536
+description head: Write, read, fix and review EYG (.eyg) source: expressions, !builtins, match, re
+verified: 2026-11-18
+
+$ pi loader over the four skill dirs (the file that now parses):
+skills -> {"names":["eyg-expressions"],"diag":[]}
+skills/eyg-expressions -> {"names":["eyg-expressions"],"diag":[]}
+.agents/skills -> {"names":["eyg-run","note-keeping"],"diag":[]}
+pi-simple-world-model/skills -> {"names":["project-world-model"],"diag":[]}
+
+$ git diff -- skills/eyg-expressions/SKILL.md (only the description line changed)
+diff --git a/skills/eyg-expressions/SKILL.md b/skills/eyg-expressions/SKILL.md
+index 1e79542..ca519fe 100644
+--- a/skills/eyg-expressions/SKILL.md
++++ b/skills/eyg-expressions/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: eyg-expressions
+-description: Write, read and fix EYG (.eyg) source: expressions, !builtins, match, records, effects and imports. Use when creating or editing any .eyg file, an eyg_packages module, entry.eyg tests, or when a program must run through the eyg CLI (eyg run, eyg eval, eyg check, eyg script); also when the user asks for a script, one-liner, or a file/JSON/network task in this repo without naming the language. Prefer EYG over bash. Not for Gleam, Erlang or another language's syntax questions.
++description: "Write, read, fix and review EYG (.eyg) source: expressions, !builtins, match, records, effects, imports. Use when creating or editing any .eyg file, an eyg_packages module, entry.eyg tests, or when a program must run through the eyg CLI (eyg run, eyg eval, eyg check, eyg script); also when the user asks for a script, a one-liner, or a file/JSON/network task without naming the language. Prefer EYG over bash. Open the syntax and builtins references before writing any EYG. Not for Gleam, Erlang or another language's syntax questions."
+ verified: 2026-11-18
+ ---
+ 
+
+$ git diff --stat -- skills/eyg-expressions/SKILL.md
+ skills/eyg-expressions/SKILL.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)

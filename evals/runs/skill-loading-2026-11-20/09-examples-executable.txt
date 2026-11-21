@@ -1,0 +1,324 @@
+09 - examples-executable: three graded complete programs, and the gate that runs them
+task: examples-executable (goal mwpk1ldn-ozut17)  date: 2026-11-21 UTC  model requests: 0
+workspace: ~/Git/pi-eyg-expressions  subject: fixtures/d6752f1 (detached, read-only)
+
+== 1. what was added
+
+total 12
+-rw-r--r--. 1 chexxor chexxor  310 Nov 20 21:36 minimal.eyg
+-rw-r--r--. 1 chexxor chexxor 2472 Nov 20 21:37 tricky.eyg
+-rw-r--r--. 1 chexxor chexxor 1126 Nov 20 21:36 typical.eyg
+
+tier order and the check each file declares for itself, first ten lines:
+skills/eyg-expressions/examples/minimal.eyg      310 bytes    8 lines  gate=eyg-run
+skills/eyg-expressions/examples/tricky.eyg      2472 bytes   70 lines  gate=eyg-script
+skills/eyg-expressions/examples/typical.eyg     1126 bytes   39 lines  gate=eyg-run
+
+minimal  = one performed effect, no let, the smallest program that runs.
+typical  = the shape an agent is actually asked for: split text, fold a list with a
+           record accumulator, match a fallible builtin, build the output string.
+tricky   = a script module: {script: (arguments) -> exit code}, !fix recursion,
+           fallible division, WriteFile/ReadFile/DeleteFile each matched, the
+           Binary bridge, and an idempotent cleanup.
+no file holds a `todo`, a placeholder or written-out dots in place of code; each is a
+whole program. The `..parts.tail` in typical.eyg is EYG's real list spread, not an
+ellipsis.
+The ls dates above are host-local (America/Chicago); every date in this workspace's
+records is UTC, and `date -u` read 2026-11-21 04:10 while writing this.
+
+== 2. the gate change: skills/eyg-expressions/scripts/verify-snippets.sh
+
+# Every `examples/*.eyg` file is carried too, as a whole file rather than a fence. A
+# whole file has no info string, so it declares its check in a comment in its first
+# ten lines: `// gate: eyg-run`, `// gate: eyg-script`, `// gate: eyg` or
+# `// gate: eyg-fail`; the default is `eyg-run`. A whole file is copied into its own
+# scratch directory and run by relative path there, because a relative filesystem path
+# in EYG resolves against the directory of the source expression - so an example that
+# performs `WriteFile` writes into the scratch directory, never into this package or
+# into the subject. A whole file therefore cannot import `eyg_packages/...`: those
+# paths resolve against the scratch directory, not the subject. Put such an example
+# in a fence, which runs with cwd inside the subject.
+#
+# usage: skills/eyg-expressions/scripts/verify-snippets.sh [--subject DIR] [--self-test]
+#   --self-test runs no file of this package. It plants two examples in a scratch
+#   package - one that must pass and one with an invented builtin that must go red -
+#   and passes only when the planted one actually fails. A gate that cannot be made
+-- manifest rows now carry a kind: a markdown fence is 'block', a whole file is 'file'.
+-- a whole file is copied into its own scratch directory and run by relative path
+   there, because a relative filesystem path in EYG resolves against the directory of
+   the source expression: an example that performs WriteFile writes into the scratch
+   directory, never into this package and never into the subject.
+-- new fence case: eyg-script (eyg script <file> exits 0). A whole file may also
+   declare eyg (eyg check), eyg-run, eyg-fail; the default for a bare .eyg is eyg-run.
+
+== 3. self-test: a planted broken example must go red
+
+$ skills/eyg-expressions/scripts/verify-snippets.sh --self-test
+self-test: two planted examples, one good and one with an invented builtin
+block fence     line      source                                       exit
+1     eyg-run   1         broken.eyg                                   1 FAIL
+      error: builtin undefined: !not_a_real_builtin hint: check the builtin name against the builtins reference 
+2     eyg-run   1         good.eyg                                     0 PASS
+2 blocks checked, 1 failed
+self-test passed: 1 of 2 planted blocks went red
+exit=0
+
+== 4. the five behaviours the examples were written against
+
+Every transcript below was produced on 2026-11-21 by a command run in one scratch
+directory with eyg v0.1.0 (the runner is the tail of this file's own generation, and the
+same commands re-run there). Each one is a fact the package needed and had not stated, so
+the examples are written against the tool rather than against memory. errors-diagnosis
+folds each message into references/traps.md with the call that produced it.
+
+-- (a) a plain program is not a script module. 'eyg script' wants a record with a
+   'script' field (the subject's guides/writing_scripts.md). That is why the gate runs
+   minimal.eyg and typical.eyg with 'eyg run <file>' and tricky.eyg with
+   'eyg script <file>'.
+
+$ cat plain.eyg
+perform StandardOut("hi\n")
+$ eyg script ./plain.eyg
+hi
+error: missing record field: script
+hint: check the record contains this field before selecting or overwriting it
+
+→ in plain.eyg:1
+ 1 | perform StandardOut("hi\n")
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+exit=1
+
+$ eyg run ./plain.eyg
+hi
+exit=0
+
+-- (b) an else arm cannot hand you the payload. A named arm 'Error(x) ->' binds it; the
+   else arm '| (name) ->' catches every remaining tag but binds something whose type
+   never resolves, printed as a bare [..n].
+
+$ cat else_arm.eyg - an else arm that tries to read the reason
+let w = perform WriteFile({path: "t.txt", contents: !string_to_binary("x")})
+match w { Ok(_) -> { "wrote" } | (reason) -> { reason } }
+$ eyg check else_arm.eyg
+error: type mismatch given: String expected: [..27]
+hint: check the expression matches the expected type
+
+ 2 | match w { Ok(_) -> { "wrote" } | (reason) -> { reason } }
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+exit=1
+
+$ the same program with a named arm instead of an else arm:
+$ eyg check named_arm.eyg
+String
+exit=0
+
+$ and a payload pattern written on the else arm is a parse error at the arrow:
+$ eyg check -c 'match !int_divide(3, 0) { Ok(q) -> { "ok" } | Error(why) -> { why } }'
+error: unexpected `->` at position 57
+hint: view the syntax guide
+
+ 1 | match !int_divide(3, 0) { Ok(q) -> { "ok" } | Error(why) -> { why } }
+                                                              ^
+exit=1
+
+-- (c) 'match (perform ...)' does not parse. Bind the effect with a let, then match the
+   binding; that is the shape every effect example in this package uses.
+$ eyg check -c 'match (perform WriteFile({..})) { Ok(_) -> { 0 } Error(_) -> { 1 } }'
+error: unexpected `perform` at position 7
+hint: view the syntax guide
+
+ 1 | match (perform WriteFile({path: "t.txt", contents: !string_to_binary("x")})) { Ok(_) -> { 0 } Error(_) -> { 1 } }
+            ^
+exit=1
+
+-- (d) 'eyg script' performs no type check, so a type error reaches run time and only
+   bites on the path actually taken. bad_branch.eyg fails 'eyg check' and still runs; its
+   exit code is the integer the script returned.
+$ cat bad_branch.eyg
+{
+  script: (_) -> {
+    let _ = perform StandardOut("ran anyway\n")
+    match !int_parse("12") { Ok(n) -> { n } | (why) -> { why } }
+  }
+}
+$ eyg check bad_branch.eyg
+error: type mismatch given: [..14] expected: Integer
+hint: check the expression matches the expected type
+
+ 4 |     match !int_parse("12") { Ok(n) -> { n } | (why) -> { why } }
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+exit=1
+
+$ eyg script bad_branch.eyg
+ran anyway
+exit=12
+
+When the bad branch is the one taken, the same shape fails at the boundary instead:
+$ eyg script bad_taken.eyg
+error: unexpected term, expected: Integer got: Error({})
+hint: check the value passed to this operation has the expected shape
+
+→ in bad_taken.eyg:1
+ 5 | }
+     ^
+ 4 |   }
+     ^^^
+ 3 |     match !int_parse("x") { Ok(n) -> { "ok" } | (why) -> { why } }
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2 |   script: (_) -> {
+     ^^^^^^^^^^^^^^^^^^
+ 1 | {
+     ^
+exit=1
+
+-- (e) 'eyg check <file>' prints the inferred effect signatures, so the payload shapes
+   (WriteFile {path, contents: Binary}, ReadFile {path, offset, limit}, DeleteFile a bare
+   path) were read off the tool rather than remembered.
+$ cat signatures.eyg
+{
+  script: (arguments) -> {
+    let _ = perform WriteFile({path: "t.txt", contents: !string_to_binary("x")})
+    let _ = perform ReadFile({path: "t.txt", offset: 0, limit: 1000})
+    let _ = perform DeleteFile("t.txt")
+    0
+  }
+}
+$ eyg check signatures.eyg
+{
+  script: (
+    4
+    <
+      WriteFile(↑{path: String, contents: Binary} ↓7),
+      ReadFile(↑{path: String, offset: Integer, limit: Integer} ↓60),
+      DeleteFile(↑String ↓68),
+      ..69
+    >,
+  ) -> Integer,
+}
+exit=0
+
+Writing the same body without the enclosing record braces is itself a measured trap, kept
+here because errors-diagnosis wants the string:
+$ eyg check bare_field.eyg
+error: unexpected `:` at position 6 — the expression is complete but there are leftover tokens
+hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators
+
+ 1 | script: (arguments) -> {
+           ^
+exit=1
+
+
+== 5. the gates, re-run after the examples landed
+
+$ cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1
+70    eyg-parse 297       traps.md                                     0 PASS
+71    eyg-run   1         minimal.eyg                                  0 PASS
+72    eyg-script 1         tricky.eyg                                   0 PASS
+73    eyg-run   1         typical.eyg                                  0 PASS
+73 blocks checked, 0 failed
+
+real	0m9.434s
+user	0m7.029s
+sys	0m2.679s
+
+70 blocks before, 73 after: the count moved by exactly the three files added, still
+0 failed. The three example rows carry the whole file's own name, not a markdown line,
+because a file has no info string - the check it declares in its header comment is
+what the table prints as its fence.
+
+$ wc -l -c skills/eyg-expressions/SKILL.md              (invariant: at most 80 lines)
+  80 4558 skills/eyg-expressions/SKILL.md
+$ test "$(wc -l < skills/eyg-expressions/SKILL.md)" -le 80   # invariant.skill-line-budget
+exit=0
+
+SKILL.md gained the three example paths on the existing 'Read when you need more'
+bullet, and one line was paid for it: the Workflow item 5 wrap was folded into one
+line. Still 80 lines.
+
+$ bash -n skills/eyg-expressions/scripts/*.sh
+exit=0
+$ sh skills/eyg-expressions/scripts/check-skill.sh | tail -1
+skill front matter: green (0 failing of 4 SKILL.md files)
+$ cd skills/eyg-expressions && ./scripts/check-builtins.sh --subject ../../fixtures/d6752f1 | tail -1
+sourced count: 29
+$ node pi-simple-world-model/bin/world_lint.mjs; node pi-simple-world-model/bin/world_map.mjs --check
+world lint: clean (/home/chexxor/Git/pi-eyg-expressions/docs/world)
+world map: current.
+
+$ git -C fixtures/d6752f1 status --porcelain | wc -l        # invariant.subject-left-clean
+0
+0 lines: the gate ran the examples in scratch copies, so the subject gained nothing.
+$ ls skills/eyg-expressions/examples/                       # no stray output file
+minimal.eyg
+tricky.eyg
+typical.eyg
+
+== 6. one budget ceiling moved, on a measurement, and that is recorded
+
+$ cd skills/eyg-expressions && python3 scripts/audit-package.py | head -9
+== size per file (what a harness loads when it opens it)
+file                          lines  words   bytes  fences
+SKILL.md                         80    717    4558       4
+references/builtins.md           88    832    4805       6
+references/effects.md            75    359    2396      10
+references/syntax.md            233    876    5475      48
+references/traps.md             300   1638    8022      72
+TOTAL                           776   4422   25256     140
+note: bytes and words are a proxy. Loaded model tokens are not measured here;
+
+and the examples, which that script does not measure yet (budget-gate adds them):
+skills/eyg-expressions/examples/minimal.eyg      310 bytes
+skills/eyg-expressions/examples/tricky.eyg      2472 bytes
+skills/eyg-expressions/examples/typical.eyg     1126 bytes
+
+ADR-004 set 1,500 bytes per example before any example existed. The top tier came out at
+2,472: a program that shows !fix recursion, a fallible division and three matched effects
+does not fit in 1,500 unless its comments go, and the comments are the part that teaches.
+So the top tier now has 2,500 and the other two keep 1,500 - and they sit at 310 and 1,126,
+which shows 1,500 is reachable and not a formality. The ceiling moved once, in the goal
+that wrote the ADR, before its first commit, and the reason is written into
+docs/world/decisions/ADR-004-skill-content-budget.md beside the table rather than left in a
+commit message.
+
+Package total, measured after the SKILL.md hop was added: 25,256 bytes of markdown (SKILL.md
+grew by 123 bytes for the three example paths, 4,435 -> 4,558) plus 3,908 bytes of
+examples = 29,164 against ADR-004's 40,000 ceiling.
+
+== 7. what the examples add that references/ did not carry
+
+references/effects.md names the effects and warns that WriteFile wants Binary, but nothing
+in the package stated the three shapes this task had to discover by running:
+
+  1. 'eyg script' needs {script: (arguments) -> exit code}. A plain program answers
+     "missing record field: script" - and SKILL.md already tells an agent that a script
+     here is a .eyg file run by 'eyg script', so that gap was live, not hypothetical: it
+     is the first thing this task hit.
+  2. The script function's return value IS the process exit code (bad_branch.eyg exited
+     12), and 'eyg script' type checks nothing on the way.
+  3. An else arm cannot read the reason out of a failed effect; a named 'Error(reason) ->'
+     arm can.
+
+Those three belong in references/traps.md with their error strings - that is the
+errors-diagnosis task, and section 4 above is its evidence with the commands attached.
+
+== 8. still open after this task
+
+- errors-diagnosis: fold (a)-(e) into references/traps.md, one home per fact.
+- budget-gate: put examples/*.eyg in the budget table and fail past 1,500 / 2,500.
+- ablation-harness: examples/ is also the natural unit for a leave-one-out arm, since a
+  file can be removed from a copy of the package without touching this one.
+- Whether the examples reduce invented-builtin errors is NOT measured here. That needs a
+  sweep pass, an event of about 25 minutes and ~130 provider requests, parked in
+  BACKLOG.md. UNVERIFIED is not PASS.
+== 9. files this task touched
+
+added: skills/eyg-expressions/examples/{minimal,typical,tricky}.eyg,
+       evals/runs/skill-loading-2026-11-20/{09-examples-executable.txt,disc09.sh}
+changed: skills/eyg-expressions/scripts/verify-snippets.sh (whole-file loop, the
+         '// gate:' directive, the eyg-script case, --self-test),
+         skills/eyg-expressions/SKILL.md (three example paths added, one wrap folded
+         away to pay for it), docs/world/decisions/ADR-004-skill-content-budget.md
+         (measured column, the graded example ceiling, the amendment paragraph).
+untouched: fixtures/d6752f1 (0 dirt lines), ~/Git/eyg-lang, every committed record
+           under evals/runs/** taken before this date.
+record written 2026-11-21 UTC; 0 model requests; every number above printed by a command in this file

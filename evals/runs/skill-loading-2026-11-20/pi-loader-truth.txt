@@ -1,0 +1,11 @@
+--- loadSkillsFromDir on the product skill dir
+{"skills":[],"diagnostics":[{"type":"warning","message":"Nested mappings are not allowed in compact mappings at line 2, column 14:\n\ndescription: Write, read and fix EYG (.eyg) source: expressions, !builtins, mat…\n             ^\n","path":"skills/eyg-expressions/SKILL.md"}]}
+--- loadSkills with this cwd and the personal agent dir
+[]
+[]
+skills -> {"names":[],"diag":["warning Nested mappings are not allowed in compact mappings at line 2, column 14: @skills/eyg-expressions/SKILL.md"]}
+skills/eyg-expressions -> {"names":[],"diag":["warning Nested mappings are not allowed in compact mappings at line 2, column 14: @skills/eyg-expressions/SKILL.md"]}
+.agents/skills -> {"names":["eyg-run","note-keeping"],"diag":[]}
+pi-simple-world-model/skills -> {"names":["project-world-model"],"diag":[]}
+loadSkills explicit paths -> {"names":["eyg-run","note-keeping","project-world-model"],"diag":["warning Nested mappings are not allowed in compact mappings at line 2, column 14: @/home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions/SKILL.md"]}
+prompt form ->  |  | The following skills provide specialized instructions for specific tasks. | Use the read tool to load a skill's file when the task matches its description. | Resolve relative paths against the skill's directory (parent of SKILL.md). Use absolute paths in tool calls. |  | <available_skills> |   <skill> |     <name>eyg-run</name> |     <description>Run, evaluate, script and type-check EYG with the CLI, and run 

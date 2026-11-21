@@ -1,0 +1,39 @@
+// typical.eyg - total a comma-separated list of cents.
+// gate: eyg-run
+//
+// run:   eyg run ./typical.eyg      answers: 465 cents, 1 unreadable
+// check: eyg check ./typical.eyg
+let raw = "120,45,oops,300"
+
+// !string_split hands back a record, not a list: the first piece is `head`.
+let parts = !string_split(raw, ",")
+let all = [parts.head, ..parts.tail]
+
+// No map, no filter, no counter variable: one left fold carries both totals in
+// a record, and `!int_parse` is matched because it can fail.
+let total =
+  !list_fold(
+    all,
+    {cents: 0, bad: 0},
+    (item, acc) -> {
+      match !int_parse(item) {
+        Ok(n) -> {
+          let step = {cents: !int_add(acc.cents, n), bad: acc.bad}
+          step
+        }
+        | (unreadable) -> {
+          let step = {cents: acc.cents, bad: !int_add(acc.bad, 1)}
+          step
+        }
+      }
+    }
+  )
+
+// No `+` for text either: two arguments, so a longer line is a tree of calls.
+let line =
+  !string_append(
+    !string_append(!int_to_string(total.cents), " cents, "),
+    !string_append(!int_to_string(total.bad), " unreadable\n")
+  )
+
+perform StandardOut(line)

@@ -1,0 +1,179 @@
+
+== 1. every file the budget gate measures (after)
+$ /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions/scripts/check-budget.sh
+== size budget for /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions (ceilings from ADR-004-skill-content-budget.md)
+file                              bytes  ceiling  lines    max verdict
+SKILL.md                           4677     6000     80     80 PASS
+references/syntax.md               5427     9000    233      - PASS
+references/builtins.md             4952     6000     91      - PASS
+references/effects.md              2304     6000     74      - PASS
+references/traps.md               11036    13000    364      - PASS
+examples/minimal.eyg                310     1500      8      - PASS
+examples/typical.eyg               1126     1500     39      - PASS
+examples/tricky.eyg                2472     2500     70      - PASS
+traps/not-a-script.eyg              655     1500     13      - PASS
+traps/bad-exit-code.eyg             641     1500     14      - PASS
+TOTAL                             33600    40000      -      - PASS
+note: bytes, lines and fences proxy the loaded text. Loaded model tokens are
+      UNVERIFIED here - no tokenizer on this host, and one probe request is a
+      BACKLOG event. The byte figure is a floor, not the number.
+
+== files no written path reaches from SKILL.md (the auditor's heuristic)
+  none
+== duplicate-fact candidates (same code span in more than one file)
+  !fix                                         in references/builtins.md, references/syntax.md, references/traps.md
+  !int_add(1, 2)                               in SKILL.md, references/traps.md
+  !int_compare                                 in references/builtins.md, references/traps.md
+  !int_divide                                  in references/builtins.md, references/syntax.md
+  !int_divide(150, 100)                        in references/syntax.md, references/traps.md
+  !int_parse                                   in references/builtins.md, references/traps.md
+  !list_fold                                   in references/builtins.md, references/traps.md
+  !list_map(xs, f)                             in SKILL.md, references/traps.md
+  !list_pop                                    in references/builtins.md, references/traps.md
+  !name                                        in SKILL.md, references/builtins.md
+  !str_len(s)                                  in SKILL.md, references/traps.md
+  eyg check                                    in SKILL.md, references/syntax.md, references/traps.md
+  eyg check -c                                 in SKILL.md, references/builtins.md, references/traps.md
+  eyg eval -c                                  in SKILL.md, references/effects.md
+  eyg parse                                    in references/syntax.md, references/traps.md
+  eyg run -c                                   in SKILL.md, references/effects.md
+  eyg script                                   in SKILL.md, references/effects.md, references/traps.md
+  code spans appearing in more than one file: 17
+exit=0
+
+== 2. the page nearest its ceiling: traps.md 'Do not' section, counted not eyeballed
+now:   bytes=1257  bullets=6  lines=21
+before: bytes=1886  bullets=13  lines=30
+delta:  -629 bytes
+Prove-it lead paragraph: 299 -> 208 bytes (delta -91)
+
+== 3. where each fact survives a cut (the offline proof, printed as greps over the package)
+else branch              -> references/syntax.md references/traps.md 
+spread                   -> references/syntax.md references/traps.md 
+annotat                  -> references/traps.md 
+True({})                 -> references/syntax.md references/traps.md references/builtins.md 
+1.5                      -> references/syntax.md references/traps.md 
+float_parse              -> references/syntax.md 
+exit code                -> references/traps.md 
+keyword                  -> references/syntax.md references/traps.md 
+unexpected end of input  -> references/syntax.md references/traps.md SKILL.md 
+
+== 4. the gates, on the tree as it is right now
+$ ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1
+81 blocks checked, 0 failed
+exit=0
+$ sh skills/eyg-expressions/scripts/check-skill.sh
+skill front matter: green (0 failing of 4 SKILL.md files)
+exit=0
+$ ./scripts/check-builtins.sh --subject ../../fixtures/d6752f1
+builtins: green, 29 names match the subject in both directions
+sourced count: 29
+exit=0
+$ bash -n /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions/scripts/check-budget.sh /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions/scripts/check-builtins.sh /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions/scripts/check-skill.sh /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions/scripts/check-snippet.sh /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions/scripts/verify-snippets.sh
+exit=0
+$ sh docs/check.sh
+docs gate: green (30 checks)
+exit=0
+$ node pi-simple-world-model/bin/world_lint.mjs
+world lint: clean (/home/chexxor/Git/pi-eyg-expressions/docs/world)
+exit=0
+$ world_map.mjs --check
+world map: current.
+$ world_verify.mjs --all | tail -1
+37 claim(s) checked, 0 failed.
+$ git -C fixtures/d6752f1 status --porcelain | wc -l
+0
+
+== 5. figures for the classes this pass does NOT apply (proposals, priced)
+traps.md data rows: 23; their Wrong+Right cells: 1802 bytes
+traps.md fence markers: 84 (= 42 executed fences)
+traps.md: 11036 bytes
+AGENTS.md 143 lines (cap 160); SKILL.md 80 lines (pinned at 80)
+
+== 6. the diff of every page this pass touched, printed from the snapshot
+### traps.md
+--- traps.md	2026-11-21 00:42:54.195355573 -0600
++++ traps.md	2026-11-21 01:23:44.466369543 -0600
+@@ -38,22 +38,18 @@
+ 
+ ## Do not
+ 
++Nine rows above are already prohibitions with a replacement and an exit status, and each
++appears a second time below as a pair of executed fences under `Prove it`: chaining match
++arms with `|`; two types in one list; a comma after a `..spread`; a type annotation; `if`,
++`true`, `false`; a decimal literal; reading a reason with `| (name) ->`; `eyg script` on a
++plain program; a script that returns a non-Int. Restated here is only what no row covers.
++
+ - Do not use `+ - * / == != && || |>`, and do not "fix" a parse error of that
+   kind by changing types - the expression is not parsed at all.
+ - Do not create `each`, `for` or `while`; they do not exist. `!list_fold` is the
+   loop, `!fix` is the recursion.
+ - Do not match on literals, on `[]`, or on nested tags: `match` only deconstructs
+   one level of tags. `!list_pop` and `!int_compare` return the tag you need.
+-- Do not chain match arms with `|`: `|` introduces the ONE else branch and expects
+-  `_` or `(_)`. Two named arms are two lines.
+-- Do not put two types in one list, and do not trail a comma after a `..spread`.
+-- Do not annotate a type: `let total: Int = 1` and `let f = (x: Int) -> { x }` both fail to
+-  parse. EYG infers every type; write the binding, read the type it answers.
+-- Do not write `if`, `else`, `true` or `false`: there is no `if` and no boolean literal.
+-  Truth is a tag - `True({})`, `False({})` - and `match` is the branch.
+-- Do not write a decimal, `Float` or `!float_parse`: none of them exist. Numbers are integers
+-  (`1.5` and `[1.0]` fail at the `.`), `!int_divide` rounds down, and `!int_parse("2.0")` answers
+-  `Error({})`.
+ - Do not use `let {}` for a rest pattern; there is no rest, unlisted fields are
+   simply ignored.
+ - Do not shell out. If a task needs `ls`, `find`, `grep` or a file write, use the
+@@ -61,11 +57,6 @@
+   effects.
+ - Do not assume a `perform` worked. A refused effect is an `Error(...)` value,
+   not a crash: bind it and match it.
+-- Do not read a reason with `| (name) ->`: that binding has no resolved type.
+-  Name the tag you want, `Error(reason) -> { reason}`.
+-- Do not run a plain program with `eyg script`, and do not let a script function
+-  return anything but an Int: `eyg script` type checks nothing, and the script's
+-  value becomes the process exit code.
+ 
+ ## If the program will not parse
+ 
+@@ -76,9 +67,8 @@
+ 
+ ## Prove it - every fence below is re-executed
+ 
+-`eyg check -c` runs in the subject tree, so each exit status is the language's answer today,
+-not a note kept from an older session. Every row above is shown twice below: the shape that
+-fails, and the shape that checks clean; the error names the position and token, which is how
++`eyg check -c` runs in the subject tree. Every row above is shown twice below: the shape that
++fails, and the shape that checks clean. The error names the position and token, which is how
+ the fix is chosen.
+ 
+ ### `+` is not an operator
+bytes 11756 -> 11036 (delta -720)
+### effects.md
+--- effects.md	2026-11-21 00:42:54.195355573 -0600
++++ effects.md	2026-11-21 01:16:10.061271230 -0600
+@@ -6,8 +6,7 @@
+ ## perform and handle
+ 
+ `perform Name(payload)` sends an effect; the name starts uppercase. `handle Name`
+-returns a handler function, used when embedding EYG in a host (`handle` alone is
+-also why `let handle = ...` fails to parse - see `references/syntax.md`).
++returns a handler function, used when embedding EYG in a host.
+ 
+ ```eyg-run
+ perform StandardOut("hello\n")
+bytes 2396 -> 2304 (delta -92)
+### syntax.md
+--- syntax.md	2026-11-21 00:42:54.195355573 -0600
++++ syntax.md	2026-11-21 01:18:22.799884179 -0600
+@@ -96,8 +96,8 @@
+ 
+ Integers only. A number literal is digits, optionally with a leading `-`; there is no decimal
+ point, no `Float`, and no `!float_parse` - `guides/syntax.md` lists Integers as the only number
+-literal, and `guides/builtins_reference.md` names no Float builtin. A `.` in a literal is a parse
+-error at the `.`. Scale instead: cents, not dollars.
++literal, and `guides/builtins_reference.md` names no Float builtin. Scale instead: cents, not
++dollars.
+ 
+ ```eyg
+ let cents = 1875
+bytes 5475 -> 5427 (delta -48)

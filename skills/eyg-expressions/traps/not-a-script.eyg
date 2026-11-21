@@ -1,0 +1,13 @@
+// not-a-script.eyg - the wrong command for a plain program.
+// gate: eyg-script-fail
+//
+// This is valid source: `eyg check ./not-a-script.eyg` exits 0 and
+// `eyg run ./not-a-script.eyg` prints hi. The command that fails is
+// `eyg script ./not-a-script.eyg`: it loads the module, performs what the
+// module performs, then asks for a field the module does not have -
+// `error: missing record field: script`. A script file is a record whose one
+// field is a function returning the exit code:
+//   {script: (arguments) -> { 0 }}
+// references/traps.md has the row; the gate runs this file and requires the
+// non-zero exit.
+perform StandardOut("hi\n")
