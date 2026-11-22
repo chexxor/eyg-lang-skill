@@ -3,8 +3,8 @@ id: ADR-004-skill-content-budget
 type: adr
 owner: delegate
 status: accepted
-verified_at: 2026-11-21
-verify: "test -f skills/eyg-expressions/scripts/audit-package.py && (cd skills/eyg-expressions && python3 scripts/audit-package.py) | awk '$1==\"SKILL.md\" && $4 > 6000 {exit 1}' && grep -q 'Additive before reduction' docs/world/decisions/ADR-004-skill-content-budget.md"
+verified_at: 2026-11-22
+verify: "test -f skills/eyg-expressions/scripts/audit-package.py && (cd skills/eyg-expressions && python3 scripts/audit-package.py) | awk '$1==\"SKILL.md\" && $4 > 6000 {exit 1}' && grep -q 'Additive before reduction' docs/world/decisions/ADR-004-skill-content-budget.md && grep -q 'Adopt research row F7' docs/world/decisions/ADR-004-skill-content-budget.md"
 confidence: high
 sources: [notes/skill-compression-research.md, skills/eyg-expressions/scripts/audit-package.py, evals/runs/skill-loading-2026-11-20/06-package-audit.txt, notes/eyg-expressions-skill.md, docs/world/invariants.md]
 ---
@@ -61,8 +61,13 @@ started before the one before it is gated green:
 carries this table, prints the verdict per file, fails a file with no declared ceiling, and
 `--self-test` plants an oversized file in a temp copy and requires red. Model tokens are not
 measured on this host, so bytes are a floor, not the figure - the research warns that novel
-syntax tokenizes worse than prose suggests (S1, F15). The loaded-token figure stays
-UNVERIFIED until one probe request is approved.
+syntax tokenizes worse than prose suggests (S1, F15). The loaded-token figure was UNVERIFIED
+until this goal ran it: measured 2026-11-21 on this host's local strata model
+(`evals/runs/skill-loading-2026-11-21/02-token-probe.txt`) - `SKILL.md` loads as 1,433 tokens
+(4,677 bytes, 3.26 bytes/token) and the whole ten-file package as 11,027 tokens (33,600 bytes,
+3.05 bytes/token) over a 2,243-token session floor. The 40,000-byte ceiling is therefore about
+13,000 tokens of that model's 204,800-token window, 6.4%. Token figures for any other provider's
+tokenizer are still UNVERIFIED; the byte table stays the portable one.
 
 | File | Loaded when | Ceiling | Measured 2026-11-21, after step 5 |
 | --- | --- | --- | --- |
@@ -116,6 +121,17 @@ at 310 and 1,126, which shows the figure is reachable and not a formality.
 - Launch a sweep to justify the edits now. Not rejected, deferred: one pass over the 13 cases is about
   25 minutes and about 130 provider requests, and this goal's budget is 0 model requests
   (`BACKLOG.md`).
+- Adopt research row F7 (one dense EBNF grammar block in `references/syntax.md`) on 2026-11-21. DECLINED,
+  for two local reasons. (1) The package's gate `scripts/verify-snippets.sh` runs every fence and reports
+  an info string it does not know as a failure - `unknown fence - add a case`, then exit 1 - so a grammar
+  block in its own fence enters the package as a claim nothing executes, and the gate says so the day it
+  is added; making it checkable means teaching the gate a new fence kind that compares each production
+  with the library's own parser, which is an instrument change and not part of this goal. (2) F7 is class
+  `EXTERNAL` in `notes/skill-compression-research.md`: its 80.5% -> 99.4% is one study of a different
+  language's DSL, never reproducible on this host, and this tree does not state an outside number as a
+  fact about this package. What would change the decision is a measured validity rate for this host's
+  own arms, and the 2026-11-21 strata pass records one; see `grammar-f7-validity-measured.txt`.
+  The declined block is also why no example or fence was deleted for grammar's sake.
 
 ## Consequences
 

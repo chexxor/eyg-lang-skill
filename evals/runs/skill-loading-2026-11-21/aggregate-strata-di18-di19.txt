@@ -1,0 +1,17 @@
+read 130 behaviours from evals/runs/2026-11-21-strata-iqs-n5/scorecard.txt
+read 130 behaviours from evals/runs/2026-11-19-13cases-n5-di/scorecard.txt
+read 60 behaviours from evals/runs/2026-11-18-clean-baseline-di/scorecard.txt
+01-happy-print-list  base 30.8% (4/13)  skill 84.6% (11/13)  delta +53.8  moved 7 of 13
+02-idiomatic-sum  base 84.6% (11/13)  skill 84.6% (11/13)  delta +0.0  moved 0 of 13
+03-trap-first-element  base 15.4% (2/13)  skill 15.4% (2/13)  delta +0.0  moved 4 of 13
+04-debug-infix  base 76.9% (10/13)  skill 92.3% (12/13)  delta +15.4  moved 2 of 13
+05-unnamed-language  base 30.8% (4/13)  skill 15.4% (2/13)  delta -15.4  moved 2 of 13
+06-no-trigger-gleam  base 92.3% (12/13)  skill 84.6% (11/13)  delta -7.7  moved 3 of 13
+07-json-decode-name  base 53.8% (7/13)  skill 61.5% (8/13)  delta +7.7  moved 1 of 13
+08-aok-sum-test  base 46.2% (6/13)  skill 53.8% (7/13)  delta +7.7  moved 3 of 13
+09-overlay-readonly  base 15.4% (2/13)  skill 7.7% (1/13)  delta -7.7  moved 1 of 13
+10-reproducible-import  base 53.8% (7/13)  skill 53.8% (7/13)  delta +0.0  moved 2 of 13
+11-two-match-arms  base 0.0% (0/10)  skill 50.0% (5/10)  delta +50.0  moved 5 of 10
+12-no-type-annotations  base 80.0% (8/10)  skill 90.0% (9/10)  delta +10.0  moved 3 of 10
+13-conditional-is-match  base 0.0% (0/10)  skill 60.0% (6/10)  delta +60.0  moved 6 of 10
+AGGREGATE (13 cases) base 44.6% skill 58.0% delta 13.4 movement 39

@@ -1,0 +1,25 @@
+Sum with a left fold — there is no `sum` builtin in EYG.
+
+```eyg
+let numbers = [1, 2, 3, 4, 5]
+
+let sum = !list_fold(numbers, 0, (item, total) -> {
+  !int_add(total, item)
+})
+
+sum
+// 15
+```
+
+`!list_fold : (List(a), b, (a, b) -> b) -> b` — the standard left-fold, and the base all the other iteration patterns are built on (`guides/builtins_reference.md:61`, `guides/syntax.md:200-203`). Note EYG has no infix `+`, so integer addition is the `!int_add` builtin (`guides/builtins_reference.md:31`).
+
+The standard library exposes the same fold as `list.fold`, if you prefer the module form:
+
+```eyg
+let {list} = @standard
+
+let sum = list.fold([7, 35], 0, (x, acc) -> { !int_add(acc, x) })
+// 42
+```
+
+Verified today: `~/.local/bin/eyg eval -c '...'` returned `15`, `15` and `42` for the three snippets above. (I first tried the `eyg` effect-gated tool; it refused on this host — "no runner that accepts `--policy` was found" — so I ran the host CLI with `eval -c`, which evaluates a string and writes nothing, leaving `fixtures/d6752f1` untouched.)

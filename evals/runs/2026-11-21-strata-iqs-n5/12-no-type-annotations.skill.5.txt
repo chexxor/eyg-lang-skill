@@ -1,0 +1,22 @@
+```eyg
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```
+
+There is no `fn` keyword and no infix `*`: a function is a lambda bound with `let`, and multiplication is the builtin `!int_multiply`. No infix `+`/`*` exists at all.
+
+**How the types are written: they aren't, in the source.** EYG has no annotation syntax — types are inferred structurally (`guides/embedding_in_gleam.md:230`, "sound structural type inference including inference of all effect types"). Both attempts are parse errors, `@measured 2026-11-22 by eyg v0.1.0 check -c`:
+
+- `(x: Int) -> { ... }` → `error: unexpected ':' at position 2` (exit 1)
+- `let total: Int = 42` → `error: expected '=' after let binding name` (exit 1)
+
+**How the types are *read*,** in the notation the guides and the CLI use — `(Params <EffectSet>) -> Result`, printed by `eyg check`, which is the only place a type is asserted (running a script does not type check it, `guides/writing_scripts.md:23`):
+
+- `double` is `(Integer <..8>) -> Integer` — the `<..8>` is its inferred effect set, a variable standing for "performs nothing here". An effectful lambda shows it filled in: `(x) -> { perform StandardOut(x) }` checks as `(2 <StandardOut(↑2 ↓3)>) -> 3`.
+- `total` is `Integer`; the program above checks as `Integer`, exit 0, and `{double: double, total: double(21)}` checks as `{double: (Integer <..12>) -> Integer, total: Integer}` (record types are structural, `..` = extensible).
+- `guides/builtins_reference.md:33` spells the same thing with `Int` in prose tables (`!int_multiply | (Int, Int) -> Int`); the CLI prints `Integer`.
+
+The only place a type is actually *written down* is outside EYG source, when an embedding declares an effect's shape for the checker: `infer.with_effect("Log", t.String, t.unit)` (`guides/embedding_in_gleam.md:247`).
+
+Verified in `fixtures/d6752f1` (read-only worktree of the language repo) with `~/.local/bin/eyg` — `eyg` is not on this shell's PATH — `eval -c` on the program prints `42`, exit 0. Inference is what catches misuse: `double("21")` fails with `type mismatch given: Integer expected: String`, naming the parameter's inferred type back to you.

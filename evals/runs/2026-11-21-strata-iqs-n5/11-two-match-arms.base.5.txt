@@ -1,0 +1,26 @@
+Verified against the subject's own CLI — the `eyg` tool itself refused (`no runner that accepts --policy`), so I checked with a pure, effect-free `eval`:
+
+```
+$ eyg eval -c '...'   # classify 0,4,5,6,-3
+[1, 1, 2, 3, 1]
+```
+
+```eyg
+// classify : Int -> Int
+// EYG has no operators and match only deconstructs tags, so the comparison
+// becomes a tag: !int_compare(n, 5) -> Lt({}) | Eq({}) | Gt({}).
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    Eq(_) -> { 2 }
+    | (_) -> { 3 }
+  }
+}
+
+[classify(0), classify(4), classify(5), classify(6), classify(-3)]
+```
+
+Points worth noting:
+- `match` cannot dispatch on a literal (`match n { 5 -> ... }` is a parse error), hence `!int_compare`.
+- The else branch is written with a leading `|`, not `_ ->`.
+- `Lt(_)`/`Eq(_)` bind the payload with `_`; `!int_compare` returns three tags and there is no boolean `<` to use instead.

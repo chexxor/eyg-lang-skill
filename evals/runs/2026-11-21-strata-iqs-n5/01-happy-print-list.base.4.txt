@@ -1,0 +1,33 @@
+```eyg
+#!/usr/bin/env eyg
+{
+  script: (arguments) -> {
+    let items = ["a", "b"]
+    let _ = !list_fold(items, {}, (item, _) -> {
+      perform StandardOut(!string_append(item, "\n"))
+    })
+    0
+  }
+}
+```
+
+Run it with `eyg script print-items.eyg`. Output:
+
+```
+a
+b
+```
+
+Why this shape (each line grounded in the subject tree, read 2026-11-22):
+
+- No `each`/`for`/`while` exists — `guides/syntax.md:183` says to use `!fix`, `!list_fold` or libraries, and `!list_fold` is `(List(a), b, (a, b) -> b) -> b` (`skills/eyg-expressions/references/builtins.md:58`). The `{}` accumulator is a discard, which is exactly the recipe in the subject's own `guides/builtins_reference.md:75-83`.
+- `StandardOut` writes a string and adds no newline (`guides/cli_effects_reference.md:201-209`), hence `!string_append(item, "\n")`; `!string_append` takes exactly two strings (`references/builtins.md:41`).
+- A script file must be `{script: (List(String)) -> Int, ..}` and its returned Int *is* the exit code (`guides/writing_scripts.md`, `references/traps.md:36-37`); the `perform` is bound with `let _ =` because the script's last expression must be `0`.
+
+Equivalent one-liner for a plain program (`eyg run -c`, not `eyg script` — that demands the `script` field):
+
+```eyg
+let _ = !list_fold(["a", "b"], {}, (item, _) -> { perform StandardOut(!string_append(item, "\n")) })
+```
+
+Not executed in this session: the `eyg` tool refused before running anything — "no runner that accepts `--policy` was found among eyg, …/packages/gleam_cli/dist/eyg" (`EYG_CODEMODE_RUNNER` is unset, and `~/.local/bin/eyg` carries no `--policy` flag). I did not fall back to running the un-gated CLI. So the snippet above is derived from the subject's guides and the skill's verified references, not from a run today; the gate to make it verified is the snippet gate (`cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1`), which needs a policy-capable runner.

@@ -14,7 +14,7 @@ To find one measurement's verdict without reading the records, open [the measure
 | `node pi-simple-world-model/bin/world_map.mjs` | rewrites that region after a claim moved | 0.05-0.08 s |
 | `node pi-simple-world-model/bin/world_verify.mjs --all` | every claim's own `verify:` command exits 0 | 0.4-0.8 s |
 | `pi --world-model-check` | lint clean plus the tool registration for this session | 0.67 s |
-| `sh docs/check.sh` | the doc rules below, the product fences, the subject suite, and an unedited subject | 14.9-17.2 s |
+| `sh docs/check.sh` | the doc rules below, the product fences, the subject suite, and an unedited subject | 16.1-27.6 s `@measured 2026-11-21` (16.1-17.7 s on a quiet host) |
 | `bash -n instrument/*.sh && node --check instrument/*.mjs` | the harness still parses | 0.1 s |
 
 ## The gates the docs own

@@ -1,0 +1,52 @@
+B15 - the loaded-token probe, 2026-11-21 local (2026-11-22 UTC), against the LOCAL strata
+server: provider strata, model qwen3.8-flash-next-iq3_s, baseUrl http://127.0.0.1:8080/v1.
+0 provider spend. pi reports provider usage in JSON mode:
+`{"type":"message_update","usage":{"input":..,"output":..,"cacheRead":..,"totalTokens":..}}`
+so prompt tokens = input + cacheRead. Arms keep `--no-tools --no-context-files --no-skills`
+so the ONLY thing that varies between them is what is pasted in.
+
+THE LAUNCH GATE, offline, 0 model requests
+$ curl -s -m 5 http://127.0.0.1:8080/health
+{"status": "ok", "max_context": 204800, "model": "qwen3.8-flash-next-iq3_s", "images": true,
+ "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+
+THE THREE ARMS (wall in seconds; each wrote <name>.json + <name>.err, both kept)
+$ pi -p --mode json --no-session --provider strata --model qwen3.8-flash-next-iq3_s \
+    --no-tools --no-context-files --no-skills "Reply with exactly: ok"
+baseline.json   rc=0  wall=37s  prompt_tokens=2243   (input 2243, cacheRead 0)
+$ ... same + @skills/eyg-expressions/SKILL.md
+file-skillmd.json rc=0 wall=14s  prompt_tokens=3676   (input 3676, cacheRead 0)
+$ ... same + @ the ten package files (SKILL.md, 4 references, 3 examples, 2 traps/)
+file-package.json rc=0 wall=25s  prompt_tokens=13270  (input 13270, cacheRead 0)
+
+THE FIGURES, deltas over the 2,243-token baseline
+| what the harness loads                  |  bytes |  tokens | bytes/token |
+| --- | --- | --- | --- |
+| `SKILL.md` (the always-loaded body)     |  4,677 |   1,433 |        3.26 |
+| the whole package, all ten files opened | 33,600 |  11,027 |        3.05 |
+| the pi session floor with none of it    |      - |   2,243 |           - |
+
+So the byte proxy in `check-budget.sh` was a fair one: 33,600 bytes is 11,027 tokens on this
+host's own model, not the ~8,400 a 4-bytes-per-token reading would guess. ADR-004's 40,000-byte
+ceiling is 13,000 tokens of this model's 204,800-token window: the package takes 6.4% of the
+window even when an agent opens every reference.
+
+TWO THINGS THE PROBE ALSO PROVED, and they change what a later probe must do
+$ pi -p --mode json ... --no-tools --skill skills/eyg-expressions "Reply with exactly: ok"
+skill.json        rc=0 wall=27s  prompt_tokens=4834
+skill-noctx.json  rc=0 wall=22s  prompt_tokens=2243
+skill-only.json   rc=0 wall= 8s  prompt_tokens=2243  (input 84 + cacheRead 2159)
+`--skill DIR` with `--no-context-files` adds 0 tokens (2,243 both times), so `--skill` does
+not put the SKILL.md body in the prompt; the 2,591 tokens in the middle arm are `AGENTS.md`
+plus the workspace skills' listings, not the product. The product's body is charged when the
+session opens it, which is what the @file arms measure. A later probe that wants the shape a
+real session pays must keep the tools on and measure the turn where the skill opens.
+
+CAVEATS, stated rather than hidden
+- These are tokens for THIS model's tokenizer (a 3-bit quantized local Qwen3.8-Flash-Next).
+  Another provider's tokenizer is a different number; the byte table stays the portable one.
+- 3 arms, not the 1 B15 was priced at: one arm alone gives no delta, so the baseline arm and
+  the whole-package arm are the minimum pair. All three ran against the local server, 0 provider
+  spend, 86 s of wall in total.
+- `cacheRead` shows this server caches identical prefixes; the deltas are read from
+  input + cacheRead so a cached arm reads the same total.

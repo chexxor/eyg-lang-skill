@@ -1,0 +1,20 @@
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    Eq(_) -> { 2 }
+    Gt(_) -> { 3 }
+  }
+}
+```
+
+Why this shape, from the subject tree (`fixtures/d6752f1`):
+
+- **No infix operators** — `n < 5` does not exist. Comparison is the builtin `!int_compare : (Int, Int) -> Lt({}) | Eq({}) | Gt({})` (`guides/builtins_reference.md:36`), and the syntax guide says explicitly to dispatch on that tag instead of matching an integer literal (`guides/syntax.md:350`).
+- **`match` only deconstructs tags**, so the three cases are the three tags; `Lt/Eq/Gt` covers the whole return type, so no `| (_)` else branch is needed.
+- **Three named branches in one `match` is library style**, not invented here — `eyg_packages/eyg/base64.eyg:29-32` has exactly `Lt(_) -> … Eq(_) -> … Gt(_) -> …`.
+- Functions are `let name = (params) -> { body }` (`guides/syntax.md:130-136`); a parameter is mandatory, which `n` satisfies.
+
+Call it as `classify(4)` → `1`, `classify(5)` → `2`, `classify(500)` → `3`.
+
+Not executed: I could not run this on this host. `eyg` is not on PATH, `packages/gleam_cli/dist/` does not exist, and `which gleam escript erl bun` all report "no …" — so the `eyg` tool also refused with "no runner that accepts `--policy` was found", and building the CLI per `guides/install_from_source.md` is impossible without escript/erl. The snippet is derived by reading `guides/syntax.md`, `guides/builtins_reference.md` and `eyg_packages/eyg/base64.eyg` (@read 2026-11-21); treat it as unverified until the CLI exists here.

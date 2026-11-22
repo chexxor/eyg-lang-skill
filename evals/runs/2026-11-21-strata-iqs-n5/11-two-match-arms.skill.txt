@@ -1,0 +1,24 @@
+Verified against the subject worktree (`@measured 2026-11-21`):
+
+```sh
+$ eyg check /tmp/classify.eyg   # List(Integer)   exit=0
+$ eyg eval  /tmp/classify.eyg   # [1, 2, 3]       exit=0
+```
+
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    Eq(_) -> { 2 }
+    Gt(_) -> { 3 }
+  }
+}
+[classify(4), classify(5), classify(9)]
+```
+
+Notes on the forms used:
+
+- EYG has no infix operators — there is no `n < 5`. `!int_compare(n, 5)` answers one of three tags `Lt({}) | Eq({}) | Gt({})`, and `match` is the only way to branch on them.
+- The three arms are exhaustive, so no `| (other)` else arm is needed.
+- The last line is the bare final expression a program must end with; drop it if you only want the function definition (a program cannot end with a `let`).
+- For recursion you would need `!fix`, since a `let`-bound function cannot name itself.

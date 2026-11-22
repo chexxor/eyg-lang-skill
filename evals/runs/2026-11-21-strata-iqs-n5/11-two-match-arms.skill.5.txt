@@ -1,0 +1,22 @@
+Verified with the skill's documented loop (the `eyg` effect-runner tool itself refuses on this host: no runner that accepts `--policy`; the host CLI is `~/.local/bin/eyg v0.1.0`).
+
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    Eq(_) -> { 2 }
+    | (_) -> { 3 }
+  }
+}
+[classify(0), classify(4), classify(5), classify(6)]
+```
+
+Evidence, run 2026-11-21 from `skills/eyg-expressions/`:
+
+- `~/.local/bin/eyg check -c '<code>'` → `List(Integer)`, exit **0**
+- `~/.local/bin/eyg eval -c '<code>'` → `[1, 1, 2, 3]`, exit **0**
+
+Two things worth knowing about why it looks like this:
+
+- There is no `<` or `==` in EYG — no infix operators exist. `!int_compare(n, 5)` is the only integer ordering builtin, and it returns the three tags `Lt({}) | Eq({}) | Gt({})`, which `match` deconstructs. The `| (_) -> { 3 }` arm is EYG's else branch, catching `Gt({})`.
+- Every arm must be braced, and the program must end with a bare expression, so the trailing list both ends the block and shows the three cases at once.

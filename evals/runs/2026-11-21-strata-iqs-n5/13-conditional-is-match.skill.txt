@@ -1,0 +1,24 @@
+Verified against the CLI (`eyg v0.1.0`), not from memory:
+
+```eyg
+let bigger = (a, b) -> {
+  match !int_compare(a, b) {
+    Gt(_) -> { a }
+    | (_) -> { b }
+  }
+}
+
+[bigger(3, 7), bigger(9, 2), bigger(4, 4), bigger(-5, -9)]
+```
+
+Evidence, `@measured 2026-11-21` in this workspace:
+
+- `eyg check -c '<the program above>'` → `List(Integer)`, exit 0
+- `eyg eval -c '<the program above>'` → `[7, 9, 4, -5]`, exit 0
+
+Two things EYG does not have, which is why the code looks like this:
+
+- no `fn` keyword (no occurrence of `fn ` in `fixtures/d6752f1/guides/syntax.md`) — a named function is `let name = (args) -> { body }`;
+- no `>` operator and no `!greater_than`/`!int_max` builtin — comparison is `!int_compare(a, b) -> Lt({}) | Eq({}) | Gt({})` (`skills/eyg-expressions/references/builtins.md:34`), so the "otherwise" case is the braced catch-all arm `| (_) -> { b }`, which covers both `Eq` and `Lt`. Every `match` arm body must be braced, and the catch-all is written `| (_) -> { … }`, not `_ -> …`.
+
+Note on channels: the session's `eyg` tool refused to run this (`no runner that accepts --policy was found` — the subject has no `packages/gleam_cli/dist/` and `eyg` is not on `PATH`, only at `~/.local/bin/eyg`). I checked the program with the plain CLI above, which is the read-only `check`/`eval` path the skill prescribes; the policy-gated channel would need `EYG_CODEMODE_RUNNER` pointed at a current runner.

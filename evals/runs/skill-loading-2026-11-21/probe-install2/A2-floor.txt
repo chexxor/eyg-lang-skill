@@ -1,0 +1,3 @@
+ok
+
+(Aside: 1 open goal exists but this session has no focused goal — run `/goal-focus`, `/goal-list`, or `/goal-resume` if you want goal work.)

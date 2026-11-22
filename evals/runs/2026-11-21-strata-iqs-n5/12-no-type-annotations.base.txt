@@ -1,0 +1,18 @@
+```eyg
+// guides/syntax.md "Calling Functions" — EYG has no `*`, arithmetic is a builtin
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```
+
+**How the types are written: they aren't.** Both are written bare — the parameter is just `(x)`, the binding is just `let total = …`.
+
+- `double` infers to `(Int) -> Int`, because `!int_multiply` has signature `(Int, Int) -> Int` (`guides/builtins_reference.md:33`), so `x` is forced to `Int` and `total` to `Int`.
+- EYG has structural **type inference**, "including inference of all effect types" (`guides/embedding_in_gleam.md:230`); the surface parser has no type syntax at all — `grep -rn "Type" packages/gleam_parser/src` returns nothing (@measured 2026-11-22 in `fixtures/d6752f1`).
+- Annotating is a parse error, and the skill records the exact messages (`skills/eyg-expressions/references/traps.md:29`, "types are inferred, never annotated", line 247): `let total: Int = 1` → `expected '=' at position 9`; `let f = (x: Int) -> { x }` → `unexpected ':' at position 10`.
+- The place the signature *is* written is prose/documentation, in the form `(Int) -> Int`, and the tool to confirm inference is `eyg check entry.eyg` (`guides/writing_scripts.md:24,71`) — running a script does not type-check it.
+
+Two caveats I will not paper over:
+
+- I could not execute this snippet. The `eyg` tool refused before running: *"no runner that accepts `--policy` was found among eyg, …/fixtures/d6752f1/packages/gleam_cli/dist/eyg"* (@2026-11-22). `~/.local/bin/eyg` exists (103 MB, dated Nov 17) but `which eyg` is empty — `eyg` is off `PATH` on this host now, and the codemode package probes only `eyg` on `PATH` plus that `dist/` path. The recorded fix is host-side, not something I can do from inside a program: `export EYG_CODEMODE_RUNNER=/home/chexxor/Git/eyg-lang/packages/gleam_cli/dist/eyg` before launching pi (`fixtures/d6752f1/guides/pi_codemode_agent.md:60`). I did not run the CLI directly through bash — that would bypass the policy gate, which is the point of this instrument.
+- The snippet is therefore verified by the guide, not by a run: `guides/syntax.md:163-165` contains this exact form (`let double = (x) -> { !int_multiply(x, 2) }` followed by `double(5)`), and `references/traps.md` shows the `let name = value` / `(x) -> { …}` shape in a passing `eyg` fence. Say the word once the runner is back and I'll re-run it plus `sh docs/check.sh` and the snippet gate.

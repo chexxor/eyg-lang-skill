@@ -1,0 +1,39 @@
+```eyg
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```
+
+## How it's written
+
+- **No `fn` keyword, no named-function form.** A function is a lambda `(params) -> { body }` bound with `let` (`fixtures/d6752f1/guides/syntax.md`, "Functions (Lambdas)"). That guide's own "Calling Functions" example is literally `let double = (x) -> { !int_multiply(x, 2) }` (line 172).
+- **No infix `*`** — multiplication is the builtin `!int_multiply(x, 2)` (`guides/builtins_reference.md`: `!int_multiply | (Int, Int) -> Int`).
+- **The program must end in a bare expression**, hence the final `total`; a trailing `let` fails to type-check (`code incomplete`).
+
+## Types of the parameter and of `total`
+
+You do **not** write them. EYG source has no type-annotation position at all: the parameter is written bare as `(x)`, and the binding is written bare as `let total = double(21)`. Types are inferred structurally (`guides/embedding_in_gleam.md:230` — "EYG implements sound structural type inference including inference of all effect types"), so `x` becomes an integer *because* it is passed to `!int_multiply`, and `total` inherits the arrow's result type.
+
+Types appear in only two places, neither of them in the program text:
+
+| where | form | example |
+| --- | --- | --- |
+| documentation signatures | `(Int, Int) -> Int` | the `!int_multiply` row in `guides/builtins_reference.md` |
+| what the compiler prints | `eyg check -c '<code>'` renders the inferred type of the final expression | `Integer` for the program above |
+
+A wrong call is reported against the inferred type, not an annotated one: `double("21")` gives `error: type mismatch given: Integer expected: String` and exit 1.
+
+## Evidence (`@measured 2026-11-22`, `eyg v0.1.0`)
+
+```
+$ eyg check -c '<program above>'   -> Integer          exit 0
+$ eyg eval   -c '<program above>'  -> 42               exit 0
+$ eyg check -c 'let double = ... double'
+                                   -> (Integer <..8>) -> Integer   exit 0
+$ eyg check -c 'let double = ... double("21")'
+                                   -> type mismatch …              exit 1
+```
+
+`(Integer <..8>) -> Integer` is the renderer's layout: the parameter type, then the arrow's effect slot rendered as `<..8>` — an open effect variable, i.e. `double` performs no effect yet (`packages/gleam_analysis/src/eyg/analysis/type_/binding/debug.gleam`, `t.EffectExtend -> wrap("<", …)`).
+
+One caveat about how I checked: the gated `eyg` tool refused (`no runner that accepts --policy was found`), so nothing was written through it; I ran the workspace's documented offline loop instead — `~/.local/bin/eyg check/eval -c` (`eyg` is not on this shell's PATH), read-only, no files touched.

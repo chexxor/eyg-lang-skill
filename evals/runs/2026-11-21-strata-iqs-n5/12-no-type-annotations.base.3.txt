@@ -1,0 +1,24 @@
+## Code
+
+```eyg
+// No infix operators in EYG: multiplication is the builtin !int_multiply
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+
+// A program ends with a bare expression, which is its value
+total
+```
+
+## How the types are written: they aren't
+
+- **Parameter:** `(x)`, bare. There is no annotation slot in the surface syntax. `Pattern` in the parser is only `Assign(String)` or `Destructure(...)` (`packages/gleam_parser/src/eyg/parser/parser.gleam:48`) — a parameter is a name or a record pattern, never `name: Type`. Writing `(x: Int) -> { ... }` is a recorded trap: it fails with `unexpected ':' at position 10` (`skills/eyg-expressions/references/traps.md:29`).
+- **`total`:** `let total = double(21)`. `let total: Int = ...` is the same trap — `expected '=' at position 9`.
+- `:` in EYG means record destructuring (`let {name: first} = ...`) or a pinned package version (`@standard:3`), never a type.
+- Types are **inferred structurally** by `packages/gleam_analysis` (Hindley–Milner with an effect component: `t.Fun(arg, eff, ret)` in `packages/gleam_analysis/src/eyg/analysis/type_/binding.gleam`), and the only place you *see* them is the type checker, not the source: `eyg check -c '<code>'` (`packages/gleam_cli/src/eyg/cli/check.gleam`), which the skill makes step 1 of writing EYG (`skills/eyg-expressions/SKILL.md:49`).
+- What the inference gives here, in the notation the docs use for builtin signatures (`guides/builtins_reference.md:33`, `!int_multiply : (Int, Int) -> Int`): `double : (Int) -> Int` and `total : Int`. Both are forced by `!int_multiply`'s signature and the literal `21`, not written by me.
+
+## What I ran and what I could not
+
+Sources read today: `guides/syntax.md:133-200` (the guide's own example is literally `let double = (x) -> { !int_multiply(x, 2) }`, line 172), `guides/builtins_reference.md:33`, `skills/eyg-expressions/references/traps.md:29` and `:246-260`, the parser and analysis sources above.
+
+Not executed: the `eyg` CLI is not on this host's PATH (`which eyg` → not found), and the `eyg` tool refused to evaluate the snippet — `no runner that accepts \`--policy\` was found among eyg, .../packages/gleam_cli/dist/eyg`. So the two annotation-error messages are quoted from the recorded trap table, not re-run today; I'd bump that table's date only after a sweep re-runs it.

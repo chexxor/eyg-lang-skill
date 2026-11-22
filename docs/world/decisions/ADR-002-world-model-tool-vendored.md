@@ -3,7 +3,7 @@ id: ADR-002-world-model-tool-vendored
 type: adr
 owner: delegate
 status: accepted
-verified_at: 2026-11-21
+verified_at: 2026-11-22
 verify: "test -f pi-simple-world-model/package.json && test -f pi-simple-world-model/bin/world_lint.mjs && grep -q 'pi-simple-world-model' .pi/settings.json"
 confidence: high
 sources: [.pi/settings.json, pi-simple-world-model/package.json, pi-simple-world-model/README.md, BACKLOG.md]

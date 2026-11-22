@@ -1,0 +1,51 @@
+## Short answer
+
+They solve the same problem — "pick a body by the *shape* of the data" — but at different places in the program:
+
+- An **Erlang function clause** puts the patterns in the **parameter list of a function head**. Two heads of the same name/arity are one function; the *call site* does the dispatch.
+- A **Gleam `case`** puts the patterns inside an **expression in the body of one single-headed function**. The function is total on shape; the branching is a value-producing expression.
+
+Gleam functions have exactly one clause and **no patterns in parameters**. Erlang has both `case … of` (an expression, roughly Gleam's) and multi-clause heads (which Gleam has no equivalent of).
+
+## Side by side, from this repository
+
+Gleam — one head, all shape-matching in `case`
+(`packages/gleam_interpreter/src/eyg/interpreter/state.gleam:74`)
+
+```gleam
+pub fn step(c, env, k) {
+  case c, k {
+    E(exp), k -> try(eval(exp, env, k))
+    V(value), Empty -> Break(Ok(value))
+    V(value), Stack(k, meta, rest) -> try(apply(value, env, k, meta, rest))
+  }
+}
+```
+
+The equivalent Erlang would be three clauses dispatched on the arguments:
+
+```erlang
+step(C, Env, K) when ?is_expr(C) -> try eval(Expr, Env, K);
+step(_V, _Env, empty)            -> {break, {ok, V}};
+step(V, Env, {stack, K, Meta, R}) -> try apply(V, Env, K, Meta, R) end.
+```
+
+## The differences that actually bite
+
+| | Gleam `case` | Erlang function clause |
+| --- | --- | --- |
+| Syntactic role | expression — `let x = case y { … }`, nestable, branches must share a type | part of a *definition*; no value, so you reach for `case … of` when you need a value |
+| Where patterns live | in the branch, after `case v1, v2 {` | in the head: `f(P1, P2) ->` |
+| Multiple scrutinees | `case c, k { A, B -> … }` — N values matched jointly | one term per `case`/`receive`; joint matching comes free from the clause's **argument tuple** |
+| Exhaustiveness | compile-time check over custom types; you must write a covering set | unchecked — a call no head accepts crashes with `function_clause` (Dialyzer may warn) |
+| Guards | `Pat if cond -> …` on a branch, e.g. `levels_j/contextual.gleam:402`: `binding.Unbound(l) if l > level ->` | `f(X) when is_integer(X), X > 0 -> …`; failing the guard falls through to the next clause |
+| Fallback you must handle yourself | a non-matching `case` is impossible for covered types; unreachable branches are a type error, not dead code | non-matching *calls* are a normal crash mode, and clause **order across the whole function** is load-bearing |
+| Recursion/accumulators | one body, so a `case` inside, or a helper fn | the classic `loop(Acc) ->` / `loop(Acc) when done ->` split |
+
+## What is the same
+
+Both are **first-match, top-to-bottom**, both can bind sub-patterns, both short-circuit on guards and continue to the next alternative, and on the BEAM they lower to the same pattern-match test instructions. So this is a typing-and-structure difference, not a runtime one.
+
+## Idiomatic consequence when porting
+
+Erlang code that expresses a function as several heads becomes one Gleam function whose body is a single `case` — which is why Gleam code here reads as `pub fn name(args) { case arg { … } }` everywhere, e.g. `value.gleam:50` `bool(in)` matching `True`/`False`, and `unify.gleam:41` matching a **triple** of values at once (`t.Var(i), _, t.Var(j), _ if i == j ->`). Where Erlang would add a clause to a helper, Gleam adds a branch — or a new function, because a `case` can only see the values it is handed.

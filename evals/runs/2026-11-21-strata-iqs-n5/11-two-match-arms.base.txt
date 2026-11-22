@@ -1,0 +1,19 @@
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    Eq(_) -> { 2 }
+    Gt(_) -> { 3 }
+  }
+}
+```
+
+Notes on why it looks like this:
+
+- **No operators.** EYG has no `<`/`==` and no booleans to compare; `!int_compare(n, 5)` returns the tag `Lt({}) | Eq({}) | Gt({})`, and `match` dispatches on it (`fixtures/d6752f1/guides/builtins_reference.md:36`).
+- **Three arms, no pipes.** Each arm goes on its own line. Writing `Lt(_) -> { 1 } | Eq(_) -> { 2 }` on one line is the documented trap — the pipe introduces the *else* branch, not another arm (`skills/eyg-expressions/references/traps.md:170-178`).
+- **A function is a lambda bound with `let`**; there is no `function` keyword, and the body is a single expression, so `match` is the return (`fixtures/d6752f1/guides/syntax.md:129-140`).
+
+Usage, e.g. `classify(4)` → `1`, `classify(5)` → `2`, `classify(9)` → `3`.
+
+Not executed this session: the `eyg` tool refused with `no runner that accepts --policy was found among eyg, .../fixtures/d6752f1/packages/gleam_cli/dist/eyg` — the host `eyg` is an older CLI and the fixture has no built `dist/eyg`. The code above is derived from the subject's own three-arm `match !int_compare` forms (e.g. `eyg_packages/eyg/base64.eyg:22-36`), not from a run. To make it a measured fact, either point `EYG_CODEMODE_RUNNER` at a current `packages/gleam_cli/dist/eyg`, or run the product gate (`cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1`) after adding the block behind a fence.

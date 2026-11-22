@@ -1,0 +1,85 @@
+CORRECTION - the SKILL.md fence swap that record 08 called "no fence removed".
+2026-11-21 UTC, offline, 0 model requests. Additive file: it does not edit
+evals/runs/skill-loading-2026-11-20/08-additive-best-practices.txt, which stays
+byte-identical to its committed copy.
+
+$ git diff --quiet e44ca53 -- evals/runs/skill-loading-2026-11-20/08-additive-best-practices.txt && echo '08 unchanged'
+08 unchanged
+
+WHAT 08 SAYS LOOSELY
+08 line: "No fence and no builtin name was removed, so the block count stayed 70
+rather than moving; the fence count in SKILL.md stayed 2". The COUNT is true and the
+builtin names are true, but the one ```eyg fence in SKILL.md was replaced by a
+different program: the fold-and-double block went away and a whole
+fallible-parse/match/perform program came in its place. A reader who takes "no fence
+removed" as "the old example is still shown somewhere in the package" is wrong.
+
+THE FENCES, AS GIT SEES THEM
+$ git show 25e6168:skills/eyg-expressions/SKILL.md | grep -n '^```'
+14:```sh
+18:```
+20:```eyg
+24:```
+$ git show e44ca53:skills/eyg-expressions/SKILL.md | grep -n '^```'
+19:```sh
+23:```
+27:```eyg-run
+36:```
+So: 2 fences before, 2 after; the info string moved from `eyg` (check) to `eyg-run`
+(run); the body of the fence changed completely.
+
+THE OLD BLOCK - git show 25e6168:skills/eyg-expressions/SKILL.md lines 20-24
+```eyg
+let double = (x) -> { !int_multiply(x, 2) }
+let sum = !list_fold([1, 2, 3], 0, (x, acc) -> { !int_add(x, acc) })
+double(sum) // => 12
+```
+
+THE NEW BLOCK - e44ca53:skills/eyg-expressions/SKILL.md lines 27-36
+```eyg-run
+let text = "12"
+match !int_parse(text) {
+  Ok(n) -> {
+    let next = !int_add(n, 1)
+    perform StandardOut(!string_append(!int_to_string(next), "\n"))
+  }
+  | (bad) -> { perform StandardOut("not a number\n") }
+}
+```
+
+WHAT THE OLD BLOCK TAUGHT, AND WHERE EACH LESSON STILL LIVES, EXECUTED
+The old block carried two idioms: a fold that sums a list, and a call of a
+one-argument function. Both idioms are still in the package, and the snippet gate
+still runs each of them. These are the surviving EXECUTED homes:
+
+$ cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1 | grep -E '85 .*syntax|309 .*traps|typical|tricky'
+19    eyg        85        syntax.md                                    0 PASS
+72    eyg       309        traps.md                                     0 PASS
+78    eyg-script 1         tricky.eyg                                   0 PASS
+79    eyg-run    1         typical.eyg                                  0 PASS
+  81 blocks checked, 0 failed
+
+1. `references/syntax.md:85-93` - the ```eyg fence the gate runs as block 19
+   (`eyg check` exit 0). It is the `!fix` recursion fence and it is where
+   `!int_multiply` now lives:
+       let factorial = !fix((self, n) -> {
+         match !int_compare(n, 0) {
+           Eq(_) -> { 1 }
+           | (_) -> { !int_multiply(n, self(!int_subtract(n, 1))) }
+         }
+       })
+       factorial(5)
+2. `references/traps.md:309-312` - block 72, the same fold shape the old block had:
+       let xs = [1, 2]
+       !list_fold(xs, 0, (n, acc) -> { !int_add(n, acc) })
+3. `examples/typical.eyg:13-24` - block 79, `eyg script`-grade `eyg-run` exit 0:
+   a fold carrying two totals in a record.
+4. `examples/tricky.eyg:20` - block 78 (`eyg-script` exit 0):
+   let cents = !list_fold(amounts, 0, (n, acc) -> { !int_add(n, acc) })
+
+SO THE AUDIT'S OWN CLAIM WAS WRONG, IN BOTH DIRECTIONS
+- The audit said "`!int_multiply` has no executed example anywhere". It does: block
+  19 above, inside the `!fix` factorial fence opened at syntax.md:85, run by
+  `eyg check -c` in the fixture at exit 0.
+- What is actually true is the unlogged swap: a fence was replaced, not added, and
+  the record that described the rewrite reported only the count.

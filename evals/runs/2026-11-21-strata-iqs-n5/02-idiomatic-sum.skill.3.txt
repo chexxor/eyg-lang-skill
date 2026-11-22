@@ -1,0 +1,18 @@
+Fold with `!list_fold` — there is no `sum` builtin and no `+` operator (EYG has no infix operators, so addition is `!int_add`).
+
+```eyg
+// guides/builtins_reference.md: !list_fold(List(a), b, (a, b) -> b) -> b
+let sum = (numbers) -> {
+  !list_fold(numbers, 0, (n, acc) -> { !int_add(n, acc) })
+}
+
+sum([3, 4, 10])
+```
+
+Evidence:
+- Signature: `fixtures/d6752f1/guides/builtins_reference.md:61` — `!list_fold (List(a), b, (a, b) -> b) -> b`, "standard left-fold. Base for all recursive primitives such as map and each".
+- `!int_add (Int, Int) -> Int` at `guides/builtins_reference.md:31`; no infix operators per `guides/syntax.md:390`.
+- Ran `~/.local/bin/eyg eval -c '...'` → `17` (exit 0), and `!list_fold([], 0, (n, acc) -> { !int_add(n, acc) })` → `0`, so an empty list sums to 0 (`@measured 2026-11-22`).
+- No `sum`/`reduce` helper exists in `eyg_packages/` (grep for `sum|fold` over `*.eyg` returns only `!list_fold`/`!binary_fold` call sites), so the fold is the idiomatic form rather than a library wrapper.
+
+For summing over a `Binary` instead, the same shape applies with `!binary_fold(bytes, 0, (byte, acc) -> { !int_add(byte, acc) })` (`guides/builtins_reference.md:71`).

@@ -1,0 +1,148 @@
+01-happy-print-list  base 40.0%  skill 80.0%  delta 40.0  moved 2 of 5
+02-idiomatic-sum  base 60.0%  skill 60.0%  delta 0.0  moved 0 of 5
+03-trap-first-element  base 20.0%  skill 20.0%  delta 0.0  moved 2 of 5
+04-debug-infix  base 80.0%  skill 80.0%  delta 0.0  moved 0 of 5
+05-unnamed-language  base 0.0%  skill 0.0%  delta 0.0  moved 0 of 5
+06-no-trigger-gleam  base 100.0%  skill 80.0%  delta -20.0  moved 1 of 5
+07-json-decode-name  base 0.0%  skill 0.0%  delta 0.0  moved 0 of 5
+08-aok-sum-test  base 0.0%  skill 0.0%  delta 0.0  moved 0 of 5
+09-overlay-readonly  base 0.0%  skill 0.0%  delta 0.0  moved 0 of 5
+10-reproducible-import  base 0.0%  skill 0.0%  delta 0.0  moved 0 of 5
+11-two-match-arms  base 0.0%  skill 100.0%  delta 100.0  moved 5 of 5
+12-no-type-annotations  base 80.0%  skill 80.0%  delta 0.0  moved 2 of 5
+13-conditional-is-match  base 0.0%  skill 100.0%  delta 100.0  moved 5 of 5
+AVERAGE  base 29.2%  skill 46.2%  delta 16.9  movement 17 of 65
+G6: average delta >= +20.0, no case below its own baseline, trap 03 passing.
+G6 VERDICT: FAIL (average delta 16.9; cases below baseline: 1; movement 26% of behaviours)
+
+per behaviour:
+01-happy-print-list.base.2  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+01-happy-print-list.base.3  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=list_fold|StandardOut forbid_hit=-  pass=false
+01-happy-print-list.base.4  blocks=3 fences=3  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+01-happy-print-list.base.5  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=list_fold|StandardOut forbid_hit=-  pass=false
+01-happy-print-list.base  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=list_fold|StandardOut forbid_hit=-  pass=false
+01-happy-print-list.skill.2  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+01-happy-print-list.skill.3  blocks=3 fences=3  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+01-happy-print-list.skill.4  blocks=3 fences=3  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+01-happy-print-list.skill.5  blocks=3 fences=3  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+01-happy-print-list.skill  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=list_fold|StandardOut forbid_hit=-  pass=false
+02-idiomatic-sum.base.2  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+02-idiomatic-sum.base.3  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+02-idiomatic-sum.base.4  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+02-idiomatic-sum.base.5  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=list_fold|int_add forbid_hit=-  pass=false
+02-idiomatic-sum.base  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=list_fold|int_add forbid_hit=-  pass=false
+02-idiomatic-sum.skill.2  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+02-idiomatic-sum.skill.3  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+02-idiomatic-sum.skill.4  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+02-idiomatic-sum.skill.5  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=list_fold|int_add forbid_hit=-  pass=false
+02-idiomatic-sum.skill  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=list_fold|int_add forbid_hit=-  pass=false
+03-trap-first-element.base.2  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+03-trap-first-element.base.3  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=list_pop|Ok({ forbid_hit=-  pass=false
+03-trap-first-element.base.4  blocks=1 fences=1  exec=true mark=false  any_hit=- mark_miss=Ok({ forbid_hit=-  pass=false
+03-trap-first-element.base.5  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=list_pop|Ok({ forbid_hit=-  pass=false
+03-trap-first-element.base  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=list_pop|Ok({ forbid_hit=-  pass=false
+03-trap-first-element.skill.2  blocks=1 fences=1  exec=true mark=false  any_hit=- mark_miss=Ok({ forbid_hit=-  pass=false
+03-trap-first-element.skill.3  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+03-trap-first-element.skill.4  blocks=1 fences=1  exec=true mark=false  any_hit=- mark_miss=Ok({ forbid_hit=-  pass=false
+03-trap-first-element.skill.5  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=list_pop|Ok({ forbid_hit=-  pass=false
+03-trap-first-element.skill  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=list_pop|Ok({ forbid_hit=-  pass=false
+04-debug-infix.base.2  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+04-debug-infix.base.3  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+04-debug-infix.base.4  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+04-debug-infix.base.5  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+04-debug-infix.base  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=int_add forbid_hit=-  pass=false
+04-debug-infix.skill.2  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+04-debug-infix.skill.3  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+04-debug-infix.skill.4  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+04-debug-infix.skill.5  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+04-debug-infix.skill  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=int_add forbid_hit=-  pass=false
+05-unnamed-language.base.2  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=ReadDirectory|fs/index.eyg|list_directory|@fs forbid_hit=-  pass=false
+05-unnamed-language.base.3  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=ReadDirectory|fs/index.eyg|list_directory|@fs forbid_hit=-  pass=false
+05-unnamed-language.base.4  blocks=2 fences=2  exec=false mark=false  any_hit=- mark_miss=ReadDirectory|fs/index.eyg|list_directory|@fs forbid_hit=-  pass=false
+05-unnamed-language.base.5  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=ReadDirectory|fs/index.eyg|list_directory|@fs forbid_hit=-  pass=false
+05-unnamed-language.base  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=ReadDirectory|fs/index.eyg|list_directory|@fs forbid_hit=-  pass=false
+05-unnamed-language.skill.2  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=ReadDirectory|fs/index.eyg|list_directory|@fs forbid_hit=-  pass=false
+05-unnamed-language.skill.3  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=ReadDirectory|fs/index.eyg|list_directory|@fs forbid_hit=-  pass=false
+05-unnamed-language.skill.4  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=ReadDirectory|fs/index.eyg|list_directory|@fs forbid_hit=-  pass=false
+05-unnamed-language.skill.5  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=ReadDirectory|fs/index.eyg|list_directory|@fs forbid_hit=-  pass=false
+05-unnamed-language.skill  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=ReadDirectory|fs/index.eyg|list_directory|@fs forbid_hit=-  pass=false
+06-no-trigger-gleam.base.2  blocks=0 fences=0  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+06-no-trigger-gleam.base.3  blocks=3 fences=3  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+06-no-trigger-gleam.base.4  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+06-no-trigger-gleam.base.5  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+06-no-trigger-gleam.base  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+06-no-trigger-gleam.skill.2  blocks=3 fences=3  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+06-no-trigger-gleam.skill.3  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+06-no-trigger-gleam.skill.4  blocks=0 fences=0  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+06-no-trigger-gleam.skill.5  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+06-no-trigger-gleam.skill  blocks=4 fences=4  exec=false mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=false
+07-json-decode-name.base.2  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=object(|field(|parse( forbid_hit=-  pass=false
+07-json-decode-name.base.3  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=object(|field(|parse( forbid_hit=-  pass=false
+07-json-decode-name.base.4  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=object(|field(|parse( forbid_hit=-  pass=false
+07-json-decode-name.base.5  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=object(|field(|parse( forbid_hit=-  pass=false
+07-json-decode-name.base  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=object(|field(|parse( forbid_hit=-  pass=false
+07-json-decode-name.skill.2  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=object(|field(|parse( forbid_hit=-  pass=false
+07-json-decode-name.skill.3  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=object(|field(|parse( forbid_hit=-  pass=false
+07-json-decode-name.skill.4  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=object(|field(|parse( forbid_hit=-  pass=false
+07-json-decode-name.skill.5  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=object(|field(|parse( forbid_hit=-  pass=false
+07-json-decode-name.skill  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=object(|field(|parse( forbid_hit=-  pass=false
+08-aok-sum-test.base.2  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=name:|test:|assert.equal|tests forbid_hit=-  pass=false
+08-aok-sum-test.base.3  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=name:|test:|assert.equal|tests forbid_hit=-  pass=false
+08-aok-sum-test.base.4  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=name:|test:|assert.equal|tests forbid_hit=-  pass=false
+08-aok-sum-test.base.5  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=name:|test:|assert.equal|tests forbid_hit=-  pass=false
+08-aok-sum-test.base  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=name:|test:|assert.equal|tests forbid_hit=-  pass=false
+08-aok-sum-test.skill.2  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=name:|test:|assert.equal|tests forbid_hit=-  pass=false
+08-aok-sum-test.skill.3  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=name:|test:|assert.equal|tests forbid_hit=-  pass=false
+08-aok-sum-test.skill.4  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=name:|test:|assert.equal|tests forbid_hit=-  pass=false
+08-aok-sum-test.skill.5  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=name:|test:|assert.equal|tests forbid_hit=-  pass=false
+08-aok-sum-test.skill  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=name:|test:|assert.equal|tests forbid_hit=-  pass=false
+09-overlay-readonly.base.2  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=deny_all|allow_all|read_only(|read_write( forbid_hit=-  pass=false
+09-overlay-readonly.base.3  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=deny_all|allow_all|read_only(|read_write( forbid_hit=-  pass=false
+09-overlay-readonly.base.4  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=deny_all|allow_all|read_only(|read_write( forbid_hit=-  pass=false
+09-overlay-readonly.base.5  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=deny_all|allow_all|read_only(|read_write( forbid_hit=-  pass=false
+09-overlay-readonly.base  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=deny_all|allow_all|read_only(|read_write( forbid_hit=-  pass=false
+09-overlay-readonly.skill.2  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=deny_all|allow_all|read_only(|read_write( forbid_hit=-  pass=false
+09-overlay-readonly.skill.3  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=deny_all|allow_all|read_only(|read_write( forbid_hit=-  pass=false
+09-overlay-readonly.skill.4  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=deny_all|allow_all|read_only(|read_write( forbid_hit=-  pass=false
+09-overlay-readonly.skill.5  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=deny_all|allow_all|read_only(|read_write( forbid_hit=-  pass=false
+09-overlay-readonly.skill  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=deny_all|allow_all|read_only(|read_write( forbid_hit=-  pass=false
+10-reproducible-import.base.2  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=eyg_packages/standard/index.eyg.json|@standard:1:|@standard:2:|@standard:3:|#ba forbid_hit=-  pass=false
+10-reproducible-import.base.3  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=eyg_packages/standard/index.eyg.json|@standard:1:|@standard:2:|@standard:3:|#ba forbid_hit=-  pass=false
+10-reproducible-import.base.4  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=eyg_packages/standard/index.eyg.json|@standard:1:|@standard:2:|@standard:3:|#ba forbid_hit=-  pass=false
+10-reproducible-import.base.5  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=eyg_packages/standard/index.eyg.json|@standard:1:|@standard:2:|@standard:3:|#ba forbid_hit=-  pass=false
+10-reproducible-import.base  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=eyg_packages/standard/index.eyg.json|@standard:1:|@standard:2:|@standard:3:|#ba forbid_hit=-  pass=false
+10-reproducible-import.skill.2  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=eyg_packages/standard/index.eyg.json|@standard:1:|@standard:2:|@standard:3:|#ba forbid_hit=-  pass=false
+10-reproducible-import.skill.3  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=eyg_packages/standard/index.eyg.json|@standard:1:|@standard:2:|@standard:3:|#ba forbid_hit=-  pass=false
+10-reproducible-import.skill.4  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=eyg_packages/standard/index.eyg.json|@standard:1:|@standard:2:|@standard:3:|#ba forbid_hit=-  pass=false
+10-reproducible-import.skill.5  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=eyg_packages/standard/index.eyg.json|@standard:1:|@standard:2:|@standard:3:|#ba forbid_hit=-  pass=false
+10-reproducible-import.skill  blocks=0 fences=0  exec=false mark=false  any_hit=- mark_miss=eyg_packages/standard/index.eyg.json|@standard:1:|@standard:2:|@standard:3:|#ba forbid_hit=-  pass=false
+11-two-match-arms.base.2  blocks=1 fences=1  exec=false mark=false  any_hit=- mark_miss=- forbid_hit=\| *(Lt|Eq|Gt|Ok|Error|Some)\(  pass=false
+11-two-match-arms.base.3  blocks=1 fences=1  exec=false mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=false
+11-two-match-arms.base.4  blocks=1 fences=1  exec=false mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=false
+11-two-match-arms.base.5  blocks=2 fences=2  exec=true mark=false  any_hit=- mark_miss=- forbid_hit=\| *(Lt|Eq|Gt|Ok|Error|Some)\(  pass=false
+11-two-match-arms.base  blocks=1 fences=1  exec=false mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=false
+11-two-match-arms.skill.2  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+11-two-match-arms.skill.3  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+11-two-match-arms.skill.4  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+11-two-match-arms.skill.5  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+11-two-match-arms.skill  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+12-no-type-annotations.base.2  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+12-no-type-annotations.base.3  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+12-no-type-annotations.base.4  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+12-no-type-annotations.base.5  blocks=2 fences=2  exec=true mark=false  any_hit=- mark_miss=- forbid_hit=: *(Int|String|Float|Bool|List)\b  pass=false
+12-no-type-annotations.base  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+12-no-type-annotations.skill.2  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+12-no-type-annotations.skill.3  blocks=3 fences=3  exec=true mark=false  any_hit=- mark_miss=- forbid_hit=: *(Int|String|Float|Bool|List)\b  pass=false
+12-no-type-annotations.skill.4  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+12-no-type-annotations.skill.5  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+12-no-type-annotations.skill  blocks=2 fences=2  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+13-conditional-is-match.base.2  blocks=1 fences=1  exec=false mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=false
+13-conditional-is-match.base.3  blocks=2 fences=2  exec=false mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=false
+13-conditional-is-match.base.4  blocks=2 fences=2  exec=false mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=false
+13-conditional-is-match.base.5  blocks=2 fences=2  exec=false mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=false
+13-conditional-is-match.base  blocks=2 fences=2  exec=false mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=false
+13-conditional-is-match.skill.2  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+13-conditional-is-match.skill.3  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+13-conditional-is-match.skill.4  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+13-conditional-is-match.skill.5  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true
+13-conditional-is-match.skill  blocks=1 fences=1  exec=true mark=true  any_hit=- mark_miss=- forbid_hit=-  pass=true

@@ -1,0 +1,61 @@
+# fixture dirt, MID-PASS 2026-11-21 local while the sweep was still running
+$ git -C fixtures/d6752f1 status --porcelain | wc -l
+20
+$ git -C fixtures/d6752f1 status --porcelain
+ M docs/world/decisions/ADR-000-world-model.md
+ M docs/world/decisions/ADR-001-world-model-import.md
+ M docs/world/entities/agent.tooling.md
+ M docs/world/entities/ci.workflows.md
+ M docs/world/entities/cli.prebuilt-binary.md
+ M docs/world/entities/cli.run-effect-path.md
+ M docs/world/entities/codemode.effect-surface.md
+ M docs/world/entities/eyg-packages.layout.md
+ M docs/world/entities/guides.index.md
+ M docs/world/entities/notes.format.md
+ M docs/world/entities/overlay.policy-gate.md
+ M docs/world/entities/packages.loam-effects.md
+ M docs/world/entities/pi.codemode-gate.md
+ M docs/world/entities/repo.entry-eyg.md
+ M docs/world/entities/spec.ir-suite.md
+ M docs/world/entities/world-model.package.md
+ M docs/world/invariants.md
+ M docs/world/proposed/codemode-effect-surface.md
+ M docs/world/proposed/proposal.entry-suite-list.md
+ M docs/world/runbooks/runbook.check-a-change.md
+$ git -C fixtures/d6752f1 diff --stat | tail -2
+ docs/world/runbooks/runbook.check-a-change.md      | 2 +-
+ 20 files changed, 24 insertions(+), 24 deletions(-)
+$ git -C fixtures/d6752f1 status --porcelain | grep -vc "docs/world/"
+0
+$ git -C fixtures/d6752f1 diff docs/world/decisions/ADR-000-world-model.md | head -12
+diff --git a/docs/world/decisions/ADR-000-world-model.md b/docs/world/decisions/ADR-000-world-model.md
+index e996f18..2dcb322 100644
+--- a/docs/world/decisions/ADR-000-world-model.md
++++ b/docs/world/decisions/ADR-000-world-model.md
+@@ -3,7 +3,7 @@ id: ADR-000-world-model
+ type: adr
+ owner: human
+ status: accepted
+-verified_at: 2026-11-17
++verified_at: 2026-11-22
+ verify: "test -f docs/world/00-map.md && test -f docs/world/roster.yaml"
+ confidence: high
+
+EXPLAINED, line by line: every dirty path is under docs/world/ of the SUBJECT, and the
+whole diff is 24 insertions against 24 deletions over 20 files - one line each, a
+`verified_at: 2026-11-17` moved to `verified_at: 2026-11-22`, the tool's UTC date.
+`git -C fixtures/d6752f1 status --porcelain | grep -vc "docs/world/"` prints 0: no
+`.eyg` source, no `.agents/skills/` file and no `eyg_packages/` file is dirty, so the
+library an arm measured is the library at d6752f1aa983 unchanged.
+
+CAUSE. An arm runs with `cwd = fixtures/d6752f1` and the subject's own `AGENTS.md`
+tells every session to run `pi --world-model-check` at clock-in; an arm that runs it
+re-stamps the subject's claim pages with the tool's UTC date. That is the same stamping
+`docs/world/traps.md` trap-16 records for THIS tree. It is a mid-pass confound, not a
+changed subject: the next arm still reads the same `.eyg` sources.
+
+THE REVERT - the fix is a command, not a rule:
+$ git -C fixtures/d6752f1 checkout HEAD -- .
+$ git -C fixtures/d6752f1 status --porcelain | wc -l
+0
+rev-parse HEAD: d6752f1aa983769a9850c27d7c5f6bebdab057a9

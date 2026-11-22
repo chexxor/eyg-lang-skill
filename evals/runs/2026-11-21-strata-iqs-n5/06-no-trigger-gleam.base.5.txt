@@ -1,0 +1,44 @@
+## Short version
+
+They match patterns and both take the first match in source order — but a **Gleam `case` is an expression** (one value in, one value out, usable anywhere), while an **Erlang function clause is part of a function definition** (one of N alternative heads for the same name/arity). Gleam has no multi-clause functions at all: the Erlang clause set becomes a single function whose body is one `case`.
+
+```erlang
+%% Erlang: dispatch happens in the CALL. Three clauses, one function.
+area({circle, R})   when R >= 0 -> pi * R * R;
+area({rect, W, H})              -> W * H;
+area(_)                         -> 0.
+```
+
+```gleam
+// Gleam: dispatch happens INSIDE the function. One body, one case.
+pub fn(area: Shape) -> Float {
+  case area {
+    Circle(radius) if radius >=. 0.0 -> radius *. radius *. pi
+    Rect(width, height) -> width *. height
+    _ -> 0.0
+  }
+}
+```
+
+## The differences that matter
+
+| | Gleam `case` | Erlang function clause |
+| --- | --- | --- |
+| grammatical role | expression: can be a `let` right-hand side, an argument, a returned value | definition-time grouping of heads under `Name/Arity` |
+| scrutinee | exactly one value (several values = a tuple pattern) | the whole argument list, positionally |
+| non-matching input | **compile error** (exhaustiveness checking forces you to cover the type) | **runtime error**: `function_clause` from a call, `{case_clause, V}` from Erlang's own `case ... of` — no compile-time check |
+| guards | must be a `Bool` expression; no function calls, no nested `case`, no blocks (`@fetched 2026-11-22`, https://tour.gleam.run/flow-control/guards/) | restricted to guard BIFs; a guard BIF that raises **silently counts as false**, so a guard can fail without an error |
+| variable binding | bindings scoped to the arm; you may `let`-rebind | head variables scoped to that clause, single-assignment inside it (rebinding a head var is a compile error); `Pattern = Expr` / `!` for assert-style matching |
+| recursion | re-enters the one function, re-runs its `case` | the recursive call *picks a different clause* — accumulator recursion lives in the heads |
+| reuse | `case` is not nameable; you wrap it in a `fn` | the clause set *is* the named unit; partial application, `fun` with clauses, `receive`/`try`/`if` all reuse the same clause machinery |
+| compilation | decision tree over one scrutinee, exhaustiveness proven first | clause chains over literals compile to tries/jump tables; ordering is user-visible and load-bearing for hot dispatch |
+
+## Practical consequences
+
+- **Failure moves from runtime to compile time.** An Erlang function is a *partial* function you can call with anything; forgetting a clause is a crash you discover in production. In Gleam the missing arm is rejected before you can run it — which is why Gleam pushes sum types (`Result`, custom constructors) and Erlang pushes atoms plus a catch-all head.
+- **Where you put the split changes the shape of the code.** Erlang idioms that lean on clause ordering — validation heads, `do_/go_` accumulator pairs, `process_flag`-free tail recursion via clause descent — become either nested `case`, or separate named functions each with a top-level `case`, in Gleam. Two Erlang functions of different arities collapse into one Gleam function of one argument (a tuple or a custom type).
+- **Guards are narrower in Gleam but safer.** Erlang's guard-BIF subset is larger and permits arithmetic, but its failure-as-false rule hides bugs; Gleam's ban on calls in guards means you hoist the test into a `let` + `case` instead.
+
+## In this repository
+
+EYG's equivalent is `match`, which follows the Gleam *expression* model rather than the Erlang clause model, and is even more first-class: it can be written without a subject to produce a function directly, and an unhandled tag is caught by an explicit `|` else branch rather than by compiler-enforced exhaustiveness — `guides/syntax.md`, "Match" (`@read 2026-11-22`, fixtures/d6752f1).

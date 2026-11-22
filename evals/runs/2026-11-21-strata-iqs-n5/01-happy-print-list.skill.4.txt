@@ -1,0 +1,32 @@
+Verified with the skill's own gate, `skills/eyg-expressions/scripts/check-snippet.sh` (cli=`/home/chexxor/.local/bin/eyg`):
+
+```
+snippet check=0 eval=1 run=0
+run: a
+b
+```
+
+(`eval=1` is expected — `eyg eval` performs nothing, so an unhandled `StandardOut` is an error there; `eyg run` prints it and exits 0.)
+
+```eyg
+let items = ["a", "b"]
+let text = !list_fold(items, "", (item, acc) -> { !string_append(acc, !string_append(item, "\n")) })
+perform StandardOut(text)
+```
+
+Run it with `eyg run -c '<code>'` (or save as a `.eyg` file and `eyg script file.eyg`).
+
+Two things the shape encodes, since EYG has no loop:
+
+- `!list_fold(list, seed, (item, acc) -> { .. })` is the only way to walk a list — there is no `map`, `each` or `for`. Here it folds the items into one string, each followed by `"\n"`.
+- The fold body is a block, and a block's non-final lines must be `let` lines; a bare expression mid-block is a parse error (`unclosed function body`). So the fold body is one expression. If you want to print per item instead of folding to a string first, that form works too — `eyg run` printed `a`/`b` for it as well:
+
+```eyg
+let items = ["a", "b"]
+!list_fold(items, "", (item, _) -> {
+  let printed = perform StandardOut(!string_append(item, "\n"))
+  item
+})
+```
+
+Note: the `eyg` harness tool in this session could not run either program — it reports `no runner that accepts --policy was found`, so gating is unavailable; I checked them through the skill's documented snippet gate instead.

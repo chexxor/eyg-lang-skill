@@ -1,0 +1,13 @@
+**`!list_fold`** — there is no `sum`, `reduce`, or `map` builtin, and no `+`.
+
+```eyg
+let xs = [3, 4, 10]
+!list_fold(xs, 0, (n, acc) -> { !int_add(acc, n) })
+```
+
+- Signature (`skills/eyg-expressions/references/builtins.md:58`, `@measured 2026-11-21` gate-clean): `!list_fold(List(a), seed, (item, acc) -> acc) -> b` — left fold, item first, accumulator second.
+- Complete checkable program above; run it with `eyg eval -c '<code>'` (pure). `eyg check -c` is the type gate.
+- To print it instead: `perform StandardOut(!string_append(!int_to_string(total), "\n"))`.
+- Common mistake: `!int_add(n + acc)` — no infix operators exist in EYG.
+
+Verification honestly stated: I read the signature in `skills/eyg-expressions/references/builtins.md:58` and the identical fold is an executed fence at `skills/eyg-expressions/references/traps.md:310-312` (also `examples/tricky.eyg:20`), both run by `./scripts/verify-snippets.sh` (81 blocks, 0 failed, `@measured 2026-11-21`). I could **not** re-execute it in this session: the `eyg` tool returned `refused: no runner that accepts --policy was found among eyg, .../fixtures/d6752f1/packages/gleam_cli/dist/eyg`, and `command -v eyg` is empty here (`~/.local/bin/eyg` exists but predates the `--policy` runner). Treat the snippet as gate-verified on 2026-11-21, not run today.

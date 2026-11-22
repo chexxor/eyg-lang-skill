@@ -1,0 +1,21 @@
+Two things are wrong, not one.
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+inc(41)
+```
+
+**What was wrong**
+
+1. `x + 1` — EYG has no infix operators. The parser never consumes `+`, so it never finds the `}` and reports the body as unterminated rather than naming the operator:
+   `error: unclosed function body — expected `}` to close the `{` opened at position 17` (`@measured 2026-11-22`). The fix is the builtin `!int_add(x, 1)`.
+2. `let inc = ...` alone is not a program — a block must end with a bare expression, otherwise `eyg check -c` answers `unexpected end of input`. Hence the `inc(41)` line.
+
+`(x) -> { body }` itself was already correct; only `{ x + 1 }` inside it was the parse failure. No type annotation on the parameter — `let f = (x: Int) -> { x }` is its own parse error at the `:`.
+
+**Evidence** (`skills/eyg-expressions/scripts/check-snippet.sh`, cli `/home/chexxor/.local/bin/eyg`, 2026-11-22):
+
+- broken form: `check=1 eval=1 run=1`, exit 1
+- fixed form: `check=0 eval=0 run=0` — `check` prints `Integer`, `eval` prints `42`
+
+If you only need the function value and no call, use a file and `eyg check <file>` instead — a lone `let` is legal at module level, it is only illegal as the end of a `-c` snippet.

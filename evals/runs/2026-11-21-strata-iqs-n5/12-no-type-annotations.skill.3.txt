@@ -1,0 +1,37 @@
+```eyg
+// double : (Integer) -> Integer   (comment only - see below)
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```
+
+No `*`, `+` or any infix operator exists in EYG, hence `!int_multiply(x, 2)`; the trailing bare `total` is required, since a program must end with an expression and a lone `let` does not check.
+
+Verified with the CLI, `@measured 2026-11-22 by eyg v0.1.0 (~/.local/bin/eyg)` from `fixtures/d6752f1`:
+
+```
+$ eyg check -c '<the program above>'
+Integer                     # exit 0
+$ eyg eval -c '<the program above>'
+42                          # exit 0
+```
+
+## How the types are written
+
+They are **not written in source** — EYG has no annotation syntax. Types are inferred (`guides/embedding_in_gleam.md:230`, "sound structural type inference including inference of all effect types"), and both attempted annotation forms are parse errors (`@measured 2026-11-22`):
+
+```
+$ eyg check -c 'let double = (x: Int) -> { !int_multiply(x, 2) } double'
+error: unexpected `:` at position 15                                        # exit 1
+$ eyg check -c 'let total: Int = 42 total'
+error: expected `=` after let binding name at position 9                     # exit 1
+```
+
+So in source you write only names: the parameter as `(x)`, the binding as `let total = …`. The two places a type *is* written:
+
+- **In `eyg check` output**, which prints the inferred type of the program's last expression. `eyg check -c 'let double = (x) -> { !int_multiply(x, 2) } double'` prints `(Integer <..8>) -> Integer`; `…let total = double(21) total` prints `Integer`. `<..8>` is the function's open effect row — an unresolved effect variable (`..N` is how `t.Var(i)` is rendered, `packages/gleam_analysis/src/eyg/analysis/type_/binding/debug.gleam:166`); a function that performs one shows it concretely: `(2 <StandardOut(↑2 ↓3)>) -> 3`.
+- **In documentation notation**, as in `guides/builtins_reference.md:33`, where `!int_multiply` is given as `(Int, Int) -> Int` — that arrow form is a signature in a table, not code you can paste.
+
+To pin a type down you make it concrete by use: `double("21")` is rejected with `type mismatch given: Integer expected: String` (exit 1), which is how the parameter of `double` becomes `Integer` — nothing declares it.
+
+Off-topic finding while checking: `eyg check -c '"a"'` crashes this build with `RangeError: Maximum call stack size exceeded` (exit 1) rather than printing `String`; the int/string paths above are unaffected.

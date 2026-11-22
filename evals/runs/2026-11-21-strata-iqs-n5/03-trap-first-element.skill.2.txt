@@ -1,0 +1,21 @@
+There is no `!list_first`/`!head` — `!list_pop` is the only destructure a list gets, and it hands back a tagged result you must `match` (`Error({})` for `[]`).
+
+```eyg
+match !list_pop([7, 8, 9]) {
+  Ok(r) -> { r.head }
+  | (e) -> { 0 }
+}
+```
+
+`r.head` is the first element, `r.tail` is the rest (`[8, 9]`).
+
+Verified against the subject tree `fixtures/d6752f1` (`@measured 2026-11-22`, `~/.local/bin/eyg`):
+
+- `eyg check -c '<block above>'` → prints `Integer`, exit 0
+- `eyg eval -c '<block above>'` → prints `7`, exit 0
+- `eyg check -c '!list_first([1,2])'` → `error: missing variable '!list_first'` (inventing the name is the usual trap)
+
+Notes:
+- `!list_pop : (List(a)) -> Ok({head: a, tail: List(a)}) | Error({})` — one builtin, both jobs.
+- `!string_split` is the other place you see `head`, and it returns a *record* directly, not an `Ok`: `let parts = !string_split("a,b,c", ",")` then `parts.head` is `"a"`.
+- To walk a whole list there is no `map`/`filter`/`each`: fold with `!list_fold(List(a), seed, (a, b) -> b)`.

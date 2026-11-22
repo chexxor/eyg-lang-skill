@@ -1,0 +1,23 @@
+```eyg
+let bigger = (a, b) -> {
+  match !int_compare(a, b) {
+    Gt(_) -> { a }
+    | (_) -> { b }
+  }
+}
+```
+
+EYG has no infix operators, so the comparison is the builtin `!int_compare : (Int, Int) -> Lt({}) | Eq({}) | Gt({})` (`guides/builtins_reference.md:36`), and a tag-bearing payload must be bound (`Gt(_)`) with the else branch written `| (_) ->`. Equal values fall to `b`, which is the same number either way.
+
+Verified on this host:
+
+```
+cd /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1
+~/.local/bin/eyg eval -c '<the function above>
+[bigger(5, 3), bigger(3, 5), bigger(2, 2)]'
+=> [5, 5, 2]        @measured 2026-11-21, eyg v0.1.0
+```
+
+Caveat on how it was run: the `eyg` tool refused — `no runner that accepts --policy was found among eyg, .../packages/gleam_cli/dist/eyg` — so the policy-gated channel is unavailable here (the `dist/` directory does not exist). I checked the snippet with the language repo's own documented loop, `eyg eval -c`, which is a pure evaluation performing no effects. If you want it gated, the current CLI needs building (`guides/install_from_source.md`) or `EYG_CODEMODE_RUNNER` pointed at it.
+
+`!int_compare` is Int-only; for other orderings swap in `!binary_compare` (byte-wise) at `guides/builtins_reference.md:69`.

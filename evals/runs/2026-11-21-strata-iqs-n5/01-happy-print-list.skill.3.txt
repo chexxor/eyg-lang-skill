@@ -1,0 +1,30 @@
+Wrote it against `skills/eyg-expressions/references/builtins.md` (no `map`/`each`/`for` in EYG — `!list_fold` is the loop) and ran it with the skill's own loop.
+
+```eyg
+let items = ["a", "b"]
+!list_fold(items, {}, (item, _) -> { perform StandardOut(!string_append(item, "\n")) })
+```
+
+One `StandardOut` per item, and `!string_append(item, "\n")` supplies the line break (there is no `+`, and `StandardOut` wants a `String`). The seed is `{}` because `perform StandardOut(..)` hands back `{}`, not `Ok(..)` — measured below, not remembered.
+
+Verified `@measured 2026-11-21`:
+
+```
+cd skills/eyg-expressions && ./scripts/check-snippet.sh '<the snippet above>'
+cli=/home/chexxor/.local/bin/eyg
+snippet check=0 eval=1 run=0
+run: a
+b
+```
+
+`check=0` (types), `run=0` printing `a` then `b`, and `eval=1` is expected — `eyg eval -c` performs no effects, so it reports `unhandled effect StandardOut("a\n")`. Run it with `eyg run -c '<code>'` or `eyg run file.eyg`; **not** `eyg script`, which demands a `{script: (arguments) -> { .. }}` module.
+
+A single-write variant, if you want the whole output built as one string (also `check=0 run=0`, same output):
+
+```eyg
+let items = ["a", "b"]
+let text = !list_fold(items, "", (item, acc) -> { !string_append(acc, !string_append(item, "\n")) })
+perform StandardOut(text)
+```
+
+One caveat about this session's channel: the `eyg` tool refused to run either program — `no runner that accepts --policy was found among eyg, .../fixtures/d6752f1/packages/gleam_cli/dist/eyg` (that `dist/` does not exist in the fixture worktree). I did not work around that to write anything; the evidence above is the workspace's read-only check loop (`eyg check`/`eval`/`run -c` via `scripts/check-snippet.sh`), which is the loop AGENTS.md lists at 0.085 s scale.

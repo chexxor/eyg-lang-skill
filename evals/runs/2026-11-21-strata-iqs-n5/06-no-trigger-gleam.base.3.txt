@@ -1,0 +1,53 @@
+**Short version:** a Gleam `case` is an *expression* that matches one value and yields a value; an Erlang function clause is a *head* — part of a function definition where the argument tuple is matched to *select which body runs*. Gleam has no clauses at all: every function has exactly one body, and all matching happens inside `case`.
+
+## The axis that matters most
+
+```erlang
+%% Erlang: matching picks the clause. No explicit scrutinee expression.
+area({circle, R})   -> 3.14 * R * R;
+area({rect, W, H})  -> W * H;
+area({square, S})   -> S * S.
+```
+
+```gleam
+// Gleam: one function, one body, one explicit subject.
+fn area(shape: Shape) -> Float {
+  case shape {
+    Circle(r)   -> 3.14 *. r *. r
+    Rect(w, h)  -> w *. h
+    Square(s)   -> s *. s
+  }
+}
+```
+
+Because `case` is an expression, it can appear anywhere a value can — bound with `let`, passed as an argument, nested inside a call. A clause cannot: it only exists as one arm of a `name/arity` definition.
+
+## Line by line
+
+| | Gleam `case` | Erlang function clause |
+|---|---|---|
+| What it is | expression, produces a value | one alternative definition of `name/arity` |
+| Scrutinee | written explicitly, **exactly one** (tuple up for several) | implicit: the argument tuple, **one pattern per argument** |
+| Multiple patterns per arm | one pattern; add `if` guards | a whole pattern list |
+| Exhaustiveness | **compile error** if a variant of a custom type is unhandled; unreachable patterns warn | not checked; a missed combination is a runtime crash |
+| Failure at runtime | only reachable via `let` destructuring or an open variant | `{function_clause, Args}` in the caller's process |
+| Branch types | all arms must unify to one type | unchecked — no static types |
+| Guards | `if` after the pattern, purely functional subset | `when g1, g2` (and) / `;` (or), guard-only BIFs |
+| Arity | n/a | fixed per clause set; `f/1` and `f/2` are different functions |
+
+## The fair comparison is `case ... of`
+
+Erlang *does* have the expression form, and there the two are close cousins:
+
+```erlang
+case Shape of
+  {circle, R}  -> 3.14 * R * R;
+  {rect, W, H} -> W * H
+end
+```
+
+What Gleam adds on top of that shape is compile-time exhaustiveness over custom types; what Erlang's clauses give you that Gleam has no equivalent of is dispatch-by-pattern at the call boundary — which is also where Erlang's idiom of "specialise by argument, recurse structurally" lives. In Gleam you push that into an explicit `case` on the arguments, usually on a tuple.
+
+## Where EYG sits (`@read 2026-11-21 guides/syntax.md:303-352`)
+
+EYG's `match` is a narrower third thing: it deconstructs **tagged values only** — no literal patterns, no list patterns, no guards — with a catch-all written `| (other) -> {...}` rather than `_`. Non-matching tags are handled by that else branch, and dispatch on integers goes through `!int_compare` returning `Lt | Eq | Gt`. Its `match { ... }` function form (no subject) is the closest thing in the three languages to an Erlang clause set: a standalone set of arms that *is* a function.

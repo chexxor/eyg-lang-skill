@@ -1,0 +1,17 @@
+Two separate bugs, both in the traps table (`skills/eyg-expressions/references/traps.md`):
+
+1. **`x + 1` — EYG has no infix operators.** The `+` is never parsed, which is why the error is misleading (`unclosed function body — expected } to close the { opened at position 17`); the `+` is not parsed at all, so nothing about the braces is wrong. Replace it with the builtin `!int_add(x, 1)`.
+2. **A program may not end with a `let`** — the last line must be a bare expression. On its own the fixed `let` still fails with `unexpected end of input / program must end with valid expression`, so it needs a use of `inc`.
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+inc(41)
+```
+
+Evidence, run 2026-11-21 with `skills/eyg-expressions/scripts/check-snippet.sh` (cli `/home/chexxor/.local/bin/eyg`):
+
+| code | check | eval | run |
+| --- | --- | --- | --- |
+| `let inc = (x) -> { x + 1 }` | 1 — `unclosed function body ... position 17` | 1 | 1 |
+| `let inc = (x) -> { !int_add(x, 1) }` | 1 — `unexpected end of input` | 1 | 1 |
+| the block above | **0** (`Integer`) | **0** → `42` | **0** |

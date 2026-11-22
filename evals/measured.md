@@ -1145,3 +1145,36 @@ The check answers `not_ready` and the model check answers `invalid`, yet the 1-r
 the 130-arm pass both run: the credential is stored (`{type, key}` in `~/.pi/agent/auth.json`, never
 printed) but the provider is not registered as a credential provider, so the check reads a path this
 host does not take. `docs/world/traps.md` carries the entry, and the launch gate is the probe.
+
+# Twenty-fifth: the 13-case N=5 strata pass on this host's local model (2026-11-21)
+
+Date: 2026-11-21 local (2026-11-22 UTC). Provider `strata` at `127.0.0.1:8080`, model
+`qwen3.8-flash-next-iq3_s`, 0 provider requests. Fixture commit
+`d6752f1aa983769a9850c27d7c5f6bebdab057a9`, cases dir
+`/home/chexxor/Git/pi-eyg-expressions/evals`, cases sha `9ddfdc3f859a2169`, repeat 5,
+130 arms recorded under `evals/runs/2026-11-21-strata-iqs-n5/` (`fixture.txt` carries the
+provenance). Harness: `instrument/sweep.sh --provider strata --model qwen3.8-flash-next-iq3_s
+--repeat 5 --chunk 5 --retry-429 3 --timeout 600 --cwd fixtures/d6752f1 --out ...`, then
+`instrument/grade.sh --repo-cwd fixtures/d6752f1 --contexts evals/contexts`, then
+`instrument/score.mjs <run-dir> --verbose`. Wall: sweep 130m27.162s, grade 35.230s `@measured
+2026-11-21 by evals/runs/skill-loading-2026-11-21/logs/sweep.log, grade.log`; score.mjs 0.049 s and
+aggregate.mjs 0.043 s on the 2026-11-22 re-run `@measured 2026-11-22 by
+07-gates.txt` (the re-run leaves a byte-identical `scorecard.txt`: `sha256sum` before and after both
+answer `feb88c19f26d729f34160208b4382b4afd4da08a83c409e28b8c6b7ca9ec4b10`).
+
+score.mjs answers `AVERAGE base 29.2% skill 46.2% delta 16.9 movement 17 of 65` and
+`G6 VERDICT: FAIL (average delta 16.9; cases below baseline: 1; movement 26% of behaviours)`.
+`instrument/aggregate.mjs` over this pass plus `2026-11-19-13cases-n5-di` plus
+`2026-11-18-clean-baseline-di` answers `AGGREGATE (13 cases) base 44.6% skill 58.0% delta 13.4
+movement 39`.
+
+**The pass is starved and is not a clean measurement of the bar**: 66 of 130 arms exited 124 at
+the 600 s `--timeout` with an empty `.txt` and `Request was aborted` in `.err` (64 arms rc=0,
+136-598 s), and all 130 `.stat` lines read `retries=0` because sweep.sh retries only 429-shaped
+text. Cases 07, 08, 09, 10 answered nothing on either arm, so their rows measure nothing; 05
+answered 1 arm in 10. What it does show on answered arms: `11-two-match-arms` and
+`13-conditional-is-match` moved 5 of 5 (base 0.0% -> skill 100.0%), and 53 of 65 emitted blocks
+were accepted by the library's own `check` (base 20/31 = 64.5%, skill 33/34 = 97.1%,
+`evals/runs/skill-loading-2026-11-21/grammar-f7-validity-measured.txt`). Re-run needs a longer
+`--timeout`: another event of ~130 arms and ~130 min of local wall, operator go-ahead. Full record:
+`evals/runs/skill-loading-2026-11-21/06-strata-pass.txt`.

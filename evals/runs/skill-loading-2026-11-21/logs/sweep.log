@@ -1,0 +1,6 @@
+subject: --cwd fixtures/d6752f1 must be a detached fixture, not a live working copy
+sweep: provider=strata model=qwen3.8-flash-next-iq3_s cases=13 arms=both repeat=5 -> /home/chexxor/Git/pi-eyg-expressions/evals/runs/2026-11-21-strata-iqs-n5
+
+real	130m27.162s
+user	5m26.061s
+sys	1m35.779s

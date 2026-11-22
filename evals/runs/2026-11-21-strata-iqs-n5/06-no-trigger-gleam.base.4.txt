@@ -1,0 +1,47 @@
+Both are ordered, first-match-wins pattern dispatch — but they sit at different levels of the language. Here are the two forms side by side, taken from this repo.
+
+**Gleam `case` — an expression inside one function** (`packages/gleam_interpreter/src/eyg/interpreter/block.gleam:8`):
+
+```gleam
+fn loop(c, env: state.Env(t), k) {
+  case c, k {
+    state.E(#(ir.Vacant, _)), state.Empty -> Ok(#(None, env.scope))
+    _, _ ->
+      case state.step(c, env, k) {
+        state.Loop(c, env, k) -> loop(c, env, k)
+        state.Break(Ok(value)) -> Ok(#(Some(value), env.scope))
+        state.Break(Error(reason)) -> Error(reason)
+      }
+  }
+}
+```
+
+**Erlang function clauses — the definition itself is a set of heads** (`examples/my_counters_erlang/src/my_counter.erl:19`):
+
+```erlang
+handle_call(get_value, _From, State = #{value := Value}) ->
+  {reply, Value, State};
+handle_call({set_tick_rate, Seconds}, _From, State = #{timer := Timer})
+  when is_integer(Seconds), Seconds > 0 ->
+  erlang:cancel_timer(Timer),
+  {reply, ok, schedule(State#{seconds := Seconds})};
+handle_call({set_tick_rate, _}, _From, State) ->
+  {reply, {error, invalid_tick_rate}, State}.
+```
+
+## The differences that matter
+
+| | Gleam `case` | Erlang function clause |
+| --- | --- | --- |
+| grammatical role | an **expression**: produces a value, can be bound (`let x = case …`), nested anywhere | part of a **function definition**: not a value, cannot be nested, not callable as an expression |
+| what is matched | the scrutinee(s) you write after `case` (`c, k` — multi-scrutinee is an implicit tuple) | the caller's whole argument list, implicitly, at the call site |
+| identity | local and anonymous; invisible to callers | `name/arity` is a real unit: `-export([handle_call/3])`, dispatch across modules, different arity = different function |
+| refutable params | **none**: Gleam function parameters must be irrefutable (variable or `_`). All matching moves into `case` | refutable params *are* the mechanism; `handle_call(get_value, …)` matches only one shape |
+| exhaustiveness | checked statically against the custom type — a missing variant fails the build | never checked: an unmatched call raises `function_clause` at runtime |
+| body | one expression (a `{ … }` block if needed); `,` is only a tuple separator | a comma-separated *sequence* of expressions; the last is the value |
+| guards | `if a > 1 && b == c` — a restricted expression subset, no calls, so it cannot crash | `when is_integer(X), X > 0` — a separate guard language of BIFs; a guard *raising* silently skips the clause |
+| idiomatic use | destructure once, then recurse or `use` | clauses *are* the control flow: base case / step case in separate heads, often with an accumulator arg |
+
+The one-sentence version: an Erlang function clause is an implicit, arity-keyed `case` over the argument tuple, fused into the function's definition and unchecked by the compiler; a Gleam `case` is an explicit, exhaustive-checked expression, and Gleam deliberately has no clause matching in parameters at all — so a Gleam function always has exactly one clause.
+
+Two practical consequences when reading this repo's Gleam against its Erlang neighbours: a three-clause Erlang `handle_call` becomes one Gleam function whose body is one `case`, and Erlang's "call the same name with more arguments" defaulting trick has no Gleam equivalent — you write a default argument or a `case` instead. (EYG, the language these packages interpret, goes further still: `guides/syntax.md:301` — `match` deconstructs tagged values only, with a `|` else branch, and functions have a single body.)

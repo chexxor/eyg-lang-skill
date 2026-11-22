@@ -1,0 +1,22 @@
+```eyg
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```
+
+**The types are never written — EYG has no annotation syntax at all.**
+
+- Parameter: written `(x)`, bare. `let f = (x: Int) -> { x }` is a parse error, not a warning.
+- `total`: written `let total = double(21)`, bare. `let total: Int = ..` is also a parse error.
+- The types exist anyway, inferred structurally. Here `!int_multiply : (Int, Int) -> Int` (per `skills/eyg-expressions/references/builtins.md:30`) is what pins `x` to `Int`, so `double : (Int) -> Int` and `total : Int`. If you want a parameter *forced* to a type, you use it in a way that fixes the type — that is the only mechanism.
+- `eyg check` prints the inferred type of the whole program, which is how you read the answer instead of writing it.
+
+Verified today on `eyg v0.1.0` (`~/.local/bin/eyg`, `@measured 2026-11-22`), run from `fixtures/d6752f1`:
+
+| command | output | exit |
+| --- | --- | --- |
+| `eyg check -c '<program above>'` | `Integer` | 0 |
+| `eyg eval -c '<program above>'` | `42` | 0 |
+| `eyg check -c` with `(x: Int)` and `total: Int` | `error: unexpected `:` at position 15` | 1 |
+
+One note on how this session ran: the `eyg` tool refused (`no runner that accepts --policy was found` — the gated runner is not built here, `guides/install_from_source.md`), which is a missing capability rather than a policy denial, so the checks above went through the host CLI with no effects performed.

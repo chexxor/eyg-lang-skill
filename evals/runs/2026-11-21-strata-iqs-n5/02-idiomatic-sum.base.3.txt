@@ -1,0 +1,18 @@
+**Fold it** — EYG has no `+`, no `sum`, and no loop construct.
+
+```eyg
+let xs = [3, 1, 4, 1, 5]
+let total = !list_fold(xs, 0, (n, acc) -> { !int_add(n, acc) })
+total
+// 14
+```
+
+Key points (all from the subject tree, `fixtures/d6752f1`):
+
+- `!list_fold : (List(a), b, (a, b) -> b) -> b` — `guides/builtins_reference.md:61` and the skill's `references/builtins.md:58`. The seed comes second, and the callback takes **element first, accumulator second** (`(n, acc)`, not `(acc, n)`).
+- Arithmetic is a builtin call, not an operator: `!int_add(n, acc)`. There is no `!list_sum` / `!list_map`; an invented name answers `missing variable '!list_...'` in the checker and `builtin undefined: ...` under `eyg run` (`skills/eyg-expressions/references/traps.md:33,311`).
+- `guides/syntax.md:183`: "EYG has no loop or each construct, instead use `!fix`, `!list_fold` or libraries."
+- The standard library's `list` module exports `fold, map, filter, length, head, pop, append, reverse, find, contains, flatten, flat_map, try_map, filter_map, intersperse, move, pop_map` — **no `sum`**, so the fold above is the idiomatic answer (`eyg_packages/standard/index.eyg.json`).
+- Same shape appears in the product's own example: `skills/eyg-expressions/examples/tricky.eyg:20`, `let cents = !list_fold(amounts, 0, (n, acc) -> { !int_add(n, acc) })`.
+
+Verification caveat, stated rather than papered over: I could **not** execute this in this session. The `eyg` tool returned `no runner that accepts --policy was found among eyg, .../packages/gleam_cli/dist/eyg` — the host `eyg` v0.1.0 predates policy gating, and building the current runner needs `escript`/`erl`, which this host lacks. The snippet is the one carried in the skill and covered by the product snippet gate, whose last recorded run is `81 blocks, 0 failed @measured 2026-11-21`; that is a recorded result, not a run from today.

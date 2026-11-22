@@ -1,0 +1,24 @@
+No indexing operator and no `!list_first` — `!list_pop` is the only way to destructure a list, and it hands back a tagged value you match on.
+
+```eyg
+// (List(a)) -> Ok(a) | Error({})  — Error for the empty list
+let first = (xs) -> {
+  match !list_pop(xs) {
+    Ok(cell) -> { Ok(cell.head) }
+    | (empty) -> { Error(empty) }
+  }
+}
+
+match first([10, 20, 30]) {
+  Ok(x) -> { x }          // 10
+  | (none) -> { 0 }
+}
+```
+
+Notes:
+- `!list_pop(xs)` : `(List(a)) -> Ok({head: a, tail: List(a)}) | Error({})` — `guides/builtins_reference.md` "Lists" (the whole table is two rows: `!list_pop` and `!list_fold`).
+- The else arm is written `| (name) ->`, not `_ ->`; `match` only deconstructs tags, so `match xs { [] -> ... }` is not supported (`guides/syntax.md`, "What `match` does NOT support").
+- `[a, ..rest]` is *construction* (spread), not a pattern — you cannot bind the head that way.
+- For strings the first piece comes back as a plain record field, no match needed: `!string_split("a,b,c", ",").head`.
+
+I could not execute this in this session: the `eyg` tool refused (`no runner that accepts --policy was found among eyg, .../packages/gleam_cli/dist/eyg`). The same shape is a fenced, gate-executed block in `skills/eyg-expressions/references/builtins.md:84-86`, which the snippet gate reports as 81 blocks, 0 failed (`@measured 2026-11-21`).

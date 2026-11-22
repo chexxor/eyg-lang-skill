@@ -1,0 +1,30 @@
+**`print-list.eyg`**
+
+```eyg
+#!/usr/bin/env eyg
+{
+  script: (_) -> {
+    let items = ["a", "b"]
+    let _ = !list_fold(items, {}, (item, _) -> {
+      perform StandardOut(!string_append(item, "\n"))
+    })
+    0
+  }
+}
+```
+
+Run it with `eyg script print-list.eyg` (or `chmod +x` then `./print-list.eyg`).
+
+Same thing as a one-liner:
+
+```eyg
+!list_fold(["a", "b"], {}, (item, _) -> { perform StandardOut(!string_append(item, "\n")) })
+```
+
+Why this shape:
+- There is no `each` builtin — `guides/builtins_reference.md` ("Iterate a list for its side effects") folds with a discard accumulator: `!list_fold(List(a), b, (a, b) -> b) -> b`.
+- `StandardOut` is the effect for stdout (`guides/cli_effects_reference.md`), and its argument is one binary, so each line needs `!string_append(item, "\n")`.
+- A script module is `{script: (List(String)) -> Int, ..}` (`guides/writing_scripts.md`), hence the `0` exit code.
+- EYG has no infix operators and no `String.join`; `!string_append` is the concatenation builtin.
+
+Not verified by execution: the `eyg` tool in this session is refused before the program runs — `no runner that accepts \`--policy\` was found among eyg, /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1/packages/gleam_cli/dist/eyg` (`packages/gleam_cli/dist` does not exist here, and building it needs `escript`/`erl`, absent on this host). The code above is transcribed from the guide idioms, not from a passing run.

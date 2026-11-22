@@ -1,0 +1,29 @@
+`!list_pop` is the only list destructure in EYG — there is no `head`, `first` or index builtin. It hands back a tagged record, so you match it:
+
+```eyg
+let xs = [10, 20, 30]
+match !list_pop(xs) {
+  Ok(r) -> { r.head }
+  | (empty) -> { 0 }
+}
+```
+
+Value: `10`. On `[]` the second arm runs (`!list_pop([])` is `Error({})`).
+
+If you also want the rest, destructure in the pattern instead of using `r.head` / `r.tail`:
+
+```eyg
+match !list_pop(["a", "b"]) {
+  Ok({head: first, tail: rest}) -> { {first: first, rest: rest} }
+  | (empty) -> { {first: "", rest: []} }
+}
+```
+
+Value: `{first: "a", rest: ["b"]}`.
+
+Signature (`skills/eyg-expressions/references/builtins.md:57`):
+`!list_pop : (List(a)) -> Ok({head: a, tail: List(a)}) | Error({})`
+
+Verified with `eyg eval -c` (eyg v0.1.0) — all three blocks above exit 0; `!list_first([1,2])` exits 1 with `builtin undefined: !list_first`, confirming the name doesn't exist `@measured 2026-11-23`.
+
+One note on the harness: the `eyg` tool refused to run (`no runner that accepts --policy was found`), so I verified with the CLI's pure `eval` mode directly (`~/.local/bin/eyg`, which is not on this session's `PATH`) — no effects were performed either way.

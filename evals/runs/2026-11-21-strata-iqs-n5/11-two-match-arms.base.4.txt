@@ -1,0 +1,27 @@
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    Eq(_) -> { 2 }
+    Gt(_) -> { 3 }
+  }
+}
+```
+
+Why this shape (not `if n < 5`):
+
+- EYG has no infix operators — no `<`, no `==`. Comparison is `!int_compare : (Int, Int) -> Lt({}) | Eq({}) | Gt({})`, checked at `guides/builtins_reference.md:36`.
+- `match` only deconstructs **tagged values**; `match n { 2 -> ... }` is explicitly unsupported (`guides/syntax.md:350`), which is why the branch that means "n equals 5" is the `Eq(_)` tag rather than a literal `5`.
+- `Gt(_) -> { 3 }` handles "otherwise" explicitly; an `| (_) -> { 3 }` else branch would work too, but naming the tag keeps the three-way split total and readable.
+
+Verified on the subject worktree (`fixtures/d6752f1`), `@measured 2026-11-22`:
+
+| command | result |
+| --- | --- |
+| `~/.local/bin/eyg eval -c '…{minus_one: classify(-1), four: classify(4), five: classify(5), six: classify(6), big: classify(1000)}'` | `{big: 3, five: 2, four: 1, minus_one: 1, six: 3}` |
+| `~/.local/bin/eyg check -c 'classify(5)'` | `Integer`, exit 0 |
+
+Two things to report honestly:
+
+1. The `eyg` **tool** could not run this — it refuses with "no runner that accepts `--policy` was found among eyg, …/packages/gleam_cli/dist/eyg" (`eyg` is not on `PATH`; only `~/.local/bin/eyg` exists and the dist build is absent). Per the fixture's own guide I used the pure `eyg eval -c` / `eyg check -c` loop instead — no effects were performed, nothing was written.
+2. `git -C fixtures/d6752f1 status --porcelain | wc -l` prints **20, not 0** — so the "subject is unedited" gate is currently red, but not by me. All 20 are `docs/world/**` pages whose only diff is `verified_at: 2026-11-17` → `2026-11-22` (24 changed lines, all date bumps), left by a `world_verify --all` pass run earlier today. No source, guide or library file is touched.

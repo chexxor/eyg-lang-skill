@@ -1,0 +1,26 @@
+The gated `eyg` channel refused every action in this session, so this snippet is **read from the subject's own guides, not executed** (details below).
+
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    | Eq(_) -> { 2 }
+    | Gt(_) -> { 3 }
+  }
+}
+
+[classify(4), classify(5), classify(99)]
+// [1, 2, 3]
+```
+
+Why this form:
+
+- EYG has no infix operators, so `n < 5` / `n == 5` do not exist. `!int_compare : (Int, Int) -> Lt({}) | Eq({}) | Gt({})` (`fixtures/d6752f1/guides/builtins_reference.md:36`) gives all three branches in one comparison.
+- `match` dispatches on tags with every arm braced and `|` starting the continuation arms; the `Lt(_)/Eq(_)/Gt(_)` arm shape is copied from live call sites, not recalled: `fixtures/d6752f1/guides/explore_the_file_system.md:41` (`Gt(_) -> .. | (_) -> ..`) and `fixtures/d6752f1/guides/syntax.md:190-195` (the `factorial` `!fix` example).
+- The block ends with a bare expression (no trailing `let`), so it is a complete `eyg check -c`-able program.
+
+Verification status: **UNVERIFIED — not PASS.** Both `action: eval` and `action: effects` on the `eyg` tool returned, @2026-11-22:
+
+> eyg refused: no runner that accepts `--policy` was found among `eyg`, `/home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1/packages/gleam_cli/dist/eyg`.
+
+The fixture has no built `packages/gleam_cli/dist/eyg` and `eyg` is not on `PATH` (only `~/.local/bin/eyg`, an older ungated CLI). The fix is host-side and outside a program's reach: point `EYG_CODEMODE_RUNNER` at a current runner, or build one per `guides/install_from_source.md` — which needs `escript`/`erl`, absent on this host. So no `eyg check -c` / `eyg eval -c` exit status is available for this snippet; the claim rests on the two guide line reads above.

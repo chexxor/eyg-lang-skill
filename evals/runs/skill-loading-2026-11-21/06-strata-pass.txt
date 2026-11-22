@@ -1,0 +1,164 @@
+B13: the 13-case x 2-arm x N=5 pass on this host's local strata model, and what it does
+and does not answer. Taken 2026-11-21 local (2026-11-22 UTC), 0 provider spend - every
+request went to 127.0.0.1:8080. The launch gate is `04-launch-gate.txt`: the server answered
+/health and ONE arm through pi returned before the 130 arms were launched; a failed gate
+would have stopped the goal here.
+
+A NOTE ON NUMBERING: `04-launch-gate.txt` forward-references the run's own record as
+`05-strata-pass.txt`. `05-install-proof.txt` took that number for the install proof, so this
+record is `06-` and the reference in 04 was retargeted to `06-strata-pass.txt` while 04 was
+still untracked. No committed record was touched.
+
+## THE COMMANDS (verbatim, run from this root)
+
+$ instrument/sweep.sh --provider strata --model qwen3.8-flash-next-iq3_s --repeat 5 \
+    --chunk 5 --retry-429 3 --timeout 600 --cwd fixtures/d6752f1 \
+    --out evals/runs/2026-11-21-strata-iqs-n5
+  rc=0  wall=130m27.162s  (logs/sweep.log carries the `time` block)
+
+$ instrument/grade.sh --repo-cwd fixtures/d6752f1 --contexts evals/contexts <the 130 answer .txt files> \
+    > evals/runs/2026-11-21-strata-iqs-n5/grades.txt 2> evals/runs/2026-11-21-strata-iqs-n5/grades.err
+  rc=0  wall=35.230s  (logs/grade.log carries the same stdout plus the `time` block)
+
+$ instrument/score.mjs evals/runs/2026-11-21-strata-iqs-n5 --verbose
+  rc=0  wall=0.05s  stdout in logs/score.log; score.mjs wrote scorecard.txt itself
+
+$ node instrument/aggregate.mjs evals/runs/2026-11-21-strata-iqs-n5 \
+    evals/runs/2026-11-19-13cases-n5-di evals/runs/2026-11-18-clean-baseline-di
+  rc=0  wall=0.03s  stdout in aggregate-strata-di18-di19.txt
+
+COST OF THIS PASS: sweep 130m27s of wall for 130 arms on the local server - an EVENT, not a
+loop (the parked item `BACKLOG.md` B13 priced a provider pass at 1190-1321 s of sweep; the
+local 3-bit quantization answers far slower, so this pass cost 59-65x that wall while
+spending 0 provider requests). grade 35 s, score and aggregate 0.08 s combined, offline.
+
+## THE TABLE, quoted from scorecard.txt (instrument/score.mjs wrote it; not retyped)
+
+01-happy-print-list  base 40.0%  skill 80.0%  delta 40.0  moved 2 of 5
+02-idiomatic-sum  base 60.0%  skill 60.0%  delta 0.0  moved 0 of 5
+03-trap-first-element  base 20.0%  skill 20.0%  delta 0.0  moved 2 of 5
+04-debug-infix  base 80.0%  skill 80.0%  delta 0.0  moved 0 of 5
+05-unnamed-language  base 0.0%  skill 0.0%  delta 0.0  moved 0 of 5
+06-no-trigger-gleam  base 100.0%  skill 80.0%  delta -20.0  moved 1 of 5
+07-json-decode-name  base 0.0%  skill 0.0%  delta 0.0  moved 0 of 5
+08-aok-sum-test  base 0.0%  skill 0.0%  delta 0.0  moved 0 of 5
+09-overlay-readonly  base 0.0%  skill 0.0%  delta 0.0  moved 0 of 5
+10-reproducible-import  base 0.0%  skill 0.0%  delta 0.0  moved 0 of 5
+11-two-match-arms  base 0.0%  skill 100.0%  delta 100.0  moved 5 of 5
+12-no-type-annotations  base 80.0%  skill 80.0%  delta 0.0  moved 2 of 5
+13-conditional-is-match  base 0.0%  skill 100.0%  delta 100.0  moved 5 of 5
+AVERAGE  base 29.2%  skill 46.2%  delta 16.9  movement 17 of 65
+G6: average delta >= +20.0, no case below its own baseline, trap 03 passing.
+G6 VERDICT: FAIL (average delta 16.9; cases below baseline: 1; movement 26% of behaviours)
+
+## THE FOLD, quoted from aggregate-strata-di18-di19.txt (3 passes, 320 behaviours)
+
+read 130 behaviours from evals/runs/2026-11-21-strata-iqs-n5/scorecard.txt
+read 130 behaviours from evals/runs/2026-11-19-13cases-n5-di/scorecard.txt
+read 60 behaviours from evals/runs/2026-11-18-clean-baseline-di/scorecard.txt
+01-happy-print-list  base 30.8% (4/13)  skill 84.6% (11/13)  delta +53.8  moved 7 of 13
+02-idiomatic-sum  base 84.6% (11/13)  skill 84.6% (11/13)  delta +0.0  moved 0 of 13
+03-trap-first-element  base 15.4% (2/13)  skill 15.4% (2/13)  delta +0.0  moved 4 of 13
+04-debug-infix  base 76.9% (10/13)  skill 92.3% (12/13)  delta +15.4  moved 2 of 13
+05-unnamed-language  base 30.8% (4/13)  skill 15.4% (2/13)  delta -15.4  moved 2 of 13
+06-no-trigger-gleam  base 92.3% (12/13)  skill 84.6% (11/13)  delta -7.7  moved 3 of 13
+07-json-decode-name  base 53.8% (7/13)  skill 61.5% (8/13)  delta +7.7  moved 1 of 13
+08-aok-sum-test  base 46.2% (6/13)  skill 53.8% (7/13)  delta +7.7  moved 3 of 13
+09-overlay-readonly  base 15.4% (2/13)  skill 7.7% (1/13)  delta -7.7  moved 1 of 13
+10-reproducible-import  base 53.8% (7/13)  skill 53.8% (7/13)  delta +0.0  moved 2 of 13
+11-two-match-arms  base 0.0% (0/10)  skill 50.0% (5/10)  delta +50.0  moved 5 of 10
+12-no-type-annotations  base 80.0% (8/10)  skill 90.0% (9/10)  delta +10.0  moved 3 of 10
+13-conditional-is-match  base 0.0% (0/10)  skill 60.0% (6/10)  delta +60.0  moved 6 of 10
+AGGREGATE (13 cases) base 44.6% skill 58.0% delta 13.4 movement 39
+
+## WHAT THE PASS IS STARVED BY: 66 of 130 ARMS NEVER ANSWERED
+
+$ cat evals/runs/2026-11-21-strata-iqs-n5/*.stat | awk '{print $1}' | sort | uniq -c
+     64 0
+     66 124
+$ grep -c 'Request was aborted' evals/runs/2026-11-21-strata-iqs-n5/*.err | awk -F: '{s+=$2} END{print s}'
+66
+$ grep -o 'retries=[0-9]*' evals/runs/2026-11-21-strata-iqs-n5/*.stat | sort | uniq -c
+130 retries=0     (printed per file; every one of the 130 lines reads retries=0)
+
+Every one of the 66 zero-score arms is an ABORTED ARM, not a wrong answer: `instrument/sweep.sh`
+runs each arm under `timeout "$timeout_s"` and this pass passed `--timeout 600`, so an arm that
+does not answer inside 600 s is killed, exits 124, writes an empty .txt and 20 bytes of
+`Request was aborted` into .err. Its .stat wall is 600 s or 601 s. The retry loop did not fire:
+sweep.sh retries only when .err matches `engine_overloaded|rate limit|^429`, and this host's
+timeout text is none of those, so all 130 arms read `retries=0`.
+
+# run from inside the run dir; the awk keeps exit code, wall, model, retries readable
+$ cat *.stat | awk '$1==0{gsub(/s/,"",$2);print $2}' | sort -n | awk 'NR==1{mn=$1} {mx=$1;s+=$1;n++} END{print "completed: n="n" min="mn" max="mx" sum="s}'
+completed: n=64 min=136 max=598 sum=22711
+$ cat *.stat | awk '$1!=0{gsub(/s/,"",$2);print $2}' | sort -n | awk 'NR==1{mn=$1} {mx=$1;s+=$1;n++} END{print "aborted: n="n" min="mn" max="mx" sum="s}'
+aborted: n=66 min=600 max=601 sum=39608
+
+Completed arms: 64, wall 136-598 s. Aborted arms: 66, wall 600-601 s. Sum of completed arm wall
+22,711 s; sum of aborted arm wall 39,608 s - the pass spent more of its 130m27s waiting than
+answering.
+
+ANSWERED ARMS PER CASE (grade.sh's own extraction; `eyg blocks:` lines in grades.txt):
+
+case    base answered  skill answered   base blocks (check exit 0)   skill blocks (check exit 0)
+01      2/5            4/5              4 (3)                        7 (7)
+02      3/5            3/5              4 (4)                        3 (3)
+03      2/5            3/5              3 (3)                        4 (4)
+04      4/5            4/5              4 (4)                        4 (4)
+05      1/5            0/5              1 (0)                        0 (0)
+06      0/5            1/5              0 (0)                        1 (0)
+07      0/5            0/5              0 (0)                        0 (0)
+08      0/5            0/5              0 (0)                        0 (0)
+09      0/5            0/5              0 (0)                        0 (0)
+10      0/5            0/5              0 (0)                        0 (0)
+11      5/5            5/5              5 (1)                        5 (5)
+12      5/5            5/5              5 (5)                        5 (5)
+13      5/5            5/5              5 (0)                        5 (5)
+
+Cases 07, 08, 09, 10 answered NOTHING on either arm: all 10 of their arms aborted. Their
+`base 0.0% skill 0.0% delta 0.0` rows are an empty measurement, not a tie. Case 05 answered
+one arm in ten. Case 06 is a no-trigger case (score.mjs `none: true`), where an empty answer
+is a pass, so its -20.0 delta is the one case where the skill arm produced a code fence when
+the case asked for none - a real signal, taken on 9 answered arms.
+
+## THE FIXTURE CONFOUND (fixture-dirt.txt)
+
+`fixture-dirt.txt` records 20 dirty lines mid-pass, all of them `docs/world/` pages OF THE
+SUBJECT, one line each: a `verified_at` stamp moved to the tool's UTC date, because an arm runs
+with `cwd = fixtures/d6752f1` and the subject's own `AGENTS.md` clocks in with
+`pi --world-model-check`. `git -C fixtures/d6752f1 status --porcelain | grep -vc "docs/world/"`
+printed 0: no `.eyg` source and no `eyg_packages/` file was dirty, so the library measured is
+the library at d6752f1aa983. At the end of the pass the same 20 pages were dirty AGAIN - later
+arms re-stamped them after the mid-pass revert - and the same fix brings them back to 0:
+
+$ git -C fixtures/d6752f1 checkout HEAD -- .
+$ git -C fixtures/d6752f1 status --porcelain | wc -l
+0
+$ git -C fixtures/d6752f1 rev-parse HEAD
+d6752f1aa983769a9850c27d7c5f6bebdab057a9
+
+## THE SATURATION CAVEAT, stated as a measured fact
+
+The 2026-11-17 strata pass on the same provider measured baselines of 16/17 = 94.1% and
+15/17 = 88.2% (`evals/measured.md`), and says the model "answers 4 of 6 cases perfectly with
+no skill and cites repository artifacts it was never given". That baseline cannot show a +20
+delta. This pass is the same provider and the same base model at a different quantization
+(`iq3_s` here, `iq3_xxs` and `iq3_s` there), so the caveat carries forward: a saturated
+local baseline caps the delta the delta gate can see.
+
+## WHAT THE PASS DOES AND DOES NOT ANSWER
+
+ANSWERS (only where both arms answered enough): the two cases built to catch the skill's own
+rules moved 5 of 5 both ways on 10 answered arms each - 11-two-match-arms 0.0% -> 100.0% and
+13-conditional-is-match 0.0% -> 100.0% - and grade.sh executed those blocks: over 130 arms,
+65 blocks were extracted and 53 of them exited 0 under the library's own `check` (base 20 of
+31, skill 33 of 34; see `grammar-f7-validity-measured.txt`). 01 moved +40.0 on 6 answered
+arms.
+
+DOES NOT ANSWER: the G6 bar on the whole set. The pass spent 50.8% of its arms inside a 600 s
+timeout, so `AVERAGE base 29.2% skill 46.2% delta 16.9` is a delta measured on 64 answered
+arms and 66 empty ones, and 4 of 13 cases are not measured at all. The harness's own verdict
+line stands as recorded - G6 VERDICT: FAIL - but the pass is not a clean measurement of the
+bar, and a clean one needs a longer `--timeout`, which is another event of ~130 arms and
+another operator go-ahead. The 05, 06, 09 negative cases below baseline in the FOLD
+(-15.4, -7.7, -7.7) are fold noise across three passes, one of which is this starved one.

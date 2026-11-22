@@ -1,0 +1,245 @@
+07-gates.txt - every offline gate re-run on the host, 2026-11-22 UTC, before the one commit.
+Host load average while these ran (uptime -a): 10.98 10.89 10.63
+Every gate below is offline: 0 provider requests and 0 model calls (gate 4 runs the world-model
+CLI, gate 15 runs the local `eyg` CLI, gate 16 reads files). Host load was 10.98/10.89/10.63, so the
+slow rows are host load, not the gate: docs/check.sh measured 16.1-17.7 s quiet, 16.1-27.6 s on a
+loaded host `@measured 2026-11-21`. No gate is quoted from memory; each output below is its stdout.
+
+1. the schema gate
+$ node pi-simple-world-model/bin/world_lint.mjs
+world lint: clean (/home/chexxor/Git/pi-eyg-expressions/docs/world)
+rc=0 wall=0.08s
+
+2. the index is current
+$ node pi-simple-world-model/bin/world_map.mjs --check
+world map: current.
+rc=0 wall=0.09s
+
+3. every claim re-derived
+$ node pi-simple-world-model/bin/world_verify.mjs --all | tail -2
+| trap-21 | current | `grep -q 'checkout HEAD' evals/runs/2026-11-21-strata-iqs-n5/fixture-dirt.txt && test "$(git -C fixtures/d6752f1 status --porcelain | wc -l)" -eq 0` | pass | - | - |
+45 claim(s) checked, 0 failed.
+rc=0 wall=4.71s
+
+4. the whole world-model gate
+$ pi --world-model-check
+world model: lint clean, 45 claims, 0 failing
+  generated region current
+  tool registered: yes (22 tools active in this session)
+rc=0 wall=3.78s
+
+5. the doc gate
+$ sh docs/check.sh | tail -12
+PASS voice-link-text   no link text that is 'here' or a direction word
+PASS voice-no-emoji    no emoji in the policed pages
+PASS agents-budget     AGENTS.md 143 lines (cap 160)
+PASS workspace-skills-budget 2 workspace skills at or under 80 lines
+PASS world-lint        clean
+PASS map-current       tier-0 index current
+PASS claims-verify     every claim's own command exits 0
+PASS product-gate      the shipped skill's snippets still execute
+PASS subject-suite     the subject's own suite still passes
+PASS subject-clean     the detached subject is unedited
+PASS records-quiet     no tracked record under evals/runs moved
+docs gate: green (30 checks)
+rc=0 wall=17.54s
+
+6. the product snippet gate
+$ (cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1 | tail -2)
+81    eyg-script-fail 1         not-a-script.eyg                             1 PASS
+81 blocks checked, 0 failed
+rc=0 wall=9.18s
+
+7. snippet gate can fail (self-test)
+$ (cd skills/eyg-expressions && ./scripts/verify-snippets.sh --self-test | tail -4)
+      error: builtin undefined: !not_a_real_builtin hint: check the builtin name against the builtins reference 
+2     eyg-run   1         good.eyg                                     0 PASS
+2 blocks checked, 1 failed
+self-test passed: 1 of 2 planted blocks went red
+rc=0 wall=0.36s
+
+8. the line/byte budget
+$ (cd skills/eyg-expressions && ./scripts/check-budget.sh | grep -E "TOTAL|SKILL.md" | head -4)
+SKILL.md                           4677     6000     80     80 PASS
+TOTAL                             33600    40000      -      - PASS
+== files no written path reaches from SKILL.md (the auditor's heuristic)
+  !int_add(1, 2)                               in SKILL.md, references/traps.md
+rc=0 wall=0.12s
+
+9. budget gate can go red (self-test)
+$ (cd skills/eyg-expressions && ./scripts/check-budget.sh --self-test | tail -4)
+note: bytes, lines and fences proxy the loaded text. Loaded model tokens are
+      UNVERIFIED here - no tokenizer on this host, and one probe request is a
+      BACKLOG event. The byte figure is a floor, not the number.
+self-test passed: the gate is green on the real tree and red on an oversized one
+rc=0 wall=0.19s
+
+10. every SKILL.md front matter
+$ (cd skills/eyg-expressions && ./scripts/check-skill.sh | tail -2)
+PASS SKILL.md
+skill front matter: green (0 failing of 1 SKILL.md files)
+rc=0 wall=0.06s
+
+11. skill gate can fail (self-test)
+$ (cd skills/eyg-expressions && ./scripts/check-skill.sh --self-test | tail -3)
+self-test files: 4, failing: 4
+self-test: 4 of 4 checks fired on planted violations
+self-test: green (every check can fail)
+rc=0 wall=0.08s
+
+12. builtins match the subject
+$ (cd skills/eyg-expressions && ./scripts/check-builtins.sh | tail -2)
+builtins: green, 29 names match the subject in both directions
+sourced count: 29
+rc=0 wall=0.02s
+
+13. the harness parses
+$ bash -n instrument/sweep.sh && bash -n instrument/grade.sh && bash -n instrument/ablate.sh && node --check instrument/score.mjs && node --check instrument/aggregate.mjs && echo ok
+ok
+rc=0 wall=0.10s
+
+14. the F7 derivation (offline, reads grades.txt only)
+$ python3 evals/runs/skill-loading-2026-11-21/grammar-f7-derive.py | grep -E "run dir read|^TOTAL|^base:|^skill:"
+run dir read: evals/runs/2026-11-21-strata-iqs-n5/grades.txt
+TOTAL    all: arms=130 answered=57 blocks=65 check_exit_0=53 rejected=12 validity=81.5%
+base: arms=65 answered=27 blocks=31 check_exit_0=20 rejected=11 validity=64.5%
+skill: arms=65 answered=30 blocks=34 check_exit_0=33 rejected=1 validity=97.1%
+rc=0 wall=0.04s
+
+15. the subject suite still passes
+$ (cd fixtures/d6752f1 && eyg script entry.eyg | tail -2)
+PASS  the four unchecked helpers are performed and leave nothing behind
+100 passed, 0 failed
+rc=0 wall=6.14s
+
+16. the fixture is the subject at d6752f1, unedited at gate time
+$ git -C fixtures/d6752f1 rev-parse HEAD; git -C fixtures/d6752f1 status --porcelain | wc -l; echo "non-docs/world dirty: $(git -C fixtures/d6752f1 status --porcelain | grep -vc docs/world/)"
+d6752f1aa983769a9850c27d7c5f6bebdab057a9
+0
+non-docs/world dirty: 0
+rc=0 wall=0.02s
+
+17. the recorded revert (trap-21: run it at the END of the gate)
+$ git -C fixtures/d6752f1 checkout HEAD -- .; git -C fixtures/d6752f1 status --porcelain | wc -l
+0
+rc=0 wall=0.02s
+
+18. grade.sh re-run on the 130 recorded answers (local eyg only)
+$ instrument/grade.sh --repo-cwd fixtures/d6752f1 --contexts evals/contexts $(ls evals/runs/2026-11-21-strata-iqs-n5/*.base*.txt evals/runs/2026-11-21-strata-iqs-n5/*.skill*.txt) > evals/runs/skill-loading-2026-11-21/logs/recheck-grades.txt; wc -l evals/runs/skill-loading-2026-11-21/logs/recheck-grades.txt evals/runs/2026-11-21-strata-iqs-n5/grades.txt
+  623 evals/runs/skill-loading-2026-11-21/logs/recheck-grades.txt
+  624 evals/runs/2026-11-21-strata-iqs-n5/grades.txt
+ 1247 total
+rc=0 wall=49.42s
+
+19. the re-grade is the record (temp-dir names masked)
+$ sed -e "s|/tmp/tmp\.[A-Za-z0-9_]*|/tmp/tmp.X|g" evals/runs/2026-11-21-strata-iqs-n5/grades.txt > /tmp/g.n1; sed -e "s|/tmp/tmp\.[A-Za-z0-9_]*|/tmp/tmp.X|g" evals/runs/skill-loading-2026-11-21/logs/recheck-grades.txt > /tmp/g.n2; sha256sum /tmp/g.n1 /tmp/g.n2; diff /tmp/g.n1 /tmp/g.n2 | cat -A | head -4
+9928e5f9ab50672acd22e555310b796267fa321d02e072c3454f62cdf6ebe3e0  /tmp/g.n1
+d46c5c7c90602cb18231cfdd3b05a8a1479c64d3f08047382d8af2b4d26b5e7f  /tmp/g.n2
+624d623$
+< $
+rc=0 wall=0.01s
+
+20. scorecard.txt sha BEFORE the score re-run
+$ sha256sum evals/runs/2026-11-21-strata-iqs-n5/scorecard.txt
+feb88c19f26d729f34160208b4382b4afd4da08a83c409e28b8c6b7ca9ec4b10  evals/runs/2026-11-21-strata-iqs-n5/scorecard.txt
+rc=0 wall=0.00s
+
+21. score.mjs re-run (rewrites scorecard.txt in place)
+$ node instrument/score.mjs evals/runs/2026-11-21-strata-iqs-n5 --verbose | grep -E "read [0-9]+ behaviours|AVERAGE|G6"
+AVERAGE  base 29.2%  skill 46.2%  delta 16.9  movement 17 of 65
+G6: average delta >= +20.0, no case below its own baseline, trap 03 passing.
+G6 VERDICT: FAIL (average delta 16.9; cases below baseline: 1; movement 26% of behaviours)
+rc=0 wall=0.06s
+
+22. scorecard.txt sha AFTER the score re-run
+$ sha256sum evals/runs/2026-11-21-strata-iqs-n5/scorecard.txt
+feb88c19f26d729f34160208b4382b4afd4da08a83c409e28b8c6b7ca9ec4b10  evals/runs/2026-11-21-strata-iqs-n5/scorecard.txt
+rc=0 wall=0.00s
+
+23. the fold re-run over the three passes whose sample counts match
+$ node instrument/aggregate.mjs evals/runs/2026-11-21-strata-iqs-n5 evals/runs/2026-11-19-13cases-n5-di evals/runs/2026-11-18-clean-baseline-di | grep -E "read|AGGREGATE"
+read 130 behaviours from evals/runs/2026-11-21-strata-iqs-n5/scorecard.txt
+read 130 behaviours from evals/runs/2026-11-19-13cases-n5-di/scorecard.txt
+read 60 behaviours from evals/runs/2026-11-18-clean-baseline-di/scorecard.txt
+09-overlay-readonly  base 15.4% (2/13)  skill 7.7% (1/13)  delta -7.7  moved 1 of 13
+AGGREGATE (13 cases) base 44.6% skill 58.0% delta 13.4 movement 39
+rc=0 wall=0.04s
+
+24. the fold re-run equals the recorded fold
+$ diff evals/runs/skill-loading-2026-11-21/aggregate-strata-di18-di19.txt <(node instrument/aggregate.mjs evals/runs/2026-11-21-strata-iqs-n5 evals/runs/2026-11-19-13cases-n5-di evals/runs/2026-11-18-clean-baseline-di) && echo IDENTICAL
+IDENTICAL
+rc=0 wall=0.04s
+
+25. the line budgets the skill and the docs keep
+$ wc -l skills/eyg-expressions/SKILL.md AGENTS.md README.md docs/guides/*.md
+   80 skills/eyg-expressions/SKILL.md
+  143 AGENTS.md
+   26 README.md
+   57 docs/guides/explanation.md
+  109 docs/guides/how-to.md
+   77 docs/guides/measured-index.md
+   92 docs/guides/reference.md
+   65 docs/guides/start-here.md
+  649 total
+rc=0 wall=0.00s
+
+26. the workspace tree is what is about to be committed
+$ git status --porcelain | sed -n "1,40p"
+ M .pi/settings.json
+ M AGENTS.md
+ M BACKLOG.md
+ M docs/guides/reference.md
+ M docs/world/00-map.md
+ M docs/world/decisions/ADR-000-world-model.md
+ M docs/world/decisions/ADR-001-instrument-outside-language-repo.md
+ M docs/world/decisions/ADR-002-world-model-tool-vendored.md
+ M docs/world/decisions/ADR-003-doc-audiences-and-kinds.md
+ M docs/world/decisions/ADR-004-skill-content-budget.md
+ M docs/world/entities/docs.gap.configuration.md
+ M docs/world/entities/docs.gap.edges.md
+ M docs/world/entities/docs.gap.features.md
+ M docs/world/entities/docs.gap.install.md
+ M docs/world/entities/lab.context.md
+ M docs/world/entities/lab.install.md
+ M docs/world/entities/lab.instrument.md
+ M docs/world/entities/lab.reference-opening.md
+ M docs/world/entities/lab.skill-loads.md
+ M docs/world/entities/lab.workspace.md
+ M docs/world/invariants.md
+ M docs/world/runbooks/runbook.close-doc-gaps.md
+ M docs/world/runbooks/runbook.finish-the-goal-here.md
+ M docs/world/runbooks/runbook.skill-compression.md
+ M docs/world/traps.md
+ M evals/measured.md
+?? docs/world/entities/lab.package-self-installed.md
+?? evals/runs/2026-11-21-strata-iqs-n5/
+?? evals/runs/skill-loading-2026-11-21/
+rc=0 wall=0.01s
+
+27. no committed record under evals/runs moved
+$ git diff --name-only --diff-filter=M e44ca53..HEAD -- evals/runs | wc -l; echo "new files under evals/runs: $(git status --porcelain evals/runs | wc -l)"
+0
+new files under evals/runs: 2
+rc=0 wall=0.01s
+
+28. nothing is pushed anywhere
+$ git remote -v | wc -l; git log --oneline -1
+0
+e44ca53 Skill loads, is reachable, and is sized by a budget: the goal's one commit
+rc=0 wall=0.00s
+
+VERDICT
+All 28 gates exit 0. The world model re-derives clean: world_lint clean, world_map --check current,
+world_verify --all 45 claims 0 failed, pi --world-model-check rc 0 (45 claims, 0 failing, tool registered).
+The product gate is 81 blocks 0 failed (the 2026-11-18 row of AGENTS.md said 67 blocks 0 failed: the fences
+the rework added moved the block count, and it is still 0 failed); the budget gate is TOTAL 33600/40000 bytes PASS with SKILL.md at 4677/6000 bytes and 80/80 lines; the builtins
+gate is 29 names matching the subject both ways; the harness parses; the subject suite is 100 passed 0 failed.
+The measurement re-derives: grade.sh re-run over the 130 recorded answers is byte-identical to grades.txt
+once the temp-dir names are masked (gate 19 diff is one trailing blank line: the record has 624 lines, the
+re-run 623), score.mjs re-run leaves scorecard.txt byte-identical (sha feb88c19... before and after), and
+aggregate.mjs re-run is IDENTICAL to aggregate-strata-di18-di19.txt.
+The fixture is clean at gate time: rev-parse d6752f1aa983769a9850c27d7c5f6bebdab057a9, 0 dirty lines, 0 dirty
+paths outside docs/world/. trap-21's verify is part of the 45 that pass.
+docs/check.sh is green at 30 checks in 17.54 s on a host with load average 10.98; the quiet-host band stays
+16.1-17.7 s and the loaded band 16.1-27.6 s in docs/guides/reference.md and AGENTS.md @measured 2026-11-21.
+rc=0 for the file itself. 0 provider requests, 0 model calls in this transcript.

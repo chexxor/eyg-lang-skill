@@ -1,0 +1,27 @@
+Fixed and re-run through the skill's snippet gate.
+
+**Why it failed:** EYG has no infix operators. The parser reads `x` as a complete expression, then `+ 1` is junk, so the `}` never closes the body — hence the misleading message:
+
+```
+error: unclosed function body — expected `}` to close the `{` opened at position 17
+ 1 | let inc = (x) -> { x + 1 }
+                      ^
+```
+
+The lambda form `(x) -> { ... }` was already correct; only the arithmetic is wrong.
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+inc(41)
+```
+
+The trailing `inc(41)` is required, not decoration: a lone `let` is a fragment and `eyg check` rejects it.
+
+Gate, run 2026-11-21 from `skills/eyg-expressions/` (`cli=/home/chexxor/.local/bin/eyg`, v0.1.0; `eyg` is not on PATH in this shell, the script falls back to `$HOME/.local/bin/eyg`):
+
+| snippet | `check` | `eval` | `run` |
+| --- | --- | --- | --- |
+| `let inc = (x) -> { x + 1 }` + `inc(41)` | 1 | 1 | 1 |
+| fixed snippet above | **0** | **0** → `42` | 0 |
+
+Two notes: the `eyg` tool in this session could not run either program — it refuses with *"no runner that accepts `--policy` was found among eyg, …/packages/gleam_cli/dist/eyg"*, so an older CLI cannot gate it (`guides/install_from_source.md`, or set `EYG_CODEMODE_RUNNER`). The exits above come from the CLI gate directly, which is what the skill's workflow asks for. And for non-Integers the builtin differs: `!float_add(x, 1.0)`, `!string_append(a, b)` — there is no generic `+`.

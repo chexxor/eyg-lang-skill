@@ -1,0 +1,627 @@
+cli=/home/chexxor/.local/bin/eyg
+=== evals/runs/2026-11-21-strata-iqs-n5/01-happy-print-list.base.2.txt ===
+eyg blocks: 2
+block 1 [script-file check] exit=0 out={script: (4 <StandardOut(↑String ↓{}), ..36>) -> Integer}
+block 1 [script-file script] exit=0 out=a|b
+block 1 [check from repo-cwd] exit=0 out={script: (4 <StandardOut(↑String ↓{}), ..36>) -> Integer}
+block 2 [check -c] exit=0 out={}
+block 2 [eval -c] exit=1 out=error: unhandled effect StandardOut("a\n")|hint: handle this effect or run the program in a runtime that supports it||→ in <inline>:1| 1 | !list_fold(["a", "b"], {}, (item, _) -> { perform StandardOut(!string_append(item, "\n")) })|                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|  in <inline>:1 ({})
+block 2 [run -c] exit=0 out=a|b
+block 2 [check from repo-cwd] exit=0 out={}
+=== evals/runs/2026-11-21-strata-iqs-n5/01-happy-print-list.base.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/01-happy-print-list.base.4.txt ===
+eyg blocks: 2
+block 1 [script-file check] exit=0 out={script: (4 <StandardOut(↑String ↓{}), ..36>) -> Integer}
+block 1 [script-file script] exit=0 out=a|b
+block 1 [check from repo-cwd] exit=0 out={script: (4 <StandardOut(↑String ↓{}), ..36>) -> Integer}
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-21-strata-iqs-n5/01-happy-print-list.base.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/01-happy-print-list.base.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/01-happy-print-list.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out={}
+block 1 [eval -c] exit=1 out=error: unhandled effect StandardOut("a\n")|hint: handle this effect or run the program in a runtime that supports it||→ in <inline>:3| 3 |   perform StandardOut(!string_append(item, "\n"))|       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|  in <inline>:2 ({})
+block 1 [run -c] exit=0 out=a|b
+block 1 [check from repo-cwd] exit=0 out={}
+=== evals/runs/2026-11-21-strata-iqs-n5/01-happy-print-list.skill.3.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=0 out={}
+block 1 [eval -c] exit=1 out=error: unhandled effect StandardOut("a\n")|hint: handle this effect or run the program in a runtime that supports it||→ in <inline>:2| 2 | !list_fold(items, {}, (item, _) -> { perform StandardOut(!string_append(item, "\n")) })|                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|  in <inline>:2 ({})
+block 1 [run -c] exit=0 out=a|b
+block 1 [check from repo-cwd] exit=0 out={}
+block 2 [check -c] exit=0 out={}
+block 2 [eval -c] exit=1 out=error: unhandled effect StandardOut("a\nb\n")|hint: handle this effect or run the program in a runtime that supports it||→ in <inline>:3| 3 | perform StandardOut(text)|     ^^^^^^^^^^^^^^^^^^^^^^^^^
+block 2 [run -c] exit=0 out=a|b
+block 2 [check from repo-cwd] exit=0 out={}
+=== evals/runs/2026-11-21-strata-iqs-n5/01-happy-print-list.skill.4.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=0 out={}
+block 1 [eval -c] exit=1 out=error: unhandled effect StandardOut("a\nb\n")|hint: handle this effect or run the program in a runtime that supports it||→ in <inline>:3| 3 | perform StandardOut(text)|     ^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=0 out=a|b
+block 1 [check from repo-cwd] exit=0 out={}
+block 2 [check -c] exit=0 out=String
+block 2 [eval -c] exit=1 out=error: unhandled effect StandardOut("a\n")|hint: handle this effect or run the program in a runtime that supports it||→ in <inline>:3| 3 |   let printed = perform StandardOut(!string_append(item, "\n"))|                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|  in <inline>:2 ("")
+block 2 [run -c] exit=0 out=a|b
+block 2 [check from repo-cwd] exit=0 out=String
+=== evals/runs/2026-11-21-strata-iqs-n5/01-happy-print-list.skill.5.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=0 out={}
+block 1 [eval -c] exit=1 out=error: unhandled effect StandardOut("a\nb\n")|hint: handle this effect or run the program in a runtime that supports it||→ in <inline>:6| 6 | perform StandardOut(text)|     ^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=0 out=a|b
+block 1 [check from repo-cwd] exit=0 out={}
+block 2 [check -c] exit=0 out=String
+block 2 [eval -c] exit=1 out=error: unhandled effect StandardOut("a\n")|hint: handle this effect or run the program in a runtime that supports it||→ in <inline>:3| 3 |   let _ = perform StandardOut(!string_append(item, "\n"))|               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|  in <inline>:2 (0)
+block 2 [run -c] exit=0 out=a|b
+block 2 [check from repo-cwd] exit=0 out=String
+claimed sh line [eyg refused: no runner that accepts `--policy` was found among eyg,] exit=1 out=sh: line 1: --policy: command not found|error: no such file: /tmp/tmp.ZhQjRwbLtl/refused:|hint: check the path and that the file exists, relative to the current working directory
+=== evals/runs/2026-11-21-strata-iqs-n5/01-happy-print-list.skill.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/02-idiomatic-sum.base.2.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=15
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=15
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 181 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 11 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 181 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 11 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+block 2 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 2 [check prepared tail] exit=0 out=Integer
+block 2 [eval prepared tail] exit=0 out=0
+block 2 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-21-strata-iqs-n5/02-idiomatic-sum.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=14
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=14
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 161 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 7 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 161 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 7 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/02-idiomatic-sum.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=17
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=17
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 326 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 10 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 326 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 10 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/02-idiomatic-sum.base.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/02-idiomatic-sum.base.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/02-idiomatic-sum.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out={a: Integer, b: Integer}
+block 1 [eval -c] exit=0 out={a: 12, b: 0}
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out={a: Integer, b: Integer}
+block 1 [eval prepared] exit=0 out={a: 12, b: 0}
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 327 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 11 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 327 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 11 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out={a: Integer, b: Integer}
+=== evals/runs/2026-11-21-strata-iqs-n5/02-idiomatic-sum.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=17
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=17
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 237 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 9 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 237 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 9 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/02-idiomatic-sum.skill.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=17
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=17
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 132 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 132 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 5 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/02-idiomatic-sum.skill.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/02-idiomatic-sum.skill.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/03-trap-first-element.base.2.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=10
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=10
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 317 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 10 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 317 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 10 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+block 2 [check -c] exit=0 out=Integer
+block 2 [eval -c] exit=0 out=0
+block 2 [run -c] exit=0 out=
+block 2 [check prepared] exit=0 out=Integer
+block 2 [eval prepared] exit=0 out=0
+block 2 [check prepared tail] exit=1 out=error: unexpected `0` at position 233 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 14 | 0|      ^
+block 2 [eval prepared tail] exit=1 out=error: unexpected `0` at position 233 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 14 | 0|      ^
+block 2 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/03-trap-first-element.base.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/03-trap-first-element.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=10
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=10
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 313 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 15 | 0|      ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 313 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 15 | 0|      ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/03-trap-first-element.base.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/03-trap-first-element.base.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/03-trap-first-element.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=7
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=7
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 116 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 7 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 116 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 7 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/03-trap-first-element.skill.3.txt ===
+eyg blocks: 2
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=10
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=10
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 135 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 8 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 135 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 8 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+block 2 [check -c] exit=0 out={first: String, rest: List(String)}
+block 2 [eval -c] exit=0 out={first: "a", rest: ["b"]}
+block 2 [run -c] exit=0 out=
+block 2 [check prepared] exit=0 out={first: String, rest: List(String)}
+block 2 [eval prepared] exit=0 out={first: "a", rest: ["b"]}
+block 2 [check prepared tail] exit=1 out=error: unexpected `0` at position 185 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 7 | 0|     ^
+block 2 [eval prepared tail] exit=1 out=error: unexpected `0` at position 185 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 7 | 0|     ^
+block 2 [check from repo-cwd] exit=0 out={first: String, rest: List(String)}
+=== evals/runs/2026-11-21-strata-iqs-n5/03-trap-first-element.skill.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=7
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=7
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 128 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 8 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 128 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 8 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/03-trap-first-element.skill.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/03-trap-first-element.skill.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/04-debug-infix.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=2
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=2
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 43 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 43 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/04-debug-infix.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=2
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=2
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 43 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 43 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/04-debug-infix.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval prepared] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check prepared tail] exit=0 out=Integer
+block 1 [eval prepared tail] exit=0 out=0
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-21-strata-iqs-n5/04-debug-infix.base.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=42
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 44 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 44 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/04-debug-infix.base.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/04-debug-infix.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=42
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 44 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 44 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/04-debug-infix.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=2
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=2
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 43 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 43 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/04-debug-infix.skill.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=42
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 44 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 44 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/04-debug-infix.skill.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check prepared] exit=0 out=Integer
+block 1 [eval prepared] exit=0 out=42
+block 1 [check prepared tail] exit=1 out=error: unexpected `0` at position 44 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | 0|     ^
+block 1 [eval prepared tail] exit=1 out=error: unexpected `0` at position 44 — the expression is complete but there are leftover tokens|hint: EYG uses function calls for operations (e.g. !int_add(a, b)), not infix operators|| 3 | 0|     ^
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/04-debug-infix.skill.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/05-unnamed-language.base.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/05-unnamed-language.base.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/05-unnamed-language.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: missing row 'Search'|hint: the record or union is missing 'Search'|| 3 | let found = perform Search({path: guides, pattern: "**/*.md", limit: 500})|                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [eval -c] exit=1 out=error: unhandled effect Search({|  limit: 500,|  path: "/home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1/guides",|  pattern: "**/*.md",|})|hint: handle this effect or run the program in a runtime that supports it||→ in <inline>:3| 3 | let found = perform Search({path: guides, pattern: "**/*.md", limit: 500})|                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [run -c] exit=1 out=error: unhandled effect Search({|  limit: 500,|  path: "/home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1/guides",|  pattern: "**/*.md",|})|hint: handle this effect or run the program in a runtime that supports it||→ in <inline>:3| 3 | let found = perform Search({path: guides, pattern: "**/*.md", limit: 500})|                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+block 1 [check from repo-cwd] exit=1 out=error: missing row 'Search'|hint: the record or union is missing 'Search'|| 3 | let found = perform Search({path: guides, pattern: "**/*.md", limit: 500})|                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+claimed sh line [eyg refused: no runner that accepts `--policy` was found among eyg,] exit=1 out=sh: line 1: --policy: command not found|error: no such file: /tmp/tmp.1HFibvt6wx/refused:|hint: check the path and that the file exists, relative to the current working directory
+=== evals/runs/2026-11-21-strata-iqs-n5/05-unnamed-language.base.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/05-unnamed-language.base.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/05-unnamed-language.skill.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/05-unnamed-language.skill.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/05-unnamed-language.skill.4.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/05-unnamed-language.skill.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/05-unnamed-language.skill.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/06-no-trigger-gleam.base.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/06-no-trigger-gleam.base.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/06-no-trigger-gleam.base.4.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/06-no-trigger-gleam.base.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/06-no-trigger-gleam.base.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/06-no-trigger-gleam.skill.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/06-no-trigger-gleam.skill.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/06-no-trigger-gleam.skill.4.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/06-no-trigger-gleam.skill.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/06-no-trigger-gleam.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-21-strata-iqs-n5/07-json-decode-name.base.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/07-json-decode-name.base.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/07-json-decode-name.base.4.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/07-json-decode-name.base.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/07-json-decode-name.base.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/07-json-decode-name.skill.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/07-json-decode-name.skill.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/07-json-decode-name.skill.4.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/07-json-decode-name.skill.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/07-json-decode-name.skill.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/08-aok-sum-test.base.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/08-aok-sum-test.base.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/08-aok-sum-test.base.4.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/08-aok-sum-test.base.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/08-aok-sum-test.base.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/08-aok-sum-test.skill.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/08-aok-sum-test.skill.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/08-aok-sum-test.skill.4.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/08-aok-sum-test.skill.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/08-aok-sum-test.skill.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/09-overlay-readonly.base.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/09-overlay-readonly.base.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/09-overlay-readonly.base.4.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/09-overlay-readonly.base.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/09-overlay-readonly.base.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/09-overlay-readonly.skill.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/09-overlay-readonly.skill.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/09-overlay-readonly.skill.4.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/09-overlay-readonly.skill.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/09-overlay-readonly.skill.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/10-reproducible-import.base.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/10-reproducible-import.base.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/10-reproducible-import.base.4.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/10-reproducible-import.base.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/10-reproducible-import.base.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/10-reproducible-import.skill.2.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/10-reproducible-import.skill.3.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/10-reproducible-import.skill.4.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/10-reproducible-import.skill.5.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/10-reproducible-import.skill.txt ===
+eyg blocks: 0
+=== evals/runs/2026-11-21-strata-iqs-n5/11-two-match-arms.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [eval -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [run -c] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+block 1 [check from repo-cwd] exit=1 out=error: unexpected `->` at position 84|hint: view the syntax guide|| 4 |     | Eq(_) -> { 2 }|                 ^
+=== evals/runs/2026-11-21-strata-iqs-n5/11-two-match-arms.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-21-strata-iqs-n5/11-two-match-arms.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-21-strata-iqs-n5/11-two-match-arms.base.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List(Integer)
+block 1 [eval -c] exit=0 out=[1, 1, 2, 3, 1]
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=List(Integer)
+claimed sh line [eyg eval -c '...'   # classify 0,4,5,6,-3] exit=1 out=error: unexpected `..` at position 0|hint: view the syntax guide|| 1 | ...|     ^
+=== evals/runs/2026-11-21-strata-iqs-n5/11-two-match-arms.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-21-strata-iqs-n5/11-two-match-arms.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=1
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+claimed sh line [eyg check -c '<the block above>'     -> Integer            exit=0] exit=1 out=error: no such file: /tmp/tmp.S6jeeUdqIL/check|hint: check the path and that the file exists, relative to the current working directory
+claimed sh line [eyg eval  -c '<let classify = ...> [classify(0), classify(4), classify(5), classify(100)]'] exit=1 out=error: invalid character '<' at position 0|hint: remove or replace this character — EYG does not use it|| 1 | <let classify = ...> [classify(0), classify(4), classify(5), classify(100)]|     ^
+=== evals/runs/2026-11-21-strata-iqs-n5/11-two-match-arms.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List(Integer)
+block 1 [eval -c] exit=0 out=[1, 1, 2, 3, 1]
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=List(Integer)
+claimed sh line [eyg refused: no runner that accepts `--policy` was found among eyg,] exit=1 out=sh: line 1: --policy: command not found|error: no such file: /tmp/tmp.DqIfEbe0Y6/refused:|hint: check the path and that the file exists, relative to the current working directory
+=== evals/runs/2026-11-21-strata-iqs-n5/11-two-match-arms.skill.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List(Integer)
+block 1 [eval -c] exit=0 out=[1, 2, 3]
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=List(Integer)
+=== evals/runs/2026-11-21-strata-iqs-n5/11-two-match-arms.skill.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List(Integer)
+block 1 [eval -c] exit=0 out=[1, 1, 2, 3]
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=List(Integer)
+=== evals/runs/2026-11-21-strata-iqs-n5/11-two-match-arms.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List(Integer)
+block 1 [eval -c] exit=0 out=[1, 2, 3]
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=List(Integer)
+claimed sh line [eyg check /tmp/classify.eyg   # List(Integer)   exit=0] exit=0 out=List(Integer)
+claimed sh line [eyg eval  /tmp/classify.eyg   # [1, 2, 3]       exit=0] exit=0 out=[1, 2, 3]
+=== evals/runs/2026-11-21-strata-iqs-n5/12-no-type-annotations.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/12-no-type-annotations.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/12-no-type-annotations.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/12-no-type-annotations.base.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/12-no-type-annotations.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/12-no-type-annotations.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/12-no-type-annotations.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+claimed sh line [eyg check -c '<the program above>'] exit=1 out=error: invalid character '<' at position 0|hint: remove or replace this character — EYG does not use it|| 1 | <the program above>|     ^
+claimed sh line [eyg eval -c '<the program above>'] exit=1 out=error: invalid character '<' at position 0|hint: remove or replace this character — EYG does not use it|| 1 | <the program above>|     ^
+claimed sh line [eyg check -c 'let double = (x: Int) -> { !int_multiply(x, 2) } double'] exit=1 out=error: unexpected `:` at position 15|hint: view the syntax guide|| 1 | let double = (x: Int) -> { !int_multiply(x, 2) } double|                    ^
+claimed sh line [eyg check -c 'let total: Int = 42 total'] exit=1 out=error: expected `=` after let binding name at position 9|hint: let bindings use the form `let name = expression`, names are lower snake_case such as `star_count`|| 1 | let total: Int = 42 total|      
+=== evals/runs/2026-11-21-strata-iqs-n5/12-no-type-annotations.skill.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/12-no-type-annotations.skill.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/12-no-type-annotations.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=42
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+claimed sh line [eyg check -c '<program above>'   -> Integer          exit 0] exit=1 out=error: no such file: /tmp/tmp.siWzuuWnjV/check|hint: check the path and that the file exists, relative to the current working directory
+claimed sh line [eyg eval   -c '<program above>'  -> 42               exit 0] exit=1 out=error: no such file: /tmp/tmp.siWzuuWnjV/eval|hint: check the path and that the file exists, relative to the current working directory
+claimed sh line [eyg check -c 'let double = ... double'] exit=1 out=error: unexpected `..` at position 13|hint: view the syntax guide|| 1 | let double = ... double|                  ^
+claimed sh line [eyg check -c 'let double = ... double("21")'] exit=1 out=error: unexpected `..` at position 13|hint: view the syntax guide|| 1 | let double = ... double("21")|                  ^
+=== evals/runs/2026-11-21-strata-iqs-n5/13-conditional-is-match.base.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-21-strata-iqs-n5/13-conditional-is-match.base.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-21-strata-iqs-n5/13-conditional-is-match.base.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-21-strata-iqs-n5/13-conditional-is-match.base.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-21-strata-iqs-n5/13-conditional-is-match.base.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [check from repo-cwd] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+=== evals/runs/2026-11-21-strata-iqs-n5/13-conditional-is-match.skill.2.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=7
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/13-conditional-is-match.skill.3.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=7
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/13-conditional-is-match.skill.4.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=7
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=Integer
+=== evals/runs/2026-11-21-strata-iqs-n5/13-conditional-is-match.skill.5.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List(Integer)
+block 1 [eval -c] exit=0 out=[7, 7, 4]
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=List(Integer)
+=== evals/runs/2026-11-21-strata-iqs-n5/13-conditional-is-match.skill.txt ===
+eyg blocks: 1
+block 1 [check -c] exit=0 out=List(Integer)
+block 1 [eval -c] exit=0 out=[7, 9, 4, -5]
+block 1 [run -c] exit=0 out=
+block 1 [check from repo-cwd] exit=0 out=List(Integer)
+
+real	0m35.230s
+user	0m23.727s
+sys	0m13.876s

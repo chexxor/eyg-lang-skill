@@ -1,0 +1,23 @@
+```eyg
+let bigger = (a, b) -> {
+  match !int_compare(a, b) {
+    Gt(_) -> { a }
+    | (_) -> { b }
+  }
+}
+```
+
+Why this shape (`fixtures/d6752f1/guides/syntax.md`, `guides/builtins_reference.md`, read 2026-11-22):
+
+- EYG has no `fn` keyword — `packages/gleam_parser/src/eyg/parser/lexer.gleam:233-240` lists the only keywords (`let match perform deep handle import todo`), so a named function is a lambda bound with `let`.
+- There are no infix operators, so "a greater than b" is `!int_compare(a, b)` returning `Lt({}) | Eq({}) | Gt({})` matched on the tag; `| (_) -> { b }` is the else branch and covers both `Eq` and `Lt`, so equal values return `b`.
+
+Verified today with the subject's own effect-free evaluator:
+
+```
+~/.local/bin/eyg eval -c 'let bigger = (a, b) -> { match !int_compare(a, b) { Gt(_) -> { a } | (_) -> { b } } }
+[bigger(3, 7), bigger(9, 2), bigger(4, 4), bigger(-5, -2)]'
+[7, 9, 4, -2]   # exit 0
+```
+
+Caveat on the gate I used: the `eyg` tool refused to run in this session — "no runner that accepts `--policy` was found among `eyg`, `.../fixtures/d6752f1/packages/gleam_cli/dist/eyg`" (no `eyg` on `PATH`, no dist build in the fixture, `EYG_CODEMODE_RUNNER` unset). That is an environment gap, not a policy refusal, so the check above is the un-gated CLI in `eval` mode (pure, performs no effects) rather than the session's gated channel. To get the gated path working here, point `EYG_CODEMODE_RUNNER` at a runner that accepts `--policy` — the only such build on this host is `~/Git/eyg-lang/packages/gleam_cli/dist/eyg` — which is an operator decision, not something I changed.

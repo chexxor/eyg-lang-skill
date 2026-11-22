@@ -1,0 +1,19 @@
+**Cause:** EYG has no infix operators. `x + 1` is not an expression, so the parser never completes the body and reports the `{` as unclosed rather than naming `+`:
+
+```
+error: unclosed function body — expected `}` to close the `{` opened at position 17
+```
+
+**Fix:** call the builtin `!int_add`.
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+inc(1)
+```
+
+Verified on this host (`~/.local/bin/eyg eval`, v0.1.0 — the `eyg` tool's `--policy` runner is not built in `fixtures/d6752f1`, so I used the installed CLI on read-only temp files in `/tmp`, which I then deleted):
+
+- as written: `exit=1`, the error above (`@measured 2026-11-21`)
+- fixed: prints `2`, `exit=0`
+
+Note the guide's own examples already use this form — `guides/syntax.md:172` is `let double = (x) -> { !int_multiply(x, 2) }`. Subtraction, multiplication and comparison likewise: `!int_subtract`, `!int_multiply`, `!int_compare` (which returns `Lt({}) | Eq({}) | Gt({})`, since `match` cannot dispatch on an integer literal).

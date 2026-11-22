@@ -1,0 +1,20 @@
+`!list_fold` is the primitive — there's no `sum` builtin and no infix `+`, so the step is `!int_add`.
+
+```eyg
+// guides/syntax.md "Fold", guides/builtins_reference.md line 61:
+//   !list_fold : (List(a), b, (a, b) -> b) -> b   -- item first, accumulator second
+let sum = (xs) -> { !list_fold(xs, 0, (n, acc) -> { !int_add(acc, n) }) }
+
+let total = sum([3, 4, 10])
+total
+// 17
+```
+
+Notes that bite:
+
+- **Argument order in the step function** is `(item, acc)`, not `(acc, item)` — same shape as the library's own folds, e.g. `eyg_packages/aok/source/index.eyg:5` (`(el, acc) -> {[el, ..acc]}`) and `:50` (`({name, test}, {passed, failed}) -> {…}`).
+- **No operators**: `!int_add(a, b)`, not `a + b`.
+- Anonymous functions are `(x, y) -> { … }`; there is no `fn` keyword (`guides/syntax.md:139-143`).
+- For a fold that carries a record (count *and* total), seed with `{count: 0, total: 0}` and return a new record each step — the accumulator is the second parameter, so destructure it in the parameter list.
+
+I could not execute this here: the `eyg` tool refused before parsing — *"no runner that accepts `--policy` was found among eyg, …/fixtures/d6752f1/packages/gleam_cli/dist/eyg"* — and `which eyg` finds nothing on this host (only `~/.local/bin/eyg`, v0.1.0, which predates the `--policy` gate). So the snippet above is derived from `guides/syntax.md`, `guides/builtins_reference.md:61` and the live call sites in `eyg_packages/`, and is **unverified by execution** — not a passing eval.

@@ -1,0 +1,26 @@
+Verified against the subject worktree's own CLI (pure eval, no effects):
+
+```eyg
+let bigger = (a, b) -> {
+  match !int_compare(a, b) {
+    Gt(_) -> { a }
+    | (_) -> { b }
+  }
+}
+```
+
+Notes, each grounded in `fixtures/d6752f1/guides/`:
+
+- EYG has no infix operators, so "a is greater than b" is `!int_compare(a, b) : (Int, Int) -> Lt({}) | Eq({}) | Gt({})` (`builtins_reference.md`, Integers table). There is no `!int_max` builtin.
+- A function must be `(a, b) -> { ... }` — the parser rejects `-> match ...` without the braces ("expected `->` followed by `{`", measured 2026-11-21).
+- `match` cases are `TagName v -> { expr }`, and the fallback case is written with a leading `|` (`syntax.md` line ~303, ~351).
+
+Behaviour check, `@measured 2026-11-21 by ~/.local/bin/eyg eval -c '<snippet>'` (v0.1.0):
+
+```
+{eq: 4, gt: 7, lt: 5, neg: -3}
+```
+
+i.e. `bigger(7,2)=7`, `bigger(3,5)=5`, `bigger(4,4)=4` (equal falls to `b`, as asked), `bigger(-9,-3)=-3`.
+
+Caveat on the harness: the policy-gated `eyg` tool refused to run this (`no runner that accepts --policy was found among eyg, .../fixtures/d6752f1/packages/gleam_cli/dist/eyg`), and `eyg` is not on this bash PATH. I used `~/.local/bin/eyg eval -c` instead — the snippet loop this worktree's AGENTS.md prescribes — which performs no effects, so nothing on disk changed.

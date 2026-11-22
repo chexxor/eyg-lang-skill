@@ -1,0 +1,18 @@
+```eyg
+let bigger = (a, b) -> {
+  match !int_compare(a, b) {
+    Gt(_) -> { a }
+    | (_) -> { b }
+  }
+}
+
+[bigger(3, 7), bigger(7, 3), bigger(4, 4)]
+```
+
+Why this shape (each point checked against a file, not recalled):
+
+- **No infix `>`** exists in EYG — comparison is `!int_compare : (Int, Int) -> Lt({}) | Eq({}) | Gt({})` (`skills/eyg-expressions/references/builtins.md:34`, read 2026-11-22). "a is greater than b" is therefore a tag match, and `| (_) -> { b }` is the "otherwise" (it covers both `Eq` and `Lt`, so a tie returns `b`).
+- **Named arms are lines; `|` introduces the else branch only** — `Gt(_) -> { a } | (_) -> { b }` on one line is a parse error (`references/traps.md:21, 105`). The subject's own library uses exactly this two-arm form inside a lambda: `eyg_packages/eyg/base64.eyg:22-25`.
+- A function is a lambda bound with `let` (no `fn` keyword), and the block ends with a bare expression so the snippet is a complete program rather than a trailing `let` (`references/syntax.md`).
+
+Execution status — **not run in this session**: the `eyg` tool refused both `run` and `eval` with `no runner that accepts \`--policy\` was found among eyg, .../fixtures/d6752f1/packages/gleam_cli/dist/eyg` (the fixture's CLI is older than the gating runner). Per the workspace rule I did not route around that with bash. Grounding for exit 0 instead comes from recorded measurements in this workspace: `BACKLOG.md:128-131` (`let bigger = (a, b) -> { match !int_compare(a, b) { Gt(_) -> { a }` / `| (_) -> { b } } }` then `bigger(3, 7)` -> `7`, run in the fixture 2026-11-19) and `evals/measured.md:842` (the same `match` expression type-checks as `Integer`, exit 0). To re-verify here, set `EYG_CODEMODE_RUNNER` to a runner that accepts `--policy` (or build the current CLI per `guides/install_from_source.md`) and re-run the block.

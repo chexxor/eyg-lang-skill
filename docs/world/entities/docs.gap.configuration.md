@@ -3,7 +3,7 @@ id: docs.gap.configuration
 type: entity
 owner: delegate
 status: current
-verified_at: 2026-11-21
+verified_at: 2026-11-22
 verify: "grep -q pi-simple-world-model .pi/settings.json && grep -q pi-context-budget .pi/settings.json && python3 -m json.tool .pi/settings.json | grep -q 20480 && test -e .pi/../pi-simple-world-model && ! test -e ../pi-simple-world-model"
 confidence: high
 sources: [.pi/settings.json, pi-simple-world-model/package.json, docs/guides/reference.md, BACKLOG.md]

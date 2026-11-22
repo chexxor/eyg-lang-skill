@@ -1,0 +1,24 @@
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+inc(1)
+```
+
+**What was wrong:** the lambda shape `(x) -> { body }` is valid (`fixtures/d6752f1/guides/syntax.md:133`) — the parse error comes from `x + 1`. EYG has no infix operators; arithmetic is a builtin call, `!int_add`. The parser treats `x` as the whole body expression, then demands `}` before the `+`, which is why the message is misleading:
+
+```
+error: unclosed function body — expected `}` to close the `{` opened at position 17
+hint: every `{` in a function body must be closed with `}`
+```
+
+A second trap in that one-liner: a program may not end with a bare `let` — `eyg check -` on `let inc = (x) -> { !int_add(x, 1) }` alone gives `error: unexpected end of input / hint: program must end with valid expression`. Hence the block ends by using `inc`.
+
+**Verified** (`@measured 2026-11-21`, subject `fixtures/d6752f1`, effect-free stdin runs of the workspace's own snippet loop):
+
+| command | result |
+| --- | --- |
+| `printf … \| ~/.local/bin/eyg parse -` (your source) | parse error above |
+| `… \| eyg parse -` (fixed source) | IR printed, no error |
+| `… \| eyg check -` (fixed source) | `Integer` |
+| `… \| eyg eval -` (fixed source) | `2` |
+
+Caveat on the channel: the gated `eyg` harness tool refused to run anything — *"no runner that accepts `--policy` was found among eyg, fixtures/d6752f1/packages/gleam_cli/dist/eyg … build the current one (guides/install_from_source.md) or set `EYG_CODEMODE_RUNNER`"*. I did not substitute a gated effect run; the four commands above are parse/type-check/`eval` only (`eval` is documented as "evaluate and print an expression with no side effects"), so nothing was written to disk. So the fix is verified against `eyg v0.1.0` at `~/.local/bin/eyg`, not against the not-yet-built `--policy` runner.

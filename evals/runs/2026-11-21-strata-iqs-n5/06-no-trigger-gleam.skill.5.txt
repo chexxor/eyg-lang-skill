@@ -1,0 +1,40 @@
+Both are pattern matching with first-match-wins, top-to-bottom, and no fallthrough. The difference is *where* the match happens and *who checks that you covered every case*. Erlang's `case … of` is the real counterpart to a Gleam `case`; a function clause is the same pattern machinery pushed up into the function head.
+
+Anchored in this tree — `packages/gleam_interpreter/src/eyg/interpreter/state.gleam:74`:
+
+```gleam
+pub fn step(c, env, k) {
+  case c, k {
+    E(exp), k -> try(eval(exp, env, k))
+    V(value), Empty -> Break(Ok(value))
+    V(value), Stack(k, meta, rest) -> try(apply(value, env, k, meta, rest))
+  }
+}
+```
+
+The same shape in Erlang, done with clauses instead:
+
+```erlang
+step(C, Env, {call, F, Args}) -> ...;
+step(V, _Env, [])             -> {break, {ok, V}};
+step(V, Env, [K | Rest])      -> apply(V, Env, K, Rest).
+```
+
+| | Gleam `case` | Erlang function clause |
+| --- | --- | --- |
+| syntactic role | an **expression**: produces a value, usable anywhere a value is (function body, `let`, argument, nested) | a **clause of a function definition**: it *is* the body's top level, you can't embed it |
+| what is matched | one scrutinee per comma-separated pattern (`case c, k` is sugar for matching the tuple `#(c, k)`) | the whole argument list, as an implicit tuple |
+| dispatch key | the value you wrote `case` on | function name **and arity**; `foo/1` and `foo/2` are different functions |
+| missing branch | **compile error** — exhaustiveness is checked over types, so `case true, false` with no `_ ->` won't build | no check: an unmatched call raises `function_clause` at runtime (Dialyzer may warn, the compiler won't) |
+| guards | `pattern if condition ->` (restricted expression subset, comparisons and simple calls) | `pattern when g1, g2 ->` AND; separate `when` clauses OR; guard BIFs only |
+| failed match | unreachable in well-typed code | `case … of` raises a `case_clause` error; a clause head raises `function_clause`, and the arg tuple is printed in the crash |
+| variable binding | patterns always bind fresh in that clause's scope (`x as y`, `_`) | head variables are fresh per clause, but pattern variables that are *already* bound turn into an equality test — matching and assignment are the same operator |
+| recursion / specialization | one body per function name; variants go in a `case`, a helper, or a `Result`/custom type | the idiomatic tool: base-case clause, accumulator clause, "different arg shapes are different clauses" |
+
+Consequences that bite when moving between the two:
+
+- In Gleam you cannot write `def foo(x) { … }` three times for three shapes — one name, one arity, one body. The specialization moves *inside* into a `case` (or into a custom-type variant the caller matches on), which is why `step/3` above has a single body.
+- Because Gleam checks exhaustiveness at compile time, `case` on a custom type (`E(_)`, `V(_)`, `Break(_)` in the example) needs no catch-all and can never crash; a `case` on `Int` or `String` does need `_ ->`. Erlang clauses are never checked, so the catch-all is a discipline, not a compiler rule.
+- Guards are the one place they look nearly identical but not equivalently: Gleam's guard is a small expression subset, Erlang's is guard-BIF-only with `andalso`/`orelse`/`;` semantics you have to know to avoid a guard that *fails* silently and drops the clause into the next one.
+
+I did not compile anything to show this: `which gleam escript erl` exits 3 on this host (no Gleam, no `escript`, no `erl` — `@measured 2026-07-27`), so the Gleam half here is read-from-source, not verified. The Gleam source quoted is real, read from `state.gleam:74-81`.

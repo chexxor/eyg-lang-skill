@@ -1,0 +1,21 @@
+```eyg
+let bigger = (a, b) -> {
+  match !int_compare(a, b) {
+    Gt(_) -> { a }
+    | (_) -> { b }
+  }
+}
+bigger(3, 7)
+```
+
+Verified with the CLI (`eyg` v0.1.0 at `~/.local/bin/eyg`, `@measured 2026-11-21`):
+
+- `eyg check bigger.eyg` → prints `Integer`, exit 0
+- `eyg eval bigger.eyg` → `7`, exit 0
+- four cases `[bigger(3,7), bigger(7,3), bigger(5,5), bigger(-2,-9)]` → `[7, 7, 5, -2]`, exit 0
+
+Notes on the forms used:
+
+- There is no infix `>`, so the comparison is the builtin `!int_compare(a, b) -> Lt({}) | Eq({}) | Gt({})` (`guides/builtins_reference.md:36`).
+- `match` deconstructs tags only, every arm is braced, and the catch‑all arm must start with `| (…)` — that arm covers both `Eq` and `Lt`, which is exactly the "otherwise" in the spec.
+- The block ends with a bare expression (a program never ends with a trailing `let`), so the same body drops straight into `eyg eval -c`.

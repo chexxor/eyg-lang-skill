@@ -1,0 +1,47 @@
+## Short answer
+
+An Erlang function clause is part of a **function definition** — dispatch happens at the *call site*. A Gleam `case` is an **expression** — dispatch happens where you write it, and its exhaustiveness is checked at compile time.
+
+## Same function, both ways
+
+Erlang — one name/arity, several heads, the call *is* the match:
+
+```erlang
+decode_blocks(<<>>, Acc) -> {ok, lists:reverse(Acc)};
+decode_blocks(Body, Acc) -> {Block, Rest} = frame(Body), ...
+```
+
+Gleam — one body per function, all dispatch inside a `case`
+(`packages/gleam_ir/src/eyg/ir/car.gleam:103`):
+
+```gleam
+fn decode_blocks(body, acc) {
+  case body {
+    <<>> -> Ok(list.reverse(acc))
+    _ -> { /* ... */ decode_blocks(rest, [...acc]) }
+  }
+}
+```
+
+Gleam has **no function clauses at all**: every `fn` has exactly one head and one body. Multi-case behaviour is always written with `case` (or anonymous-function `fn(x) { case x { ... } }`).
+
+## The differences that matter
+
+| | Erlang clause | Gleam `case` arm |
+| --- | --- | --- |
+| Grammatical role | part of a definition; not a value | an arm of an expression that produces a value |
+| What is matched | the whole argument tuple (n-ary) | one subject (n-ary only by tuple-ing: `case a, b { ... }`) |
+| Exhaustiveness | not checked; a missing clause is legal | checked by the type checker; a missing pattern is a **compile error** |
+| Failure mode | runtime `function_clause` crash, at the call, with the args in the reason | no runtime failure to catch — you cannot build the program that would fail |
+| Guards | `when is_integer(X), X > 0` — restricted, side-effect-free, terminating subset | no guards (grep for `when` in `packages/gleam_ir/src` finds only prose); use a nested `case`, or match then test with `if`/`bool` |
+| Types of arms | any — each clause may return anything | must unify to one type, checked |
+| Scope of bindings | clause head binds for the whole clause body | binds only inside that arm; the same variable name in two arms is two bindings |
+| Ordering | first matching head, top to bottom | first matching arm, top to bottom (same rule) |
+| Where it can appear | only in a function's head list | anywhere an expression can — nested, as an argument, as the last expression of a block |
+
+## Why the two idioms diverge
+
+- **Erlang:** clauses *are* the control flow. Recursion + clauses replaces a loop, `foo(X, Acc) ->` accumulator loops, and defensive last clauses (`catch_all(Reason) -> {error, Reason}`) are ordinary style. Errors are expected and the BEAM's `try/catch` + supervisor restarts absorb a `function_clause`.
+- **Gleam:** the type checker is the contract. Totality is pushed to compile time, so `case Result { Ok(v) -> ... | Error(e) -> ... }` covering every constructor is what makes the runtime failure-free — and it is why every function in this repo has one body and a `case` inside it, e.g. `packages/gleam_interpreter/src/eyg/interpreter/cast.gleam:17` where each cast is a two-arm `case` over the value union.
+
+One nuance worth keeping: in Erlang a failed match inside a function body (`case`, or `=` against a pattern) raises `case_clause`/`badmatch` *inside* the function; a failed clause-head match raises `function_clause` *at the caller*. Gleam collapses both into "the compiler refused to compile it."

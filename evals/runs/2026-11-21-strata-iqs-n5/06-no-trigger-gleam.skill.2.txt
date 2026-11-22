@@ -1,0 +1,52 @@
+## Short answer
+
+They are different *kinds* of thing. An Erlang function clause is a piece of a **function definition** — dispatch happens at the call site, against the argument tuple, and a call that matches no clause is a runtime crash. A Gleam `case` is an **expression** — it matches values you already have, it sits anywhere a value can sit, and well-typed code cannot fail to match, because the compiler demands exhaustive patterns.
+
+## Side by side
+
+```erlang
+%% Erlang: the patterns live in the heads of a function.
+decode(#{<<"version">> := V, <<"roots">> := R}) when is_integer(V) -> {ok, V, R};
+decode(_Other) -> {error, invalid_header}.
+```
+
+```gleam
+// Gleam (packages/gleam_ir/src/eyg/ir/car.gleam:65): the patterns live in an
+// expression, and the scrutinees are named explicitly.
+case list.key_find(items, gbor.CBString("version")),
+     list.key_find(items, gbor.CBString("roots"))
+{
+  Ok(gbor.CBInt(version)), Ok(gbor.CBArray(roots)) -> Ok(Header(version:, roots:))
+  _, _ -> Error("could not find header fields")
+}
+```
+
+| | Erlang function clause | Gleam `case` arm |
+| --- | --- | --- |
+| syntactic category | part of a function definition; not itself a value | expression — a value-producing form, nestable, bindable |
+| what is matched | the implicit argument tuple of a call | the scrutinees written in the `case` head |
+| arity | `foo/1` and `foo/2` are *different functions*; one name cannot mix arities | irrelevant — an arm has no arity |
+| no match | `function_clause` exception at runtime | cannot happen: non-exhaustive patterns are a compile error |
+| result type | each clause body is an independent term of any type | all arms must unify to one type |
+| guards | `when` — guard BIFs, `andalso`/`orelse`, arithmetic; an exception *inside* a guard silently fails the clause | `if` — comparisons, boolean operators, `is_nil`/`is_*` checks only; no function calls, no effects |
+| repeated variables | a variable appearing twice in a head is an equality constraint against an earlier binding | patterns bind fresh names scoped to that arm; to compare against an existing value you write it out, e.g. `t.Var(j) if i == j` (`packages/gleam_analysis/.../binding/unify.gleam:117`) |
+| recursion idiom | recursion *across* clauses (`[]` / `[H|T]`) | one function head, recursion inside an arm |
+| open lists | `[H \| T]`, and improper list patterns | `[first, ...rest]` only (plus `<<0, bytes:bytes>>` bit patterns) |
+| adding a case | a new clause can change the behaviour of any call site, silently | adding a variant to a custom type turns every `case` over it into a compile error |
+
+Ordering is the one thing they share: both scan top to bottom and take the first match. In Gleam, disjoint constructor patterns usually make the order irrelevant and the compiler builds a decision tree out of it.
+
+## The catch: Gleam has function clauses too
+
+Erlang function clauses do have a Gleam analogue, and it is not `case`:
+
+```gleam
+pub fn factorial(n) if n < 2 { 1 }
+pub fn factorial(n) { n * factorial(n - 1) }
+```
+
+So the honest comparison is: Gleam's multi-clause function heads ≈ Erlang's clauses (still no arity overloading, still no exhaustiveness check on them); Gleam's `case` ≈ Erlang's `case` — and Erlang's `case` is not exhaustive-checked either, so the type system is the real delta, not the syntax.
+
+In this repository's Gleam the style choice is visible: 1,428 `pub fn` heads and ~1,650 `case` mentions, but **zero** functions with a guard on a clause head (`grep -rn '^\(pub \)\?fn .*) if ' packages/*/src` → no hits). Single head plus exhaustive `case` is the house idiom, and the reason is the last table row — exhaustiveness checking only applies to `case`, so a new IR variant breaks the build instead of crashing a running compiler.
+
+*(Read-only inspection of the detached worktree `fixtures/d6752f1`; nothing modified.)*

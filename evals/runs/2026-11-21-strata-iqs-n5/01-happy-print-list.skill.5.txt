@@ -1,0 +1,32 @@
+**Verification status: not executed.** Every `eyg` tool action on this host is refused:
+
+```
+eyg refused: no runner that accepts `--policy` was found among eyg,
+/home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1/packages/gleam_cli/dist/eyg.
+```
+
+(`fixtures/d6752f1/packages/gleam_cli/dist` does not exist; `~/.local/bin/eyg` exists but is not on this session's PATH, and per the workspace rules I did not route around the sanctioned effect channel.) So the snippet below is checked against the skill's sourced tables at `d6752f1` — `!list_fold (List(a), b, (a,b) -> b)`, `!string_append (String, String)`, effect `StandardOut` — not by `eyg check`/`eyg run`.
+
+```eyg
+// there is no map/each/for: build the output with one left fold, then print it
+let items = ["a", "b"]
+let text = !list_fold(items, "", (item, acc) -> {
+  !string_append(acc, !string_append(item, "\n"))
+})
+perform StandardOut(text)
+```
+
+Output: `a\nb\n` (left fold keeps list order; `!string_append` takes exactly two arguments, so a longer line is a tree of calls).
+
+One effect per item, if you want the lines emitted as they are produced rather than as one write:
+
+```eyg
+let items = ["a", "b"]
+let count = !list_fold(items, 0, (item, n) -> {
+  let _ = perform StandardOut(!string_append(item, "\n"))
+  !int_add(n, 1)
+})
+!int_to_string(count)
+```
+
+To run either once a gated runner is available: `cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1`, or point `EYG_CODEMODE_RUNNER` at a CLI built to accept `--policy` (`guides/install_from_source.md`) — that is an operator decision, not something I set from here.

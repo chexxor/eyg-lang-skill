@@ -1,0 +1,41 @@
+## Program
+
+```eyg
+// List every .md file under guides/ (recursively), then print how many there are.
+let guides = "/home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1/guides"
+let found = perform Search({path: guides, pattern: "**/*.md", limit: 500})
+
+match found {
+  Ok(paths) -> {
+    let count = !list_fold(paths, 0, (_, n) -> { !int_add(n, 1) })
+    let _ = !list_fold(paths, {}, (path, _) -> {
+      perform StandardOut(!string_append(path, "\n"))
+    })
+    perform StandardOut(!string_append("count: ", !int_to_string(count)))
+  }
+  Error(msg) -> {
+    perform StandardOut(!string_append("search refused: ", msg))
+  }
+}
+```
+
+Shape is grounded in the repo's own documents: `Search` takes `{path, pattern, limit}` and returns `Result(List(String), String)` of **absolute** paths (`guides/cli_effects_reference.md:152-170`); `**` spans depths and the `Error` branch is what a policy refusal looks like (same file, `:170-175`); `!list_fold` is the only list primitive, so count and printing are both folds (`guides/builtins_reference.md:58-60`, idiom at `:74-80`); `//` comments (`guides/syntax.md:12-14`). `**/*.md` matching depth-1 as well as deeper files is asserted by `packages/loam/test/computer_test.gleam:241-256` and `:277-285`.
+
+## Status: UNVERIFIED — the program was never executed
+
+I could not run it. The `eyg` tool refuses before evaluating anything, and the failure is not about my program: even `!int_add(2, 3)` answers
+
+```
+eyg refused: no runner that accepts `--policy` was found among eyg,
+.../fixtures/d6752f1/packages/gleam_cli/dist/eyg
+```
+
+so the effect channel is down for this whole session (`@measured 2026-11-22 by eyg action=eval`). Diagnosis, all offline:
+
+- `which -a eyg` finds nothing — `~/.local/bin/eyg` exists (`ls -la ~/.local/bin`, 2026-11-17) but `~/.local/bin` is not on this session's `PATH`.
+- `fixtures/d6752f1/packages/gleam_cli/dist/` does not exist (`ls`: No such file or directory).
+- `~/Git/eyg-lang/packages/gleam_cli/dist/eyg` **does** accept `script --policy <m> <file>` (`./eyg --help`, 2026-11-22) — i.e. `EYG_CODEMODE_RUNNER=/home/chexxor/Git/eyg-lang/packages/gleam_cli/dist/eyg` looks like the one-line unblock, but that is an environment decision for you, not something I set from here.
+
+I deliberately did **not** run the script through that standalone CLI with `bash`: effects outside the policy gate are not this session's channel, and a result from it would not be a gated result.
+
+Expected output, cross-checked with a non-effect command only (`find fixtures/d6752f1/guides -name '*.md' | wc -l` → **25**, 2026-11-22; `guides/advanced_effects/` holds no `.md`, and `guides/PURPOSE` is excluded by the pattern): 25 absolute paths, then `count: 25`. Until the runner is fixed, treat that as the prediction, not as a passing run.

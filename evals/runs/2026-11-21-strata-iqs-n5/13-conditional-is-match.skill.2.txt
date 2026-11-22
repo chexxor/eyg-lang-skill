@@ -1,0 +1,17 @@
+```eyg
+let bigger = (a, b) -> {
+  match !int_compare(a, b) {
+    Gt(_) -> { a }
+    | (_) -> { b }
+  }
+}
+bigger(3, 7)
+```
+
+Notes from the references (not from memory):
+
+- EYG has no infix operators, so there is no `a > b`. `!int_compare(a, b)` is the comparison builtin — `(Int, Int) -> Lt({}) | Eq({}) | Gt({})` (`skills/eyg-expressions/references/builtins.md:34`). `Eq` and `Lt` both fall into the `| (_)` else arm, giving `b`, which is what "otherwise" asks for.
+- `match` deconstructs tags only, every arm is braced, and the else arm starts with `|` (`references/syntax.md`, "Tags and match").
+- `(a, b) -> { .. }` is curried, so `bigger(3)(7)` works too; there is no `fn name` keyword, hence `let bigger = ...`. The snippet ends with a bare expression so the whole thing is a checkable program rather than a trailing `let`.
+
+I could **not** execute it: the `eyg` tool refused before evaluating — `no runner that accepts \`--policy\` was found among eyg, /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1/packages/gleam_cli/dist/eyg` (`@checked 2026-11-21`; `fixtures/d6752f1/packages/gleam_cli/dist/` does not exist, and the host's `~/.local/bin/eyg` is v0.1.0 whose `run --help` mentions no `--policy`). That matches `fixtures/d6752f1/notes/pi_codemode_runner_probe.md`: the prebuilt release has no gate flag. So `eyg check`/`eval` is UNVERIFIED here — the remedy (build `packages/gleam_cli` for `dist/eyg`, or set `EYG_CODEMODE_RUNNER`) needs the Gleam/`escript` toolchain that is blocked on this host and is your call.

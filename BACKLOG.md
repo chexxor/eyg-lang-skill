@@ -177,19 +177,36 @@ context budget for sessions opened here. Split what the tree owns now from what 
 - **the old wording** (a session here owned no configuration at all) is kept in the 2026-11-20 record
   under `evals/runs/skill-loading-2026-11-20/` so the change is attributable.
 
-## B13. A fresh baseline-versus-skill pass with the changed skill (not launched)
+## B13. RESOLVED 2026-11-22: the pass ran (130 arms on this host's local strata model, 0 provider spend) - G6 FAIL, and the pass is starved
 
-The 13 cases were last measured against the skill as it stood 2026-11-18. The skill has since
-gained a builtins page, an examples directory, a traps-and-diagnosis fold and a "Read first"
-opening, and its block count moved 67 to 81. Nothing measured whether any of that helps.
+The pass ran: `evals/runs/2026-11-21-strata-iqs-n5/` with `fixture.txt` naming provider
+`strata`, model `qwen3.8-flash-next-iq3_s`, fixture commit `d6752f1aa983`, cases sha
+`9ddfdc3f859a2169`, repeat 5. The launch gate is `04-launch-gate.txt`; the report is
+`06-strata-pass.txt`.
 
-- **trigger**: the operator asks whether the changed skill is worth its bytes, or a reduction is
-  proposed that offline proof cannot carry (`12-shrink-provable.txt` names three such refusals).
-- **cost**: one pass over 13 cases, two arms, five repeats: 130 arms, sweep 1190-1321 s wall plus
-  grade 216-259 s, about 130 provider requests `@measured 2026-11-18 by instrument/sweep.sh`.
-- **blocker**: the operator's go-ahead (an event, not a loop), and a provider that answers.
-- **closes when**: a new `evals/runs/<name>/` plus a folded row in `evals/measured.md` naming its
-  fixture, model, repeat count and cases sha.
+- **outcome**: `instrument/score.mjs --verbose` answers `AVERAGE base 29.2% skill 46.2% delta
+  16.9 movement 17 of 65` and `G6 VERDICT: FAIL (average delta 16.9; cases below baseline: 1;
+  movement 26% of behaviours)`. The fold over three passes answers `AGGREGATE (13 cases) base
+  44.6% skill 58.0% delta 13.4 movement 39` (`aggregate-strata-di18-di19.txt`). So G6's +20 bar
+  is not met on this model, the same way the 2026-11-17 strata passes did not meet it (+5.9 and
+  +0.0 in `evals/measured.md`).
+- **cost, measured**: sweep 130m27.162s of wall for 130 arms, grade 35.230s, score and aggregate
+  0.08s `@measured 2026-11-21 by logs/sweep.log, logs/grade.log`. 0 provider requests - every
+  request went to `127.0.0.1:8080`. The local 3-bit quantization answers far slower than the
+  provider pass this item was priced on, so the wall is 59-65x the priced 1190-1321 s.
+- **the confound, and it is why the verdict is not a clean measurement**: 66 of 130 arms exited
+  124 at the `--timeout 600` wall with an empty `.txt` and `Request was aborted` in `.err`
+  (`cat *.stat | awk '{print $1}' | sort | uniq -c` prints 64 zeros and 66 124s; all 130 `.stat`
+  lines read `retries=0`, because sweep.sh retries only 429-shaped text). Cases 07, 08, 09, 10
+  answered NOTHING on either arm, so their rows measure nothing; case 05 answered 1 arm in 10.
+  The two cases the skill is built for moved 5 of 5 on 10 answered arms each (11 and 13, base
+  0.0% -> skill 100.0%), and the per-block check rate moved 64.5% -> 97.1% over 65 emitted
+  blocks (`grammar-f7-validity-measured.txt`).
+- **what is still open**: a clean measurement of the G6 bar needs a longer `--timeout` - a
+  second event of ~130 arms and ~130 min of local wall - and the operator's go-ahead. B14
+  (14-variant leave-one-out, 182 arms) stays parked; this pass showed no case that the skill
+  makes worse on answered arms except 06-no-trigger-gleam (a skill arm emitted a fence where the
+  case asks for none) and 12's one forbid-hit arm.
 
 ## B14. The leave-one-out ablation of the skill's own sections (generated, never run)
 
@@ -204,14 +221,17 @@ and verifies each variant still loads. It never calls `pi`, so it has spent noth
 - **closes when**: a per-section delta table under `evals/runs/`, and `ADR-004` amended with what
   the deltas say about the idiom sheet and the example cells.
 
-## B15. Loaded tokens are still UNVERIFIED (1 request, 30 s)
+## B15. RESOLVED 2026-11-21: the loaded-token probe ran (3 local arms, 86 s wall, 0 provider spend)
 
-Every size figure in this tree is bytes, lines and fences. `check-budget.sh` says so in its own
-output. A real token count needs one `pi -p` probe, and this goal ran 0 model requests.
+`evals/runs/skill-loading-2026-11-21/02-token-probe.txt` - three `pi -p --mode json` arms against
+this host's local strata server (`qwen3.8-flash-next-iq3_s`, `127.0.0.1:8080`), each with
+`--no-tools --no-context-files --no-skills` so only the pasted text varies, reading prompt tokens as
+`usage.input + usage.cacheRead`. `SKILL.md` = 1,433 tokens (4,677 B, 3.26 B/token); the whole ten-file
+package = 11,027 tokens (33,600 B, 3.05 B/token); the session floor with none of it = 2,243 tokens.
+So the 40,000-byte ceiling is about 13,000 tokens of that model's 204,800-token window, 6.4%.
+Token figures for any other provider's tokenizer stay UNVERIFIED; the byte table stays the gate.
 
-- **trigger**: anyone argues the package is too big in tokens, or a budget ceiling is moved.
-- **cost**: 1 provider request, about 30 s; run it beside the byte table so the proxy and the real
-  figure sit in one record.
-- **blocker**: the operator's go-ahead for any model request in this workspace.
-- **closes when**: one printed count in `evals/runs/`, and `invariant.package-fits-budget` amended to
-  name it (bytes stay the gate, because they need no request to re-check).
+- **re-priced**: was 1 request, 30 s. A token figure needs a baseline arm to diff against, so the
+  minimum is a pair; three ran, 37 + 14 + 25 = 76 s of arm wall, 86 s of record wall, all local,
+  0 provider spend.
+- **closes when**: done - `invariant.package-fits-budget` and `ADR-004` both name the figures.

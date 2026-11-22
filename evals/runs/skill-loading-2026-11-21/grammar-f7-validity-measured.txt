@@ -1,0 +1,59 @@
+grammar-f7-validity-measured.txt - the ONE local datum ADR-004's F7 row asked for, and the
+reason F7 still stays DECLINED. Taken 2026-11-22 UTC, offline, 0 requests, 0.03 s wall.
+
+WHAT THIS MEASURES, in one sentence: of the EYG the model actually emitted, what fraction did
+the library's own checker accept - the rate a dense grammar block is supposed to move. F7's
+outside study reported 80.5% -> 99.4% for a different language's DSL; this is the same SHAPE of
+number measured on this host's own arms, on the 2026-11-21 strata pass
+(`evals/runs/2026-11-21-strata-iqs-n5/`).
+
+THE COMMAND (offline; reads one recorded file, writes nothing, sends nothing):
+
+$ python3 evals/runs/skill-loading-2026-11-21/grammar-f7-derive.py
+run dir read: evals/runs/2026-11-21-strata-iqs-n5/grades.txt
+TOTAL    all: arms=130 answered=57 blocks=65 check_exit_0=53 rejected=12 validity=81.5%
+base: arms=65 answered=27 blocks=31 check_exit_0=20 rejected=11 validity=64.5%
+skill: arms=65 answered=30 blocks=34 check_exit_0=33 rejected=1 validity=97.1%
+
+VALID is defined in the script's header: a block counts once, and it is valid when any
+command grade.sh labelled `check` (`check -c`, `check from repo-cwd`, `script-file check`)
+exited 0. `eval -c` and `run -c` exits are NOT validity - an unhandled effect is a runtime
+problem, not a parse problem. `answer` counts grade.sh's own `eyg blocks:` (fenced ```eyg
+blocks), which is NOT score.mjs's `blocks=`/`fences=` count: over the same 130 arms grade.sh
+extracted 65 eyg blocks and score.mjs counted 107 blocks in 130 fences. The two parsers differ
+because score.mjs also counts a fence with no `eyg` info string; the validity rate is stated on
+grade.sh's 65 because those are the blocks that were EXECUTED.
+
+WHERE THE 12 REJECTIONS ARE: 4 in 11-two-match-arms.base, 5 in 13-conditional-is-match.base,
+1 in 01-happy-print-list.base, 1 in 05-unnamed-language.base, 1 in 06-no-trigger-gleam.skill.
+Per case, base vs skill (from the script's own per-case lines): 11 base 1/5 valid against skill
+5/5; 13 base 0/5 against skill 5/5; 12 base 5/5 against skill 5/5; 02, 03, 04 100% both arms;
+07-10 and 05-skill and 06-base produced no block at all (their arms aborted, see
+`06-strata-pass.txt`), so they contribute nothing to the rate.
+
+WHAT THE NUMBER SUPPORTS: the direction. With the skill loaded, 33 of 34 emitted blocks parse;
+without it, 20 of 31. The failures are one shape - a fragment (a lone `let`, a `let` with free
+variables, a match arm list without a surrounding expression) that `eyg check -c` answers
+`unexpected end of input` or `leftover tokens` for, and that the skill's "complete checkable
+program" rule and its two examples turn into a whole program. That is the same shape the
+2026-11-17 pass in `evals/measured.md` named before the skill stated the rule.
+
+WHY F7 STILL STAYS DECLINED, three reasons, each a command:
+
+1. THE SAMPLE IS TOO THIN. 57 answered arms of 130; 66 arms aborted at the 600 s timeout and
+   emitted nothing, so they are excluded rather than counted. 34 blocks is not enough to
+   separate a +32.6 point move from noise: the two cases that carry most of it (11, 13) were
+   each answered 5 times per arm and moved 5 of 5, but 04, 12, 02, 03 moved 0 of 5.
+2. IT MEASURES THE WHOLE SKILL, NOT A GRAMMAR BLOCK. No grammar block was added, so nothing
+   here attributes any of the move to one. F7's row is about ONE artifact - a dense EBNF block
+   in `references/syntax.md` - and this pass changed none.
+3. THE BLOCK STILL CANNOT BE EXECUTED. `skills/eyg-expressions/scripts/verify-snippets.sh`
+   reports an unknown fence info string as `unknown fence - add a case` and exits 1, so a
+   grammar fence enters the package as a claim nothing executes. Making it checkable means
+   teaching the gate a new fence kind that compares each production with the library's own
+   parser, which is an instrument change and out of this goal's scope.
+
+WHAT WOULD CHANGE THE DECISION, priced: one grammar block plus a `verify-snippets.sh` case that
+checks each production against the library's parser (an instrument change, operator go-ahead),
+and a strata pass at a `--timeout` that answers - this one needed 600 s and still lost 66 arms,
+so the re-run is another event of ~130 arms, ~130 min of local wall, 0 provider spend.

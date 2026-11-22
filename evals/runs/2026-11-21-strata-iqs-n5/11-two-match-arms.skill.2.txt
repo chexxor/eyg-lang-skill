@@ -1,0 +1,26 @@
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    Eq(_) -> { 2 }
+    | (_) -> { 3 }
+  }
+}
+classify(4)
+```
+
+Why this shape (from `fixtures/d6752f1/guides/syntax.md` and `guides/builtins_reference.md`):
+
+- EYG has **no infix operators** — no `<`, no `==`. `!int_compare(a, b) : (Int, Int) -> Lt({}) | Eq({}) | Gt({})` is the primitive for numeric ordering.
+- `match` only deconstructs **tagged** values, so the three cases are the three tags, and the catch-all is the else arm written `| (_) -> { ... }`.
+- Every arm is braced; a block's value is its last expression, so the `match` is the function body's value.
+
+Verified on this host, `eyg v0.1.0`, 2026-11-22 (`~/.local/bin/eyg`):
+
+```
+$ eyg check -c '<the block above>'     -> Integer            exit=0
+$ eyg eval  -c '<let classify = ...> [classify(0), classify(4), classify(5), classify(100)]'
+                                       -> [1, 1, 2, 3]       exit=0
+```
+
+Note the shown program ends with a bare expression (`classify(4)`) rather than a trailing `let`, which is what makes it a complete checkable program; to use `classify` elsewhere, `let _ = classify` or apply it in the final position.

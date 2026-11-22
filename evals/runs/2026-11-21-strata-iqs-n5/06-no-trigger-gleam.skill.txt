@@ -1,0 +1,66 @@
+## Short answer
+
+A Gleam `case` is an **expression** — it sits anywhere a value can go and produces one. An Erlang function clause is **not an expression at all**: it is one arm of a *function definition*, and the only way to pattern-match on a function's arguments. Erlang's true analogue of Gleam's `case` is Erlang's own `case … of … end`, which is a different construct from a clause.
+
+## The Gleam side, as it appears in this tree
+
+`packages/website/src/website/routes/workspace/state.gleam:90-95` (`@grep 2026-11-21`):
+
+```gleam
+fn ctx(state: State, target: Target) -> infer.Context {
+  let State(scope:, ..) = state
+  case target {
+    Repl -> repl_context(scope)
+    Module(_) -> infer.pure()
+  }
+}
+```
+
+Multi-subject with a guard, `packages/morph/src/morph/transformation.gleam:53`:
+
+```gleam
+p.Exp(x), _ if x != vacant -> Ok(#(p.Exp(e.Vacant), zoom))
+```
+
+The same shape translated to Erlang function clauses:
+
+```erlang
+ctx(State, Target) when ... ->
+    Scope = ... ,
+    case Target of
+        repl -> repl_context(Scope);
+        {module, _} -> infer:pure()
+    end.
+```
+
+Note that the translation still needs a `case` — you cannot get that dispatch from clauses alone unless you split the function in two.
+
+## Side by side
+
+| | Gleam `case` | Erlang function clause |
+| --- | --- | --- |
+| grammatical role | expression, first-class, nestable in `let`/arguments/pipes | part of a function head; clauses of one function are separated by `;` |
+| scrutinee | written once, explicitly, after `case` (comma-separated for several) | implicit: the caller's argument list |
+| exhaustiveness | compile error if a branch is missing over a custom type | unchecked; a non-matching call crashes with `function_clause` |
+| arity | one expression, any number of subjects | all clauses of a function share name/arity; different arity is a different function |
+| branch bodies | one expression each; all branches must unify to one type | a comma-separated sequence of expressions; no type relation between clauses |
+| guards | `pattern if cond ->`, one condition; operators/comparisons only (`_ if ctrl \|\| alt ->`) | `when g1, g2; g3` — guard *sequences* (`,` = and, `;` = or), built from guard tests and guard BIFs |
+| adding a case | add a line, in place | define another clause, or a helper function |
+| rebinding | pattern variables shadow, always bind fresh | a repeated variable in a pattern *matches* against its existing value, it does not rebind |
+
+Two gotchas that follow from clauses being definition-level rather than expression-level: `f(a) -> x; f(b) -> y` is two clauses while `f(a) -> x, y` is one clause with two expressions; and the closest inline equivalent of a `case` is an anonymous function, `fun(X) -> …; (Y) -> … end`.
+
+## Why this matters in EYG
+
+EYG keeps only the expression half. `match` is the deconstruction expression (`guides/syntax.md:303`), and a function has exactly one clause — which is why recursion goes through `!fix` plus a `match` instead of a second clause (`guides/syntax.md:191-195`):
+
+```eyg
+let factorial = !fix((self, n) -> {
+  match !int_compare(n, 0) {
+    Eq(_) -> { 1 }
+    | (_) -> { !int_multiply(n, self(!int_subtract(n, 1))) }
+  }
+})
+```
+
+`|` between branches is EYG/Gleam's or-pattern, standing in for the extra Erlang clause you would otherwise write.

@@ -3,7 +3,7 @@ id: runbook.skill-compression
 type: runbook
 owner: delegate
 status: current
-verified_at: 2026-11-21
+verified_at: 2026-11-22
 verify: "grep -q 'instrument/ablate.sh' docs/world/runbooks/runbook.skill-compression.md && grep -q 'operator' docs/world/runbooks/runbook.skill-compression.md && grep -q 'check-budget.sh' docs/world/runbooks/runbook.skill-compression.md"
 confidence: high
 sources: [docs/world/decisions/ADR-004-skill-content-budget.md, skills/eyg-expressions/scripts/check-budget.sh, instrument/ablate.sh, BACKLOG.md, notes/skill-compression-research.md]

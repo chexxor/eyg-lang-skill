@@ -1,0 +1,17 @@
+```eyg
+// double : (Integer) -> Integer  — a comment, not syntax
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```
+
+Verified from `skills/eyg-expressions/scripts/check-snippet.sh` (`@measured 2026-11-21`, `eyg v0.1.0`): `check=0 eval=0 run=0`, `check` prints `Integer`, `eval` prints `42`.
+
+**How the types are written: they aren't — EYG source has no type annotation at all.**
+
+- The parameter is written bare: `(x) -> { … }`. `(x: Integer) -> { … }` fails: `error: unexpected \`:\` at position 15` (exit 1).
+- A binding carries no annotation either: `let total: Integer = 42` fails with `error: expected \`=\` after let binding name at position 9` (exit 1).
+- Types are inferred structurally (`guides/embedding_in_gleam.md`: "sound structural type inference including inference of all effect types"), and `eyg check -c` prints the inferred principal type of the last expression — for `total` it prints `Integer`; for `double` it prints `(Integer <..8>) -> Integer` (`@measured 2026-11-21`).
+- The only place a type is *written* in this repository is documentation notation: `guides/builtins_reference.md:33` gives `!int_multiply` the signature `(Int, Int) -> Int`, which is why `double`'s body type-checks. Note the docs write `Int` where the checker prints `Integer`.
+
+Two forms this hinges on: there is no `*` operator, so doubling is `!int_multiply(x, 2)`; and a program must end with a bare expression — `let total = double(21)` as the last line fails with `unexpected end of input`, hence the trailing `total`.

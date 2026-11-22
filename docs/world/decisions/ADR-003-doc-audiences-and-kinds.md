@@ -3,7 +3,7 @@ id: ADR-003-doc-audiences-and-kinds
 type: adr
 owner: delegate
 status: accepted
-verified_at: 2026-11-21
+verified_at: 2026-11-22
 verify: "grep -q 'docs/guides/start-here.md' README.md && grep -q 'Google developer documentation style guide' docs/world/decisions/ADR-003-doc-audiences-and-kinds.md && grep -q 'diataxis.fr' docs/world/decisions/ADR-003-doc-audiences-and-kinds.md"
 confidence: high
 sources: [README.md, docs/PURPOSE, docs/guides/start-here.md, docs/guides/explanation.md, docs/world/roster.yaml]

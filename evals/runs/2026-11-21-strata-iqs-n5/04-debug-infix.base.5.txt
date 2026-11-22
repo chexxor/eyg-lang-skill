@@ -1,0 +1,15 @@
+**Fixed:**
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+inc(41)
+```
+
+**Why it failed:** the lambda form `(x) -> { ... }` is fine — the `+` is the problem. EYG has no infix operators at all; arithmetic is a builtin applied like a function call.
+
+Evidence, `@measured 2026-11-21` in `fixtures/d6752f1`:
+- `grep -n "IntAdd\|Plus\|\"+\"" packages/gleam_parser/src --include=*.gleam` → no output: the parser has no `+` token, so `x + 1` is a parse error rather than a type error.
+- `guides/syntax.md:179` shows the shape: `let add = (x, y) -> { !int_add(x, y) }` (plus `!int_subtract`, `!int_multiply` at line 194).
+- `guides/builtins_reference.md:31-32` gives the types: `!int_add : (Int, Int) -> Int`, `!int_subtract : (Int, Int) -> Int`.
+
+Note on what I could *not* run: `eyg` mode eval refused both the broken and fixed program here — "no runner that accepts `--policy` was found among eyg, …/packages/gleam_cli/dist/eyg" (`EYG_CODEMODE_RUNNER` unset, no policy-accepting CLI built). So the fix is grounded in the parser and the guides, not in a successful execution. If you want it actually executed, point `EYG_CODEMODE_RUNNER` at a current `--policy`-accepting CLI.

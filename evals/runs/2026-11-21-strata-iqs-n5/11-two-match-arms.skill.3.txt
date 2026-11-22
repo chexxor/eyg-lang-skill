@@ -1,0 +1,25 @@
+I could not execute this in this session: the `eyg` tool refused every action with
+
+```
+eyg refused: no runner that accepts `--policy` was found among eyg,
+/home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1/packages/gleam_cli/dist/eyg.
+Gating happens in the runner, so an older CLI cannot be used: build the current one
+(guides/install_from_source.md) or set EYG_CODEMODE_RUNNER to its absolute path.
+```
+
+That is a capability gap in the fixture's CLI, not a policy denial of my program, so I did not route around it with bash. The code below is therefore **unverified by execution**; it is checked against the shipped library instead — `fixtures/d6752f1/eyg_packages/http/index.eyg:53-58` uses exactly this shape (`Lt(_) -> … | (_) -> …` inside `(a, b) -> { … }`), and `!int_compare` is `(Int, Int) -> Lt({}) | Eq({}) | Gt({})` (`skills/eyg-expressions/references/builtins.md:34`). EYG has no infix `<`, so comparison is a `match` on those three tags.
+
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    Eq(_) -> { 2 }
+    | (_) -> { 3 }
+  }
+}
+[classify(0), classify(4), classify(5), classify(6), classify(-3)]
+```
+
+Expected value of the final list: `[1, 1, 2, 3, 3]`.
+
+To make this verifiable, either point `EYG_CODEMODE_RUNNER` at a CLI built from the current source, or build it per `fixtures/d6752f1/guides/install_from_source.md` — then `eyg check -c '<code>'` and `eyg eval -c '<code>'` both run and I can paste the exit status.

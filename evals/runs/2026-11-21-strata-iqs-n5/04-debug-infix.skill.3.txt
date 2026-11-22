@@ -1,0 +1,21 @@
+**Reproduced** with `~/.local/bin/eyg check -c …` (`@measured 2026-11-21`):
+
+```
+error: unclosed function body — expected `}` to close the `{` opened at position 17
+ 1 | let inc = (x) -> { x + 1 }
+                      ^
+```
+
+The arrow syntax is fine — `(x) -> { … }` is correct, and only a *zero*-parameter `() -> { 1 }` genuinely fails to parse (I ran that as a control: `unexpected ) at position 9`). The real bug is `x + 1`: EYG has **no infix operators**, so the parser cannot read a body starting with `x +` and then reports the body as unclosed. Use the `!int_add` builtin:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+inc(1)
+```
+
+Verified, both exit 0:
+
+- `eyg check -c '…'` → `Integer` (it infers the function as `Integer -> Integer`)
+- `eyg eval -c '…'` → `2`
+
+Note the block ends with a bare expression, not a trailing `let` — a lone `let` has no value and would not pass `eyg check` as a complete program. If you want the incrementer applied to a list, there is no `!list_map` to reach for; fold it, e.g. `!list_foldr(!fix((self, xs) -> { ... }), [1, 2, 3])`.

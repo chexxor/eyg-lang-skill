@@ -1,0 +1,16 @@
+`!list_pop` is the only destructure a list gets in EYG, and it returns a tagged result you must `match`:
+
+```eyg
+let xs = [7, 8, 9]
+match !list_pop(xs) {
+  Ok(r) -> { r.head }
+  | (e) -> { 0 }
+}
+```
+
+Run through the skill's snippet checker (`skills/eyg-expressions/scripts/check-snippet.sh`), which reports `check=0 eval=0 run=0` and `eval: 7` (`@measured 2026-11-21`).
+
+Notes:
+- `!list_pop : (List(a)) -> Ok({head: a, tail: List(a)}) | Error({})` — the `Error({})` arm is the empty list, so you cannot skip it; there is no `!list_first`/`!list_head` builtin.
+- If you want the whole rest of the list too, use `r.tail` from the same `Ok(r)` arm.
+- For strings the analogous shape is `!string_split`, which hands back a plain record `{head, tail}` rather than a tagged one — no `match` needed there.

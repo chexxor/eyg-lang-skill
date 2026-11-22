@@ -49,6 +49,7 @@ entries these records earned live in [docs/world/traps.md](../world/traps.md).
 | `## What the two shipped rule edits did not buy` | rules B2 and B3 shipped | two cases moved; the rest did not | the fold tables above |
 | `## The instrument bug this pass found` | aggregate reading an empty scorecard | a fold of nothing exited 0 | `docs/world/traps.md` trap-12 |
 | `# Twenty-fourth: the UNVERIFIED rows, re-checked` | every UNVERIFIED row, re-derived | Gleam row BLOCKED: `escript`/`erl` absent | `which escript erl` exits 2 here |
+| `# Twenty-fifth: the 13-case N=5 strata pass on this host's local model` | 13 cases x 2 arms x 5, local strata model. No provider spend. | average +16.9, movement 17 of 65. G6 FAIL. Starved: 66 of 130 arms timed out. | `evals/runs/2026-11-21-strata-iqs-n5` plus `evals/runs/skill-loading-2026-11-21/06-strata-pass.txt` |
 
 ## The sections that are not a measurement
 

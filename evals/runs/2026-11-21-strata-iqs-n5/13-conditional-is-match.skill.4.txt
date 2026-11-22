@@ -1,0 +1,23 @@
+Verified against the CLI in this workspace (`eyg` v0.1.0 at `/home/chexxor/.local/bin/eyg`).
+
+```eyg
+let bigger = (a, b) -> {
+  match !int_compare(a, b) {
+    Gt(_) -> { a }
+    | (_) -> { b }
+  }
+}
+bigger(7, 3)
+```
+
+Notes on the two forms that make this work:
+
+- There is no `<` or `>` operator in EYG; `!int_compare : (Int, Int) -> Lt({}) | Eq({}) | Gt({})` is the only comparison, so "greater than" is a tag match, and the `| (_) ->` catch-all arm covers both `Eq` and `Lt` (ties return `b`).
+- Every `match` arm must be braced, and the block ends with a bare application — a program ending in `let bigger = ...` fails with `unexpected end of input`, so the call is part of the snippet.
+
+Evidence (2026-11-21):
+
+- `./scripts/check-snippet.sh '<snippet>'` from `skills/eyg-expressions/` → `snippet check=0 eval=0 run=0`, `check: Integer`, `eval: 7`, script exit 0.
+- `eyg eval -c '[bigger(7,3), bigger(3,7), bigger(4,4), bigger(-5,-9), bigger(0,1), bigger(2)(9)]'` → `[7, 7, 4, -5, 1, 9]`, exit 0 — correct on greater, lesser, tie, negatives, and the curried `bigger(2)(9)` form.
+
+`!int_compare` is Int-only (EYG has no floats); for strings or bytes you would need a different comparison (`!string_compare` does not exist; `!binary_compare` is the other comparator in `references/builtins.md`).

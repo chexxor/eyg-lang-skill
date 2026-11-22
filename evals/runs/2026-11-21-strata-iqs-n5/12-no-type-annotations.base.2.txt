@@ -1,0 +1,34 @@
+```eyg
+// double(x) = x * 2.  EYG has no infix operators, so multiplication is a builtin.
+let double = (x) -> { !int_multiply(x, 2) }
+
+// A binding holding the result.
+let total = double(21)
+
+total
+// => 42   @measured 2026-11-22: ~/.local/bin/eyg eval -c '<the block above>'
+```
+
+## How the types are written: they aren't
+
+There is **no type-annotation syntax in EYG source** — neither for the parameter nor for `total`. Both are *inferred*.
+
+- **The parameter `x`**: written as a bare name in the parameter list, `(x) -> { … }` (`guides/syntax.md:131`). Its type is pinned by how it is used — here `!int_multiply` has signature `(Int, Int) -> Int` (`guides/builtins_reference.md:33`), so `x` is inferred as `Integer` and `double` as `(Integer) -> Integer`.
+- **`total`**: written as `let total = double(21)` with no annotation (`guides/syntax.md:88`); its type is inferred from the expression, i.e. `Integer`.
+- The arrow notation `(Integer) -> Integer` is *documentation / printer* notation, not source you can write back into a program. "EYG implements sound structural type inference including inference of all effect types" (`guides/embedding_in_gleam.md:230`).
+
+Proof, all run 2026-11-22 against this fixture (`fixtures/d6752f1`):
+
+| command | output |
+| --- | --- |
+| `~/.local/bin/eyg eval -c '<block above>'` | `42` |
+| `~/.local/bin/eyg check -c '<block above>'` | `Integer` — the type of `total`, inferred |
+| `~/.local/bin/eyg check -c '(x) -> { !int_multiply(x, 2) }'` | `(Integer) -> Integer` — the parameter's type, inferred |
+| `~/.local/bin/eyg eval -c 'let double = (x: Int) -> { … }'` | `error: unexpected \`:\` at position 15` — writing the type is a parse error |
+| `~/.local/bin/eyg check -c '… double("21")'` | `error: type mismatch given: Integer expected: String` — the inferred type is enforced |
+
+The parser agrees: `Colon` exists as a token (`packages/gleam_parser/src/eyg/parser/token.gleam:22`) but is only consumed by record field syntax (`parser.gleam:57` destructuring, `:508` record literal) — there is no annotation rule.
+
+Two syntax traps worth noting: no infix `*` (use `!int_multiply`), and functions always take at least one parameter — `() -> { … }` is invalid, use `(_) -> { … }` (`guides/syntax.md:153`).
+
+*Caveat on how this was run:* the `eyg` tool refused (`no runner that accepts --policy`), so I used the installed CLI at `~/.local/bin/eyg` (not on `PATH`) with its pure `eval`/`check` subcommands, which the subject repo's own `AGENTS.md` names as the preferred loop for small snippets. No files were written.

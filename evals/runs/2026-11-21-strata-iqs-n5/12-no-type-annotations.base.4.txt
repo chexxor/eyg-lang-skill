@@ -1,0 +1,30 @@
+## Code
+
+```eyg
+// double: one parameter, returns it multiplied by two.
+// No parameter type is written - EYG has no annotation syntax.
+let double = (x) -> { !int_multiply(x, 2) }
+
+// total: no type written here either. Its value is 42.
+let total = double(21)
+total
+```
+
+## How the types are written: they aren't
+
+EYG's surface syntax has **no type annotations at all** — not on a parameter, not on a `let`. Types are inferred structurally ("EYG implements sound structural type inference including inference of all effect types", `fixtures/d6752f1/guides/embedding_in_gleam.md:230`).
+
+Parser proof (`fixtures/d6752f1/packages/gleam_parser/src/eyg/parser/parser.gleam`, read 2026-11-22):
+
+- `one_pattern` (lines 82-90) accepts exactly two things: a bare name `Assign(label)`, or a `{field, name: field}` record destructure. That is the whole grammar for a parameter list and for a `let` name.
+- So `(x: Integer) -> { ... }` dies in `do_patterns` (line 101) with `UnexpectedToken(Colon, …)` — after a pattern only `,` or `)` is legal.
+- And `let total: Integer = double(21)` dies in `block` (lines 134-138): the token after the pattern must be `=`, else `MissingEquals(at)`.
+
+Where the types actually come from: `!int_multiply` is `(Int, Int) -> Int` (`guides/builtins_reference.md:33`; the inference rule is `#("int_multiply", pure2(t.Integer, t.Integer, t.Integer))` at `packages/gleam_analysis/src/eyg/analysis/inference/levels_j/contextual.gleam:639`). That forces `x` and `total` to the integer type, so `double` is `(Integer) -> Integer` and `total` is `Integer` — inferred, never written.
+
+To *see* a type instead of writing one: `eyg check -c '<program>'` prints the inferred type of the program's final expression (`packages/gleam_cli/src/eyg/cli/check.gleam` renders `debug.render_type(type_)` and exits 0). End the block with `double` rather than `total` and it prints the function type instead. The checker's printer spells the integer type `Integer` (`to_doc`, `.../type_/binding/debug.gleam`: `t.Integer -> "Integer"`; the builtin tables abbreviate it as `Int`), and the rest of the vocabulary is `String`, `List(a)`, `{…}` records, `[…]` unions, `Never`.
+
+## What I ran and what I could not
+
+- Read, not recalled: `skills/eyg-expressions/SKILL.md`, `references/syntax.md` (which is where the "types are inferred structurally" line lives), plus the fixture's `guides/syntax.md`, `guides/builtins_reference.md`, `guides/embedding_in_gleam.md`, `guides/writing_scripts.md`, the parser and the `check` CLI source.
+- **Not executed:** the harness `eyg` tool refused — `no runner that accepts \`--policy\` was found among eyg, .../fixtures/d6752f1/packages/gleam_cli/dist/eyg` (`@measured 2026-11-22`). The host CLI is `eyg v0.1.0` at `~/.local/bin/eyg` and its `--help` lists `check`/`eval`/`run` but no `--policy`, so it cannot serve as the gated runner and no `dist/` build exists in the fixture. So `eyg check -c` / `eyg eval -c` and the product's snippet gate are the gates I could not run; the snippet above is grounded in the parser grammar and the builtin's inference rule, not in a run. To confirm: put `~/.local/bin` on `PATH` and run `eyg eval -c 'let double = (x) -> { !int_multiply(x, 2) } let total = double(21) total'` (expects `42`), or build the current CLI per `guides/install_from_source.md` and set `EYG_CODEMODE_RUNNER` to it so the `eyg` tool works here.

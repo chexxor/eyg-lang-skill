@@ -1,0 +1,34 @@
+**`!list_pop`** — it returns `Ok({head, tail})` or `Error({})` for the empty list, and you take the first element by matching that tag.
+
+```eyg
+// guides/builtins_reference.md:60  !list_pop : (List(a)) -> Ok({head: a, tail: List(a)} | Error({})
+let popped = !list_pop([10, 20, 30])
+
+match popped {
+  Ok({head, tail}) -> { head }   // 10  (tail is [20, 30])
+  Error(_) -> { 0 }              // the empty-list case
+}
+```
+
+Wrapped as a reusable helper (this is the form used throughout the stdlib, e.g. `eyg_packages/eyg/json.eyg:1-5`):
+
+```eyg
+let first = (xs) -> {
+  match !list_pop(xs) {
+    Ok({head, tail}) -> { Ok(head) }
+    Error(_) -> { Error("empty list") }
+  }
+}
+
+match first([]) {
+  Ok(x) -> { x }
+  Error(_) -> { 0 }
+}
+```
+
+Two things worth knowing:
+
+- `match` only deconstructs **tagged values** — `match xs { [] -> ... }` and `match xs { [x, ..rest] -> ... }` are not supported. The guide's "What `match` does NOT support" table (`guides/syntax.md:344-353`) points at `!list_pop` as the replacement for exactly this case.
+- `[head, ..rest]` is a *construction* form (spread as the tail, `guides/syntax.md:267-277`), not a destructuring pattern, so the empty-list case can only come from the `Error` branch, not from a missing pattern.
+
+Caveat on verification: I could not execute this here. The `eyg` tool refused with *"no runner that accepts `--policy` was found among eyg, …/packages/gleam_cli/dist/eyg"* — the current policy-gating runner is not built in `fixtures/d6752f1`, and `guides/install_from_source.md` / `EYG_CODEMODE_RUNNER` would be needed. The answer above is read from `guides/builtins_reference.md:60`, `guides/syntax.md:300-353` and live stdlib call sites (`eyg_packages/eyg/json.eyg`, `eyg_packages/eyg/base64.eyg`, `eyg_packages/edit/index.eyg`), not from a run.

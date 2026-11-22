@@ -1,0 +1,48 @@
+RE-MEASURED: the cost of the doc gate, 2026-11-21 local (2026-11-22 UTC), offline, 0 model
+requests. The row in `AGENTS.md` and in `docs/guides/reference.md` said 14.9-17.2 s
+`@measured 2026-11-19/20`; that band was taken in the tree before this goal's edits.
+
+SAMPLE SET 1 - three timed runs, all RED, because the index had not been regenerated yet
+$ for i in 1 2 3; do time sh docs/check.sh; done
+run 1 rc=1 wall=17.11 s  docs gate: red (1 failing of 30)
+run 2 rc=1 wall=20.50 s  docs gate: red (1 failing of 30)
+run 3 rc=1 wall=16.47 s  docs gate: red (1 failing of 30)
+$ grep FAIL <that run's output>
+25:FAIL map-current       the generated region of 00-map.md is stale
+
+THE FIX IS THE ORDER, NOT THE GATE
+$ node pi-simple-world-model/bin/world_map.mjs > /dev/null
+$ node pi-simple-world-model/bin/world_map.mjs --check
+world map: current.
+
+SAMPLE SET 2 - seven timed runs after the index was regenerated, all GREEN
+$ for i in 1 2 3; do time sh docs/check.sh; done      # first green trio
+run 1 rc=0 wall=16.34 s  docs gate: green (30 checks)
+run 2 rc=0 wall=16.18 s  docs gate: green (30 checks)
+run 3 rc=0 wall=17.69 s  docs gate: green (30 checks)
+$ time sh docs/check.sh                                # after editing the two timing rows
+rc=0 wall=26.03 s  docs gate: green (30 checks)
+$ for i in 4 5 6; do time sh docs/check.sh; done       # three more, to see the spread
+run 4 rc=0 wall=27.61 s
+run 5 rc=0 wall=17.46 s
+run 6 rc=0 wall=16.08 s
+
+Seven GREEN samples: 16.08, 16.18, 16.34, 17.46, 17.69, 26.03, 27.61 - median 17.46 s,
+band 16.08-27.61 s, every one of them 30 checks and exit 0.
+
+WHY THE BAND IS WIDE, measured the same minute the last two samples were taken
+$ uptime; nproc
+ 20:50:33 up 16 days, 10:01,  1 user, load average: 13.02, 10.94, 9.91
+16
+
+Other work owns 13 of this host's 16 cores while these runs ran, so the gate's own work is
+the same and its wall is not. The two rows therefore carry the wide band 16.1-27.6 s and
+name the quiet-host band 16.1-17.7 s: a green run of 30 checks is the verdict, and the
+timing is a host-load reading, not a constant.
+
+Nothing in this record changed a number in `docs/guides/reference.md` by hand: the two
+rows now carry this band, `@measured 2026-11-21`, and point at this file.
+
+AFTER the two rows were edited, one more timed run (the eighth green sample):
+$ sh docs/check.sh
+docs gate: green (30 checks)  rc=0  wall=21.20 s   # inside the 16.1-27.6 band

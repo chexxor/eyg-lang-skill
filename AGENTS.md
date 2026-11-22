@@ -63,7 +63,7 @@ Anything under a second is a loop; anything slower is an event and names its cos
 | the suite of the subject | `cd fixtures/d6752f1 && eyg script entry.eyg` | 6.1 s, 100 passed 0 failed |
 | one eval pass over 13 cases | `instrument/sweep.sh` + `instrument/grade.sh` | **an event**: sweep 1190-1321 s plus grade 216-259 s, ~130 provider requests |
 | folding passes | `instrument/aggregate.mjs` | 0.03 s, 0 requests |
-| the doc rules | `sh docs/check.sh` | 14.9-17.2 s wall, 30 checks, offline, 0 requests `@measured 2026-11-20` |
+| the doc rules | `sh docs/check.sh` | 16.1-27.6 s wall (16.1-17.7 s on a quiet host), 30 checks, offline, 0 requests `@measured 2026-11-21` |
 | a one-line change to product prose | the snippet gate above | the loop that keeps references from drifting |
 | the package fits its declared budget | `./skills/eyg-expressions/scripts/check-budget.sh` (`--self-test` proves it can go red) | 0.085 s, 0 requests, 33,600 of 40,000 bytes `@measured 2026-11-21` |
 

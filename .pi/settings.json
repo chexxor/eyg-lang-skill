@@ -1,7 +1,8 @@
 {
   "packages": [
     "../pi-simple-world-model",
-    "npm:@woksin/pi-context-budget"
+    "npm:@woksin/pi-context-budget",
+    ".."
   ],
   "compaction": {
     "modelOverrides": {

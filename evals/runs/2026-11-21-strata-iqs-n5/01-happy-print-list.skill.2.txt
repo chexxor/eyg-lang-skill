@@ -1,0 +1,18 @@
+```eyg
+let items = ["a", "b"]
+let _ = !list_fold(items, {}, (item, _) -> {
+  perform StandardOut(!string_append(item, "\n"))
+})
+{}
+```
+
+Run it: `eyg run -c '<code>'` (or save as `print.eyg` and `eyg print.eyg`).
+
+Notes on the forms used (`guides/syntax.md`, `guides/builtins_reference.md`):
+- EYG has no `for`/`each`/`while`; iteration is `!list_fold(list, base, (item, acc) -> { .. })`, and the "iterate for side effects" idiom folds with a discarded `{}` accumulator.
+- There is no `!string_join`/`!list_map` builtin — `!string_append(item, "\n")` supplies the line break.
+- A program must end with a bare expression, hence the trailing `{}`.
+
+Evidence:
+- `skills/eyg-expressions/scripts/check-snippet.sh '<code>'` → `check=0 run=0`, and the `run` line printed exactly `a` then `b` on separate lines (`eval=1` is expected: `error: unhandled effect StandardOut("a\n")`, since `eval` performs no effects).
+- The policy channel was unavailable in this session: the `eyg` tool refused with `no runner that accepts --policy was found among eyg, …/fixtures/d6752f1/packages/gleam_cli/dist/eyg` (`eyg` is not on `PATH` here; only `~/.local/bin/eyg` exists). So the printing above was produced by the workspace's own snippet gate, not through the `eyg` tool's policy gate.

@@ -1,0 +1,5 @@
+A2-floor rc=0 wall=50s prompt_tokens=4898
+B2-discovered rc=0 wall=16s prompt_tokens=5543
+C2-product rc=0 wall=126s prompt_tokens=5168
+D2-three rc=0 wall=60s prompt_tokens=5343
+E2-names rc=0 wall=205s prompt_tokens=5662

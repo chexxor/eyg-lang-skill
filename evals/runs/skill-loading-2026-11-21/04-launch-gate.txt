@@ -1,0 +1,39 @@
+B13 launch gate, 2026-11-21 local (2026-11-22 UTC) - taken BEFORE the sweep started.
+A strata pass is an event of about 130 requests; a launch gate that fails stops the goal
+before them. Two checks, both cheap, and the second is the exact shape instrument/sweep.sh
+uses for an arm.
+
+GATE 1 - the server answers. Offline, 0 pi requests, 0 model requests.
+$ curl -s -m 5 http://127.0.0.1:8080/health
+{"status": "ok", "max_context": 204800, "model": "qwen3.8-flash-next-iq3_s", "images": true,
+ "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+rc=0
+
+So the model the operator named is the model the server is actually serving, `loaded: true`,
+and its window is 204,800 tokens - the same figure `docs/guides/reference.md` carries for this
+host's compaction reserve.
+
+GATE 2 - one arm through pi, not through curl. The direct `/v1` endpoint is rejected for every
+auth header form this host can send (recorded in `02-token-probe.txt`), so a curl probe of the
+chat endpoint is not a proof pi can reach it. This arm is the arm command in sweep.sh with a
+query that costs nothing:
+
+$ cd fixtures/d6752f1 && timeout 180 env PATH=/home/chexxor/.pi/agent/bin:/home/chexxor/.nvm/versions/node/v24.22.1/bin:/usr/bin:/bin \
+    pi -p --no-session --no-skills --provider strata --model qwen3.8-flash-next-iq3_s \
+    --mode text "Reply with exactly: ok"
+rc=0  wall=20s
+stdout: ok
+stderr: (empty)
+
+Both gates green, so the pass was launched (2026-11-21, from this root):
+
+$ instrument/sweep.sh --provider strata --model qwen3.8-flash-next-iq3_s --repeat 5 \
+    --chunk 5 --retry-429 3 --timeout 600 --cwd fixtures/d6752f1 \
+    --out evals/runs/2026-11-21-strata-iqs-n5
+
+13 cases x 2 arms x N=5 = 130 arms, arm=both, cases-dir $lab/evals, cases `*.json`.
+The run's own record, with the table and the .stat counts, is
+`06-strata-pass.txt` (it was written as `05-strata-pass.txt` in this reference, then
+numbered 06 because `05-install-proof.txt` took 05; the reference was retargeted while
+04 was still untracked). Costs of THIS pass are stated there once they are measured, not here -
+a gate taken before an event cannot name the event's cost.

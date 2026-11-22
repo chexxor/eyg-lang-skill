@@ -1,0 +1,34 @@
+## Code
+
+```eyg
+// no `*` operator in EYG: multiplication is the !int_multiply builtin
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```
+
+Verified: `~/.local/bin/eyg eval -c '<the program above>'` prints `42` (0.07 s wall) `@measured 2026-11-22`.
+
+Notes on the shape, all from `guides/syntax.md` in this worktree (`fixtures/d6752f1`):
+- Functions are lambdas — `(params) -> { body }` — bound with `let`; there is no `fn` keyword (line 131-176, and the worked example at line 172 is literally `let double = (x) -> { !int_multiply(x, 2) }`).
+- No infix operators: `x * 2` fails to parse (`error: unclosed function body …`, position 20) — use `!int_multiply(x, 2)`.
+
+## How the types are written: they aren't
+
+EYG source carries **no type annotations**. Types are inferred, and the parser rejects the annotation forms you might expect (`@measured 2026-11-22`, `eyg check -c`):
+
+```
+let double = (x: Int) -> { ... }   error: unexpected `:` at position 15
+let total: Int = 42                error: expected `=` after let binding name at position 9
+```
+
+So the parameter `x` and the binding `total` are written exactly as above — bare names — and their types exist only in the inferred plan:
+
+- `double` : `(Integer) -> Integer` — printed by `eyg check -c '(x) -> { !int_multiply(x, 2) }'`
+- `total` : `Integer` — printed by `eyg check` on the whole program (the checker prints the type of the program's last expression)
+
+Type names as written in signatures are prose, not source: `guides/builtins_reference.md` tabulates `!int_multiply` as `(Int, Int) -> Int`, while the checker prints `Integer` (matching `guides/writing_scripts.md:32`, "The type of a script function is `(List(String)) -> Integer`"). `x` is monomorphic here — `!int_multiply` fixes it to `Integer`, it does not generalize to any numeric type.
+
+Run the checker explicitly: `guides/writing_scripts.md:23` — "running a script does not type check it. Type check a script using the `eyg check` command." Caveat on the printer: with a `let`-bound `double` the CLI printed `(Integer <..8>) -> Integer`, and identity prints `(0) -> 0`, so its rendering of type variables/elisions is rough (`@measured 2026-11-22`).
+
+Disclosure on how I checked this: the harness `eyg` tool is unusable on this host (`refused: no runner that accepts \`--policy\` was found among eyg, .../packages/gleam_cli/dist/eyg`), so I used `~/.local/bin/eyg eval/check -c '…'` via bash on inline source — pure commands that perform no EYG effects and write nothing. No policy-gated effect was run outside that channel, and the subject worktree is untouched.

@@ -1,0 +1,95 @@
+B13 sibling: the install, and the proof a session opened IN THIS TREE gets the product skill.
+2026-11-21 local (2026-11-22 UTC). cwd = /home/chexxor/Git/pi-eyg-expressions for every arm below.
+
+STEP 1 - the install itself
+$ pi install . -l
+Installing ....
+Installed .
+rc=0
+
+$ git diff -- .pi/settings.json
+@@ -1,7 +1,8 @@
+ {
+   "packages": [
+     "../pi-simple-world-model",
+-    "npm:@woksin/pi-context-budget"
++    "npm:@woksin/pi-context-budget",
++    ".."
+   ],
+   "compaction": {
+     "modelOverrides": {
+
+The change is the one line pi wrote (`+    ".."`); the comma on the previous line is pi reflowing
+the array, and pi rewrote the file without its trailing newline, which was added back so the diff
+stays one line. `..` is the path from `.pi/settings.json` to this repository root, the same form
+the existing `../pi-simple-world-model` entry uses - so the package's root is this tree, which is
+what `pi list` then prints.
+
+STEP 2 - pi agrees the package is installed
+$ pi list
+Project packages:
+  ../pi-simple-world-model
+    /home/chexxor/Git/pi-eyg-expressions/pi-simple-world-model
+  npm:@woksin/pi-context-budget
+    /home/chexxor/Git/pi-eyg-expressions/.pi/npm/node_modules/@woksin/pi-context-budget
+  ..
+    /home/chexxor/Git/pi-eyg-expressions
+
+STEP 3 - what the package adds, and what it does not
+$ ls skills/
+eyg-expressions
+$ find . -maxdepth 3 -name extensions -type d -not -path './fixtures/*' -not -path './.pi/*'
+./pi-simple-world-model/extensions
+$ find . -maxdepth 3 -name prompts -type d -not -path './fixtures/*'
+./pi-simple-world-model/prompts
+
+So installing the repository root as a package contributes exactly one skill (`skills/eyg-expressions`)
+and no extension and no prompt template: this tree has no `extensions/` or `prompts/` at its root.
+Nothing from `fixtures/d6752f1` is scanned - package resources come from the package's own
+`skills/`, `extensions/`, `prompts/` directories, which the two finds above show.
+
+STEP 4 - the loader answer, measured through pi's own loader (5 local arms, 0 provider spend)
+`probe-install.sh` (tools OFF) is kept because it is a negative that had to be found first:
+
+$ pi -p --mode json ... --no-tools [--no-context-files] [--no-skills] [--skill DIR] "Reply with exactly: ok"
+A-floor        rc=0 wall=40s  prompt_tokens=2243   (--no-context-files --no-skills)
+B-skills-on    rc=0 wall=15s  prompt_tokens=2243   (skills discovered)
+C-product-only rc=0 wall=18s  prompt_tokens=2243   (--no-skills --skill skills/eyg-expressions)
+D-three-known  rc=0 wall= 9s  prompt_tokens=2243   (the three pre-install skills, explicit)
+E-names        rc=0 wall=36s  prompt_tokens=2275   (asked for the <available_skills> names)
+E-names.txt: "No <available_skills> block exists in my instructions, so there is nothing to list."
+
+So with `--no-tools` pi attaches no skills block at all, and a tools-off arm cannot be the install
+proof - every token figure in `02-token-probe.txt` is that shape, and it is a floor, not the shape a
+real session pays.
+
+`probe-install2.sh` keeps the default tools, and the block appears:
+$ pi -p --mode json --provider strata --model qwen3.8-flash-next-iq3_s [flags] "<query>"
+A2-floor      rc=0 wall= 50s  prompt_tokens=4898   (--no-context-files --no-skills)          floor
+B2-discovered rc=0 wall= 16s  prompt_tokens=5543   (--no-context-files)                      floor +645
+C2-product    rc=0 wall=126s  prompt_tokens=5168   (--no-skills --skill skills/eyg-expressions) floor +270
+D2-three      rc=0 wall= 60s  prompt_tokens=5343   (--no-skills --skill the three known roots) floor +445
+E2-names      rc=0 wall=205s  prompt_tokens=5662   (--no-context-files, asked for the names)
+E2-names.txt:
+eyg-run
+note-keeping
+project-world-model
+eyg-expressions
+
+The arithmetic reads: the three roots a session here had BEFORE the install cost +445 alone
+(`D2`), the product costs +270 alone (`C2`), and what the loader discovers now costs +645 - more
+than the three alone, less than the sum of the two listings because both share the block's boilerplate.
+`E2` is the direct answer: the discovered set names four skills and one of them is `eyg-expressions`.
+The wall times (126 s, 205 s) are the local server queueing behind the concurrent sweep, not the
+arms' cost; the pass costs live in `05-strata-pass.txt`.
+
+WHAT WAS TRIED AND REJECTED for the proof
+- `curl` to the server's `/v1` endpoint: rejected for every auth header form this host sends
+  (`02-token-probe.txt`), so it cannot prove pi reaches the model.
+- Reading a session file for the skills block: `pi -p` stores messages, not the system prompt
+  (`grep -o 'skills/.*/SKILL.md' <newest session jsonl>` printed nothing for the new session), so
+  the session file cannot show what was advertised.
+- Calling pi's own loader from node (`dist/core/skills.js`): the exported `loadSkills` takes
+  `skillPaths`, and those come from the package resource loader one step further up, so calling it
+  directly would re-implement pi's discovery rather than observe it. Rejected in favour of the arms.
+- A tools-off token delta: proved 0 and was the dead end above; kept, not deleted.
