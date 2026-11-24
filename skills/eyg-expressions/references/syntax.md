@@ -4,6 +4,10 @@ Every fence below is executed by `scripts/verify-snippets.sh` in this package; a
 `eyg-fail` is a shape the parser rejects, kept here so
 you recognise the error.
 
+The prose above the fences is checked too: `scripts/check-grammar.sh` parses the shapes this
+page states against the language's own parser, prints the parser file each shape was checked
+against, and goes red when the page and the parser disagree.
+
 ## Contents
 
 - [Blocks and let](#blocks-and-let)
@@ -54,9 +58,8 @@ let {} = {a: 1}
 42
 ```
 
-`todo` is the vacant placeholder. It parses anywhere an expression does, but it
-cannot type-check - `eyg check` answers `code incomplete`, so a program holding a
-`todo` is only `eyg parse`-able:
+`todo` is the vacant placeholder. It parses anywhere an expression does but never
+type-checks; `references/traps.md` carries what each command answers for it:
 
 ```eyg-parse
 let pending = todo
@@ -109,8 +112,9 @@ let half = 1.5
 half
 ```
 
-`!int_divide` returns `Ok(Int)` and rounds down: `!int_divide(8, 3)` answers `Ok(2)`, and
-`!int_divide(150, 100)` answers `Ok(1)` - the remainder is discarded, so scale before you divide.
+`!int_divide` returns `Ok(Int)` and rounds down: `!int_divide(8, 3)` answers `Ok(2)` -
+the remainder is discarded, so scale before you divide; `references/traps.md` runs the
+scaled case.
 A decimal that arrives as text is rejected, not converted: `!int_parse("2.0")` answers `Error({})`
 while `!int_parse("2")` answers `Ok(2)`, and `guides/json.md` states "EYG does not support parsing
 floats", so `decode.integer` is the JSON number decoder.

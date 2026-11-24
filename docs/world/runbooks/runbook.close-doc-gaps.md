@@ -3,7 +3,7 @@ id: runbook.close-doc-gaps
 type: runbook
 owner: delegate
 status: current
-verified_at: 2026-11-22
+verified_at: 2026-11-24
 verify: "grep -q docs.gap.install docs/world/runbooks/runbook.close-doc-gaps.md && grep -q docs.gap.configuration docs/world/runbooks/runbook.close-doc-gaps.md && grep -q docs.gap.features docs/world/runbooks/runbook.close-doc-gaps.md && grep -q docs.gap.edges docs/world/runbooks/runbook.close-doc-gaps.md"
 confidence: high
 sources: [docs/guides/reference.md, docs/guides/measured-index.md, docs/guides/start-here.md, docs/world/entities/docs.gap.install.md, docs/world/decisions/ADR-003-doc-audiences-and-kinds.md]
@@ -22,8 +22,9 @@ re-derived is stale, not true.
 - `docs/guides/` holds the four kinds plus `measured-index.md`, which indexes 40 of the 44 headings
   of `evals/measured.md` with a verdict and a proof each. `README.md` links all five pages (26 lines,
   cap 32), and `docs/guides/reference.md` links the index too.
-- `docs/check.sh` gates the doc rules: 30 checks, 12.8-14.4 s wall `@measured 2026-11-20`, offline,
-  no model request. Added on 2026-11-19: `agents-budget`, `workspace-skills-budget`. Added on
+- `docs/check.sh` gates the doc rules: 30 checks, 16.4-20.9 s wall `@measured 2026-11-22` at a host
+  load average of 8.45-11.43, offline, 0 model request. The cost moves with the host; it was
+  12.8-14.4 s on 2026-11-20. Added on 2026-11-19: `agents-budget`, `workspace-skills-budget`. Added on
   2026-11-20: `index-page`, `index-reach`, and the five voice checks (`voice-sentence-length`,
   `voice-headings`, `voice-link-text`, `voice-no-emoji`, `voice-scanners-parse`).
 - The voice scan itself costs 0.13 s over the five policed pages, and `sh docs/check.sh --voice-selftest`
@@ -44,13 +45,15 @@ because it waits on an operator grant.
 | --- | --- | --- | --- | --- |
 | `docs.gap.features` | stated 2026-11-20 (closed) | the four runnable areas and both negative facts are on the claim page, and the reference page states them in one attributed sentence | done: one sentence, offline | a reader asks what the package can do |
 | `docs.gap.edges` | stated 2026-11-20 (closed) | all three behaviours are stated on the claim page and explained in `docs/guides/explanation.md` | done: offline | a new reader trips on one of them |
-| `docs.gap.configuration` | open, mostly closed | only the session-level half remains: compaction and providers come from `~/.pi/agent/settings.json`, outside this repository, and `BACKLOG.md` B12 owns that escalation | one operator-approved edit outside this repository | a session here compacts at the wrong budget |
+| `docs.gap.configuration` | closed offline 2026-11-24 | both halves are stated on the claim page, and its `verify:` reads the three `~/.pi/agent/` files, so the gate re-checks them with 0 requests; the open act is editing the home file itself, which `ADR-006` and `BACKLOG.md` B12 keep with the operator | offline: one page, and the reading is a command | a session here compacts at the wrong budget |
 | `docs.gap.install` | open, half closed | the harness paths and the one installer are on `docs/guides/how-to.md`, and a local-path `pi install` is recorded in `14-install-multi-harness.txt`; what is missing is a published address, so `npm:` and `git:` installs stay UNVERIFIED | an operator grant (`BACKLOG.md` B5) plus a publish, an event of ~25 min; the offline half is done | the operator opens a remote and grants the publish |
 
 ## Next, in order
 
-1. Close `docs.gap.configuration` only by an operator-approved edit of the home file `BACKLOG.md` B12
-   names. Cost: one edit outside this repository, plus the sentence that records it.
+1. `docs.gap.configuration` was closed offline on 2026-11-24: the claim states both halves and its
+   `verify:` reads the home files instead of naming them. What remains there is an operator act outside
+   this repository, decided against `ADR-006-project-packages-not-declared-here.md`; cost: one edit
+   outside the tree, plus the sentence that records it.
 2. Add a doc-kind page per audience only if the newcomer page stops being enough. Cost: one page plus
    the `readme-reach` gate; ADR-003 rejects it so far, so re-read that ADR before starting.
 3. Read [runbook.skill-compression](runbook.skill-compression.md) for the skill-sizing milestone: the

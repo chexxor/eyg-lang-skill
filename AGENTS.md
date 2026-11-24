@@ -59,13 +59,18 @@ Anything under a second is a loop; anything slower is an event and names its cos
 | every claim re-derived | `node pi-simple-world-model/bin/world_verify.mjs --all` | 0.3-1 s - the commands the claims name dominate |
 | the product (every snippet executed) | `cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1` | 8.0-10.6 s, 81 blocks, 0 failed `@measured 2026-11-21` |
 | the subject is unedited | `git -C fixtures/d6752f1 status --porcelain \| wc -l` | must print 0 |
-| the harness parses | `bash -n instrument/*.sh && node --check instrument/score.mjs` | offline |
+| the harness parses | `bash -n instrument/*.sh && node --check instrument/score.mjs && node --check instrument/aggregate.mjs && node --check instrument/profile.mjs` | offline |
+| why a recorded arm failed | `node instrument/profile.mjs <run-dir> [<run-dir> ...]` (`--self-test` proves it can classify) | 0.08 s, 260 arms read, 0 requests `@measured 2026-11-23` |
 | the suite of the subject | `cd fixtures/d6752f1 && eyg script entry.eyg` | 6.1 s, 100 passed 0 failed |
-| one eval pass over 13 cases | `instrument/sweep.sh` + `instrument/grade.sh` | **an event**: sweep 1190-1321 s plus grade 216-259 s, ~130 provider requests |
+| one eval pass over 13 cases | `instrument/sweep.sh` + `instrument/grade.sh` | **an event**: sweep 1190-1321 s plus grade 216-259 s, ~130 provider requests; the serial default adds the arm walls (1108 s each on the LAN server) |
+| the launch gate (1-3 arms, never the pass) | `instrument/launch-gate.sh --provider <p> --model <m> --arms 3 --cwd fixtures/d6752f1 --out <run>` | **an event**: 1-3 arms, 0 spend on a declared-zero provider; it prints the wall twice (last attempt, then counting retried attempts at the cap); `--self-test` 3.1 s, 0 requests, records in the gitignored lab |
 | folding passes | `instrument/aggregate.mjs` | 0.03 s, 0 requests |
 | the doc rules | `sh docs/check.sh` | 16.1-27.6 s wall (16.1-17.7 s on a quiet host), 30 checks, offline, 0 requests `@measured 2026-11-21` |
 | a one-line change to product prose | the snippet gate above | the loop that keeps references from drifting |
-| the package fits its declared budget | `./skills/eyg-expressions/scripts/check-budget.sh` (`--self-test` proves it can go red) | 0.085 s, 0 requests, 33,600 of 40,000 bytes `@measured 2026-11-21` |
+| the package fits its declared budget | `./skills/eyg-expressions/scripts/check-budget.sh` (`--self-test` proves it can go red) | 0.085 s, 0 requests, 34,326 of 40,000 bytes `@measured 2026-11-23` |
+| the package's citations | `cd skills/eyg-expressions && ./scripts/check-links.sh --subject ../../fixtures/d6752f1` (`--self-test` proves it can go red) | 0.03-0.05 s, 52 citations, 0 dead, 0 requests `@measured 2026-11-23` |
+| the grammar the package teaches | `cd skills/eyg-expressions && ./scripts/check-grammar.sh --subject ../../fixtures/d6752f1` (`--self-test` proves it can go red) | 1.2-4.0 s, 22 productions, 43 parses, 0 drifted, 0 requests `@measured 2026-11-23` |
+| the exit status and message each trap row quotes | `cd skills/eyg-expressions && ./scripts/check-exits.py` (`--self-test` proves it can go red) | 2.4 s, 23 rows, 26 claims, 0 drifted, 0 requests `@measured 2026-11-23` |
 
 The generated `00-map.md` footer names `npm run world`, `npm run world:lint` and `npm run world:map`
 aliases that do not exist here: this `package.json` has no `scripts`. The real commands are the four

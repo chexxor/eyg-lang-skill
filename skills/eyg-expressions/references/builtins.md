@@ -25,13 +25,13 @@ There is no decimal literal and no `!float_*` builtin of any kind.
 
 | Builtin | Signature | What bites |
 | --- | --- | --- |
-| `!int_add` | `(Int, Int) -> Int` | The replacement for `+`, which is a parse error here. |
+| `!int_add` | `(Int, Int) -> Int` | The replacement for `+`. |
 | `!int_subtract` | `(Int, Int) -> Int` | The replacement for `-`. |
 | `!int_multiply` | `(Int, Int) -> Int` | The replacement for `*`. |
 | `!int_absolute` | `(Int) -> Int` | Total. |
 | `!int_to_string` | `(Int) -> String` | The only int-to-text path. |
-| `!int_divide` | `(Int, Int) -> Ok(Int) \| Error({})` | Division is fallible; you match the result. No truncating `/`. |
-| `!int_compare` | `(Int, Int) -> Lt({}) \| Eq({}) \| Gt({})` | Three tags, no boolean, and no `<` operator to begin with. |
+| `!int_divide` | `(Int, Int) -> Ok(Int) \| Error({})` | Division is fallible; you match the result. |
+| `!int_compare` | `(Int, Int) -> Lt({}) \| Eq({}) \| Gt({})` | Three tags, never a boolean. |
 | `!int_parse` | `(String) -> Ok(Int) \| Error({})` | `Error({})` carries no reason; test the input separately if you must say why. |
 
 ## Strings

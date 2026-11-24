@@ -3,7 +3,7 @@ id: ADR-004-skill-content-budget
 type: adr
 owner: delegate
 status: accepted
-verified_at: 2026-11-22
+verified_at: 2026-11-24
 verify: "test -f skills/eyg-expressions/scripts/audit-package.py && (cd skills/eyg-expressions && python3 scripts/audit-package.py) | awk '$1==\"SKILL.md\" && $4 > 6000 {exit 1}' && grep -q 'Additive before reduction' docs/world/decisions/ADR-004-skill-content-budget.md && grep -q 'Adopt research row F7' docs/world/decisions/ADR-004-skill-content-budget.md"
 confidence: high
 sources: [notes/skill-compression-research.md, skills/eyg-expressions/scripts/audit-package.py, evals/runs/skill-loading-2026-11-20/06-package-audit.txt, notes/eyg-expressions-skill.md, docs/world/invariants.md]
@@ -68,6 +68,14 @@ until this goal ran it: measured 2026-11-21 on this host's local strata model
 3.05 bytes/token) over a 2,243-token session floor. The 40,000-byte ceiling is therefore about
 13,000 tokens of that model's 204,800-token window, 6.4%. Token figures for any other provider's
 tokenizer are still UNVERIFIED; the byte table stays the portable one.
+
+Re-measured 2026-11-23 on pi 1.6.0, with the content pasted into the prompt rather than `@`-referenced
+(`evals/runs/token-probe-2026-11-23/00-probe.txt`): `SKILL.md` 3,198 tokens (4,708 bytes, 1.47
+bytes/token), `references/traps.md` 5,440 tokens (10,675 bytes, 1.96), the ten-file package 12,635
+tokens (34,425 bytes, 2.72) over a 492-token floor - 6.2% of the window. The 2026-11-21 `@file`
+recipe no longer inlines on this harness (a 4,708-byte file and a 10,675-byte file both cost 1,789
+tokens over the floor), so a token figure names its pi version and its method: floor and figure moved
+between the two passes while the bytes moved by 1%. Bytes stay the gate.
 
 | File | Loaded when | Ceiling | Measured 2026-11-21, after step 5 |
 | --- | --- | --- | --- |

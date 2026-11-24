@@ -49,7 +49,9 @@ product gate protects.
 
 | Command | Proves | Wall |
 | --- | --- | --- |
-| `cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1` | every snippet in the shipped skill executes; 67 blocks, 0 failed today | 6.4-8.0 s |
+| `cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1` | every snippet in the shipped skill executes; 81 blocks, 0 failed today | 9.0-10.2 s `@measured 2026-11-22` |
+| `cd skills/eyg-expressions && ./scripts/check-links.sh --subject ../../fixtures/d6752f1` | every path the shipped skill cites is a page that exists in the package or in the subject; 48 citations, 0 dead. `--self-test` plants two and passes only when both go red | 0.03-0.05 s `@measured 2026-11-23` |
+| `cd skills/eyg-expressions && ./scripts/check-grammar.sh --subject ../../fixtures/d6752f1` | the shapes `references/syntax.md` states in prose are the shapes the subject's parser accepts; 22 productions, 43 parses, 0 drifted. Each row names the parser file it checked. `--self-test` plants both directions and passes only when both go red | 1.2-4.0 s `@measured 2026-11-23` |
 | `cd fixtures/d6752f1 && eyg script entry.eyg` | the subject's own suite: 100 passed, 0 failed | 6.1-6.2 s |
 | `git -C fixtures/d6752f1 status --porcelain \| wc -l` | the subject is unedited; must print 0 | 0.02 s |
 
@@ -60,20 +62,22 @@ table without its fixture cannot be re-run.
 
 | Command | Proves | Cost |
 | --- | --- | --- |
-| `instrument/sweep.sh --provider <p> --model <m> --repeat 5 --chunk 5 --retry-429 3 --cwd fixtures/d6752f1 --out <run>` | one `pi -p` call per case per arm, writing `<case>.<arm>[.<n>].{txt,err,stat}` | 1161-1321 s per 13-case pass, an event |
+| `instrument/sweep.sh --provider <p> --model <m> --repeat 5 --cwd fixtures/d6752f1 --out <run>` | one `pi -p` call per case per arm, one at a time. It writes `<case>.<arm>[.<n>].{txt,err,stat}`. | an event: 1190-1321 s for a hosted model at `--chunk 5`. The serial default adds the arm walls. |
 | `instrument/grade.sh --repo-cwd fixtures/d6752f1 --contexts evals/contexts <answers>` | executes every EYG block an answer produced and counts exits | 216-282 s |
 | `node instrument/score.mjs <run-dir> --verbose` | per-case table plus one line per behaviour | 0.06 s |
-| `node instrument/aggregate.mjs <run-dir> <more...>` | folds passes, and prints `read N behaviours` per card | 0.03-0.05 s |
+| `instrument/launch-gate.sh --provider <p> --model <m> --arms 3 --cwd fixtures/d6752f1 --out <run>` | the wall one arm takes with nothing else in flight, printed twice: last attempt, and counting every retried attempt at the cap. It prints spend and whether every arm answered, and refuses `--arms` above 5. | an event of 1-3 arms. Its `--self-test` is 3.1 s, 0 requests, and keeps its records in the gitignored lab. |
+| `instrument/selftest-serial.sh` | the serial default keeps one `pi -p` in flight, and an aborted or timeout-killed arm is retried | 26.7 s, offline, 0 requests |
 
 ## Configuration
 
 | Fact | Command that shows it | Owner |
 | --- | --- | --- |
 | The package list in `.pi/settings.json` resolves paths against that file's directory | `test -e .pi/../pi-simple-world-model` is true while `test -e ../pi-simple-world-model` is false | [`docs.gap.configuration`](../world/entities/docs.gap.configuration.md) |
-| This tree declares two packages, the second one the context-handoff extension | `grep -o 'npm:@woksin/pi-context-budget' .pi/settings.json` prints it once | [`docs.gap.configuration`](../world/entities/docs.gap.configuration.md) |
+| This tree declares three packages, the third one naming this tree itself | `grep -qF '".."' .pi/settings.json` exits 0, and `lab.package-self-installed` says what it loads | [`docs.gap.configuration`](../world/entities/docs.gap.configuration.md) |
+| The four packages a session here inherits live outside the tree. This tree names none of them | `grep -q npm:pi-goal-x $HOME/.pi/agent/settings.json` exits 0; the same grep of `.pi/settings.json` exits 1 | [`ADR-006-project-packages-not-declared-here`](../world/decisions/ADR-006-project-packages-not-declared-here.md) |
 | A session opened here gets the `context_handoff` tool, so 21 tools becomes 22 | `pi --world-model-check` prints the active tool count | [`docs.gap.configuration`](../world/entities/docs.gap.configuration.md) |
-| Compaction reserve for this host's model is a workspace knob: 20480 | `python3 -m json.tool .pi/settings.json \| grep -q 20480 && echo set` | [`docs.gap.configuration`](../world/entities/docs.gap.configuration.md) |
-| The context window and the handoff thresholds live outside this tree | no command here re-checks `~/.pi/agent/` | not a claim; `BACKLOG.md` B12 records it |
+| The 20480 reserve here targets the loopback provider, not the model a session here runs today | `grep -q strata-server .pi/settings.json` exits 1 while `grep -q 26214 $HOME/.pi/agent/settings.json` exits 0 | [`docs.gap.configuration`](../world/entities/docs.gap.configuration.md), trap-27 |
+| The context window and the handoff thresholds live outside this tree. One claim reads them | `world_verify.mjs --all` greps those three files offline, 0 requests | [`docs.gap.configuration`](../world/entities/docs.gap.configuration.md) |
 | The declared world-model copy is version 1.0.0, and this tree vendors it | `grep -m1 '"version"' pi-simple-world-model/package.json` | [`ADR-002-world-model-tool-vendored`](../world/decisions/ADR-002-world-model-tool-vendored.md) |
 | Nothing is published from here | `git remote -v` prints nothing | [`docs.gap.install`](../world/entities/docs.gap.install.md) |
 | `fixtures/` is transient and gitignored | `grep -n '^fixtures/' .gitignore` answers line 1 | [`docs.gap.edges`](../world/entities/docs.gap.edges.md) |
@@ -87,6 +91,6 @@ table without its fixture cannot be re-run.
 | `skills/eyg-expressions/` | the product: `SKILL.md` at 80 of 80 lines (`invariant.skill-line-budget`), `references/` one hop deep, `scripts/` |
 | `instrument/` | the harness: `sweep.sh`, `grade.sh`, `score.mjs`, `aggregate.mjs`; never loaded by an agent (`lab.instrument`) |
 | `evals/` | 13 case files, `contexts/`, `runs/`, and `measured.md` (`layout-provenance` owns the fixture rule) |
-| `docs/world/` | 35 claims: 7 entity pages, 4 invariants, 4 ADRs, 2 runbooks, 18 traps (`ADR-000-world-model`) |
+| `docs/world/` | 53 claims: 11 entity pages, 5 invariants, 7 ADRs, 3 runbooks, 27 traps (`ADR-000-world-model`) |
 | `docs/guides/` | the four kinds of `ADR-003-doc-audiences-and-kinds`, plus `docs/check.sh`, the gate that gates them |
 | `notes/` | decisions and trade-offs the code cannot show, with `name`/`description`/`date` (`lab.context`) |

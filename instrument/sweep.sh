@@ -3,25 +3,42 @@
 #
 #   instrument/sweep.sh --provider <name> --model <id> --out evals/runs/<name> \
 #       [--arm both|base|skill] [--repeat N] [--cases-absolute DIR] [--cases '0*.json'] \
-#       [--cwd DIR] [--skill PATH] [--timeout S] [--full-path] [--retry-429 N] \
-#       [--retry-sleep S] [--chunk C]
+#       [--cwd DIR] [--skill PATH] [--timeout S] [--full-path] [--retry N] [--retry-429 N] \
+#       [--retry-sleep S] [--serial | --chunk C]
 #
-# An arm whose .err names a rate limit (`429 ... engine_overloaded`) is NOT an answer:
-# it is retried up to --retry-429 times (default 3) after --retry-sleep seconds (default
-# 20), and the attempt count is recorded as a fourth .stat field `retries=k`. A 429 left
-# unretried scores as an empty answer, which is noise, not a skill difference (seen 2026-11-18:
-# 61 of 100 arms of one pass came back `Model busy, retry later`). --chunk C launches C
-# cases at a time per repeat instead of all of them, which caps the concurrent requests.
+# ONE ARM AT A TIME IS THE DEFAULT. A provider that has a queue of other requests answers an
+# arm only when it gets to it, so sending arms in parallel makes every arm slower and buys
+# nothing: the 2026-11-21 strata pass launched 10 arms at a time (`--chunk 5`) and 66 of its
+# 130 arms were killed at the 600 s `--timeout` with `Request was aborted` in `.err` - 130
+# minutes of wall that measured nothing (BACKLOG.md B13). `--serial` keeps exactly one `pi -p`
+# in flight and is the default; `--chunk C` opts back into C cases at a time per repeat, which
+# is what a hosted endpoint with a 429 budget wants, and `--chunk 0` launches every case at
+# once (the pre-2026-11-23 default).
+#
+# An arm whose .err names a rate limit (`429 ... engine_overloaded`, `rate limit`), or the
+# host's own abort text (`Request was aborted`, which `pi` prints when `timeout` sends it
+# SIGTERM), or that exited 124 from `timeout` with nothing on stderr, is NOT an answer: it is
+# retried up to --retry times (default 3; --retry-429 is the same flag under its old name) after
+# --retry-sleep x attempt seconds (default 20, so 20 s then 40 s then 60 s), and the attempt
+# count is recorded as a fourth .stat field `retries=k`. A 429 or an abort left unretried scores
+# as an empty answer, which is noise, not a skill difference (seen 2026-11-18: 61 of 100 arms of
+# one pass came back `Model busy, retry later`; seen 2026-11-21: 66 of 130 arms read `retries=0`
+# and graded as failures).
 #
 # One arm = one `pi -p` call over one case's `query`. Arms differ ONLY in --skill,
 # so a score difference is a skill difference and nothing else. Outputs land in
 # --out (made absolute against the caller's cwd) as <case>.<arm>[.<n>].{txt,err,stat}:
 # txt is the answer, err its stderr, stat "<exit> <wall-seconds> <model>".
-# All arms launch at once, so wall = the slowest arm; wall time is recorded and
-# never scored (the local strata server queues requests, so a slow arm is not a
-# worse answer). Cost, @measured 2026-11-17: 12 arms on strata 152-1357 s;
+# Serial arms add their walls, so a pass costs sum(arm walls), not the slowest wall; wall
+# time is recorded and never scored (a slow arm is not a worse answer). Cost, @measured 2026-11-17: 12 arms on strata 152-1357 s;
 # 6 cases x 2 arms x 3 repeats on deepinfra/Ling-3.0-flash 30-120 s per arm;
 # 10 cases x 2 arms x 3 repeats 14-380 s per arm, 788 s wall for the sample.
+#
+# `--timeout S` caps one arm (default 1800). The 2026-11-21 strata pass set 600 and 66 of 130
+# arms hit it; its 64 answered arms took 136-598 s at `--chunk 5`, median 343 s, so a cap under
+# ~1000 s measures the queue, not the model (BACKLOG.md B13). `--serial` costs provider spend
+# either way but adds the walls, so a pass costs sum(arm walls); the launch gate in
+# `instrument/launch-gate.sh` is what reports that wall before the pass is launched.
 #
 # --cwd DIR is the SUBJECT: a pinned detached fixture tree of the language
 # repository (`git worktree add --detach fixtures/<sha> <sha>`), never a live
@@ -35,8 +52,8 @@ lab="$(git rev-parse --show-toplevel 2>/dev/null || echo "$start_cwd")"
 # subject (a fixture that carries `.agents/skills/eyg-expressions`).
 skill_rel="skills/eyg-expressions"
 
-provider='' model='' arm=both repeat=1 cases='' timeout_s=600 out='' full_path=0 skill_path=''
-cwd='' cases_abs='' retry_429=3 retry_sleep=20 chunk=0
+provider='' model='' arm=both repeat=1 cases='' timeout_s=1800 out='' full_path=0 skill_path=''
+cwd='' cases_abs='' retry=3 retry_sleep=20 chunk=0 serial=1
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --provider) provider="$2"; shift 2 ;;
@@ -51,10 +68,12 @@ while [ "$#" -gt 0 ]; do
     --skill) skill_path="$2"; shift 2 ;;
     --cwd) cwd="$2"; shift 2 ;;
     --full-path) full_path=1; shift 1 ;;
-    --retry-429) retry_429="$2"; shift 2 ;;
+    --retry) retry="$2"; shift 2 ;;
+    --retry-429) retry="$2"; shift 2 ;;
     --retry-sleep) retry_sleep="$2"; shift 2 ;;
-    --chunk) chunk="$2"; shift 2 ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    --serial) serial=1; chunk=0; shift 1 ;;
+    --chunk) serial=0; chunk="$2"; shift 2 ;;
+    -h|--help) awk 'NR>1 && /^#/ {print; next} NR>1 {exit}' "$0"; exit 0 ;;
     *) echo "unknown argument: $1"; exit 2 ;;
   esac
 done
@@ -116,8 +135,10 @@ run_one() {
         --provider "$provider" --model "$model" --mode text "${extra[@]}" "$q" \
         > "$base.txt" 2> "$base.err" ); then rc=0; else rc="$?"; fi
     wall=$(( $(date +%s) - start ))
-    if [ "$attempt" -lt "$retry_429" ] && grep -q 'engine_overloaded\|rate limit\|^429' "$base.err" 2>/dev/null; then
-      attempt=$(( attempt + 1 )); sleep "$retry_sleep"; continue
+    # rc 124 is `timeout` killing the arm; the abort text is what pi prints when it gets the
+    # SIGTERM. Either way the arm answered nothing, so it is retried, not graded.
+    if [ "$attempt" -lt "$retry" ] && { [ "$rc" = 124 ] || grep -q 'engine_overloaded\|rate limit\|^429\|Request was aborted' "$base.err" 2>/dev/null; }; then
+      attempt=$(( attempt + 1 )); sleep $(( retry_sleep * attempt )); continue
     fi
     break
   done
@@ -129,12 +150,17 @@ chunk_size="${#list[@]}"; [ "$chunk" -gt 0 ] && chunk_size="$chunk"
 for n in $(seq 1 "$repeat"); do
   i=0
   for file in "${list[@]}"; do
+    i=$(( i + 1 ))
+    if [ "$serial" = 1 ]; then
+      [ "$arm" = skill ] || run_one "$file" base "$n"
+      [ "$arm" = base ] || run_one "$file" skill "$n"
+      continue
+    fi
     case "$arm" in
       base) run_one "$file" base "$n" ;;
       skill) run_one "$file" skill "$n" ;;
       both) run_one "$file" base "$n" & run_one "$file" skill "$n" & jobs=$((jobs + 2)) ;;
     esac
-    i=$(( i + 1 ))
     [ $(( i % chunk_size )) -eq 0 ] && wait
   done
   wait

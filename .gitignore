@@ -12,3 +12,9 @@ fixtures/
 # pi installs project-local packages under .pi/npm/: an install artefact of this
 # machine (the npm tree of the declarations in .pi/settings.json), not source.
 .pi/npm/
+
+# A python gate run as a script writes no bytecode; run with `python3 -m py_compile`
+# and it leaves __pycache__/ inside the package, which instrument/ablate.sh then reads as
+# a file the package gained. Keep the artefact out of the tree.
+__pycache__/
+*.pyc

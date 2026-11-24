@@ -3,7 +3,7 @@ id: ADR-003-doc-audiences-and-kinds
 type: adr
 owner: delegate
 status: accepted
-verified_at: 2026-11-22
+verified_at: 2026-11-24
 verify: "grep -q 'docs/guides/start-here.md' README.md && grep -q 'Google developer documentation style guide' docs/world/decisions/ADR-003-doc-audiences-and-kinds.md && grep -q 'diataxis.fr' docs/world/decisions/ADR-003-doc-audiences-and-kinds.md"
 confidence: high
 sources: [README.md, docs/PURPOSE, docs/guides/start-here.md, docs/guides/explanation.md, docs/world/roster.yaml]
@@ -73,7 +73,7 @@ The gaps became claims, one per area, in `docs/world/entities/`:
   four copies of the same facts drift, and the audience split is a link table away.
 - **A docs site or a published docs tree.** Nothing here is published (`git remote -v` prints
   nothing, B5 names the grant). Rejected as an event that needs an operator decision.
-- **Restyling the skill for a human reader.** `SKILL.md` is at 79 of 80 lines and every fence
+- **Restyling the skill for a human reader.** `SKILL.md` is at 80 of 80 lines, and every fence
   in `references/` is executed by the product gate; restyling it changes what the next sweep
   measures. A missing product fact becomes a claim plus a `BACKLOG.md` row instead.
 - **A new top-level `scripts/` for the doc gate.** The world lint makes a tracked top-level

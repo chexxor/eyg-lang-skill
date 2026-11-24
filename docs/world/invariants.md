@@ -7,7 +7,7 @@ id: layout-provenance
 type: invariant
 owner: delegate
 status: current
-verified_at: 2026-11-22
+verified_at: 2026-11-24
 verify: "test -f evals/runs/2026-11-18-clean-baseline-di/fixture.txt"
 confidence: high
 sources: [evals/runs/2026-11-18-clean-baseline-di/fixture.txt, instrument/sweep.sh]
@@ -25,7 +25,7 @@ id: invariant.skill-line-budget
 type: invariant
 owner: delegate
 status: current
-verified_at: 2026-11-22
+verified_at: 2026-11-24
 verify: "test \"$(wc -l < skills/eyg-expressions/SKILL.md)\" -le 80"
 confidence: high
 sources: [skills/eyg-expressions/SKILL.md, notes/eyg-expressions-skill.md]
@@ -42,8 +42,8 @@ two pages is a skill whose second page is never loaded. 79 lines as measured 202
 id: invariant.subject-left-clean
 type: invariant
 owner: delegate
-status: current
-verified_at: 2026-11-22
+status: suspect
+verified_at: 2026-11-24
 verify: "test \"$(git -C fixtures/d6752f1 status --porcelain | wc -l)\" -eq 0 && grep -q 'checkout HEAD' evals/measured.md"
 confidence: high
 sources: [evals/measured.md, instrument/sweep.sh, docs/world/traps.md]
@@ -64,11 +64,11 @@ printing 0 lines.
 id: invariant.harness-parses
 type: invariant
 owner: delegate
-status: current
-verified_at: 2026-11-22
-verify: "test -x instrument/sweep.sh && test -x instrument/grade.sh && bash -n instrument/sweep.sh && bash -n instrument/grade.sh && node --check instrument/score.mjs && node --check instrument/aggregate.mjs"
+status: suspect
+verified_at: 2026-11-24
+verify: "test -x instrument/sweep.sh && test -x instrument/grade.sh && bash -n instrument/sweep.sh && bash -n instrument/grade.sh && bash -n instrument/selftest-serial.sh && bash -n instrument/launch-gate.sh && node --check instrument/score.mjs && node --check instrument/aggregate.mjs && node --check instrument/profile.mjs && grep -q 'chunk=0 serial=1' instrument/sweep.sh && grep -q 'Request was aborted' instrument/sweep.sh"
 confidence: high
-sources: [instrument/sweep.sh, instrument/grade.sh, instrument/score.mjs, instrument/aggregate.mjs]
+sources: [instrument/sweep.sh, instrument/grade.sh, instrument/score.mjs, instrument/aggregate.mjs, instrument/profile.mjs, instrument/selftest-serial.sh, instrument/launch-gate.sh, evals/runs/serial-path-selftest-2026-11-23/00-selftest.txt]
 supersedes: null
 superseded_by: null
 ---
@@ -76,14 +76,16 @@ superseded_by: null
 # The harness parses and is executable
 
 A sweep that starts with a syntax error silently measures nothing, and a scorecard of
-nothing looks like a scorecard of zeros.
+nothing looks like a scorecard of zeros. Every harness file is checked to parse and to be
+executable, and `instrument/sweep.sh` is checked to keep its two queue rules: the serial
+default (the one line `chunk=0 serial=1`) and the host's abort text in the retry list.
 
 ---
 id: invariant.package-fits-budget
 type: invariant
 owner: delegate
 status: current
-verified_at: 2026-11-22
+verified_at: 2026-11-24
 verify: "./skills/eyg-expressions/scripts/check-budget.sh --self-test > /dev/null && ./skills/eyg-expressions/scripts/check-budget.sh > /dev/null"
 confidence: high
 sources: [skills/eyg-expressions/scripts/check-budget.sh, skills/eyg-expressions/scripts/audit-package.py, docs/world/decisions/ADR-004-skill-content-budget.md]
@@ -100,7 +102,11 @@ loads: loaded model tokens were measured once, on 2026-11-21, on this host's loc
 (`qwen3.8-flash-next-iq3_s`) - `SKILL.md` is 1,433 tokens (4,677 bytes, 3.26 bytes/token), the whole
 ten-file package is 11,027 tokens (33,600 bytes, 3.05 bytes/token) over a 2,243-token session floor,
 so ADR-004's 40,000-byte ceiling is about 13,000 tokens of that model's 204,800-token window, 6.4%
-(`evals/runs/skill-loading-2026-11-21/02-token-probe.txt`). Another provider's tokenizer is a
+(`evals/runs/skill-loading-2026-11-21/02-token-probe.txt`). Re-measured 2026-11-23 on pi 1.6.0 by
+pasting the content into the prompt: `SKILL.md` 3,198 tokens (4,708 bytes), the ten-file package
+12,635 tokens (34,425 bytes), floor 492 (`evals/runs/token-probe-2026-11-23/00-probe.txt`) - the
+`@file` recipe no longer inlines, so token figures name their harness version and method and are
+not comparable across passes. Another provider's tokenizer is a
 different number and stays UNVERIFIED; the byte table is the portable one, and it stays the gate
 because it needs no request to re-check. Measured 2026-11-21: 33,600 of 40,000 bytes over 10 files,
 after the one-home-per-fact pass took 860 bytes out of three reference pages

@@ -113,6 +113,8 @@ if [ "$self_test" -eq 1 ]; then
   echo "self-test on a copy at $tmp - clean copy must pass, padded copy must fail"
   echo "--- pass 1: the clean copy"
   if run_gate "$tmp"; then clean=0; else clean=1; fi
+  echo
+  report_extras "$tmp"
   echo "--- pass 2: references/traps.md padded past 13000, references/extra.md undeclared"
   python3 - "$tmp" <<'PY'
 import sys, os

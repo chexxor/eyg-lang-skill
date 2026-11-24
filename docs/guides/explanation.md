@@ -34,8 +34,8 @@ silently measures nothing, and a scorecard of nothing looks like a scorecard of 
 
 The skill is the product: `skills/eyg-expressions/`. It is a pi package surface an agent loads, and
 its audience is a coding agent, not a human reader. That is why it keeps its own budget and its own
-gate. `SKILL.md` is at 79 of 80 lines, and its detail sits one hop away in `references/`. The
-product gate executes all 67 fences. Restyling it changes what the next sweep measures, so
+gate. `SKILL.md` is at 80 of 80 lines, and its detail sits one hop away in `references/`. The
+product gate executes all 76 fences and 5 whole-file blocks. Restyling it changes what the next sweep measures, so
 [ADR-003](../world/decisions/ADR-003-doc-audiences-and-kinds.md) rejected that and kept this
 tree's human pages separate.
 

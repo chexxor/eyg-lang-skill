@@ -106,8 +106,38 @@ for rel, t in texts.items():
     for m in re.finditer(r"^#{2,3} (.+)$", t, re.M):
         heads[m.group(1).strip()].add(rel)
 dup = {k: v for k, v in spans.items() if len(v) > 1 and not k.startswith("!") is False or (len(v) > 1 and re.match(r"^(![a-z_0-9]+|\$|eyg |[a-z_]+\()", k))}
+# a span is a DEFINITION in a file when it opens a table row there: that is the copy a
+# dedup may cut. A span that only ever appears inside a sentence is a use, and cutting a
+# use costs the reader a hop rather than a duplicate fact.
+defs = collections.defaultdict(set)
+for rel, t in texts.items():
+    for m in re.finditer(r"^\| `([^`\n]{3,60})`", t, re.M):
+        defs[m.group(1).strip()].add(rel)
 for k in sorted(dup)[:25]:
-    print(f"  {k:<44} in {', '.join(sorted(dup[k]))}")
+    where = ", ".join(sorted(dup[k]))
+    d = ("opens a table row in: " + ", ".join(sorted(defs[k]))) if k in defs else \
+        "appears only inside sentences - no page defines it as a row"
+    print(f"  {k:<44} in {where}\n  {'':<44} {d}")
 print(f"  code spans appearing in more than one file: {len(dup)}")
 for k in sorted(h for h, v in heads.items() if len(v) > 1):
     print(f"  heading reused: {k} in {', '.join(sorted(heads[k]))}")
+
+# The vocabulary a dedup may never empty. The counts are printed, not asserted: a lane
+# that cuts duplicate spans has to be able to show that every name kept an entry.
+print("\n== vocabulary the package must keep (HEURISTIC: each name needs one full entry)")
+row_names = sorted(set(re.findall(r"^\| `(![a-z_][a-z_0-9]*)`", texts.get("references/builtins.md", ""), re.M)))
+span_names = sorted(set(m.group(1) for t in texts.values() for m in re.finditer(r"`(![a-z_][a-z_0-9]*)`", t)))
+cmds = sorted(set(m.group(1) for t in texts.values() for m in re.finditer(r"`eyg ([a-z-]+)", t)))
+cmd_spans = sorted(set(m.group(0).strip("`") for t in texts.values() for m in re.finditer(r"`eyg [a-z-]+(?: -c)?", t)))
+print(f"  builtin names defined as a table row in references/builtins.md: {len(row_names)}")
+print(f"  distinct `!name` code spans in the package: {len(span_names)} "
+      f"({len(span_names) - len(row_names)} metasyntactic: "
+      + ", ".join(sorted(set(span_names) - set(row_names))) + ")")
+print(f"  distinct `eyg <subcommand>` names taught: {len(cmds)} ({', '.join(cmds)})")
+print(f"  distinct `eyg ...` code spans: {len(cmd_spans)}")
+print(f"  builtin rows + eyg command spans = {len(row_names) + len(cmd_spans)}")
+for c in cmds:
+    files = sorted(rel for rel, t in texts.items() if re.search(rf"`eyg {c}\b", t))
+    print(f"  {c:<8} {len(files)} file(s): {', '.join(files)}")
+missing = [n for n in row_names if n not in span_names]
+print(f"  names with a row but no span anywhere: {len(missing)}" + (f" ({', '.join(missing)})" if missing else ""))

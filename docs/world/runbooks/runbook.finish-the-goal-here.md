@@ -3,7 +3,7 @@ id: runbook.finish-the-goal-here
 type: runbook
 owner: delegate
 status: current
-verified_at: 2026-11-22
+verified_at: 2026-11-24
 verify: "grep -q 'finish-the-goal-here' BACKLOG.md && grep -q 'B2\\*\\* first' docs/world/runbooks/runbook.finish-the-goal-here.md && grep -q 'B3\\*\\* is an escalation' docs/world/runbooks/runbook.finish-the-goal-here.md && grep -q 'B1\\*\\* last' docs/world/runbooks/runbook.finish-the-goal-here.md"
 confidence: high
 sources: [BACKLOG.md, AGENTS.md, evals/measured.md, ../eyg-lang/.pi/goals]
@@ -49,7 +49,8 @@ B6 (the Gleam half, `which escript erl` exits 2 on this host).
    - **B1** last: sweep the 13-case set at N=5 on deepinfra, fold to N=10 with
      `instrument/aggregate.mjs`, re-read G6 against 13 cases. An event: sweep 1190-1321 s plus
      grade 216-259 s, ~130 requests. Launch with `--chunk 5 --retry-429 3` and only after
-     `git -C fixtures/d6752f1 status --porcelain` prints 0 lines (B7).
+     launch-gate first (`instrument/launch-gate.sh --arms 1`), then sweep with the serial default
+     (`--timeout 1800`) and only after `git -C fixtures/d6752f1 status --porcelain` prints 0 lines (B7).
 4. Close the UNVERIFIED rows: everything is re-verifiable here except the Gleam gate, which
    names its absence (`which escript erl` exits 2, B6).
 

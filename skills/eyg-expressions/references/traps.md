@@ -1,14 +1,11 @@
 # EYG traps, each with the exit status it produces
 
 Contents: the table of traps (below) - `Do not` - `If the program will not parse` -
-`Prove it` (one executed pair of fences per row; 23 rows here, and two rows whose program
-is a whole file under `traps/` rather than a fence in this page).
+`Prove it` (23 rows; two of them run as a whole file under `traps/`).
 
-Every row of the table is executed today by `scripts/verify-snippets.sh --subject <fixture>` run from
-this package's own directory: the wrong shapes are declared `eyg-fail` (`eyg check -c` must
-exit nonzero) and the fixes beside them `eyg` (must exit 0), except the standing `todo`, whose
-shape parses and therefore declares `eyg-parse`. A row that stops behaving that
-way is stale, and the code is right.
+Two scripts run this table from this package's own directory: `scripts/verify-snippets.sh`
+executes every wrong shape and its fix, and `scripts/check-exits.py` compares the Exit column
+with what the CLI prints. A row that stops behaving as written is stale, and the code is right.
 
 | Trap | Wrong | Right | Exit |
 | --- | --- | --- | --- |
@@ -20,36 +17,33 @@ way is stale, and the code is right.
 | nested tag pattern | `Ok(Some(v)) -> { v }` | match the outer tag, then `match` inside the branch | 1, `unexpected 'Some'` |
 | a second match arm after a pipe | `Lt(_) -> { 1 } \| Eq(_) -> { 2 }` | later arms go on new lines; `\|` marks the else branch only | 1, `unexpected '->'` |
 | binding a keyword | `let handle = 1` | rename to `let handler = 1` | 1, `unexpected 'handle'` |
-| adding a record field | `{new: 1, ..r}` | list every field in a fresh record | 1, `missing record field: new` |
+| adding a record field | `{new: 1, ..r}` | list every field in a fresh record | 1, `missing row 'new'` |
 | String where Binary is typed | `contents: "hello"` | `contents: !string_to_binary("hello")` | 1, `type mismatch given: Binary expected: String` |
 | a heterogeneous list | `[1, "a"]` | a record `{n: 1, s: "a"}` | 1, `type mismatch given: Integer expected: String` |
 | comma after a spread | `[1, ..rest,]` | `[1, ..rest]` | 1, `unexpected ','` |
 | a `#` comment | `let x = 1 # one` | `let x = 1 // one` | 1, `invalid content identifier (CID)` |
 | a program ending in `let` | `let inc = (x) -> { !int_add(x, 1) }` alone | end with a bare use: `inc(41)` | 1, `unexpected end of input` |
-| a type annotation | `let total: Int = 1`, `let f = (x: Int) -> { x }` | `let total = 1`, `let f = (x) -> { x }` | 1, `expected '=' at position 9`; 1, `unexpected ':' at position 10` |
-| an `if` or a boolean literal | `if flag { 1 } else { 2 }`, `let flag = true` | `let flag = True({})` then `match flag { True(_) -> { 1 } \| (_) -> { 0 } }` | 1, `missing variable 'true'`; 1, `unexpected 'true' ... leftover tokens` |
+| a type annotation | `let total: Int = 1`, `let f = (x: Int) -> { x }` | `let total = 1`, `let f = (x) -> { x }` | 1, `expected '=' ... at position 9`; 1, `unexpected ':' at position 10` |
+| an `if` or a boolean literal | `if flag { 1 } else { 2 }`, `let flag = true` | `let flag = True({})` then `match flag { True(_) -> { 1 } \| (_) -> { 0 } }` | 1, `unexpected 'flag' ... leftover tokens`; 1, `missing variable 'true'` |
 | a decimal literal | `let half = 1.5`, `[1.0]` | scale to integers, or `!int_divide(150, 100)`; parse text with `!int_parse` | 1, `unexpected '.' at position 12`; 1, `unexpected '.' at position 2` |
 | a standing `todo` | `eyg check` on a program holding `todo` | it parses; `eyg parse` proves the syntax | 1, `code incomplete` |
 | an invented builtin | `!list_map(xs, f)`, `!str_len(s)` | the set is `references/builtins.md`; fold it: `!list_fold(xs, 0, (n, acc) -> { ... })` | 1, `missing variable '!list_map'` |
-| reading the reason out of an else arm | `\| (reason) -> { reason }` | a named arm: `Error(reason) -> { reason }` | 1, `type mismatch given: String expected: [..n]` |
+| reading the reason out of an else arm | `\| (reason) -> { reason }` | a named arm: `Error(reason) -> { reason }` | 1, `type mismatch given: String expected: [..` |
 | an effect in the scrutinee of `match` | `match (perform WriteFile({..})) {` | bind it first: `let w = perform ..` then `match w {` | 1, `unexpected 'perform' at position 7` |
 | `eyg script` on a plain program | `perform StandardOut("hi\n")` run by `eyg script` | a script file is `{script: (arguments) -> { 0 }}`; run a plain program with `eyg run <file>` | 1, `missing record field: script` |
 | a script that hands back a non-Int | a script function ending in a tag or a String | end it with an Int: that value IS the process exit code | 1, `unexpected term, expected: Integer got: Error({})` |
 
 ## Do not
 
-Nine rows above are already prohibitions with a replacement and an exit status, and each
-appears a second time below as a pair of executed fences under `Prove it`: chaining match
-arms with `|`; two types in one list; a comma after a `..spread`; a type annotation; `if`,
-`true`, `false`; a decimal literal; reading a reason with `| (name) ->`; `eyg script` on a
-plain program; a script that returns a non-Int. Restated here is only what no row covers.
+Nine rows above are prohibitions already, and each appears again below as a pair of
+executed fences under `Prove it`. Restated here is only what no row covers.
 
 - Do not use `+ - * / == != && || |>`, and do not "fix" a parse error of that
   kind by changing types - the expression is not parsed at all.
 - Do not create `each`, `for` or `while`; they do not exist. `!list_fold` is the
   loop, `!fix` is the recursion.
-- Do not match on literals, on `[]`, or on nested tags: `match` only deconstructs
-  one level of tags. `!list_pop` and `!int_compare` return the tag you need.
+- Do not match on literals, on `[]`, or on nested tags: `match` deconstructs one tag
+  level only, and the tag you want comes from a builtin - the table above shows the call.
 - Do not use `let {}` for a rest pattern; there is no rest, unlisted fields are
   simply ignored.
 - Do not shell out. If a task needs `ls`, `find`, `grep` or a file write, use the

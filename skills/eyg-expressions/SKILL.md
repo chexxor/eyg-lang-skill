@@ -61,7 +61,7 @@ match !int_parse(text) {
 - `{a: 1}` is a record with named fields, not a map; `{b: 2, ..r}` overwrites, it cannot add.
 - `[1, 2]` is homogeneous: `[1, "a"]` is a type error, and there is no `for`, `each` or `while`.
 - `(x) -> { .. }` needs its parameter; `() -> { .. }` does not parse.
-- `//` comments only: `#` starts a CID reference, and a program ends with a bare expression.
+- `//` comments only: `#` starts a CID reference.
 
 ## Do not
 
@@ -71,10 +71,10 @@ match !int_parse(text) {
 
 ## Read when you need more
 
-- `references/traps.md` - every trap with the exit status it produces; `references/effects.md` - perform/handle and
-  the CLI effect list; `references/syntax.md` - blocks, currying, records, lists, imports; `references/builtins.md` - the builtin set.
+- `references/traps.md` - every trap with the exit status it produces; `references/effects.md` - perform/handle,
+  the effect lifecycle and the CLI effect list; `references/syntax.md` - blocks, currying, records, lists, imports; `references/builtins.md` - the builtin set.
   Complete programs, graded, each one run by the gate: `examples/minimal.eyg`, `examples/typical.eyg`, `examples/tricky.eyg`; and two wrong programs the gate runs in order to fail: `traps/not-a-script.eyg`, `traps/bad-exit-code.eyg`.
 - Tests, policy, pinning: `eyg_packages/aok/`, `guides/writing_tests_with_aok.md`, `eyg_packages/overlay/policy.eyg`;
   a bare `@standard` floats, so pin it with `import "eyg_packages/standard/index.eyg.json"` or a `#<cid>` content reference.
-- Keep this package true: `scripts/verify-snippets.sh --subject <repo>` runs every fence, `scripts/check-builtins.sh` re-checks
-  the builtin set, and `scripts/check-skill.sh` parses every SKILL.md the way a loader does.
+- Keep this package true: `scripts/verify-snippets.sh --subject <repo>` runs every fence, `scripts/check-exits.py` every Exit cell,
+  `scripts/check-grammar.sh` every shape the prose names; `scripts/check-builtins.sh`, `scripts/check-links.sh`, `scripts/check-skill.sh` the names, cites and front matter.

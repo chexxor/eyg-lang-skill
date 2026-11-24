@@ -1,0 +1,12 @@
+--- .pi/settings.json
++++ .pi/settings.json
+@@ -2,7 +2,8 @@
+   "packages": [
+     "../pi-simple-world-model",
+     "npm:@woksin/pi-context-budget",
+-    ".."
++    "..",
++    "npm:pi-deepinfra", "npm:awesome-pi-themes", "npm:pi-goal-x", "npm:@mjakl/pi-kagi-api"
+   ],
+   "compaction": {
+     "modelOverrides": {

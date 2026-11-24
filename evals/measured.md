@@ -1178,3 +1178,114 @@ were accepted by the library's own `check` (base 20/31 = 64.5%, skill 33/34 = 97
 `evals/runs/skill-loading-2026-11-21/grammar-f7-validity-measured.txt`). Re-run needs a longer
 `--timeout`: another event of ~130 arms and ~130 min of local wall, operator go-ahead. Full record:
 `evals/runs/skill-loading-2026-11-21/06-strata-pass.txt`.
+
+## The instrument change: one arm at a time, a longer cap, retries that catch a kill (2026-11-23/24)
+
+Append-only section; the sections above keep their own numbers. Trigger: the operator's queue
+lesson ("the strata provider had a long queue of other requests - when testing, send only one at
+a time ... regarding the G6 FAIL result") plus the 66 starved arms of
+`evals/runs/2026-11-21-strata-iqs-n5/` (B13).
+
+**The change** (`instrument/sweep.sh`, offline, no arm re-run here): `--serial` is the DEFAULT
+(the one line `chunk=0 serial=1`), `--chunk C` opts back in and `--chunk 0` fires all at once;
+`--timeout` defaults to **1800 s**; the retry list is `engine_overloaded|rate limit|^429|Request
+was aborted` OR `rc=124`, with a growing backoff `--retry-sleep x attempt` (20 s, 40 s, 60 s);
+`--retry-429` is kept as the old name of `--retry`; a fourth `.stat` field records `retries=k`.
+Nothing else reads `.stat` beyond that field, so `score.mjs`, `grade.sh` and `aggregate.mjs` and
+every old record are untouched.
+
+**Proof without a provider** (0 requests): `instrument/selftest-serial.sh` PASS in 26.7 s, record
+`evals/runs/serial-path-selftest-2026-11-23/00-selftest.txt` - 0 of 6 call pairs overlap over
+3 cases x `--arm both` at the serial default, and the `--arm both --chunk 3` plant MUST overlap
+(10 pairs) or the check is a lie. `instrument/selftest-retry.sh` green, 3.2 s. `instrument/launch-gate.sh`
+`--self-test` (with `--provider --model` dummies) PASS, 3.1 s, 0 requests, records inside the
+gitignored `.ai-work/` lab.
+
+**The wall, printed twice, because one number lies**: a `.stat` wall is the LAST attempt only
+(`sweep.sh` resets `start` per attempt), so an arm that retried is reported at its final attempt
+alone. `@measured 2026-11-24` on the LAN probe below: the `.stat` walls sum to 4,515 s while the
+probe's own span (`fixture.txt` written 2026-11-23 22:08:03, `09`'s `.stat` written 2026-11-24
+01:56:18) is 13,696 s, and the retry-inclusive model 1,108 + (1,607 + 2*1,800 + 60) + (4*1,800 +
+120) = 13,695 s matches the wall actually paid to the second.
+
+**GATE RUN 1 - a dead server** (`evals/runs/launch-gate-2026-11-23-local-dead{.log,/}`): provider
+`strata`, baseUrl `http://127.0.0.1:8080/v1`. `curl -s -m 5 http://127.0.0.1:8080/health` exits 7
+and `ss -ltnp | grep 8080` names no listener, so 3 arms exited 1 in 15 s each with `.err`
+`Connection error.: connect ECONNREFUSED 127.0.0.1:8080`; the gate answered `answered 0 of 3 arms`
+and `DO NOT LAUNCH THE PASS` (exit 1). 0 requests billed.
+
+**GATE RUN 2 - the LAN local server** (`evals/runs/launch-gate-2026-11-23-strata-server{.log,/}`,
+and `.../00-gate.txt` pasting the whole log, the three `.stat` lines and the confound): provider
+`strata-server`, baseUrl `http://192.168.1.124:8080/v1` (LAN, not loopback), health ok, model
+loaded there `qwen3.8-flash-next-coder-iq1_m`, model id passed `qwen3.8-flash-next-iq3_xxs`,
+`--serial`, `--timeout 1800`, `--cwd fixtures/d6752f1`. SUBSTITUTION RECORDED: the loopback server
+was dead, so this probe ran on the LAN server; the billed `deepinfra` provider was NOT
+substituted. `~/.pi/agent/models.json` declares this provider's cost all zero => 0 requests billed.
+Arms: `07` rc 0 1,108 s retries=0 (.txt 1,351 B); `08` rc 0 1,607 s retries=2 (.txt 3,107 B, two
+killed attempts first); `09` rc 124 1,800 s retries=3 (.txt 0 B, `.err` the 20 bytes `Request was
+aborted`). Gate lines: median 1,607 s, slowest 1,800 s, 8 requests for 3 arms (5 retries),
+`answered 2 of 3 arms`, `DO NOT LAUNCH THE PASS`.
+
+**What the numbers do not show**: a local quantized server is not comparable to the hosted
+endpoint - hosted `deepinfra` arms ran 30-120 s, these ran 1,108-1,800 s - so this wall prices a
+pass on THAT server, not the pass the G6 bar is measured on (the B7-style confound). Serial arms
+add their walls, so 26 arms at ~1,600-7,300 s each is ~11.6 h at the median attempt, not the
+~130 min previously priced for a chunked hosted pass.
+
+**Fixture side effect**: each arm is a `pi` session whose cwd is the fixture, so the arms
+restamped the fixture's own claim pages - 20 dirty lines, all `docs/world/` (`git -C
+fixtures/d6752f1 status --porcelain | grep -vc 'docs/world/'` printed 0). The recorded revert
+`git -C fixtures/d6752f1 checkout HEAD -- .` was run AFTER the probe exited, never while an arm
+was in flight, and `git -C fixtures/d6752f1 status --porcelain | wc -l` then printed 0.
+
+**Verdict**: no sweep pass launched from here. The gate says DO NOT LAUNCH even with 1800 s and
+retries, so the blocker for the clean re-run is unchanged: an operator go-ahead AND a provider
+that answers (the loopback server is dead; a dead provider stops the goal before the 130 arms,
+and the probe's output is the evidence).
+
+# Twenty-sixth: the provenance of every measured table (2026-11-24)
+
+Append-only; the sections above keep their own numbers. This closes the traceable half of B7
+(`layout-provenance`): each table above names the fixture it was measured on, or says which leg
+cannot be recovered. The source is the `fixture.txt` each run writes before its arms start
+(`instrument/sweep.sh:106-112`, the convention added at commit `3a25652`, 2026-11-18), read
+offline 2026-11-24, 0 requests.
+
+| measurement | run dir | provider / model | fixture commit | cases-sha |
+| --- | --- | --- | --- | --- |
+| 1, 2, 3 (out7-out10, not under `evals/runs/`) | none | strata `qwen3.8-flash-next-iq3_xxs`, strata `qwen3.8-flash-next-iq3_s` | UNRECORDED - pre-`3a25652`, the arms ran in the language repository's working tree | n/a |
+| 4 | `2026-11-17-di-ling-s{1,2,3}` | deepinfra `inclusionAI/Ling-3.0-flash` | UNRECORDED - same reason | n/a |
+| 5 | `2026-11-17-strata-iqs-n3` | strata `qwen3.8-flash-next-iq3_s` | UNRECORDED - same reason | n/a |
+| 6 | `2026-11-18-di-ling-p2` | deepinfra `inclusionAI/Ling-3.0-flash` | UNRECORDED - old harness `scripts/sweep.sh` in the language repo, before the split | n/a |
+| 7, 8 | `2026-11-18-clean-baseline-di` | deepinfra `inclusionAI/Ling-3.0-flash` | `d6752f1aa983769a9850c27d7c5f6bebdab057a9` | `f9d13198392b35ef` |
+| 9 | `2026-11-18-skillv3-di` | deepinfra `inclusionAI/Ling-3.0-flash` | `d6752f1aa983...` | `03d95f882c1cb3c7` |
+| 10 | `2026-11-18-skillv3-n5-di` | deepinfra `inclusionAI/Ling-3.0-flash` | `d6752f1aa983...` | `2b0d3e8d564e59d7` |
+| 12, 13 | `2026-11-18-skillv4-n5b-di`, `...-n5c-di` | deepinfra `inclusionAI/Ling-3.0-flash` | `d6752f1aa983...` | `2b0d3e8d564e59d7` |
+| 11 | `2026-11-18-skillv4-n5-di` | deepinfra `inclusionAI/Ling-3.0-flash` | `d6752f1aa983...` | `2b0d3e8d564e59d7` (INVALID pass, rate limited) |
+| the N=10 aggregates | no run dir of its own | deepinfra `inclusionAI/Ling-3.0-flash` | inherits the rows it folds (same fixture, same `cases-sha`) | `2b0d3e8d564e59d7` |
+| the memorization probes | `probe-noctx-2026-11-18`, `probe-repo-awareness-2026-11-18` | deepinfra `inclusionAI/Ling-3.0-flash`, strata `qwen3.8-flash-next-iq3_s`, google `gemini-2.5-flash` | no fixture: `--no-tools --no-skills` probes with no `--cwd` | n/a |
+| 23 | `2026-11-19-13cases-n5-di` | deepinfra `inclusionAI/Ling-3.0-flash` | `d6752f1aa983...` | `9ddfdc3f859a2169` |
+| 25 | `2026-11-21-strata-iqs-n5` | strata `qwen3.8-flash-next-iq3_s` | `d6752f1aa983...` | `9ddfdc3f859a2169` |
+| the failure profile | `failure-profile-2026-11-23` | reads 23 and 25 only, 0 requests | `d6752f1aa983...` for both | `9ddfdc3f859a2169` for both |
+| the launch gates | `launch-gate-2026-11-23-local-dead`, `launch-gate-2026-11-23-strata-server` | `strata`/`qwen3.8-flash-next-iq3_s` (server dead), `strata-server`/`qwen3.8-flash-next-iq3_xxs` | `d6752f1aa983...` | `087d1cd888a9526a`, `13cb9ea337407c6a` |
+| the retry self-tests | `retry-path-selftest-2026-11-{18,23,24}` | selftest / `shim/429-path`, 0 requests | `d1e56ecedd3950026bdff53587fee5ac0774fa96` (`eyg-skill-lab`), then `d25c5f4ebdcd65cd4b9b5895c3cac8d44472b977` (this tree) | `c01eeb714189f6ed` |
+| the serial self-tests | `serial-path-selftest-2026-11-{23,24}` | selftest / shim, 0 requests | no `fixture.txt`: `selftest-serial.sh` runs `sweep.sh` into its own subdirs and names its tree in `00-selftest.txt`, not in `fixture.txt` | n/a |
+| the token probe | `token-probe-2026-11-23` | strata / `qwen3.8-flash-next-iq3_s`, baseUrl `http://127.0.0.1:8080/v1` (loopback, `max_context` 204800) | no `fixture.txt`: hand-run probe, `--no-tools --no-context-files --no-skills`, no `--cwd` | n/a |
+
+UNMEASURABLE LEGS, stated rather than guessed:
+
+- Every measurement 1-6: no `fixture.txt` exists, and the arms ran in the language repository's
+  working tree, which they edited (the confound section above: 10 tracked files and 13 artefacts).
+  The commit those numbers were taken at cannot be recovered from either tree.
+- `2026-11-18-di-ling-p2` and measurements 1-5 carry the same leg as a further cost: their
+  baseline could read the in-repo skill, so their delta is REFUTED as evidence, not merely unlocated.
+- The strata legs are two different servers and models: `strata` + `qwen3.8-flash-next-iq3_s` on
+  loopback (`max_context` 204800, `@measured 2026-11-23`) and `strata-server` +
+  `qwen3.8-flash-next-iq3_xxs` on the LAN (`max_context` 131072, `@measured 2026-11-24`). A table
+  from one does not price a pass on the other. That is B7's untraceable half and stays open.
+
+Re-check offline (2026-11-24, 0 requests, 0.2 s): `ls evals/runs/*/fixture.txt | wc -l` answers
+14 (every sweep run dir that wrote provenance, `2026-11-18-skillv2-di` among them - it has no
+table of its own in this file, only a `fixture.txt`), and `git ls-files evals/runs | grep -c
+fixture.txt` answers 10 because the four newest of the fourteen are this session's records and
+are still untracked.

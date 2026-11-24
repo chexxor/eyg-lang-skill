@@ -3,7 +3,7 @@ id: lab.skill-loads
 type: entity
 owner: delegate
 status: current
-verified_at: 2026-11-22
+verified_at: 2026-11-24
 verify: "sh skills/eyg-expressions/scripts/check-skill.sh --self-test > /dev/null && sh skills/eyg-expressions/scripts/check-skill.sh > /dev/null && grep -q '^name: eyg-expressions$' skills/eyg-expressions/SKILL.md"
 confidence: high
 sources: [skills/eyg-expressions/SKILL.md, skills/eyg-expressions/scripts/check-skill.sh, evals/runs/skill-loading-2026-11-20/00-record-load-failure.txt, evals/runs/skill-loading-2026-11-20/40-front-matter-fixed-green.txt]
