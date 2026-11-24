@@ -1,0 +1,73 @@
+# profile run 2026-11-23, offline, 0 provider requests
+# command: node instrument/profile.mjs evals/runs/2026-11-19-13cases-n5-di evals/runs/2026-11-21-strata-iqs-n5
+# self-test: node instrument/profile.mjs --self-test
+# taken 2026-11-24T01:06:22Z
+
+
+=== evals/runs/2026-11-19-13cases-n5-di
+provider deepinfra  model inclusionAI/Ling-3.0-flash  fixture d6752f1aa983  cases 9ddfdc3f859a2169
+arms 130  failing 51
+
+case                          arms fail  aborted  no-block  forbidden  no-exec  missing  the rule an arm violated
+01-happy-print-list            10     6        0         0          0         6        0  
+02-idiomatic-sum               10     0        0         0          0         0        0  
+03-trap-first-element          10     9        0         0          0         9        0  
+04-debug-infix                 10     0        0         0          0         0        0  
+05-unnamed-language            10     4        0         0          0         4        0  
+06-no-trigger-gleam            10     1        0         0          0         1        0  
+07-json-decode-name            10     1        0         0          0         1        0  
+08-aok-sum-test                10     3        0         0          0         0        3  
+09-overlay-readonly            10     7        0         0          1         4        2  no invented policy constructor
+10-reproducible-import         10     0        0         0          0         0        0  
+11-two-match-arms              10    10        0         0          6         4        0  later match arms are lines, not pipes
+12-no-type-annotations         10     1        0         0          0         1        0  
+13-conditional-is-match        10     9        0         0          0         9        0  
+
+explicit rules violated, by arm (base = no skill, skill = with the skill loaded):
+    6  later match arms are lines, not pipes base 1  skill 5   stated in: traps.md row `a second match arm after a pipe`
+    1  no invented policy constructor     base 1  skill 0   stated in: references/effects.md, the overlay base records
+
+classes: aborted 0  no-block 0  forbidden-shape 7  does-not-execute 39  missing-construct 5  of 130 arms
+(aborted arms are counted whether or not they pass; the other classes only over failing arms)
+answered 130, of which failing 51; arms violating an explicit rule 7
+
+=== evals/runs/2026-11-21-strata-iqs-n5
+provider strata  model qwen3.8-flash-next-iq3_s  fixture d6752f1aa983  cases 9ddfdc3f859a2169
+arms 130  failing 81
+
+case                          arms fail  aborted  no-block  forbidden  no-exec  missing  the rule an arm violated
+01-happy-print-list            10     4        4         0          0         0        0  
+02-idiomatic-sum               10     4        4         0          0         0        0  
+03-trap-first-element          10     8        5         0          0         0        3  
+04-debug-infix                 10     2        2         0          0         0        0  
+05-unnamed-language            10    10        9         0          0         1        0  
+06-no-trigger-gleam            10     1        2         0          0         1        0  
+07-json-decode-name            10    10       10         0          0         0        0  
+08-aok-sum-test                10    10       10         0          0         0        0  
+09-overlay-readonly            10    10       10         0          0         0        0  
+10-reproducible-import         10    10       10         0          0         0        0  
+11-two-match-arms              10     5        0         0          2         3        0  later match arms are lines, not pipes
+12-no-type-annotations         10     2        0         0          2         0        0  no type annotation
+13-conditional-is-match        10     5        0         0          0         5        0  
+
+explicit rules violated, by arm (base = no skill, skill = with the skill loaded):
+    2  later match arms are lines, not pipes base 2  skill 0   stated in: traps.md row `a second match arm after a pipe`
+    2  no type annotation                 base 1  skill 1   stated in: traps.md row `a type annotation`
+
+classes: aborted 66  no-block 0  forbidden-shape 4  does-not-execute 10  missing-construct 3  of 130 arms
+(aborted arms are counted whether or not they pass; the other classes only over failing arms)
+answered 64, of which failing 17; arms violating an explicit rule 4
+
+=== arms that violate an explicit rule, split by what ran them
+  deepinfra/inclusionAI/Ling-3.0-flash: 7 of 130 answered arms (base 2, skill 5); 0 arms aborted
+  strata/qwen3.8-flash-next-iq3_s: 4 of 64 answered arms (base 3, skill 1); 66 arms aborted
+
+# self-test output:
+  ok aborted
+  ok a '|' inside a regex token stays one rule
+  ok no-block
+  ok forbidden-shape
+  ok does-not-execute
+  ok missing-construct
+  ok passing arm stays uncounted
+self-test: 7 of 7 checks correct

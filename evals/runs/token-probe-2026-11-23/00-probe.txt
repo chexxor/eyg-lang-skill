@@ -1,0 +1,65 @@
+Token probe, 2026-11-23 (local, 0 provider spend) - restate the loaded-token figure after the
+idiom-sheet re-cut (BACKLOG.md B21), and record that the 2026-11-21 recipe no longer measures
+what it measured.
+
+Host: pi 1.6.0 (`pi --version`), provider strata, model qwen3.8-flash-next-iq3_s,
+baseUrl http://127.0.0.1:8080/v1. Arms keep `--no-tools --no-context-files --no-skills`, so the
+only thing that varies is what goes into the prompt. Prompt tokens = usage.input + usage.cacheRead
+read off the largest usage record in the JSON stream (`pi -p --mode json`).
+
+THE LAUNCH GATE, offline, 0 model requests
+$ curl -s -m 5 http://127.0.0.1:8080/health
+{"status": "ok", "max_context": 204800, "model": "qwen3.8-flash-next-iq3_s", "images": true,
+ "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+
+FINDING FIRST - the `@file` recipe of 2026-11-21 attaches NOTHING on pi 1.6.0
+Three arms with `@path` references, run one at a time (the operator's queue rule):
+  baseline.json      rc=0 wall=2s   prompt_tokens=492    (input 492, cacheRead 0)
+  file-skillmd.json  rc=0 wall=9s   prompt_tokens=2281   (@skills/eyg-expressions/SKILL.md, 4,708 B)
+  (one more, not kept as a name)    prompt_tokens=2282   (@skills/eyg-expressions/references/traps.md, 10,675 B)
+  file-package.json  rc=0 wall=13s  prompt_tokens=2401   (@ all ten package files, 34,425 B)
+A 4,708-byte file and a 10,675-byte file cost the same 1,789 tokens over the floor, and ten files
+cost 1,909: the delta is fixed-size, not content-sized. `grep -c 'False friends' file-skillmd.json`
+answers 0 - the body is not in the recorded prompt. So on this harness an `@ref` with
+`--no-context-files` is a reference, not an inlined body, and the 2026-11-21 figures (which scaled
+with content: 1,433 then 11,027) were taken while `@ref` DID expand. The recipe is dead; the paste
+method below replaces it.
+
+THE FOUR ARMS THAT DO MEASURE - the content pasted into the prompt, one arm at a time
+$ pi -p --mode json --no-session --provider strata --model qwen3.8-flash-next-iq3_s \
+    --no-tools --no-context-files --no-skills "Read the text between the markers, then reply with
+    exactly: ok ===BEGIN <content> ===END"
+  baseline.json        rc=0 wall=2s   prompt_tokens=492     -            floor with none of it
+  paste-skillmd.json   rc=0 wall=8s   prompt_tokens=3690    delta 3,198  SKILL.md, 4,708 B
+  paste-traps.json     rc=0 wall=7s   prompt_tokens=5932    delta 5,440  references/traps.md, 10,675 B
+  paste-package.json   rc=0 wall=9s   prompt_tokens=13127   delta 12,635 the ten files, 34,425 B
+Arm wall 26 s in total; record wall 30 s; 0 provider spend; arms run serially, never two at once.
+
+THE FIGURES, deltas over the 492-token floor
+| what the harness loads                     |  bytes | tokens | bytes/token |
+| --- | --- | --- | --- |
+| `SKILL.md` (the always-loaded body)        |  4,708 |  3,198 |        1.47 |
+| `references/traps.md` (the biggest page)   | 10,675 |  5,440 |        1.96 |
+| the whole package, ten files opened        | 34,425 | 12,635 |        2.72 |
+| the pi session floor with none of it       |      - |    492 |           - |
+
+ADR-004's 40,000-byte ceiling is therefore ~14,700 tokens on this model, and the package as it
+stands today takes 12,635 of them - 6.2% of the model's 204,800-token window.
+
+NOT COMPARABLE TO 2026-11-21, AND WHY
+2026-11-21 (`evals/runs/skill-loading-2026-11-21/02-token-probe.txt`): floor 2,243, SKILL.md
+1,433 tokens (4,677 B, 3.26 B/token), package 11,027 tokens (33,600 B, 3.05 B/token).
+2026-11-23 (this pass): floor 492, SKILL.md 3,198 tokens (4,708 B, 1.47 B/token), package 12,635
+tokens (34,425 B, 2.72 B/token). The floor fell 1,751 tokens and the SKILL.md figure rose 1,765:
+the harness changed (1.6.0 vs the 2026-11-21 build) in how it assembles a prompt and whether an
+`@ref` is inlined. A token figure is a property of harness + model + method together, so the byte
+table in `check-budget.sh` stays the gate and every token figure carries its date, its pi version
+and its method.
+
+CAVEATS
+- One tokenizer: this host's 3-bit-quantized Qwen3.8-Flash-Next. Any other provider's tokenizer is
+  a different number and stays UNVERIFIED from here.
+- The paste method charges the content as one user message. A harness that loads a skill body as a
+  system section may pay a few tokens more or less for the wrapper; the content figure is the part
+  that moves when the package moves.
+- 4 arms, serial, one at a time; nothing was run in parallel against the local server.

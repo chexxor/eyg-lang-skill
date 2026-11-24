@@ -1,0 +1,116 @@
+launch-gate record - @measured 2026-11-23 local 22:08 -> 2026-11-24 local 01:56 CST
+Source of every number here: `cat evals/runs/launch-gate-2026-11-23-strata-server.log`
+(11 lines, 1,032 B), `cat evals/runs/launch-gate-2026-11-23-strata-server/*.stat`,
+`ls -la --time-style=full-iso` of that run dir, and `date` at both ends.
+
+WHAT THIS RECORD IS
+===================
+A launch-gate PROBE, not a measurement pass. `instrument/launch-gate.sh` sent 3 base arms over
+cases `0[789]*.json`, ONE AT A TIME, with `--timeout 1800` and `--cwd fixtures/d6752f1`, to
+answer one question before any 130-arm pass: does this provider answer a single arm inside the
+raised timeout, and what is the natural wall per arm? It is the gate the clean re-run of the
+starved 2026-11-21 pass needs (BACKLOG.md B13). No full pass was launched.
+
+SUBSTITUTION, STATED (a local server stands in for a dead one)
+==============================================================
+The gate was first pointed at provider `strata` at `http://127.0.0.1:8080/v1` and that server
+was DEAD - the sibling record `evals/runs/launch-gate-2026-11-23-local-dead{.log,/}` shows
+`curl -s -m 5 http://127.0.0.1:8080/health` exiting 7, `ss -ltnp | grep 8080` naming no
+listener, 3 arms rc=1 in 15 s each and `.err`
+`Connection error.: connect ECONNREFUSED 127.0.0.1:8080`. This run is the second attempt, on
+the LAN server that answers: provider `strata-server`, baseUrl `http://192.168.1.124:8080/v1`
+(LAN, not loopback), health ok, the model loaded there `qwen3.8-flash-next-coder-iq1_m`, the
+model id passed `qwen3.8-flash-next-iq3_xxs`.
+
+`~/.pi/agent/models.json` declares the cost of `strata-server` ALL ZERO, so the probe billed
+0 provider requests. That is why this probe is a loop-side event and not a spend event, and why
+the billed `deepinfra` provider was deliberately NOT substituted.
+
+WHAT THE NUMBERS DO NOT SHOW - the B7-style confound
+====================================================
+A local quantized server is not comparable to the hosted endpoint. The hosted `deepinfra` arms
+of the 2026-11-18/19 passes ran 30-120 s each; these local arms ran 1,108-1,800 s each. The
+provider identity, the quantization level and the hardware all differ from the starved pass's
+provider, so a wall read here prices a pass on THIS server, not the pass the G6 bar is measured
+on. Nothing in this record may be pasted into B13's cost of the hosted re-run.
+
+GATE OUTPUT, pasted whole (from `evals/runs/launch-gate-2026-11-23-strata-server.log`)
+=====================================================================================
+launch-gate: provider=strata-server model=qwen3.8-flash-next-iq3_xxs arms=3 cases=0[789]*.json arm=base timeout=1800s (one arm at a time)
+provider spend: 0 requests billed - declared cost all zero, baseUrl http://192.168.1.124:8080/v1 (LAN, not loopback)
+subject: --cwd fixtures/d6752f1 must be a detached fixture, not a live working copy
+sweep: provider=strata-server model=qwen3.8-flash-next-iq3_xxs cases=3 arms=base repeat=1 -> /home/chexxor/Git/pi-eyg-expressions/evals/runs/launch-gate-2026-11-23-strata-server
+  arm 07-json-decode-name.base           rc=0   wall=1108s retries=0
+  arm 08-aok-sum-test.base               rc=0   wall=1607s retries=2
+  arm 09-overlay-readonly.base           rc=124 wall=1800s retries=3
+launch-gate: wall per arm with nothing else in flight - median 1607s, slowest 1800s, sum 3 arms
+launch-gate: requests sent 8 (3 arms, 5 retries)
+launch-gate: answered 2 of 3 arms, aborted or timed out 1
+launch-gate: DO NOT LAUNCH THE PASS - an arm died inside 1800s; raise --timeout or send fewer arms first
+
+The probe ran with the gate as it was BEFORE the retry-inclusive wall line was added, so this
+log has one wall line; the second line the gate now prints is verified offline in the
+`--self-test` only, and its numbers for this run are computed below.
+
+THE THREE .stat LINES, pasted whole
+===================================
+0 1108s qwen3.8-flash-next-iq3_xxs retries=0
+0 1607s qwen3.8-flash-next-iq3_xxs retries=2
+124 1800s qwen3.8-flash-next-iq3_xxs retries=3
+
+ANSWERED vs DEAD
+================
+answered 2 of 3: `07-json-decode-name` (.txt 1,351 B), `08-aok-sum-test` (.txt 3,107 B).
+dead 1 of 3: `09-overlay-readonly` (.txt 0 B, rc=124). Its `.err` is 20 B and reads
+`Request was aborted`, the text `pi` prints when it takes the SIGTERM - the same text all 66
+killed arms of the 2026-11-21 pass carried (measured again 2026-11-24: of 130 `.stat` lines
+there, all 66 with rc=124 have a NON-EMPTY `.err`, 0 empty). So the text is the usual signal and
+`rc=124` is the belt-and-braces one that catches a kill that never flushes; sweep.sh matches
+both, and the retry list also covers `engine_overloaded`, `rate limit` and `^429`.
+
+ATTEMPTS AND REQUESTS: 8 requests for 3 arms = 1 + 3 + 4 attempts. `retries=k` is the number of
+attempts AFTER the first (`sweep.sh` sets `attempt=0` and counts up to `--retry` = 3), so
+`07` answered on its first attempt, `08` answered on its third, `09` used all four and died.
+`@measured 2026-11-24 by the gate line `requests sent 8 (3 arms, 5 retries)` against
+0 + 2 + 3 = 5`.
+
+WALL, the number the gate printed and the number actually paid
+=============================================================
+The gate printed median 1,607 s, slowest 1,800 s over 3 arms. A `.stat` wall is the LAST
+attempt only: `sweep.sh` resets `start` per attempt (line 133, 137), so an arm that retried is
+reported at its final attempt alone. Putting the attempts back, with each killed attempt at the
+1,800 s cap and each retry sleeping `--retry-sleep` x attempt (20 s, 40 s, 60 s):
+
+  07  1,108 s                                   (1 attempt, answered)
+  08  1,607 + 2*1,800 + (20 + 40)         = 5,267 s   (2 killed attempts, then answered)
+  09  4*1,800 + (20 + 40 + 60)           = 7,320 s   (4 attempts, all killed)
+  sum of the three arms                  = 13,695 s
+
+The probe's own span, `fixture.txt` written 2026-11-23 22:08:03 to `09`'s `.stat` written
+2026-11-24 01:56:18, is 13,696 s. The model matches the wall that was actually paid to the
+second, which is why the retry-inclusive line is now printed beside the last-attempt line
+(the model is an upper bound: an attempt that fails with the abort TEXT returns before the cap,
+which is what the `--self-test` shim does and why its printed bound reads 1,802 s against a
+1 s real wall). Serial arms ADD walls, so a 13-case x 2-arm pass on THIS server is 26 arms x
+~1,600-7,300 s, i.e. ~11.6 h at the median attempt - not the ~130 min B13 priced from the
+chunked hosted passes.
+
+EFFECT ON THE FIXTURE (the only side effect this probe had)
+===========================================================
+Each arm is a `pi` session whose cwd is the fixture, so each session restamped the fixture's
+OWN claim pages: 20 dirty lines, all under `docs/world/` (23 rows `-verified_at: 2026-11-17` ->
+`+verified_at: 2026-11-24`, one `-status: current` -> `+status: suspect`), and
+`git -C fixtures/d6752f1 status --porcelain | grep -vc 'docs/world/'` printed 0. That is
+trap-21's recorded pattern. The recorded revert `git -C fixtures/d6752f1 checkout HEAD -- .`
+was run AFTER the probe exited, never while an arm was in flight (it races with the session
+writing), and `git -C fixtures/d6752f1 status --porcelain | wc -l` then printed 0. `node
+pi-simple-world-model/bin/world_verify.mjs --all` after the revert answers
+`50 claim(s) checked, 0 failed`.
+
+CONCLUSION THE GATE REACHES
+===========================
+The gate's answer is `DO NOT LAUNCH THE PASS`: one of three arms died inside 1,800 s even with
+the raised timeout and the retries, on the LAN local server. This stops the goal BEFORE the
+130-arm re-run, as required: a pass still needs (a) an operator go-ahead and (b) a provider that
+answers - the loopback server that hosted `strata` is dead and the billed `deepinfra` provider
+was deliberately NOT substituted. No sweep pass has been launched from this session.

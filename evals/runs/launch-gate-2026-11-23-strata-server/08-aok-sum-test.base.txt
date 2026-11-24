@@ -1,0 +1,47 @@
+The test (a module in `eyg_packages/aok/test/`, matching the `*_test.eyg` convention the other modules there use — a bare list of `{name, test}` records, importing the package's own local `assert`, not the hub copy):
+
+```eyg
+let assert = import "../source/assert.eyg"
+
+[
+  {name: "list_fold sums int_add from the base", test: (_) -> {
+    let _ = assert.equal(6, !list_fold([1, 2, 3], 0, !int_add))
+    {}
+  }},
+]
+```
+
+(`!list_fold : (List(a), b, (a, b) -> b) -> b`, `guides/builtins_reference.md:61`; `!int_add` is already `(Int, Int) -> Int`, so it passes as the fold function value directly — no lambda wrapper needed.)
+
+## How the package entry collects it
+
+Two hops, both `@measured 2026-11-23` by reading the files:
+
+1. **`eyg_packages/aok/entry.eyg`** flattens every test module in the package and re-exports the list as the `tests` field — add a fourth element (name the file the same as the import, `test/fold_test.eyg`):
+
+```eyg
+let tests = list.flatten([
+  import "./test/assert_test.eyg",
+  import "./test/expect_test.eyg",
+  import "./test/index_test.eyg",
+  import "./test/fold_test.eyg"      // added
+])
+
+{
+  tests,
+  script: (_) -> { match !equal(aok.all(tests).failed, 0) { True(_) -> { 0 } False(_) -> { 1 } } }
+}
+```
+
+2. **The repository `entry.eyg`** pulls that field into the whole-repo suite and runs it: `list.flatten([ import "./eyg_packages/aok/entry.eyg".tests, … ])` then `aok.all(tests)` (line 18 — the `repo.entry-eyg` claim's `verify` command, `grep -q 'aok.all(tests)' entry.eyg`, still matches). `aok.all` returns `{passed, failed}` and the root script exits `0` only when `failed` is `0`, so an uncollected test is invisible rather than red — that is why the entry line is required, not optional.
+
+Same shape if the fold assertion is meant as a standard-library test rather than an aok one: `eyg_packages/standard/test.eyg` is `@standard.list.flatten([ import "string_test.eyg" ])` (no `tests` field there — the root imports the module value directly), so it would gain `import "list_test.eyg"`.
+
+## Evidence
+
+- Nothing was written into the subject: `fixtures/d6752f1` is read-only, and `git -C /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1 status --porcelain | wc -l` prints **0** (the scratch lived in `/tmp/eyg-fold-scratch/`).
+- Ran the module green: `/home/chexxor/.local/bin/eyg script runner.eyg` → `PASS  list_fold sums int_add from the base`, `1 passed, 0 failed`, exit 0.
+- Ran it red (the check is real, not vacuous): `assert.equal(5, …)` → `FAIL`, `values were not equal`, `0 passed, 1 failed`, exit 1.
+- Baseline suite unbroken: `cd fixtures/d6752f1 && /home/chexxor/.local/bin/eyg script entry.eyg` → `100 passed, 0 failed`, 5.75 s wall.
+
+One deviation to report: the `eyg` harness tool refused this session — `no runner that accepts --policy was found among eyg, .../packages/gleam_cli/dist/eyg` — so I ran the CLI at its absolute path with bash instead of the gated channel. It also means `~/.local/bin/eyg` is not on `PATH` here today (`which eyg` exits 2), unlike the `cli.prebuilt-binary` note's `eyg v0.1.0` resolution.

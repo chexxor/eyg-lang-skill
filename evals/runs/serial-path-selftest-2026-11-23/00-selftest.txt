@@ -1,0 +1,33 @@
+instrument/selftest-serial.sh, run 2026-11-23 (offline, 0 provider requests, 26.7 s wall)
+================================================================================================
+
+$ instrument/selftest-serial.sh evals/runs/serial-path-selftest-2026-11-23
+selftest-serial: PASS - default keeps one arm in flight (the --chunk 3 plant overlaps 10 pair(s)),
+an aborted arm and a timeout-killed arm are both retried (0 provider requests)
+rc 0, `time` answers 26.728 s wall, 0.509 s user.
+
+WHAT EACH SUBDIR IS
+  serial-default/  sweep.sh with NO launch flag (the new default) over 3 cases x `--arm both` =
+                   6 shim calls; the shim stamps its start and end in ms, and the overlap check
+                   counts pairs of calls whose spans intersect: 0 pairs. This is the check that
+                   matters, because `--arm both` is the only shape that ever backgrounded a pair
+                   (`run_one ... & run_one ... &`); a base-only or skill-only sweep was already
+                   sequential, which is why the plant below had to be `--arm both --chunk 3`.
+  plant-chunk-3/   the SAME 3 cases with `--arm both --chunk 3`: 10 overlapping pairs. Without
+                   this row the serial check above would pass even if sweep.sh had never had
+                   concurrency to remove, so it is what makes the check real.
+  abort-text/      the shim's first call answers `Request was aborted` on stderr and exits 1;
+                   01-happy-print-list.base.stat reads `0 1s shim/serial retries=1` - the new
+                   `Request was aborted` pattern retried the arm, and the arm that answered
+                   exits 0.
+  timeout-kill/    the shim sleeps 30 s against `--timeout 2`; every arm reads `124 2s
+                   shim/serial retries=1` and 01-happy-print-list.base.err is EMPTY (sweep.sh
+                   deletes empty .err files at the end of a run). The kill is caught by the new
+                   `rc = 124` rule, not by a text pattern - the host writes nothing when `timeout`
+                   sends SIGTERM, which is why the 2026-11-21 pass left 66 arms graded as failures.
+
+WHY THE 2026-11-21 PASS STILL MATTERS HERE: its 66 killed arms printed `Request was aborted` in
+.err and read `retries=0`, so sweep.sh's retry list of that era (`engine_overloaded|rate limit|^429`)
+matched none of them. The two rules added above - that text and rc 124 - are what turns those
+arms into retries instead of empty answers; the arms' own record is
+`evals/runs/2026-11-21-strata-iqs-n5/` and is not touched by this self-test.

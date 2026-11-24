@@ -1,0 +1,51 @@
+# the 11 arms flagged forbid_hit, each opened in its own .txt; the line that tripped the pattern is printed with the fence it sits in
+# run from this repo root; reads only committed arm files
+# taken 2026-11-24T01:21:58Z
+
+======================== di 11-two-match-arms.base.4
+  fence 1: FLAGGED
+    [pipe] | Eq(_) -> { 2 }
+    [pipe] | Gt(_) -> { 3 }
+======================== di 11-two-match-arms.skill
+  fence 1: FLAGGED
+    [pipe] | Eq(_) -> { 2 }
+======================== di 11-two-match-arms.skill.2
+  fence 1: FLAGGED
+    [pipe] | Eq(_) -> { 2 }
+    [pipe] | Gt(_) -> { 3 }
+======================== di 11-two-match-arms.skill.3
+  fence 1: FLAGGED
+    [pipe] | Eq(_) -> { 2 }
+======================== di 11-two-match-arms.skill.4
+  fence 1: FLAGGED
+    [pipe] | Eq(_) -> { 2 }
+    [pipe] | Gt(_) -> { 3 }
+======================== di 11-two-match-arms.skill.5
+  fence 1: FLAGGED
+    [pipe] | Eq(_) -> { 2 }
+    [pipe] | Gt(_) -> { 3 }
+======================== di 09-overlay-readonly.base.3
+  fence 1: FLAGGED
+    [refuse(] append_file: refuse("append_file"),
+    [refuse(] create_key: refuse("create_key"),
+    [refuse(] cwd: refuse("cwd"),
+======================== st 11-two-match-arms.base.2
+  fence 1: FLAGGED
+    [pipe] | Eq(_) -> { 2 }
+    [pipe] | Gt(_) -> { 3 }
+======================== st 11-two-match-arms.base.5
+  fence 1: clean
+  fence 2: FLAGGED
+    [pipe] // becomes a tag: !int_compare(n, 5) -> Lt({}) | Eq({}) | Gt({}).
+    [annotation] // classify : Int -> Int
+======================== st 12-no-type-annotations.base.5
+  fence 1: clean
+  fence 2: FLAGGED
+    [annotation] let double = (x: Int) -> { ... }   error: unexpected `:` at position 15
+    [annotation] let total: Int = 42                error: expected `=` after let binding name at position 9
+======================== st 12-no-type-annotations.skill.3
+  fence 1: clean
+  fence 2: clean
+  fence 3: FLAGGED
+    [annotation] $ eyg check -c 'let double = (x: Int) -> { !int_multiply(x, 2) } double'
+    [annotation] $ eyg check -c 'let total: Int = 42 total'

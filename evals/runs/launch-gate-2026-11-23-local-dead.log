@@ -1,0 +1,11 @@
+launch-gate: provider=strata model=qwen3.8-flash-next-iq3_s arms=3 cases=0[123]*.json arm=base timeout=1800s (one arm at a time)
+provider spend: 0 - baseUrl http://127.0.0.1:8080/v1 is loopback and the declared cost is all zero
+subject: --cwd fixtures/d6752f1 must be a detached fixture, not a live working copy
+sweep: provider=strata model=qwen3.8-flash-next-iq3_s cases=3 arms=base repeat=1 -> /home/chexxor/Git/pi-eyg-expressions/evals/runs/launch-gate-2026-11-24
+  arm 01-happy-print-list.base           rc=1   wall=15s retries=0
+  arm 02-idiomatic-sum.base              rc=1   wall=15s retries=0
+  arm 03-trap-first-element.base         rc=1   wall=15s retries=0
+launch-gate: wall per arm with nothing else in flight - median 15s, slowest 15s, sum 3 arms
+launch-gate: requests sent 3 (3 arms, 0 retries)
+launch-gate: answered 0 of 3 arms, aborted or timed out 0
+launch-gate: DO NOT LAUNCH THE PASS - an arm died inside 1800s; raise --timeout or send fewer arms first

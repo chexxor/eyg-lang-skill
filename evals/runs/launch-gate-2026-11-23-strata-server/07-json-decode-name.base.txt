@@ -1,0 +1,27 @@
+```eyg
+let {parse: parse, decode: decode} = @json
+let decoder = decode.object(decode.field("name", decode.string))
+
+match parse("{\"name\":\"Ada\"}", decoder) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+Grounded in this repo, not recalled:
+
+- `guides/json.md` and `eyg_packages/json/index.eyg` (read) give `parse(input, decoder)` → `Ok(value) | Error(String)`; the README in `index.eyg` uses exactly this shape: `d.object(d.field("name", d.string))`.
+- `parse` performs the `DecodeJSON` effect (`guides/cli_effects_reference.md` — `unchecked`, host helper) and wraps the decoder in `handle Abort(...)`, so a missing field or a wrong type becomes `Error(message)` (`index.eyg:152` `abort("Missing field")`) rather than crashing — which is what makes the `Error(_) -> { "none" }` arm reachable.
+
+Ran it with `/home/chexxor/.local/bin/eyg run` (bare `eyg` is not on this host's PATH), `@measured 2026-11-23`:
+
+| input | result |
+| --- | --- |
+| `{"name":"Ada"}` | `Ada` |
+| `{"nope":"Ada"}` (missing field) | `none` |
+| `{"name":42}` (wrong type) | `none` |
+| `not json` (malformed) | `none` |
+
+`eyg eval` refuses it (`unhandled effect DecodeJSON`) — eval is pure, so `eyg run` is the right command.
+
+`git -C fixtures/d6752f1 status --porcelain` prints **0** lines: the subject stayed unedited (the scratch programs went to `/tmp`).
