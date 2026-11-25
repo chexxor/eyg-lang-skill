@@ -3,7 +3,7 @@ id: docs.gap.configuration
 type: entity
 owner: delegate
 status: current
-verified_at: 2026-11-24
+verified_at: 2026-11-25
 verify: "grep -qF '\"..\"' .pi/settings.json && grep -q pi-context-budget .pi/settings.json && grep -q 20480 .pi/settings.json && grep -q npm:pi-goal-x $HOME/.pi/agent/settings.json && grep -q 26214 $HOME/.pi/agent/settings.json && grep -q 92000 $HOME/.pi/agent/context-budget.json && grep -q pi-eyg-expressions $HOME/.pi/agent/context-budget.json && test -e .pi/../pi-simple-world-model && ! test -e ../pi-simple-world-model"
 confidence: high
 sources: [.pi/settings.json, docs/world/decisions/ADR-006-project-packages-not-declared-here.md, docs/world/entities/lab.package-self-installed.md, docs/world/traps.md, docs/guides/reference.md, BACKLOG.md]

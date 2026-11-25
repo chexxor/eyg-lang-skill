@@ -3,7 +3,7 @@ id: docs.gap.edges
 type: entity
 owner: delegate
 status: current
-verified_at: 2026-11-24
+verified_at: 2026-11-25
 verify: "grep -q '^fixtures/' .gitignore && grep -rql 'eyg-skill-lab' evals/runs && test -d evals/runs/new-case-rules-selftest-2026-11-18"
 confidence: high
 sources: [.gitignore, evals, fixtures, docs/guides/explanation.md]

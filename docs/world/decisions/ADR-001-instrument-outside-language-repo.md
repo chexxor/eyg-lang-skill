@@ -3,7 +3,7 @@ id: ADR-001-instrument-outside-language-repo
 type: adr
 owner: delegate
 status: current
-verified_at: 2026-11-24
+verified_at: 2026-11-25
 verify: "test -f README.md && test -f instrument/sweep.sh && test -f skills/eyg-expressions/SKILL.md && ! test -e ../eyg-lang/.agents/skills/eyg-expressions"
 confidence: high
 sources: [README.md, evals/measured.md, docs/world/traps.md]

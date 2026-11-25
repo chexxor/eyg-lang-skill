@@ -3,7 +3,7 @@ id: lab.install
 type: entity
 owner: delegate
 status: current
-verified_at: 2026-11-24
+verified_at: 2026-11-25
 verify: "test -x install-skill.sh && ./install-skill.sh --self-test > /dev/null && test \"$(find . -maxdepth 6 -type d -name eyg-expressions -not -path './.git/*' -not -path './fixtures/*' | wc -l)\" -eq 1"
 confidence: high
 sources: [install-skill.sh, package.json, evals/runs/skill-loading-2026-11-20/14-install-multi-harness.txt]
