@@ -239,7 +239,13 @@ The pass ran: `evals/runs/2026-11-21-strata-iqs-n5/` with `fixture.txt` naming p
   cover `Request was aborted` and rc 124), and the launch gate now answers the wall question -
   one arm on the LAN local server took **1108 s** and answered, so the old 600 s cap was the
   whole confound. A serial 13-case pass on a local server is therefore ~40 h of wall, not ~130
-  min; see B24 for what the event costs now. B14
+  min; see B24 for what the event costs now. **Updated 2026-11-24**: the provider half of that
+  blocker is closed - `curl -sS -m 8 http://127.0.0.1:8080/health` and
+  `curl -sS -m 8 http://192.168.1.124:8080/health` both exit 0 with `"loaded": true` (loopback
+  `qwen3.8-flash-next-iq3_xxs` at max_context 131072, LAN `qwen3.8-flash-next-coder-iq1_m`) - but
+  the LOOPBACK per-arm wall with nothing in flight is still UNMEASURED and the LAN walls price the
+  serial re-run at 40.0-264.3 h of wall, not ~130 min. What still stops the event is the operator's
+  go-ahead alone. B14
   (14-variant leave-one-out, 182 arms) stays parked; this pass showed no case that the skill
   makes worse on answered arms except 06-no-trigger-gleam (a skill arm emitted a fence where the
   case asks for none) and 12's one forbid-hit arm.
@@ -626,8 +632,32 @@ aborted` arms of `evals/runs/2026-11-21-strata-iqs-n5/` (B13's confound).
   60) + (4*1,800 + 120) = 13,695 s, which matches the wall actually paid to the second. Serial arms
   add their walls, so a 13-case x 2-arm pass on that server is 26 arms x ~1,600-7,300 s, roughly 11.6
   h at the median attempt - not the ~130 min B13 priced. On the hosted deepinfra model the arms ran 30-120 s each, where parallel launch cost
-  1190-1321 s and serial costs ~2.5-4 h. The event's blocker is unchanged: the operator's go-ahead,
-  plus a provider that answers.
+  1190-1321 s and serial costs ~2.5-4 h. The event's blocker on 2026-11-23 was the operator's go-ahead
+  plus a provider that answers; the provider half closed on 2026-11-24 (the bullet below) and the
+  go-ahead is all that still stops it.
+- **the blocker, re-checked 2026-11-24 (the provider half CLOSED, the go-ahead NOT given)**: the
+  sentence above about a dead loopback server is STALE about today and is not rewritten - it records
+  what that day measured. Today `curl -sS -m 8 http://127.0.0.1:8080/health` exits 0 and answers
+  `{"status": "ok", "max_context": 131072, "model": "qwen3.8-flash-next-iq3_xxs", ..., "loaded": true,
+  "service": "strata"}` and `ss -ltnp` names a `python3.12` listener on `127.0.0.1:8080`; the LAN
+  server still answers too, `curl -sS -m 8 http://192.168.1.124:8080/health` exiting 0 with `loaded
+  qwen3.8-flash-next-coder-iq1_m`. `~/.pi/agent/models.json` read through the gate's own spend line
+  (`node`, 0 requests): `strata` at `http://127.0.0.1:8080/v1` declares `qwen3.8-flash-next-iq3_s`
+  (204800/32768), `qwen3.8-flash-next-iq3_xxs` (131072/16384) and `inkling-2-mini-sq-20` (131072/16384),
+  cost all zero; `strata-server` declares the xxS at 131072/24576, cost all zero; `deepinfra` declares
+  only `modelOverrides` (anthropic/claude-sonnet-5, google/gemini-3.5-flash, google/gemini-3.1-flash-lite)
+  and is the billed hosted provider. So today's loopback server has the **xxS loaded**, not B13 pass's
+  `iq3_s` - asking it for `iq3_s` is a named substitution a launch record must state.
+- **what the loopback wall is NOT**: the 1,108 / 1,607 / 1,800 s walls above were paid on the LAN
+  server, a different model loaded; the only loopback walls on record are 3 arms of rc 1 in 15 s
+  against a dead server (this section) and B13's starved `--chunk 5 --timeout 600` pass (130m27.162s
+  for 130 arms, 66 killed at the cap). The LOOPBACK per-arm wall with nothing else in flight is
+  UNMEASURED, so a loopback pass is possible and not yet priced. Node arithmetic over the committed
+  probe walls, 0 requests, answers the serial wall table today: per-arm last-attempt 1,108 / 1,607 /
+  1,800 s, retry-inclusive 1,108 / 5,267 / 7,320 s, so 26 arms = 8.0 / 11.6 / 38.0 / 52.9 h, 130 arms
+  = 40.0 / 58.0 / 190.2 / 264.3 h, 182 arms = 56.0 / 81.2 / 266.3 / 370.1 h on that local quantized
+  server; on the hosted deepinfra model, whose arms ran 30-120 s each, the same counts are 0.2-0.9 /
+  1.1-4.3 / 1.5-6.1 h of serial arm wall and 26 / 130 / 182 BILLING requests.
 - **decision**: implemented, and NO pass was launched. The launch gate is what makes the next
   provider event cheap to think about; `event-launch-gate` in the goal is the one-arm probe the
   operator approves, not this session's.
