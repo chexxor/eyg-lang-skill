@@ -24,8 +24,7 @@
 #             = 13,695 s - the retry-inclusive line matches the wall that was actually paid
 #             (an attempt that failed with the host's abort TEXT returns fast, so that line is
 #             the bound for a timeout-killed arm, which is what a queued local server does).
-#   spend     requests sent, and the provider's declared cost and baseUrl from ~/.pi/agent/models.json
-#   spend     requests sent, and the provider's declared cost and baseUrl from ~/.pi/agent/models.json
+#   spend     requests sent, then the provider's declared cost and baseUrl read from ~/.pi/agent/models.json
 #   answered  rc 0 with a non-empty .txt for every arm; an aborted or empty arm exits 1, which
 #             means "do not launch the pass yet, fix the timeout first"
 #
