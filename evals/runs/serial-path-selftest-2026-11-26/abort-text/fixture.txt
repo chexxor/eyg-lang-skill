@@ -1,0 +1,8 @@
+provider: selftest
+model: shim/serial
+fixture-path: /home/chexxor/Git/pi-eyg-expressions/.ai-work/serial-selftest-shim
+fixture-commit: c7f0ce7b5ef33ec2b703cf52bd2c7748d577f5e0
+fixture-repeat: 1
+cases-dir: /home/chexxor/Git/pi-eyg-expressions/evals
+cases-sha: 087d1cd888a9526a
+written-by: instrument/sweep.sh

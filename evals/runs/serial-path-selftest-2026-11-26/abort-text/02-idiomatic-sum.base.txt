@@ -1,0 +1,1 @@
+selftest answer after an abort, not from a model

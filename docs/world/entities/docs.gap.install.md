@@ -3,7 +3,7 @@ id: docs.gap.install
 type: entity
 owner: delegate
 status: current
-verified_at: 2026-11-25
+verified_at: 2026-11-26
 verify: "grep -q '\"skills\":' package.json && grep -q './CHANGELOG.md' package.json && [ -z \"$(git remote -v)\" ]"
 confidence: high
 sources: [package.json, .pi/settings.json, docs/guides/start-here.md]
