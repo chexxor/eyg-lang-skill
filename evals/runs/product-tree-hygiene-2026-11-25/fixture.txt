@@ -1,0 +1,8 @@
+provider: selftest
+model: none/0-requests
+fixture-path: /home/chexxor/Git/pi-eyg-expressions
+fixture-commit: 0be8ff6a12b25eeb9644e670fb0e8211083c61d9
+fixture-repeat: 1
+cases-dir: /home/chexxor/Git/pi-eyg-expressions/evals
+cases-sha: da498215b22df178
+written-by: hand record for scripts/check-tree.sh (offline gate, 0 requests)

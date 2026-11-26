@@ -114,3 +114,29 @@ after the one-home-per-fact pass took 860 bytes out of three reference pages
 nearest its ceiling at 11,036 of 13,000. The gate's own `--self-test`
 plants an oversized file in a temp copy and requires red, so a green run means the tree is
 inside budget, not that the gate is asleep.
+
+---
+id: invariant.package-tree-declared
+type: invariant
+owner: delegate
+status: current
+verified_at: 2026-11-26
+verify: "cd skills/eyg-expressions && ./scripts/check-tree.sh > /dev/null"
+confidence: high
+sources: [skills/eyg-expressions/scripts/check-tree.sh, docs/world/decisions/ADR-004-skill-content-budget.md]
+supersedes: null
+superseded_by: null
+---
+
+# The package directory holds only entries the package declares
+
+`scripts/check-tree.sh` prints one row per entry under `skills/eyg-expressions/` and fails
+any entry that is not `SKILL.md`, `references/*.md`, `scripts/*.{sh,py}`, `examples/*.eyg` or
+`traps/*.eyg`. The budget gate counts four of those homes and the snippet gate reads only
+them, so a stray file is invisible to both and the next `git add skills` commits it. Measured
+in the product on 2026-11-25: five untracked PostScript files named `argparse`, `re`,
+`subprocess`, `sys`, `tempfile` - five files of 55,064,78x bytes, 263 MB in all, an
+ImageMagick render that no gate reported and nothing in the tree opened - deleted that day.
+This gate is what stops the class from being committed. Today: 24 entries, 20 files, 4 dirs,
+0 undeclared; the gate's own `--self-test` plants one small stray and passes only when the
+planted copy goes red, so a green run means the tree is declared, not that the gate is asleep.

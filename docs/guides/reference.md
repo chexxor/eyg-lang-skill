@@ -50,8 +50,9 @@ product gate protects.
 | Command | Proves | Wall |
 | --- | --- | --- |
 | `cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1` | every snippet in the shipped skill executes; 81 blocks, 0 failed today | 9.0-10.2 s `@measured 2026-11-22` |
-| `cd skills/eyg-expressions && ./scripts/check-links.sh --subject ../../fixtures/d6752f1` | every path the shipped skill cites is a page that exists in the package or in the subject; 48 citations, 0 dead. `--self-test` plants two and passes only when both go red | 0.03-0.05 s `@measured 2026-11-23` |
+| `cd skills/eyg-expressions && ./scripts/check-links.sh --subject ../../fixtures/d6752f1` | every path the shipped skill cites is a page that exists in the package or in the subject; 53 citations, 0 dead. `--self-test` plants two and passes only when both go red | 0.03-0.05 s `@measured 2026-11-25` |
 | `cd skills/eyg-expressions && ./scripts/check-grammar.sh --subject ../../fixtures/d6752f1` | the shapes `references/syntax.md` states in prose are the shapes the subject's parser accepts; 22 productions, 43 parses, 0 drifted. Each row names the parser file it checked. `--self-test` plants both directions and passes only when both go red | 1.2-4.0 s `@measured 2026-11-23` |
+| `cd skills/eyg-expressions && ./scripts/check-tree.sh` | every entry under the product directory is a declared one; 24 entries, 0 undeclared. `--self-test` plants one stray file and passes only when the planted copy goes red | 0.10 s `@measured 2026-11-25` |
 | `cd fixtures/d6752f1 && eyg script entry.eyg` | the subject's own suite: 100 passed, 0 failed | 6.1-6.2 s |
 | `git -C fixtures/d6752f1 status --porcelain \| wc -l` | the subject is unedited; must print 0 | 0.02 s |
 
@@ -91,6 +92,6 @@ table without its fixture cannot be re-run.
 | `skills/eyg-expressions/` | the product: `SKILL.md` at 80 of 80 lines (`invariant.skill-line-budget`), `references/` one hop deep, `scripts/` |
 | `instrument/` | the harness: `sweep.sh`, `grade.sh`, `score.mjs`, `aggregate.mjs`; never loaded by an agent (`lab.instrument`) |
 | `evals/` | 13 case files, `contexts/`, `runs/`, and `measured.md` (`layout-provenance` owns the fixture rule) |
-| `docs/world/` | 53 claims: 11 entity pages, 5 invariants, 7 ADRs, 3 runbooks, 27 traps (`ADR-000-world-model`) |
+| `docs/world/` | 54 claims: 11 entity pages, 6 invariants, 7 ADRs, 3 runbooks, 27 traps (`ADR-000-world-model`) |
 | `docs/guides/` | the four kinds of `ADR-003-doc-audiences-and-kinds`, plus `docs/check.sh`, the gate that gates them |
 | `notes/` | decisions and trade-offs the code cannot show, with `name`/`description`/`date` (`lab.context`) |

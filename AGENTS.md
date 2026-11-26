@@ -67,10 +67,11 @@ Anything under a second is a loop; anything slower is an event and names its cos
 | folding passes | `instrument/aggregate.mjs` | 0.03 s, 0 requests |
 | the doc rules | `sh docs/check.sh` | 16.1-27.6 s wall (16.1-17.7 s on a quiet host), 30 checks, offline, 0 requests `@measured 2026-11-21` |
 | a one-line change to product prose | the snippet gate above | the loop that keeps references from drifting |
-| the package fits its declared budget | `./skills/eyg-expressions/scripts/check-budget.sh` (`--self-test` proves it can go red) | 0.085 s, 0 requests, 34,326 of 40,000 bytes `@measured 2026-11-23` |
-| the package's citations | `cd skills/eyg-expressions && ./scripts/check-links.sh --subject ../../fixtures/d6752f1` (`--self-test` proves it can go red) | 0.03-0.05 s, 52 citations, 0 dead, 0 requests `@measured 2026-11-23` |
+| the package fits its declared budget | `./skills/eyg-expressions/scripts/check-budget.sh` (`--self-test` proves it can go red) | 0.085 s, 0 requests, 34,370 of 40,000 bytes `@measured 2026-11-25` |
+| the package's citations | `cd skills/eyg-expressions && ./scripts/check-links.sh --subject ../../fixtures/d6752f1` (`--self-test` proves it can go red) | 0.03-0.05 s, 53 citations, 0 dead, 0 requests `@measured 2026-11-25` |
 | the grammar the package teaches | `cd skills/eyg-expressions && ./scripts/check-grammar.sh --subject ../../fixtures/d6752f1` (`--self-test` proves it can go red) | 1.2-4.0 s, 22 productions, 43 parses, 0 drifted, 0 requests `@measured 2026-11-23` |
 | the exit status and message each trap row quotes | `cd skills/eyg-expressions && ./scripts/check-exits.py` (`--self-test` proves it can go red) | 2.4 s, 23 rows, 26 claims, 0 drifted, 0 requests `@measured 2026-11-23` |
+| the package directory holds only declared entries | `cd skills/eyg-expressions && ./scripts/check-tree.sh` (`--self-test` proves it can go red) | 0.10 s, 24 entries, 0 undeclared, 0 requests `@measured 2026-11-25` |
 
 The generated `00-map.md` footer names `npm run world`, `npm run world:lint` and `npm run world:map`
 aliases that do not exist here: this `package.json` has no `scripts`. The real commands are the four

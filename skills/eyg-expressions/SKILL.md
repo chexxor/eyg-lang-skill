@@ -77,4 +77,4 @@ match !int_parse(text) {
 - Tests, policy, pinning: `eyg_packages/aok/`, `guides/writing_tests_with_aok.md`, `eyg_packages/overlay/policy.eyg`;
   a bare `@standard` floats, so pin it with `import "eyg_packages/standard/index.eyg.json"` or a `#<cid>` content reference.
 - Keep this package true: `scripts/verify-snippets.sh --subject <repo>` runs every fence, `scripts/check-exits.py` every Exit cell,
-  `scripts/check-grammar.sh` every shape the prose names; `scripts/check-builtins.sh`, `scripts/check-links.sh`, `scripts/check-skill.sh` the names, cites and front matter.
+  `scripts/check-grammar.sh` every shape the prose names; `scripts/check-builtins.sh`, `scripts/check-links.sh`, `scripts/check-skill.sh`, `scripts/check-tree.sh` the names, cites, front matter and directory entries.

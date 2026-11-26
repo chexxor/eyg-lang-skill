@@ -1,0 +1,37 @@
+self-test on a copy at /tmp/tmp.5QNwswg4wC - the clean copy must be green, the planted copy red
+--- pass 1: the clean copy
+path                               kind       bytes verdict     why
+examples                           d              - ok          -
+examples/minimal.eyg               f            310 ok          -
+examples/tricky.eyg                f           2472 ok          -
+examples/typical.eyg               f           1126 ok          -
+references                         d              - ok          -
+references/builtins.md             f           4874 ok          -
+references/effects.md              f           3326 ok          -
+references/syntax.md               f           5638 ok          -
+references/traps.md                f          10544 ok          -
+scripts                            d              - ok          -
+scripts/audit-package.py           f           7321 ok          -
+scripts/check-budget.sh            f           6445 ok          -
+scripts/check-builtins.sh          f           2016 ok          -
+scripts/check-exits.py             f          10680 ok          -
+scripts/check-grammar.sh           f          11744 ok          -
+scripts/check-links.sh             f           8849 ok          -
+scripts/check-skill.sh             f           6153 ok          -
+scripts/check-snippet.sh           f           1940 ok          -
+scripts/check-tree.sh              f           4744 ok          -
+scripts/verify-snippets.sh         f           7787 ok          -
+SKILL.md                           f           4784 ok          -
+traps                              d              - ok          -
+traps/bad-exit-code.eyg            f            641 ok          -
+traps/not-a-script.eyg             f            655 ok          -
+TOTAL                              entries       junk TOTAL       PASS
+checked 24 entries (20 files, 4 dirs); 0 undeclared, 0 undeclared bytes
+
+--- pass 2: a planted stand-in for the 2026-11-25 class (one small top-level file,
+    named after a Python module, that no gate above would have seen)
+argparse                           f           2108 UNDECLARED  not SKILL.md, references/*.md, scripts/*.{sh,py}, examples/*.eyg or traps/*.eyg
+TOTAL                              entries       junk TOTAL       FAIL
+checked 25 entries (21 files, 4 dirs); 1 undeclared, 2108 undeclared bytes
+self-test passed: green on the real tree, red with a planted stray - the gate can fail
+self-test rc=0

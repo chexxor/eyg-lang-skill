@@ -1,0 +1,46 @@
+== size budget for /home/chexxor/Git/pi-eyg-expressions/skills/eyg-expressions (ceilings from ADR-004-skill-content-budget.md)
+file                              bytes  ceiling  lines    max verdict
+SKILL.md                           4784     6000     80     80 PASS
+references/syntax.md               5638     9000    237      - PASS
+references/builtins.md             4874     6000     91      - PASS
+references/effects.md              3326     6000     88      - PASS
+references/traps.md               10544    13000    358      - PASS
+examples/minimal.eyg                310     1500      8      - PASS
+examples/typical.eyg               1126     1500     39      - PASS
+examples/tricky.eyg                2472     2500     70      - PASS
+traps/not-a-script.eyg              655     1500     13      - PASS
+traps/bad-exit-code.eyg             641     1500     14      - PASS
+TOTAL                             34370    40000      -      - PASS
+note: bytes, lines and fences proxy the loaded text. Loaded model tokens are
+      UNVERIFIED here - no tokenizer on this host, and one probe request is a
+      BACKLOG event. The byte figure is a floor, not the number.
+
+== files no written path reaches from SKILL.md (the auditor's heuristic)
+  none
+== duplicate-fact candidates (same code span in more than one file)
+  !fix                                         in references/builtins.md, references/syntax.md, references/traps.md
+                                               opens a table row in: references/builtins.md
+  !int_add(1, 2)                               in SKILL.md, references/traps.md
+                                               appears only inside sentences - no page defines it as a row
+  !int_divide                                  in references/builtins.md, references/syntax.md
+                                               opens a table row in: references/builtins.md
+  !int_parse                                   in references/builtins.md, references/traps.md
+                                               opens a table row in: references/builtins.md
+  !list_fold                                   in references/builtins.md, references/traps.md
+                                               opens a table row in: references/builtins.md
+  !list_map(xs, f)                             in SKILL.md, references/traps.md
+                                               opens a table row in: SKILL.md
+  !name                                        in SKILL.md, references/builtins.md
+                                               appears only inside sentences - no page defines it as a row
+  !str_len(s)                                  in SKILL.md, references/traps.md
+                                               appears only inside sentences - no page defines it as a row
+  eyg check                                    in SKILL.md, references/traps.md
+                                               appears only inside sentences - no page defines it as a row
+  eyg check -c                                 in SKILL.md, references/builtins.md, references/traps.md
+                                               appears only inside sentences - no page defines it as a row
+  eyg run                                      in references/effects.md, references/traps.md
+                                               appears only inside sentences - no page defines it as a row
+  eyg script                                   in SKILL.md, references/effects.md, references/traps.md
+                                               opens a table row in: references/traps.md
+  code spans appearing in more than one file: 12
+budget rc=0

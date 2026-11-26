@@ -688,3 +688,30 @@ aborted` arms of `evals/runs/2026-11-21-strata-iqs-n5/` (B13's confound).
 - **cost**: re-grading is offline, not an event - `instrument/grade.sh` then `instrument/score.mjs` over the two
   recorded 13-case dirs, 216-259 s each, 0 requests, no arm re-run. What it costs is comparability: any rubric change
   invalidates the G6 numbers recorded so far, and the bar is the operator's.
+
+## B25. A stray file in the product directory was invisible to every gate (found 2026-11-25 while committing the audit restamps)
+
+- **what was measured** (`@measured 2026-11-25`, local clock; `evals/runs/product-tree-hygiene-2026-11-25/`):
+  `git status --porcelain` listed 5 untracked files inside `skills/eyg-expressions/` named `argparse`,
+  `re`, `subprocess`, `sys`, `tempfile`. `find skills -size +1M -type f` found them; `du -h` said 263 MB
+  for the whole product directory where it had said 136 K a moment before. Each file was 55,064,787 bytes
+  of PostScript - `%!PS-Adobe-3.0`, `%%Creator: (ImageMagick)`, a 4096x2212 canvas - i.e. an image render
+  from a harness that renders, not a package file. Nothing under version control or inside any script
+  opened them; the names are the Python imports a `find -name '*import*'` sweep had printed instead.
+- **what was done that day**: the 5 files were deleted and the deletion committed (`0be8ff6`), which left
+  the class open - a `git add skills` on a host that renders again would commit 263 MB into the product
+  again, and every gate stays green because none of them looks outside the four homes it counts.
+- **trigger** (taken the same day): close the class with a gate, not with another deletion.
+  `scripts/check-tree.sh` prints one row per entry under the product directory and fails any entry that
+  is not `SKILL.md`, `references/*.md`, `scripts/*.{sh,py}`, `examples/*.eyg` or `traps/*.eyg`; its
+  `--self-test` copies the package to a temp dir, requires the clean copy green, plants one small top-level
+  stray named `argparse`, and passes only when the planted copy goes red. The check is in `docs/check.sh`
+  as `package-tree` and in `docs/world/invariants.md` as `invariant.package-tree-declared`.
+- **cost**: 0.10 s wall, 0 requests, offline. The gate adds 0 loaded bytes: `check-budget.sh` counts
+  `SKILL.md`, `references/`, `examples/` and `traps/` only, so its TOTAL moved 34,326 -> 34,370 of
+  40,000 because the one `SKILL.md` line that names the new script grew by 44 B (4,740 -> 4,784 B,
+  still 80 of 80 lines). `check-links.sh` and `check-grammar.sh` keep their counts because the new
+  file is a gate, not a page an agent loads.
+- **not changed here**: the render itself - no package script renders images, so the writer is the harness
+  around this workspace and stays UNVERIFIED as to which session wrote it; the 5 files were already gone
+  by the time this item was written, so the record names the class and its byte sizes, not a live sample.

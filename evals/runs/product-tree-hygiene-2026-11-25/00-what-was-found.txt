@@ -1,0 +1,34 @@
+What sat in the product directory, measured 2026-11-25 (local clock) while committing the audit restamps.
+
+git status --porcelain listed 5 untracked files inside skills/eyg-expressions/:
+  skills/eyg-expressions/argparse
+  skills/eyg-expressions/re
+  skills/eyg-expressions/subprocess
+  skills/eyg-expressions/sys
+  skills/eyg-expressions/tempfile
+
+find skills -size +1M -type f -> the same 5 paths.
+du -h skills -> 263M (it had read 136K before they appeared, same session).
+wc -c of each -> 55,064,787 bytes each, 275,323,935 for the five on disk with headers.
+head -c 120 of one:
+  %!PS-Adobe-3.0
+  %%Title: (argparse)
+  %%Creator: (ImageMagick)
+  %%CreationDate: 2026-11-25T05:29:45+00:00
+  %%EndComments
+  %ImageMagick 7.1.1-43 Debian
+  %%BeginImage
+  %%ImageName: Image
+  %%BoundingBox: 0 0 4096 2212
+  %%Layers: off
+  %%BeginRaster
+So: a PostScript raster an ImageMagick write produced, 4096x2212, named after Python modules,
+in the directory a pi package installs from. Not a package file; nothing under version control
+and no script opened it.
+
+git check-ignore -q per path -> NOT ignored (5 times): a `git add skills` would have committed
+263 MB into the product.
+
+Fixed that day, and only that: `rm -v` the 5 paths, then commit the deletion (0be8ff6).
+Product directory back to 136K, du -h skills/eyg-expressions after: 136K.
+The class was left open until scripts/check-tree.sh landed the same day.

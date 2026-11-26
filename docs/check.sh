@@ -233,6 +233,9 @@ node pi-simple-world-model/bin/world_verify.mjs --all >/dev/null 2>&1 && pass "c
 ( cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1 ) |
   tail -1 | grep -q '0 failed' && pass "product-gate" "the shipped skill's snippets still execute" \
   || fail "product-gate" "the product snippet gate now fails: the skill moved out of scope"
+# a stray file in the product is invisible to the budget gate and gets committed by `git add skills`
+( cd skills/eyg-expressions && ./scripts/check-tree.sh > /dev/null ) && pass "package-tree" "the product directory holds only declared entries" \
+  || fail "package-tree" "the product directory holds an undeclared entry (run scripts/check-tree.sh)"
 [ "$(cd fixtures/d6752f1 && eyg script entry.eyg 2>/dev/null | tail -1)" = "100 passed, 0 failed" ] \
   && pass "subject-suite" "the subject's own suite still passes" \
   || fail "subject-suite" "the subject suite no longer answers 100 passed, 0 failed"

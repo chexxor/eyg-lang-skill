@@ -40,6 +40,7 @@ the command that re-checks each one. Task state and session narrative do not bel
 | invariant.subject-left-clean | An arm that edits `fixtures/d6752f1` edits the library it is measuring, and the next measurement is of a different ... | delegate | 2026-11-26 |
 | invariant.harness-parses | A sweep that starts with a syntax error silently measures nothing, and a scorecard of nothing looks like a scorecard of ... | delegate | 2026-11-26 |
 | invariant.package-fits-budget | `scripts/check-budget.sh` prints each file's bytes, lines and its declared ceiling and fails past any of them - and ... | delegate | 2026-11-26 |
+| invariant.package-tree-declared | `scripts/check-tree.sh` prints one row per entry under `skills/eyg-expressions/` and fails any entry that is not ... | delegate | 2026-11-26 |
 | ADR-000-world-model | ## Context Agents rediscover the layout, act on stale assumptions, and re-litigate settled decisions. | human | 2026-11-26 |
 | ADR-001-instrument-outside-language-repo | The instrument, its fixture (a detached worktree of the language repo) and its subject (the same tree) shared one ... | delegate | 2026-11-26 |
 | ADR-002-world-model-tool-vendored | ## Context Every gate of this workspace was `node ../eyg-lang/pi-simple-world-model/bin/world_*.mjs --root .` until ... | delegate | 2026-11-26 |
@@ -53,7 +54,7 @@ the command that re-checks each one. Task state and session narrative do not bel
 
 ## Where to look for a claim
 
-- entities: 11 · invariants: 5 · decisions: 7 · runbooks: 3 · traps: 27
+- entities: 11 · invariants: 6 · decisions: 7 · runbooks: 3 · traps: 27
 - suspect right now: lab.instrument, invariant.subject-left-clean, invariant.harness-parses
 - re-check everything: `npm run world` · gate: `npm run world:lint` · regenerate this index: `npm run world:map`
 <!-- END GENERATED -->
