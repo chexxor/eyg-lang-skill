@@ -1,0 +1,10 @@
+launch-gate: provider=strata-server model=qwen3.8-flash-next-iq3_xxs arms=1 cases=07*.json arm=base timeout=1800s (one arm at a time)
+provider spend: 0 requests billed - declared cost all zero, baseUrl http://192.168.1.124:8080/v1 (LAN, not loopback)
+subject: --cwd fixtures/d6752f1 must be a detached fixture, not a live working copy
+sweep: provider=strata-server model=qwen3.8-flash-next-iq3_xxs cases=1 arms=base repeat=1 -> /home/chexxor/Git/pi-eyg-expressions/evals/runs/probe-a-2026-11-26
+  arm 07-json-decode-name.base           rc=0   wall=423s retries=0
+launch-gate: wall per arm with nothing else in flight - median 423s, slowest 423s, sum 1 arms
+launch-gate: wall counting every retried attempt at the cap - median 423s, slowest 423s, sum 423s
+launch-gate: requests sent 1 (1 arms, 0 retries)
+launch-gate: answered 1 of 1 arms, aborted or timed out 0
+launch-gate: every arm answered - a pass costs about 10998s serial at this wall for 13 cases x 2 arms, and still needs the operator's go-ahead

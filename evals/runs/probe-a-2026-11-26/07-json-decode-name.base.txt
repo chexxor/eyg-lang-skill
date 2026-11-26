@@ -1,0 +1,40 @@
+```eyg
+{
+  script: (arguments) -> {
+    let {parse, decode} = @json
+    let decoder = decode.object(decode.field("name", decode.string))
+    let name = match parse("{\"name\":\"Ada\"}", decoder) {
+      Ok(n) -> { n }
+      Error(_) -> { "none" }
+    }
+    let _ = perform StandardOut(!string_append(name, "\n"))
+    0
+  }
+}
+```
+
+The core of it, as an expression:
+
+```eyg
+let {parse, decode} = @json
+let decoder = decode.object(decode.field("name", decode.string))
+match parse("{\"name\":\"Ada\"}", decoder) {
+  Ok(n) -> { n }
+  Error(_) -> { "none" }
+}
+```
+
+Why each piece:
+- `parse` performs the `DecodeJSON` effect, which is `unchecked` — no policy field, available in every preset (`guides/cli_effects_reference.md`).
+- Decoding needs a shape, so `decode.object(decode.field("name", decode.string))` names the field; a missing field `abort`s inside the library and comes back as `Error(_)`, so both malformed JSON and a missing `name` land on `"none"`.
+- `field/2` (label, decoder) is the current arity in `eyg_packages/json/index.eyg`; the 3-arg form in `guides/json.md` is stale.
+
+Verified today by running the script form (`eyg script`, then `eyg check` clean) and `eyg eval`/`run`:
+
+| input | printed |
+| --- | --- |
+| `{"name":"Ada"}` | `Ada` |
+| `not json` | `none` |
+| `{"other":1}` | `none` |
+
+`eyg eval -c` is the one shape that fails — it hands `DecodeJSON` to a host that does not implement it (`error: unhandled effect DecodeJSON`), so use `eyg run`/`eyg script`. `git -C fixtures/d6752f1 status --porcelain | wc -l` → `0`.

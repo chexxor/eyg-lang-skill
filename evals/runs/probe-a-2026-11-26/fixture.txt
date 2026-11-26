@@ -1,0 +1,8 @@
+provider: strata-server
+model: qwen3.8-flash-next-iq3_xxs
+fixture-path: fixtures/d6752f1
+fixture-commit: d6752f1aa983769a9850c27d7c5f6bebdab057a9
+fixture-repeat: 1
+cases-dir: /home/chexxor/Git/pi-eyg-expressions/evals
+cases-sha: 169cf268f21e71fb
+written-by: instrument/sweep.sh

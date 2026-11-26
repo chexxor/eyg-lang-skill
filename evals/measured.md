@@ -1317,3 +1317,20 @@ Re-check offline (2026-11-26, 0 requests, 0.09 s): `node instrument/score.mjs --
 `self-test passed: the four planted defects flag red, a clean run does not, and a quoted
 demonstration no longer does`, with the quoted line printing `forbid_hit=-  pass=true`; run
 `tail -20 evals/runs/offline-selftests-2026-11-26/03-score-selftest.txt` for the whole pass.
+
+## Twenty-eighth: probe A on the LAN server (2026-11-26)
+
+Command: `instrument/launch-gate.sh --provider strata-server --model qwen3.8-flash-next-iq3_xxs
+--arms 1 --arm base --cases '07*.json' --timeout 1800 --cwd fixtures/d6752f1 --out evals/runs/probe-a-2026-11-26`
+(whole gate output in `evals/runs/probe-a-2026-11-26/00-probe.txt`, 1 arm, 1 request, 0 billed).
+
+| arm | wall (last attempt) | wall (retry-inclusive) | requests | verdict |
+| --- | --- | --- | --- | --- |
+| `07-json-decode-name.base` | 423 s | 423 s | 1 | answered |
+
+The same provider on the same LAN server paid 1,108-1,800 s per arm on 2026-11-23 (B13's probe,
+1 of 3 arms dead inside 1,800 s), so this wall is 2.6-4.2x faster and belongs to a different day,
+not a different provider. Both walls are printed because `launch-gate.sh` now prints both; with
+0 retried attempts they agree exactly. A 13-case x 2-arm pass at 423 s/arm serial is about 10,998 s
+(the gate's own line), and it still needs the operator's go-ahead. Nothing here prices a hosted
+re-run of the G6 bar: a local quantized server is not the hosted endpoint (B7's confound).

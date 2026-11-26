@@ -1,0 +1,70 @@
+PROBE A - one arm, LAN local server, 0 billed requests (@measured 2026-11-26 local 22:31 -> 23:0x)
+Source of every number: `cat evals/runs/probe-a-2026-11-26.log` (whole, pasted below) plus
+`cat evals/runs/probe-a-2026-11-26/*.stat`, and `date -u` at both ends.
+
+WHAT THIS RECORD IS
+===================
+The approved ONE-ARM probe, not a measurement pass: it answers "what is the natural wall per arm
+on the LAN server today" so the persona experiment's size can be chosen from a measured number
+rather than the 2026-11-23 probe's wall. No pass was launched; `--arms 1`.
+
+GATE OUTPUT, pasted whole
+=========================
+launch-gate: provider=strata-server model=qwen3.8-flash-next-iq3_xxs arms=1 cases=07*.json arm=base timeout=1800s (one arm at a time)
+provider spend: 0 requests billed - declared cost all zero, baseUrl http://192.168.1.124:8080/v1 (LAN, not loopback)
+subject: --cwd fixtures/d6752f1 must be a detached fixture, not a live working copy
+sweep: provider=strata-server model=qwen3.8-flash-next-iq3_xxs cases=1 arms=base repeat=1 -> /home/chexxor/Git/pi-eyg-expressions/evals/runs/probe-a-2026-11-26
+  arm 07-json-decode-name.base           rc=0   wall=423s retries=0
+launch-gate: wall per arm with nothing else in flight - median 423s, slowest 423s, sum 1 arms
+launch-gate: wall counting every retried attempt at the cap - median 423s, slowest 423s, sum 423s
+launch-gate: requests sent 1 (1 arms, 0 retries)
+launch-gate: answered 1 of 1 arms, aborted or timed out 0
+launch-gate: every arm answered - a pass costs about 10998s serial at this wall for 13 cases x 2 arms, and still needs the operator's go-ahead
+
+WHO ANSWERED
+============
+Provider `strata-server`, baseUrl `http://192.168.1.124:8080/v1` (LAN, not loopback). The model
+id passed is `qwen3.8-flash-next-iq3_xxs`; `curl -s -m 8 http://192.168.1.124:8080/health` the same
+hour answers `{"status":"ok","max_context":131072,"model":"qwen3.8-flash-next-coder-iq1_m",...,"loaded":true}`
+- the server LOADS `qwen3.8-flash-next-coder-iq1_m`, which is not the id passed, so the name in a
+`fixture.txt` line is the id the client asked for and the name in this paragraph is what answered.
+The loopback server answered too today (`curl -s -m 8 http://127.0.0.1:8080/health` rc 0, model
+`qwen3.8-flash-next-iq3_s`, max_context 204800) - the 2026-11-23 record that called it DEAD is a
+record of that day, not of today.
+
+THE WALL, both lines
+====================
+Last attempt: median 423 s, slowest 423 s, sum 423 s over 1 arm. Retry-inclusive: 423 s (0 retries
+at the 1,800 s cap, so the two lines agree exactly). Requests sent: 1 for 1 arm.
+Answered 1 of 1; aborted or timed out 0.
+
+WHY THIS WALL IS NOT THE 2026-11-23 WALL
+========================================
+The 2026-11-23 probe on the SAME server paid 1,108-1,800 s per arm and 1 of 3 arms died inside
+1,800 s. Today one arm answered in 423 s, 2.6-4.2x faster. Nothing here says the server was idle
+then and busy now, and a local quantized server is not comparable to the hosted endpoint (B7-style
+confound, unchanged): this wall prices THIS server's persona sessions, and nothing in this record
+may be pasted into the cost of a hosted re-run of the G6 bar.
+
+THE SIZE THE EXPERIMENT IS CHOSEN FROM
+======================================
+Persona sessions run serially on this provider, so N sessions cost about N x 423 s. Chosen for the
+persona lane: 6 sessions = 2 goals x 3 cases, one `with-package` and one `without-package` arm each,
+about 2,538 s (42 min) of wall, 0 billed requests. 12 sessions (x2 the arms) would be about 5,076 s
+(85 min) and is NOT launched; it needs its own go-ahead.
+
+EFFECT ON THE FIXTURE
+=====================
+`git -C fixtures/d6752f1 status --porcelain | wc -l` printed 0 directly after the gate exited, and
+`git -C fixtures/d6752f1 status --porcelain | grep -vc 'docs/world/'` printed 0 - this arm wrote
+nothing that stayed. No revert was needed, so none was recorded.
+stat lines:
+0 423s qwen3.8-flash-next-iq3_xxs retries=0
+sizes:
+drwxr-xr-x. 1 chexxor chexxor  160 Nov 26 16:46 .
+drwxr-xr-x. 1 chexxor chexxor 3474 Nov 26 16:31 ..
+-rw-r--r--. 1 chexxor chexxor 3989 Nov 26 16:46 00-probe.txt
+-rw-r--r--. 1 chexxor chexxor   44 Nov 26 16:38 07-json-decode-name.base.stat
+-rw-r--r--. 1 chexxor chexxor 1546 Nov 26 16:38 07-json-decode-name.base.txt
+-rw-r--r--. 1 chexxor chexxor  278 Nov 26 16:31 fixture.txt
+span: 2026-11-26 16:31:37.653624632 -0600 -> 2026-11-26 22:46:04
