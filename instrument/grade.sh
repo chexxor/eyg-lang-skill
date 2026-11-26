@@ -3,6 +3,12 @@
 #
 #   instrument/grade.sh [--repo-cwd DIR] <answer-file>...
 #
+#   instrument/grade.sh --self-test              # offline, 0 model requests: write two answer
+#                                                # files of our own - one block that cannot parse,
+#                                                # one that can - and pass only when the first is
+#                                                # graded red and the second green (an eyg call, no
+#                                                # request)
+#
 # For every fenced ```eyg block: `eyg check -c`, `eyg eval -c`, `eyg run -c`.
 # A block containing `script: (` is written to a file and graded with
 # `eyg check <file>` plus `eyg script <file>` instead. Any `eyg ...` line the
@@ -31,15 +37,17 @@ set -euo pipefail
 repo_cwd=''
 ctx_dir=''
 files=()
+self_test=0
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --repo-cwd) repo_cwd="$2"; shift 2 ;;
     --contexts) ctx_dir="$2"; shift 2 ;;
+    --self-test) self_test=1; shift ;;
     -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
     *) files+=("$1"); shift 1 ;;
   esac
 done
-[ "${#files[@]}" -gt 0 ] || { echo "usage: grade.sh [--repo-cwd DIR] <answer-file>..."; exit 2; }
+if [ "$self_test" = 0 ] && [ "${#files[@]}" -eq 0 ]; then echo "usage: grade.sh [--repo-cwd DIR] <answer-file>..."; exit 2; fi
 [ -n "$repo_cwd" ] && { [ -d "$repo_cwd" ] || { echo "no --repo-cwd dir at $repo_cwd"; exit 2; }; }
 [ -n "$ctx_dir" ] && { [ -d "$ctx_dir" ] || { echo "no --contexts dir at $ctx_dir"; exit 2; }; }
 
@@ -55,6 +63,35 @@ run() { # run LABEL cmd...: one line per command with its exit and merged output
   if out="$( "$@" 2>&1 )"; then rc=0; else rc=$?; fi
   printf '%s exit=%s out=%s\n' "$label" "$rc" "$(printf '%s' "$out" | tr '\n' '|')"
 }
+
+if [ "$self_test" = 1 ]; then
+  # A green grading pass whose every block exited 0 and a green grading pass that graded
+  # nothing look the same in the record, and score.mjs reads whatever this script wrote. The
+  # self-test writes two answer files of its own - one fence that cannot parse, one that can -
+  # and runs the real grading path on each, requiring red first and green second. `eyg` is a
+  # local compiler: 0 model requests.
+  tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+  printf 'A fence that cannot parse: `let x = ` has no value.\n```eyg\nlet x = \n```\n' > "$tmp/planted.base.txt"
+  printf 'A fence that can:\n```eyg\n1\n```\n' > "$tmp/clean.base.txt"
+  echo "self-test on two synthetic answers - the unparseable fence is graded red first"
+  bad_out=$("$0" "$tmp/planted.base.txt" 2>&1 || true)
+  bad_red=$(printf '%s\n' "$bad_out" | grep -cE 'block [0-9]+ \[[^]]+\] exit=[^0]' || true)
+  printf '%s\n' "$bad_out" | grep -E 'block [0-9]+ \[' | head -4
+  echo "planted: $bad_red block line(s) with a nonzero exit (wanted at least 1)"
+  echo "--- the clean answer"
+  good_out=$("$0" "$tmp/clean.base.txt" 2>&1 || true)
+  good_red=$(printf '%s\n' "$good_out" | grep -cE 'block [0-9]+ \[[^]]+\] exit=[^0]' || true)
+  good_n=$(printf '%s\n' "$good_out" | grep -cE 'block [0-9]+ \[' || true)
+  printf '%s\n' "$good_out" | grep -E 'block [0-9]+ \[' | head -4
+  echo "clean: $good_n block line(s) graded, $good_red with a nonzero exit (wanted 0 of $good_n)"
+  rm -rf "$tmp"
+  if [ "$bad_red" -ge 1 ] && [ "$good_red" = 0 ] && [ "$good_n" -ge 3 ]; then
+    echo "self-test passed: a fence that cannot parse is graded red, a clean fence is not"
+    exit 0
+  fi
+  echo "self-test FAILED: planted=$bad_red clean_red=$good_red clean_blocks=$good_n - a grader that cannot go red measures nothing"
+  exit 1
+fi
 
 for file in "${files[@]}"; do
   echo "=== $file ==="

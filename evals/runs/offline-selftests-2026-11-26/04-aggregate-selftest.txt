@@ -1,0 +1,12 @@
+command: node instrument/aggregate.mjs --self-test  # 2026-11-26 UTC
+self-test on two synthetic scorecards - the planted regression is red first
+planted pair: 02-idiomatic-sum  base 100.0% (4/4)  skill 75.0% (3/4)  delta -25.0  moved 1 of 4
+  AGGREGATE (2 cases) base 100.0% skill 87.5% delta -12.5 movement 1
+clean pair: 02-idiomatic-sum  base 100.0% (4/4)  skill 100.0% (4/4)  delta +0.0  moved 0 of 4
+  AGGREGATE (2 cases) base 100.0% skill 100.0% delta 0.0 movement 0
+self-test passed: the planted regression lands in the aggregate, a clean pair does not
+
+real	0m0.082s
+user	0m0.059s
+sys	0m0.027s
+rc=0

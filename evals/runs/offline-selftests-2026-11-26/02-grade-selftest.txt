@@ -1,0 +1,18 @@
+command: bash instrument/grade.sh --self-test  # 2026-11-26 UTC
+cli=/home/chexxor/.local/bin/eyg
+self-test on two synthetic answers - the unparseable fence is graded red first
+block 1 [check -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [eval -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+block 1 [run -c] exit=1 out=error: unexpected end of input|hint: program must end with valid expression
+planted: 3 block line(s) with a nonzero exit (wanted at least 1)
+--- the clean answer
+block 1 [check -c] exit=0 out=Integer
+block 1 [eval -c] exit=0 out=1
+block 1 [run -c] exit=0 out=
+clean: 3 block line(s) graded, 0 with a nonzero exit (wanted 0 of 3)
+self-test passed: a fence that cannot parse is graded red, a clean fence is not
+
+real	0m0.409s
+user	0m0.291s
+sys	0m0.141s
+rc=0

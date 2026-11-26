@@ -1289,3 +1289,31 @@ Re-check offline (2026-11-24, 0 requests, 0.2 s): `ls evals/runs/*/fixture.txt |
 table of its own in this file, only a `fixture.txt`), and `git ls-files evals/runs | grep -c
 fixture.txt` answers 10 because the four newest of the fourteen are this session's records and
 are still untracked.
+
+# Twenty-seventh: the rubric boundary the grading fix moved (2026-11-26)
+
+Append-only; the sections above keep their own numbers. `instrument/score.mjs` changed on
+2026-11-26: a fence that DEMONSTRATES a shape is no longer counted as a use of it. A fence is a
+demonstration when its text carries a checker error on a line of its own (`error:`) or when it is
+a claimed shell transcript (```sh), and an EYG comment line (`//`) is prose. Only the FORBID side
+of a case rule moved - the marks (`all`, `any`) still read every fence, including a demonstration,
+which is the half of `BACKLOG.md` B23 that is NOT fixed.
+
+**Every measured table in this file was taken with the OLD rubric**, because the fix landed after
+all of them: measurements 1-13, the N=10 aggregates, 23 (`2026-11-19-13cases-n5-di`), 25
+(`2026-11-21-strata-iqs-n5`), the failure profile (`failure-profile-2026-11-23`, which reads 23
+and 25), the launch gates, and the G6 re-read against 13 cases at the section above - all of them
+scored `forbid` patterns against the whole text of every fence. The recorded `scorecard.txt`
+files were not re-graded and no record file was touched: `git diff --name-only --diff-filter=M
+d25c5f4..HEAD -- evals/runs` prints nothing. What the fix would change if a recorded pass were
+re-graded, from B23 read against the flagged arms: 3 of the 13-case pass's 4 forbidden-shape
+flags on the strata pass stop flagging (`11-two-match-arms.base.5`, `12-no-type-annotations.base.5`
+and `12-no-type-annotations.skill.3`), i.e. at most 3 of its 65 skill behaviours and at most
+1/5 of the 13-case delta those tables print - an upper bound, not a re-measurement: the answers
+were not re-read against the new rule and no number here was recomputed. The G6 bar is the
+operator's and was not moved; no pass was re-graded against the new rubric.
+
+Re-check offline (2026-11-26, 0 requests, 0.09 s): `node instrument/score.mjs --self-test` answers
+`self-test passed: the four planted defects flag red, a clean run does not, and a quoted
+demonstration no longer does`, with the quoted line printing `forbid_hit=-  pass=true`; run
+`tail -20 evals/runs/offline-selftests-2026-11-26/03-score-selftest.txt` for the whole pass.

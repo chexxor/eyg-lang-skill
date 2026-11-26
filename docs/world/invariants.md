@@ -140,3 +140,29 @@ ImageMagick render that no gate reported and nothing in the tree opened - delete
 This gate is what stops the class from being committed. Today: 24 entries, 20 files, 4 dirs,
 0 undeclared; the gate's own `--self-test` plants one small stray and passes only when the
 planted copy goes red, so a green run means the tree is declared, not that the gate is asleep.
+---
+
+id: invariant.scoring-artefacts-can-go-red
+type: invariant
+owner: delegate
+status: current
+verified_at: 2026-11-26
+verify: "node instrument/score.mjs --self-test > /dev/null && node instrument/aggregate.mjs --self-test > /dev/null && bash instrument/grade.sh --self-test > /dev/null && (cd skills/eyg-expressions && ./scripts/check-builtins.sh --self-test) > /dev/null"
+confidence: high
+sources: [evals/runs/offline-selftests-2026-11-26, instrument/score.mjs, instrument/aggregate.mjs, instrument/grade.sh, skills/eyg-expressions/scripts/check-builtins.sh, docs/world/decisions/ADR-006-project-packages-not-declared-here.md]
+supersedes: null
+superseded_by: null
+---
+
+# The four artefacts that decide a score can each be shown red
+
+A green run of `score.mjs`, `aggregate.mjs`, `grade.sh` or `check-builtins.sh` used to be
+indistinguishable in the record from a run that graded nothing: the first prints an AVERAGE
+line whatever its mark tests do, the second exits 0 over 0 behaviours (the instrument bug
+`evals/measured.md` records), the third writes `eyg blocks: 0` for an answer whose fence it
+stopped extracting, the fourth says green over a builtin table it never read. Each gained a
+`--self-test` that writes its own input, plants a defect whose verdict is known in advance, and
+exits non-zero when the planted input does NOT go red. All four run offline and send 0 model
+requests; `grade.sh` calls `eyg`, a local compiler. Measured 2026-11-26: check-builtins 0.035 s,
+grade 0.406 s, score 0.084 s, aggregate 0.075 s, all rc 0, each printing the planted red pass
+before the clean green one. The record is `evals/runs/offline-selftests-2026-11-26/`.

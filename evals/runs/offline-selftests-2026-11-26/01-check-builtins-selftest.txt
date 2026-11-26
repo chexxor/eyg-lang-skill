@@ -1,0 +1,25 @@
+command: (cd skills/eyg-expressions && ./scripts/check-builtins.sh --self-test)  # 2026-11-26 UTC
+self-test on a temp copy - the planted copy must be red before the real pair is green
+--- pass 1: planted drift, one name in each direction
+    the fake language table loses one name the package still lists (a rename upstream),
+    and gains one the package never heard of (a builtin added upstream)
+package table: 29 names
+subject table:  29 names (/tmp/tmp.W7aAhGObyB/fake/guides/builtins_reference.md)
+in this package, not in the language:
+  binary_compare
+in the language, missing from this package:
+  zzz_planted_builtin
+planted gate rc=1 (a name removed from the language, a name added to it)
+
+--- pass 2: the real package against the real subject
+package table: 29 names
+subject table:  29 names (../../fixtures/d6752f1/guides/builtins_reference.md)
+builtins: green, 29 names match the subject in both directions
+sourced count: 29
+clean gate rc=0
+self-test passed: red on a planted drift both ways, green on the real pair - the gate can fail
+
+real	0m0.035s
+user	0m0.020s
+sys	0m0.034s
+rc=0

@@ -681,8 +681,14 @@ aborted` arms of `evals/runs/2026-11-21-strata-iqs-n5/` (B13's confound).
   comment or a quoted example inside a fence counts as a use of it.
 - **why it matters**: an answer that teaches the trap is graded as if it fell into it. On the strata pass that is 3 of
   its 4 forbidden-shape flags, and one of them is a `skill` arm - the arm that read the trap table.
-- **not changed here**: the 13 cases, their rubrics and the G6 bar are out of scope for this goal. The profile table
-  keeps a flagged column and a genuine column so nobody reads the flagged number as a violation count.
+- **fixed 2026-11-26 (the half this goal owns)**: `instrument/score.mjs` now reads a forbid only where the answer
+  puts code - a comment line is stripped, and a fence is skipped when it shows the shape beside an `error:` line or
+  quotes an `eyg` session. `instrument/score.mjs --self-test` proves both halves: a genuine use still goes red and
+  the quoted demonstration of `12-no-type-annotations.base.5` no longer does. The `all` / `any` marks still read
+  every fence, so `11-two-match-arms.base.5` stays flagged; the 13 cases, their rubrics and the G6 bar are untouched
+  and no recorded pass was re-graded. `evals/measured.md` names which historical tables used the old rubric.
+- **not changed here**: the 13 cases, their rubrics and the G6 bar stay out of scope. The profile table keeps a
+  flagged column and a genuine column so nobody reads the flagged number as a violation count.
 - **trigger**: the next time the case set is touched - a new case, or a decision to re-baseline G6. Then: strip comment
   lines and quoted transcripts before testing a forbid pattern, or scope each pattern to the block the answer recommends.
 - **cost**: re-grading is offline, not an event - `instrument/grade.sh` then `instrument/score.mjs` over the two
@@ -715,3 +721,25 @@ aborted` arms of `evals/runs/2026-11-21-strata-iqs-n5/` (B13's confound).
 - **not changed here**: the render itself - no package script renders images, so the writer is the harness
   around this workspace and stays UNVERIFIED as to which session wrote it; the 5 files were already gone
   by the time this item was written, so the record names the class and its byte sizes, not a live sample.
+
+## B26. RESOLVED 2026-11-26: four artefacts that decide a score had no way to show they can go red
+
+Trigger: `BACKLOG.md` B24's inventory named the scripts that carry a `--self-test`, and four that DECIDE a
+score were not in it - a green run of them was indistinguishable in the record from a run that graded nothing.
+
+- **what was silent**: `instrument/score.mjs` prints an AVERAGE line over 13 cases whatever its mark tests do;
+  `instrument/aggregate.mjs` folds a scorecard whose lines its regex stopped matching as 0 behaviours and exits
+  0 (the instrument bug `evals/measured.md` records for `2026-11-21-token-probe-n1`); `instrument/grade.sh`
+  writes `eyg blocks: 0` for an answer whose fence it stopped extracting; `scripts/check-builtins.sh` says
+  green over a builtin table it never read.
+- **what was done that day**: each gained a `--self-test` in the house shape - the input is written by the
+  self-test, the planted defect's verdict is known in advance, and the self-test itself exits non-zero when the
+  planted input does NOT go red. `check-builtins` plants a subject table that lost one name and gained one;
+  `grade.sh` plants an answer whose fence cannot parse; `score.mjs` plants four behaviours (a forbid hit, a
+  missing required mark, a none-rule arm that produced a block, an answer that USES a forbidden shape) and
+  shows them right in a clean pass; `aggregate.mjs` plants a pass where a `skill` behaviour regresses.
+- **cost**: 0.035-0.406 s each, 0 model requests, offline (`grade.sh` calls `eyg`, a local compiler); the record
+  is `evals/runs/offline-selftests-2026-11-26/`. `check-builtins.sh` is a gate, not a loaded page, so
+  `check-budget.sh` TOTAL stays 34,370 of 40,000 bytes.
+- **not done here**: the persona experiment's effectiveness grader is a NEW offline channel and is not in this
+  set; the G6 rubric was not extended.

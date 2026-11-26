@@ -1,0 +1,4 @@
+command: bash -n instrument/*.sh && node --check instrument/score.mjs && node --check instrument/aggregate.mjs  # 2026-11-26 UTC
+rc 0
+fixture dirty lines: 0 (the self-tests touch no fixture file)
+record files modified since d25c5f4 under evals/runs: 0

@@ -16,6 +16,8 @@ To find one measurement's verdict without reading the records, open [the measure
 | `pi --world-model-check` | lint clean plus the tool registration for this session | 0.67 s |
 | `sh docs/check.sh` | the doc rules below, the product fences, the subject suite, and an unedited subject | 16.1-27.6 s `@measured 2026-11-21` (16.1-17.7 s on a quiet host) |
 | `bash -n instrument/*.sh && node --check instrument/*.mjs` | the harness still parses | 0.1 s |
+| `node instrument/score.mjs --self-test` and `node instrument/aggregate.mjs --self-test` | score and fold show red on planted defects | 0.075-0.084 s each, 0 requests `@measured 2026-11-26` |
+| `bash instrument/grade.sh --self-test` and `cd skills/eyg-expressions && ./scripts/check-builtins.sh --self-test` | exec grading and the builtin table show red on planted defects | 0.035-0.406 s each, 0 requests `@measured 2026-11-26` |
 
 ## The gates the docs own
 
@@ -92,6 +94,6 @@ table without its fixture cannot be re-run.
 | `skills/eyg-expressions/` | the product: `SKILL.md` at 80 of 80 lines (`invariant.skill-line-budget`), `references/` one hop deep, `scripts/` |
 | `instrument/` | the harness: `sweep.sh`, `grade.sh`, `score.mjs`, `aggregate.mjs`; never loaded by an agent (`lab.instrument`) |
 | `evals/` | 13 case files, `contexts/`, `runs/`, and `measured.md` (`layout-provenance` owns the fixture rule) |
-| `docs/world/` | 54 claims: 11 entity pages, 6 invariants, 7 ADRs, 3 runbooks, 27 traps (`ADR-000-world-model`) |
+| `docs/world/` | 55 claims: 11 entity pages, 7 invariants, 7 ADRs, 3 runbooks, 27 traps (`ADR-000-world-model`) |
 | `docs/guides/` | the four kinds of `ADR-003-doc-audiences-and-kinds`, plus `docs/check.sh`, the gate that gates them |
 | `notes/` | decisions and trade-offs the code cannot show, with `name`/`description`/`date` (`lab.context`) |

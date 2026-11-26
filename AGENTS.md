@@ -65,6 +65,7 @@ Anything under a second is a loop; anything slower is an event and names its cos
 | one eval pass over 13 cases | `instrument/sweep.sh` + `instrument/grade.sh` | **an event**: sweep 1190-1321 s plus grade 216-259 s, ~130 provider requests; the serial default adds the arm walls (1108 s each on the LAN server) |
 | the launch gate (1-3 arms, never the pass) | `instrument/launch-gate.sh --provider <p> --model <m> --arms 3 --cwd fixtures/d6752f1 --out <run>` | **an event**: 1-3 arms, 0 spend on a declared-zero provider; it prints the wall twice (last attempt, then counting retried attempts at the cap); `--self-test` 3.1 s, 0 requests, records in the gitignored lab |
 | folding passes | `instrument/aggregate.mjs` | 0.03 s, 0 requests |
+| the four artefacts that decide a score can be shown red | `node instrument/score.mjs --self-test`; `node instrument/aggregate.mjs --self-test`; `bash instrument/grade.sh --self-test`; `cd skills/eyg-expressions && ./scripts/check-builtins.sh --self-test` | 0.035-0.406 s each, 0 requests, planted red printed before clean green `@measured 2026-11-26` |
 | the doc rules | `sh docs/check.sh` | 16.1-27.6 s wall (16.1-17.7 s on a quiet host), 30 checks, offline, 0 requests `@measured 2026-11-21` |
 | a one-line change to product prose | the snippet gate above | the loop that keeps references from drifting |
 | the package fits its declared budget | `./skills/eyg-expressions/scripts/check-budget.sh` (`--self-test` proves it can go red) | 0.085 s, 0 requests, 34,370 of 40,000 bytes `@measured 2026-11-25` |

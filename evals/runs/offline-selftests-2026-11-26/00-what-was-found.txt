@@ -1,0 +1,37 @@
+FOUR ARTEFACTS WITH NO WAY TO SHOW THEY CAN GO RED (found 2026-11-26, BACKLOG.md B24)
+
+Backlog B24 lists the scripts that carry a --self-test and the ones that do not. Four artefacts
+that DECIDE A SCORE had none, and so no gate could tell a green run of them apart from a run that
+graded nothing at all:
+
+  instrument/score.mjs            - marks every one of the 13 cases (all / any / forbid)
+  instrument/aggregate.mjs        - the fold of several passes into one verdict
+  instrument/grade.sh             - the EXEC half: it runs what an answer produced
+  skills/eyg-expressions/scripts/check-builtins.sh - the package's builtin table vs the subject
+
+The failure each one makes silently, read off their own code on 2026-11-26:
+
+  score.mjs      a mark test that stopped matching prints an AVERAGE line over 13 cases anyway
+  aggregate.mjs  scorecard lines its regex stopped matching fold 0 behaviours and exit 0 - the
+                 instrument bug recorded in evals/measured.md ("read 0 behaviours ... still
+                 exited 0") is exactly this shape, and it was fixed only by the caller
+  grade.sh       a fence extractor that stopped extracting writes "eyg blocks: 0" for every answer,
+                 and score.mjs reads the empty exits as execOK=false or as a none-rule pass
+  check-builtins a subject builtin table that was never read prints "0 names" and says green
+
+WHAT WAS WRITTEN (each --self-test, house shape: the input is written by the self-test, its
+verdict is known in advance, and the self-test itself exits non-zero when the planted defect does
+NOT go red - a gate that cannot go red measures nothing):
+
+  check-builtins  a planted subject table that has lost one name the package lists and gained one
+                  the package never names; planted red, real pair green.
+  grade.sh        two answer files of its own: one ```eyg fence that cannot parse, one that can.
+                  Planted red = a non-zero exit under check/eval/run; clean = three zero exits.
+                  Runs `eyg` (a local compiler): 0 model requests.
+  score.mjs       two synthetic run dirs written by the self-test, four behaviours each, in grade.sh's
+                  own grades.txt shape. Planted: a forbid hit, a missing required mark, a none-rule
+                  arm that produced a block, and an answer that USES a forbidden shape in its
+                  recommended program. Clean: the same four shapes done right.
+  aggregate.mjs   two synthetic scorecards in score.mjs's own verbose line shape; planted pair has
+                  one skill behaviour fail in the second pass (must land at skill 75.0% (3/4),
+                  movement 1), clean pair must land at 100.0% (4/4), movement 0.

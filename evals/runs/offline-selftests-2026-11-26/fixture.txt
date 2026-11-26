@@ -1,0 +1,8 @@
+provider: selftest
+model: none - no request is sent
+fixture-path: /home/chexxor/Git/pi-eyg-expressions
+fixture-commit: e13863b
+fixture-repeat: 1
+cases-dir: /home/chexxor/Git/pi-eyg-expressions/evals
+written-by: hand, 2026-11-26 (UTC clock); no sweep.sh ran
+cost: 0 requests; four --self-test runs, all offline
