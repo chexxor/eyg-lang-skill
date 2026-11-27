@@ -2,9 +2,9 @@
 id: docs.gap.configuration
 type: entity
 owner: delegate
-status: current
+status: suspect
 verified_at: 2026-11-27
-verify: "grep -qF '\"..\"' .pi/settings.json && grep -q pi-context-budget .pi/settings.json && grep -q 20480 .pi/settings.json && grep -q npm:pi-goal-x $HOME/.pi/agent/settings.json && grep -q 26214 $HOME/.pi/agent/settings.json && grep -q 92000 $HOME/.pi/agent/context-budget.json && grep -q pi-eyg-expressions $HOME/.pi/agent/context-budget.json && test -e .pi/../pi-simple-world-model && ! test -e ../pi-simple-world-model"
+verify: "grep -qF '\"..\"' .pi/settings.json && grep -q pi-context-budget .pi/settings.json && grep -q 20480 .pi/settings.json && grep -q npm:pi-goal-x $HOME/.pi/agent/settings.json && grep -q 40960 $HOME/.pi/agent/settings.json && grep -q 92000 $HOME/.pi/agent/context-budget.json && grep -q pi-eyg-expressions $HOME/.pi/agent/context-budget.json && test -e .pi/../pi-simple-world-model && ! test -e ../pi-simple-world-model"
 confidence: high
 sources: [.pi/settings.json, docs/world/decisions/ADR-006-project-packages-not-declared-here.md, docs/world/entities/lab.package-self-installed.md, docs/world/traps.md, docs/guides/reference.md, BACKLOG.md]
 supersedes: null
@@ -51,8 +51,10 @@ into the tracked file is [`ADR-006-project-packages-not-declared-here`](../decis
   declared here, so it is the only one a fresh clone gets back; the other four exist here only
   because of this operator's home file. The same file carries `defaultProvider strata-server` and
   `defaultModel qwen3.8-flash-next-iq3_xxs`, and the compaction override that is in force for that
-  pair: `reserveTokens` 26214 and `keepRecentTokens` 16000. The global compaction there is 32000 and
-  16000 with `enabled` true.
+  pair: `reserveTokens` 40960 and `keepRecentTokens` 24000 (re-read 2026-11-27: that override was
+  26214/16000 on 2026-11-24 and the home file has since grown four overrides - the two `strata/` models
+  and `strata-server/qwen3.8-flash-next-iq3_xxs` at 40960/24000, and `strata2/inkling-2-mini-sq-20` at
+  16384/4096). The global compaction there is 32000 and 16000 with `enabled` true.
 - `~/.pi/agent/context-budget.json` is `mode enforce` and its `enforceCwds` names
   `/home/chexxor/Git/pi-eyg-expressions`, so the handoff budget applies to sessions opened here. For
   `strata-server/qwen3.8-flash-next-iq3_xxs` the main budget is `soft` 80000, `handoff` 92000,

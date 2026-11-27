@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## 0.1.1 - 2026-11-27, the name names the language, not the harness
+
+- `package.json` `name` is now `eyg-lang-skill` (was `pi-eyg-expressions`), and `README.md` and
+  `AGENTS.md` open with the same string. A name that starts with the harness reads as a harness
+  extension; a name that starts with the language is findable by anyone searching for EYG, in any
+  harness. `keywords` gained `agent-skills`, `agentskills` and `language`; the `pi-package` keyword
+  that makes a package eligible for the pi gallery is unchanged.
+- Version moved `0.1.0` -> `0.1.1` because the package's identity changed, not its behaviour.
+- The directory is still `~/Git/pi-eyg-expressions`. Renaming it moves the fixture worktree's gitdir
+  pointer and needs `git -C ~/Git/eyg-lang worktree repair <new path>/fixtures/d6752f1`, so it is
+  `BACKLOG.md` B5's step, done when the session is closed. Records under `evals/runs/` keep the old
+  absolute path in their `fixture.txt` and `.log` files: a record describes the run taken, not the
+  directory that now holds it.
+
 ## 0.1.0 - 2026-11-18, second cut the same day
 
 - The workspace is now `~/Git/pi-eyg-expressions` (was `~/Git/eyg-skill-lab`); `package.json` `name`

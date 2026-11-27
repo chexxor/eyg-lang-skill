@@ -34,5 +34,7 @@ This claim carries the facts that a future page must not contradict.
 - It is not an install guide. The steps a human types are in `docs/guides/how-to.md` under
   "Install the skill into a harness", and `lab.install` owns the path table they lean on.
 - It does not own the publishing decision. `BACKLOG.md` B5 and its operator grant own that.
-- It does not claim `pi install npm:pi-eyg-expressions` works; no such publish has happened, and an
-  unpublished package has no npm address to install from.
+- It does not claim `pi install npm:eyg-lang-skill` works; no such publish has happened, and an
+  unpublished package has no npm address to install from. The name an npm publish would use is
+  `eyg-lang-skill` (`package.json` `name`, `@measured 2026-11-27`); the npm registry has no package
+  at that name today (`curl -s registry.npmjs.org/eyg-lang-skill` answers `{"error":"Not found"}`).

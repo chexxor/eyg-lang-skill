@@ -1,4 +1,4 @@
-# pi-eyg-expressions
+# eyg-lang-skill
 
 An EYG language skill for coding agents, plus the instrument and the records that show whether the
 skill helps. If you have never opened this tree, start at [docs/guides/start-here.md](docs/guides/start-here.md).

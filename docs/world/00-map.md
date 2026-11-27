@@ -35,7 +35,7 @@ the command that re-checks each one. Task state and session narrative do not bel
 | lab.persona-lane | The persona lane measures what the rubric cannot ask: what the package changes for a reader who already has modest, ... | delegate | 2026-11-27 |
 | lab.reference-opening | `SKILL.md`'s first body section is `## Read first`, and it names `references/syntax.md` and `references/builtins.md` by ... | delegate | 2026-11-27 |
 | lab.skill-loads | Every `SKILL.md` in this repository has front matter that parses, and the gate that says so can fail. | delegate | 2026-11-27 |
-| lab.workspace | The directory is `~/Git/pi-eyg-expressions` and `package.json` carries the same `name`, which is how the other pi ... | delegate | 2026-11-27 |
+| lab.workspace | `package.json` `name` is `eyg-lang-skill`, and `README.md`, `AGENTS.md` and `BACKLOG.md` all name the package that way ... | delegate | 2026-11-27 |
 | layout-provenance | A measured table without the fixture it was measured on cannot be re-run. | delegate | 2026-11-27 |
 | invariant.skill-line-budget | Overflow goes to `references/`, one hop away, not into the body: a skill body that reads as two pages is a skill whose ... | delegate | 2026-11-27 |
 | invariant.subject-left-clean | An arm that edits `fixtures/d6752f1` edits the library it is measuring, and the next measurement is of a different ... | delegate | 2026-11-27 |
@@ -57,6 +57,6 @@ the command that re-checks each one. Task state and session narrative do not bel
 ## Where to look for a claim
 
 - entities: 12 · invariants: 7 · decisions: 7 · runbooks: 3 · traps: 27
-- suspect right now: lab.instrument, lab.persona-lane, invariant.subject-left-clean, invariant.harness-parses
+- suspect right now: docs.gap.configuration, lab.instrument, lab.persona-lane, invariant.subject-left-clean, invariant.harness-parses
 - re-check everything: `npm run world` · gate: `npm run world:lint` · regenerate this index: `npm run world:map`
 <!-- END GENERATED -->

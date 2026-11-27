@@ -1,4 +1,4 @@
-# pi-eyg-expressions
+# eyg-lang-skill
 
 This workspace is one pi package: the `eyg-expressions` EYG language skill for coding
 agents, plus the instrument that measures it and the records of every measurement ever

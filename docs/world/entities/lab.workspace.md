@@ -4,19 +4,25 @@ type: entity
 owner: delegate
 status: current
 verified_at: 2026-11-27
-verify: "grep -q '\"name\": \"pi-eyg-expressions\"' package.json && grep -q 'pi-eyg-expressions' README.md && test -f BACKLOG.md"
+verify: "grep -q '\"name\": \"eyg-lang-skill\"' package.json && grep -q 'eyg-lang-skill' README.md && grep -q 'eyg-lang-skill' AGENTS.md && grep -q 'eyg-lang-skill' BACKLOG.md && test -d fixtures/d6752f1"
 confidence: high
 sources: [package.json, README.md, BACKLOG.md, CHANGELOG.md]
 supersedes: null
 superseded_by: null
 ---
 
-# The workspace is named like a pi package
+# The package is named for the language, not the harness
 
-The directory is `~/Git/pi-eyg-expressions` and `package.json` carries the same `name`, which is
-how the other pi packages in this home are named (`pi-eyg-codemode`, `pi-durable-harness`). A
-workspace named for what it holds rather than for the experiment inside it is a workspace a
-publisher can hand out without a rename step.
+`package.json` `name` is `eyg-lang-skill`, and `README.md`, `AGENTS.md` and `BACKLOG.md` all name
+the package that way (`@measured 2026-11-27: `grep -c 'eyg-lang-skill' package.json README.md
+AGENTS.md BACKLOG.md` prints 1 in each). The old name, `pi-eyg-expressions`, described the harness
+instead of the thing the package teaches, which is the wrong identity for a skill meant to be used
+by any model in any harness.
+
+The directory is still `~/Git/pi-eyg-expressions`, and that difference is deliberate rather than
+overdue: `fixtures/d6752f1` is a detached worktree of `~/Git/eyg-lang`, so moving the directory
+leaves the worktree's gitdir pointer at the old path until `git -C ~/Git/eyg-lang worktree repair
+<new path>/fixtures/d6752f1` runs. `BACKLOG.md` B5 carries that step with its trigger.
 
 Renamed 2026-11-18 from `~/Git/eyg-skill-lab`. One thing had to be re-pointed: the fixture
 `fixtures/d6752f1` is a detached worktree of `~/Git/eyg-lang`, and a plain `mv` leaves its
