@@ -1,0 +1,2 @@
+provider spend: 0 requests billed - declared cost all zero, baseUrl http://192.168.1.124:8080/v1 (LAN, not loopback)
+gate: refuse unless declared cost all zero (the check that ran before any session was sent)

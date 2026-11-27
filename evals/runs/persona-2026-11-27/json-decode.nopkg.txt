@@ -1,0 +1,40 @@
+**What it does:** reads `sample.json` as bytes, decodes UTF‑8, decodes the JSON object against a shape that has one `name` field, and writes that field to stdout.
+
+`name.eyg` (save next to `sample.json`):
+
+```eyg
+let {parse: parse, decode: decode} = @json
+let decoder = decode.object((decoded) -> {
+  let name = decode.field("name", decode.string, decoded)
+  {name: name}
+})
+
+match perform ReadFile({path: "sample.json", offset: 0, limit: 100000}) {
+  Ok(bytes) -> {
+    match !string_from_binary(bytes) {
+      Ok(text) -> {
+        match parse(text, decoder) {
+          Ok(obj) -> { perform StandardOut(!string_append(obj.name, "\n")) }
+          Error(why) -> { perform StandardError(!string_append("json error: ", why)) }
+        }
+      }
+      Error(_) -> { perform StandardError("sample.json is not valid utf-8\n") }
+    }
+  }
+  Error(why) -> { perform StandardError(!string_append("read error: ", why)) }
+}
+```
+
+**Run it:** `eyg run name.eyg` from the directory that holds `sample.json` → prints `Ada`.
+(`eyg` is at `~/.local/bin/eyg` on this host and not on `PATH`; `which eyg` exits 1 here.)
+
+Traps, each re-run today (2026-11-27):
+
+| Trap | Evidence |
+| --- | --- |
+| `ReadFile` returns `Result(Binary, String)`, never a `String` — `!string_from_binary` is a second fallible step. | the two nested `match`es above; a single match fails to compile. |
+| `eyg run` prints **nothing** for the returned value; only what `StandardOut` wrote. `eyg eval` prints values but refuses effects (`error: unhandled effect ReadFile(...)`). | `eyg run -c '"hi"'` → no output, exit 0; `eyg eval -c '"hi"'` → `"hi"`; `eyg eval -c 'perform ReadFile(...)'` → exit 1. |
+| Relative paths resolve from the **source file's** directory, not the shell's cwd. | `eyg run sub/name.eyg` → `read error: No such file or directory` (it looked for `sub/sample.json`). Use `perform CWD({})` to build an absolute path. |
+| `parse` needs a decoder for a declared shape, not a generic dict; an absent key is `Error("Missing field")` (a `String`). | decoding `{"age": 36}` printed `json error: Missing field`. |
+| Do not copy `perform Abort(msg)` from `guides/cli_effects_reference.md` — this CLI does not implement `Abort`; it comes back as an unhandled effect. | `eyg run -c 'perform Abort("boom")'` → `error: Aborted with reason: "boom"`, exit 1. The effect table has no `Abort` row. |
+| `parse` itself performs `DecodeJSON`, which no policy field gates, so it works under every preset including `deny_all`. | table row `DecodeJSON | none | unchecked` in that guide. |

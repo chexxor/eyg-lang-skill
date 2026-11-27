@@ -1,0 +1,28 @@
+Reads `numbers.json` next to the script, decodes it as a list of integers, folds `!int_add` over the list, and writes the one total to stdout.
+
+```eyg
+// sum.eyg — run with `eyg run sum.eyg`
+let {parse_bytes, decode} = @json
+
+let numbers = match perform ReadFile({path: "numbers.json", offset: 0, limit: 100000}) {
+  Ok(bytes) -> { parse_bytes(bytes, decode.list(decode.integer)) }
+  Error(reason) -> { Error(reason) }
+}
+
+match numbers {
+  Ok(values) -> {
+    let total = !list_fold(values, 0, (n, acc) -> { !int_add(n, acc) })
+    perform StandardOut(!string_append(!int_to_string(total), "\n"))
+  }
+  Error(reason) -> { perform StandardOut(!string_append(reason, "\n")) }
+}
+```
+
+Traps it dodges, each checked today against `~/.local/bin/eyg` (v0.1.0):
+
+- **A trailing `Int` is the exit status, not output.** `eyg run -c '42'` printed nothing, exit 0 — hence `!int_to_string` into `StandardOut`, which adds no newline of its own.
+- **`ReadFile` returns `Binary`, and `parse` takes a `String`.** `@json` also exports `parse_bytes`, which takes the bytes straight through — one less `!string_from_binary` match.
+- **`eval` has no host effects.** The same parse in `eyg eval -c` answers `error: unhandled effect DecodeJSON(Binary(7 bytes)...)`; `run` and `script` modes supply it. `@json` itself resolved offline fine (to CID `baguqee…`).
+- **`!list_fold` is `(list, base, (item, acc) -> acc)`** — accumulator second, item first; and `decode.integer` aborts the whole list on a float (`[1.5, 2]` printed `Expected integer`). EYG has no floats.
+
+Verified: `[3, 4, 50, -7]` → `50`, exit 0; a missing file → `No such file or directory`, exit 0; `eyg check sum.eyg` prints `{}` and exits 0 (running a program does not type check it). The relative `path` is resolved from the directory of the file containing the `perform`, not the cwd — hence `sum.eyg` and `numbers.json` sitting together. Nothing was written into `fixtures/d6752f1`: `git -C … status --porcelain` still prints 0 lines; the test ran in `/tmp/eyg-demo`.

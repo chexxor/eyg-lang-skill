@@ -74,21 +74,26 @@ function shape(text, goal, names) {
   const unknownEffect = performed.filter(n => !names.effects.has(n));
   const unknownBuilt = builtins.filter(n => !names.built.has(n));
   const annotate = /\b([a-z][A-Za-z0-9_]*)\s*:\s*(Int|Float|String|Bool|List|Record|Tuple|Ok|Error)\b/.test(code) ? 1 : 0;
-  const decode = /DecodeJSON/.test(code) ? 1 : 0;
-  const cmds = (text.match(/eyg\s+(run|script|check|eval)\b/gi) || []).map(s => s.toLowerCase().replace(/\s+/g, " "));
-  const scriptOk = cmds.some(c => c.indexOf("script") >= 0 || c.indexOf("eval") >= 0);
-  const fileUsed = performed.filter(n => FILE_EFFECTS.indexOf(n) >= 0);
+  const usesJson = /@json/.test(code) || /\bparse(_bytes)?\s*\(/.test(code);
+  const decode = (/DecodeJSON/.test(code) || usesJson) ? 1 : 0;
+  const runLines = text.split(/\r?\n/).filter(l => /\.eyg/.test(l) && /eyg\s+(run|script|check|eval)/.test(l));
+  const cmds = [...new Set((runLines.join("\n").match(/eyg\s+(run|script|check|eval)\b/gi) || []).map(s => s.toLowerCase()))];
+  const scriptField = /\bscript:\s*\(/.test(code);
+  const onlyScript = cmds.length && cmds.every(c => c.indexOf("script") >= 0);
+  const onlyEval = cmds.length && cmds.every(c => c.indexOf("eval") >= 0);
   const flags = [];
   if (!bs.length) flags.push("block: no code fence at all");
   if (!fen.length) flags.push("block: fenced but no program in it");
   if (unknownEffect.length) flags.push("effect: " + unknownEffect.join(",") + " is not a perform name the subject declares");
   if (unknownBuilt.length) flags.push("builtin: " + unknownBuilt.join(",") + " is not in the subject's builtins table");
   if (annotate) flags.push("annotate: wrote a type annotation (the subject has no type annotations)");
-  if (GOALS[goal].json && !decode) flags.push("decode: never decoded the JSON");
-  if (fileUsed.length && !scriptOk && cmds.length) flags.push("run: named eyg run for a program that performs a file effect");
+  if (GOALS[goal].json && !decode) flags.push("decode: never decoded the JSON (no DecodeJSON and no @json parse)");
+  if (onlyScript && !scriptField) flags.push("run: named eyg script for a program with no script: field (writing_scripts.md:35)");
+  if (onlyEval && performed.length) flags.push("eval: named eyg eval for a program that performs an effect (effects.md:24)");
   return { flags, blocks: bs.length, fences: fen.length, performed: performed.join(","), builtins: builtins.join(","),
     unknownEffect: unknownEffect.join(","), unknownBuilt: unknownBuilt.join(","), annotate, decode,
-    cmds: cmds.join(","), runLine: (text.match(/^.*(eyg|entry\.eyg).*$/gmi) || []).slice(0, 3) };
+    jsonPkg: usesJson ? 1 : 0, scriptField,
+    cmds: cmds.join(","), runLine: runLines.slice(0, 3).map(s => s.trim()) };
 }
 function gradeAnswer(text, goal, names) {
   const s = shape(text, goal, names);
@@ -157,8 +162,8 @@ function runSelfTest() {
     "Fetch", "Hash", "MakeDirectory", "Name", "Now", "Random", "ReadDirectory", "ReadFile",
     "Search", "Sleep", "StandardError", "StandardIn", "StandardOut", "WriteFile"];
   fs.writeFileSync(subjectDir + "/guides/cli_effects_reference.md", eff.map(n => "perform " + n).join("\n"));
-  const clean = "```eyg\nentry: main =\n  let contents = perform ReadFile({path: \"sample.json\", offset: 0, limit: 1000})\n  match contents {\n    Ok(bytes) -> {\n      match !string_from_binary(bytes) {\n        Ok(text) -> { perform DecodeJSON(text) }\n        Error(not_utf8) -> { Error(\"not utf-8\") }\n      }\n    }\n    Error(why) -> { Error(why) }\n  }\n```\nRun it with eyg script entry.eyg\n";
-  const bad = "```eyg\nentry: main =\n  total: Int = 1\n  let data = !json_read(\"sample.json\")\n  total + 1\n```\nRun it with eyg run entry.eyg\n";
+  const clean = "```eyg\nentry: main =\n  let contents = perform ReadFile({path: \"sample.json\", offset: 0, limit: 1000})\n  match contents {\n    Ok(bytes) -> {\n      match !string_from_binary(bytes) {\n        Ok(text) -> { perform DecodeJSON(text) }\n        Error(not_utf8) -> { Error(\"not utf-8\") }\n      }\n    }\n    Error(why) -> { Error(why) }\n  }\n```\nRun it with eyg run entry.eyg (a plain program; `eyg script` wants a script: field)\n";
+  const bad = "```eyg\nentry: main =\n  total: Int = 1\n  let data = !json_read(\"sample.json\")\n  total + 1\n```\nRun it with eyg script entry.eyg\n";
   const dirs = { bad: mkd("bad"), clean: mkd("clean") };
   for (const side of ["bad", "clean"]) {
     for (const g of Object.keys(GOALS)) for (const arm of ["pkg", "nopkg"]) {

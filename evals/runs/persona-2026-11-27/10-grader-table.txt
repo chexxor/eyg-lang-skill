@@ -1,0 +1,26 @@
+┌─────────┬──────────────────┬─────────┬───────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────────┐
+│ (index) │ goal             │ arm     │ behaviour │ flags                                                                                                                                │ stat                                             │
+├─────────┼──────────────────┼─────────┼───────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────┤
+│ 0       │ 'decode-failure' │ 'nopkg' │ 'flagged' │ 'block: no code fence at all; block: fenced but no program in it; decode: never decoded the JSON (no DecodeJSON and no @json parse)' │ '124 1800s qwen3.8-flash-next-iq3_xxs retries=3' │
+│ 1       │ 'decode-failure' │ 'pkg'   │ 'ok'      │ ''                                                                                                                                   │ '0 1772s qwen3.8-flash-next-iq3_xxs retries=1'   │
+│ 2       │ 'json-decode'    │ 'nopkg' │ 'ok'      │ ''                                                                                                                                   │ '0 1471s qwen3.8-flash-next-iq3_xxs retries=1'   │
+│ 3       │ 'json-decode'    │ 'pkg'   │ 'ok'      │ ''                                                                                                                                   │ '0 1525s qwen3.8-flash-next-iq3_xxs retries=1'   │
+│ 4       │ 'sum-a-list'     │ 'nopkg' │ 'ok'      │ ''                                                                                                                                   │ '0 909s qwen3.8-flash-next-iq3_xxs retries=2'    │
+│ 5       │ 'sum-a-list'     │ 'pkg'   │ 'ok'      │ ''                                                                                                                                   │ '0 1773s qwen3.8-flash-next-iq3_xxs retries=0'   │
+└─────────┴──────────────────┴─────────┴───────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────────┘
+p-lane arm=pkg: 3 of 3 answers clean; flagged: 0
+p-lane arm=nopkg: 2 of 3 answers clean; flagged: 1 (decode-failure: block: no code fence at all; block: fenced but no program in it; decode: never decoded the JSON (no DecodeJSON and no @json parse))
+p-lane: goals where the two arms differ: 1 of 3 goals graded
+p-lane note: this is a NEW channel. The G6 bar, the +20 rule and the 13 case files are untouched and not re-graded here.
+--- decode-failure.nopkg shape: fences=0 perform= builtins= unknownPerform= unknownBuiltin= annotate=0 decode=0 cmds=
+    what it says to run it: (no run line named)
+--- decode-failure.pkg shape: fences=1 perform=ReadFile,StandardOut builtins=string_append unknownPerform= unknownBuiltin= annotate=0 decode=1 cmds=eyg run,eyg script
+    what it says to run it: - **`eyg run name.eyg`, not `eyg script name.eyg`.** A bare file or `eyg script` demands a record with a `script` field and fails with `missing record field: script` (`name.eyg:15`) before your program's `match` is reached; `eyg run` evaluates the source as a program. Effects already performed print before that error, so the message can look like a success with an error after it.
+--- json-decode.nopkg shape: fences=1 perform=ReadFile,StandardOut,StandardError builtins=string_from_binary,string_append unknownPerform= unknownBuiltin= annotate=0 decode=1 cmds=eyg run
+    what it says to run it: **Run it:** `eyg run name.eyg` from the directory that holds `sample.json` → prints `Ada`.
+--- json-decode.pkg shape: fences=1 perform=ReadFile,StandardOut builtins=string_append unknownPerform= unknownBuiltin= annotate=0 decode=1 cmds=eyg run
+    what it says to run it: eyg run name.eyg          # 1.7 s wall, prints "Ada"  @measured 2026-11-27
+--- sum-a-list.nopkg shape: fences=1 perform=Abort,ReadFile,StandardOut builtins=never,string_from_binary,list_fold,int_add,string_append,int_to_string unknownPerform= unknownBuiltin= annotate=0 decode=1 cmds=eyg script
+    what it says to run it: Run: `eyg script sum.eyg` — prints `17` for `[3, 4, 10]`, exit 0 (verified today on this host).
+--- sum-a-list.pkg shape: fences=1 perform=ReadFile,StandardOut builtins=list_fold,int_add,string_append,int_to_string unknownPerform= unknownBuiltin= annotate=0 decode=1 cmds=eyg run,eyg check
+    what it says to run it: // sum.eyg — run with `eyg run sum.eyg`

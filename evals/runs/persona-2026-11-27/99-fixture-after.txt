@@ -1,0 +1,1 @@
+fixture dirty lines after the run: 0 (the arms run in /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1; the lane never edits it, so this must be 0)

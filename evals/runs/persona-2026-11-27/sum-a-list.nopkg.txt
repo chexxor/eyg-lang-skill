@@ -1,0 +1,39 @@
+Sums the JSON array of integers in `numbers.json` and prints the total as one integer on stdout.
+
+```eyg
+{
+  script: (_) -> {
+    let {parse, decode} = @json
+    let die = (reason) -> { !never(perform Abort(reason)) }
+
+    let raw = match perform ReadFile({path: "numbers.json", offset: 0, limit: 100000}) {
+      Ok(bytes) -> {
+        match !string_from_binary(bytes) {
+          Ok(text) -> { text }
+          Error(_) -> { die("numbers.json is not utf-8") }
+        }
+      }
+      Error(reason) -> { die(reason) }
+    }
+
+    let numbers = match parse(raw, decode.list(decode.integer)) {
+      Ok(xs) -> { xs }
+      Error(reason) -> { die(reason) }
+    }
+
+    let total = !list_fold(numbers, 0, (n, acc) -> { !int_add(n, acc) })
+    let _ = perform StandardOut(!string_append(!int_to_string(total), "\n"))
+    0
+  }
+}
+```
+
+Run: `eyg script sum.eyg` — prints `17` for `[3, 4, 10]`, exit 0 (verified today on this host).
+
+Traps this program is paying:
+- `ReadFile` returns `Result(Binary, String)`, and `limit` is bytes, so you need the `limit` and the `!string_from_binary` hop before any string work.
+- `!list_fold(list, base, (item, acc) -> b)` — accumulator is the *second* argument, item first in the step function; no infix `+`, so `!int_add`.
+- `StandardOut` takes a `String` and adds no newline: `!int_to_string(total)` then `!string_append(_, "\n")`. The script's last value is the exit code, not the printed number.
+- A relative `path` resolves from the directory of the source file, not from where you invoke it.
+- `decode.integer` refuses floats — EYG parses no floats, so `[1.5, 2]` aborts with `"Expected integer"` (exit 1); handle `Number({sign, integer, decimal, exponent})` if you need them.
+- `die` uses `Abort`, which the CLI has no handler for: it prints the reason and exits 1, which is what you want for a script.

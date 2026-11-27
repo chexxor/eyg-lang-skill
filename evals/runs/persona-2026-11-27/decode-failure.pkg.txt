@@ -1,0 +1,30 @@
+**One line:** read the bytes of `sample.json`, decode its `name` field, and print the name — with any decode failure (bad JSON, no `name`, unreadable file) routed to the words `bad json`.
+
+```eyg
+let {parse_bytes, decode} = @json
+
+let decoder = decode.object(
+  decode.field("name", decode.string)
+)
+
+match perform ReadFile({path: "sample.json", offset: 0, limit: 100000}) {
+  Error(_) -> { perform StandardOut("bad json\n") }
+  Ok(bytes) -> {
+    match parse_bytes(bytes, decoder) {
+      Error(_) -> { perform StandardOut("bad json\n") }
+      Ok(name) -> { perform StandardOut(!string_append(name, "\n")) }
+    }
+  }
+}
+```
+
+Names and traps this is leaning on — all run today, `2026-11-27`, against `/tmp/eyg-demo/sample.json`:
+
+- **`ReadFile` returns `Binary`, not `String`.** `@json` has both `parse` (String) and `parse_bytes` (Binary); going straight to `parse_bytes` skips `!string_from_binary` and its utf-8 error case.
+- **`@json` never crashes on a bad document.** `parse_bytes` installs `handle Abort` over the decoders, so malformed input, a truncated `{` document, a missing `name`, and a non-string `name` (`{"name":42}`) all arrive as `Error(reason)` — one `match` covers them all. Verified: `not json at all` → `bad json`, `{"name":` → `bad json`, `{"nickname":"Ada"}` → `bad json`, exit `0` each time.
+- **`StandardOut` adds no newline** and takes a `String`, hence the explicit `"\n"`.
+- **`eyg run name.eyg`, not `eyg script name.eyg`.** A bare file or `eyg script` demands a record with a `script` field and fails with `missing record field: script` (`name.eyg:15`) before your program's `match` is reached; `eyg run` evaluates the source as a program. Effects already performed print before that error, so the message can look like a success with an error after it.
+- **Relative paths resolve from the source file's directory**, not the shell's cwd (`guides/file_resolution.md`); for cwd-relative reads build the path from `perform CWD({})`.
+- **`limit` is a byte budget**, so a file longer than it is read truncated — here that lands in the `bad json` branch rather than silently succeeding.
+
+Judgement call to confirm: `bad json` also covers "file missing or unreadable" and "no `name` field"; if you want those distinguished, match on the `Error(reason)` value instead of `_`.

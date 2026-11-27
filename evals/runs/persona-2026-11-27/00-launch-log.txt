@@ -1,0 +1,12 @@
+provider spend: 0 requests billed - declared cost all zero, baseUrl http://192.168.1.124:8080/v1 (LAN, not loopback)
+session json-decode arm=pkg rc=0 wall=1525s retries=1
+session json-decode arm=nopkg rc=0 wall=1471s retries=1
+session sum-a-list arm=pkg rc=0 wall=1773s retries=0
+session sum-a-list arm=nopkg rc=0 wall=909s retries=2
+session decode-failure arm=pkg rc=0 wall=1772s retries=1
+session decode-failure arm=nopkg rc=124 wall=1800s retries=3
+persona run: 6 sessions, one at a time: median 1772s, slowest 1800s, sum 9250s (wall this run took 23891s)
+persona run: requests sent 6 (sessions x pkg/nopkg arms); answered 5 of 6, aborted or timed out 1
+persona run: 1 of 6 sessions answered nothing - the provider is the blocker, not the lane; recorded before the grader runs
+fixture dirty lines after the run: 0 (the arms run in /home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1; the lane never edits it, so this must be 0)
+persona run: graded offline by instrument/p-lane-score.mjs over /home/chexxor/Git/pi-eyg-expressions/evals/runs/persona-2026-11-27 (a NEW channel, not the G6 rubric)

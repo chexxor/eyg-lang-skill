@@ -1,0 +1,62 @@
+The lane's verdict, and the two grader rules the run itself corrected (2026-11-27)
+
+Six sessions, one at a time, on provider strata-server (declared cost all zero, baseUrl
+http://192.168.1.124:8080/v1, LAN): 0 billed requests, the spend line is in 00-spend.txt and was
+printed before the first session. The record names provider, model, persona file and goals in
+fixture.txt; the answers are the six <goal>.<arm>.txt files.
+
+| goal | pkg wall/retries | nopkg wall/retries | pkg answer | nopkg answer |
+| --- | --- | --- | --- | --- |
+| json-decode | 1525s retries=1 | 1471s retries=1 | 2117 B | 2563 B |
+| sum-a-list | 1773s retries=0 | 909s retries=2 | 2032 B | 1845 B |
+| decode-failure | 1772s retries=1 | 1800s retries=3 rc=124 | 2315 B | 0 B |
+
+Totals from the run's own line: median 1772s, slowest 1800s, sum 9250s of arm wall; the whole run
+took 23891s (the retries are why the two numbers differ). requests sent 6, answered 5 of 6; the
+dead one is decode-failure.nopkg (rc 124 at the 1800 s cap after 3 retries, 0 bytes of answer), so
+the provider is THAT arm's blocker, not the lane's. The fixture was 0 dirty after the run (99-fixture-after.txt).
+
+The grader's own two false positives, corrected against the SUBJECT before the table was written
+(the same class as B23, one day later and on the new channel):
+
+- "decode: never decoded the JSON" fired on all five live answers at first. Subject ground:
+  fixtures/d6752f1/guides/json.md:8 "The `@json` package is for decoding and encoding JSON." and
+  json.md:10 "`parse` performs the `DecodeJSON` effect." - the answers decode through @json, so the
+  rule now accepts DecodeJSON OR @json/parse/parse_bytes.
+- "run: named eyg run for a program that performs a file effect" flagged a CORRECT answer. Subject
+  ground: fixtures/d6752f1/guides/writing_scripts.md:35 "The type of a script file/module is
+  `{script: (List(String)) -> Int, ..}`." and :37 "Run a script using `eyg script path/to/script`."
+  A plain program runs with `eyg run`, so the rule is now inverted: it flags `eyg script` for a
+  program with no script: field, and `eyg eval` for a program that performs an effect.
+
+Both fixes are in instrument/p-lane-score.mjs, and its --self-test still prints planted red FIRST
+then clean green (rc 0, 0 model requests) with the inverted rules in.
+
+The greps the effectiveness table is built from (each is a count over one answer file):
+
+  json-decode.pkg     @json=4 parse_bytes=4 string_from_binary=1 guides-cited=0
+  json-decode.nopkg   @json=1 parse_bytes=0 string_from_binary=2 guides-cited=1
+  sum-a-list.pkg      @json=3 parse_bytes=3 string_from_binary=1 guides-cited=0
+  sum-a-list.nopkg    @json=1 parse_bytes=0 string_from_binary=2 guides-cited=0
+  decode-failure.pkg  @json=3 parse_bytes=4 string_from_binary=1 guides-cited=1
+  decode-failure.nopkg  (0 bytes: the arm that timed out)
+
+Grader verdict (10-grader-table.txt): p-lane arm=pkg: 3 of 3 answers clean, flagged 0. p-lane
+arm=nopkg: 2 of 3 clean; the one flag is the dead arm (no fence, no program, nothing decoded) - a
+provider timeout, not a wrong answer. "goals where the two arms differ: 1 of 3" is that same dead
+arm, so on the five answers that came back the two arms do NOT differ in VERDICT.
+
+The route counts, `grep -c` over each answer file (measured 2026-11-27):
+
+| goal | pkg: @json / parse_bytes / string_from_binary | nopkg: @json / parse_bytes / string_from_binary |
+| --- | --- | --- |
+| json-decode | 4 / 4 / 1 | 1 / 0 / 2 |
+| sum-a-list | 3 / 3 / 1 | 1 / 0 / 2 |
+| decode-failure | 3 / 4 / 1 | 0 / 0 / 0 |
+
+Every pkg answer took the byte route (parse_bytes, which the subject's @json package exports);
+neither live nopkg answer did - both paid the string_from_binary hop before parsing. That is the
+measured change this package makes for a reader who already has the names: not the names (0 unknown
+effects, 0 unknown builtins in all five live answers) but the route to JSON, and on sum-a-list the
+run shape (pkg named `eyg run` and `eyg check`; nopkg wrote a script-field record and named `eyg
+script`).

@@ -1,0 +1,35 @@
+**What it does:** reads `sample.json` as bytes, decodes the `name` field with the `@json` package, and writes that string to stdout.
+
+```eyg
+let {parse_bytes, decode} = @json
+let decoder = decode.object(decode.field("name", decode.string))
+
+match perform ReadFile({path: "sample.json", offset: 0, limit: 100000}) {
+  Ok(bytes) -> {
+    match parse_bytes(bytes, decoder) {
+      Ok(name) -> { perform StandardOut(!string_append(name, "\n")) }
+      Error(reason) -> { perform StandardOut(reason) }
+    }
+  }
+  Error(reason) -> { perform StandardOut(reason) }
+}
+```
+
+**How to run it** — save as `name.eyg`, then from the same directory as `sample.json`:
+
+```
+eyg run name.eyg          # 1.7 s wall, prints "Ada"  @measured 2026-11-27
+```
+
+`run`, not `eval`: `eval` forbids side effects, and `ReadFile` is one. `script name.eyg` would need the file to be a `{script: (List(String)) -> Int}` record.
+
+**Traps this hit** (each re-run today in `/tmp/eyg-json-demo`, subject tree untouched: `git -C fixtures/d6752f1 status --porcelain | wc -l` → 0):
+
+- **`eyg run` prints the exit status, not the trailing value.** Drop the `StandardOut` and the program exits 0 printing nothing. The `perform StandardOut(...)` is the output, not decoration.
+- **`ReadFile` returns `Binary`, and `parse` takes a `String`.** Use `parse_bytes` (also in `@json`) to skip `!string_from_binary`.
+- **`Result` is a tag, not a record** — `parse_bytes(b, d).Ok` fails to parse (`error: unexpected '.'`). `match` it.
+- **`offset`/`limit` are bytes, and `limit` truncates silently.** `limit: 8` on the sample answers `unexpected end of JSON`; there is no size probe, so the limit is a guess you raise.
+- **A missing key is `Error("Missing field")`, not a crash** — exit status is still 0, so read the message, not the status.
+- **A relative `path` resolves from the directory of the source expression**, not the shell's cwd: from a file it is next to the `.eyg` file, from `eyg run -c` it is the cwd.
+
+`@json` resolved offline here (v0.1.0 prebuilt at `~/.local/bin/eyg`); `@json:1:<cid>` is the pinned form if you need a reproducible script.

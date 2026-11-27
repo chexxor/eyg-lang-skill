@@ -1334,3 +1334,80 @@ not a different provider. Both walls are printed because `launch-gate.sh` now pr
 0 retried attempts they agree exactly. A 13-case x 2-arm pass at 423 s/arm serial is about 10,998 s
 (the gate's own line), and it still needs the operator's go-ahead. Nothing here prices a hosted
 re-run of the G6 bar: a local quantized server is not the hosted endpoint (B7's confound).
+
+---
+
+# Twenty-ninth: the persona lane (2026-11-27)
+
+This is a NEW channel. It does not read `cases/*.json`, it does not use the G6 bar or the `+20`
+rule, and nothing here feeds `instrument/score.mjs` or `instrument/aggregate.mjs`; the G6 numbers
+above were taken with the old rubric and are not re-graded here. The question it asks is one the
+rubric cannot: what does this package change for a reader who already has modest, appropriate
+experience of the language? `instrument/personas/regular-user.md` states that experience as prompt
+text only - no `.pi/settings.json` change, no new tool, and the persona adds or removes no skill
+file - and holds the three goals. `instrument/persona-run.sh` runs a goal twice: once with
+`--skill skills/eyg-expressions` (arm `pkg`) and once with nothing (arm `nopkg`).
+
+## The run (one arm at a time, declared-zero provider, 0 billed)
+
+Command: `bash instrument/persona-run.sh --provider strata-server --model qwen3.8-flash-next-iq3_xxs
+--all-goals --arms pkg,nopkg --cwd fixtures/d6752f1 --out evals/runs/persona-2026-11-27 --timeout 1800`
+(record `evals/runs/persona-2026-11-27/`, spend line in its `00-spend.txt`, whole launch output in
+its `00-launch-log.txt`, grader output in its `10-grader-table.txt`, verdict in `11-lane-verdict.txt`)
+
+| goal | pkg: wall / retries / answer | nopkg: wall / retries / answer |
+| --- | --- | --- |
+| json-decode | 1525 s / 1 / 2,117 B | 1471 s / 1 / 2,563 B |
+| sum-a-list | 1773 s / 0 / 2,032 B | 909 s / 2 / 1,845 B |
+| decode-failure | 1772 s / 1 / 2,315 B | 1800 s / 3 / 0 B (rc 124, dead) |
+
+Walls as the runner prints them: median 1772 s, slowest 1800 s, sum 9250 s of arm wall, 23891 s of
+run wall; 6 requests sent, 5 answered. Provider `strata-server`, baseUrl
+`http://192.168.1.124:8080/v1` (LAN), declared cost all zero, so the spend line printed 0 billed
+before the first session. The fixture was 0 dirty after. Every wall here is a LAN-server wall; a
+local quantized server is not the hosted endpoint (B7's confound), and this is 1.8-4.2x slower per
+arm than probe A's 423 s on the same provider the same week (the answers are longer and the pkg
+arm loads the package).
+
+## What the new grader measured, and the two rules the run itself corrected
+
+`instrument/p-lane-score.mjs` checks each answer against the SUBJECT (`fixtures/d6752f1`), not
+against its own prose: every `perform Name` against the subject's effect set, every `!name` against
+the 29 builtins in `fixtures/d6752f1/guides/builtins_reference.md`, no type annotation, the JSON
+decoded, and a run instruction that fits the program's shape. Its first pass flagged all five live
+answers for two rules of its own; both were fixed the same day against subject lines, and both
+fixes are in the grader with its `--self-test` still printing planted-red-first-then-clean-green
+(rc 0, 0 model requests):
+
+- "decode: never decoded the JSON" was wrong because the JSON route in this language is the
+  `@json` package: `fixtures/d6752f1/guides/json.md:8` and `:10` ("`parse` performs the
+  `DecodeJSON` effect"). The rule now accepts `DecodeJSON` OR `@json`/`parse`/`parse_bytes`.
+- "run: named eyg run for a program that performs a file effect" flagged a CORRECT answer.
+  `fixtures/d6752f1/guides/writing_scripts.md:35` says a script file is `{script: (List(String)) -> Int, ..}`
+  and `:37` says a script runs with `eyg script path/to/script`; a plain program runs with `eyg run`,
+  so the rule is inverted to flag `eyg script` for a program with no `script:` field.
+
+Grader verdict: `pkg` 3 of 3 clean, `nopkg` 2 of 3 clean, and the one flag is the dead arm
+(0 bytes, no fence) - a provider timeout, not a wrong program.
+
+## The effectiveness table (the counts are `grep -c` over each answer file)
+
+| goal | pkg answer | nopkg answer | what the package changed, measured |
+| --- | --- | --- | --- |
+| json-decode | `parse_bytes` x4, `@json` x4 | `!string_from_binary` x2, `parse_bytes` 0 | took the byte->JSON route instead of the utf-8 hop |
+| sum-a-list | `parse_bytes` x3, `eyg run`, `eyg check` x1 | `!string_from_binary` x2, `eyg script` + a `script:` record | same route, and a plain program instead of a script record |
+| decode-failure | `parse_bytes` x4, `Error` routed to `bad json` | (dead arm) | nothing measured |
+
+The package changed the ROUTE, not the NAMES: 0 unknown effects and 0 unknown builtins in all
+five live answers, so this reader already had the names - what the package added is the `@json`
+byte route and the plain-program run shape, 3 of 3 pkg answers vs 0 of 2 live nopkg answers.
+What it did NOT change: verdicts. `pkg` 3/3 clean vs `nopkg` 2/3 clean, and the one flag is the
+dead arm, so on the answers that came back both arms are clean and "goals where the two arms
+differ: 1 of 3" is that dead arm, not a language difference.
+
+## What this channel does not show
+
+5 live answers on 3 goals, one persona, one provider, one day, one model per arm - a count that
+supports the route claim and nothing about cost per token. The `fresh-reader.md` persona (the
+control) was written and NOT run: 6 more sessions at these walls is ~23,891 s more, and the
+question this goal asked is the experienced reader's. Nothing here moves the G6 bar.
