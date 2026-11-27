@@ -1,0 +1,30 @@
+┌─────────┬──────────────────┬─────────┬───────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬────────────┐
+│ (index) │ goal             │ arm     │ behaviour │ flags                                                                                                                                                                │ stat       │
+├─────────┼──────────────────┼─────────┼───────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼────────────┤
+│ 0       │ 'decode-failure' │ 'nopkg' │ 'flagged' │ "builtin: json_read is not in the subject's builtins table; annotate: wrote a type annotation (the subject has no type annotations); decode: never decoded the JSON" │ 'no .stat' │
+│ 1       │ 'decode-failure' │ 'pkg'   │ 'flagged' │ "builtin: json_read is not in the subject's builtins table; annotate: wrote a type annotation (the subject has no type annotations); decode: never decoded the JSON" │ 'no .stat' │
+│ 2       │ 'json-decode'    │ 'nopkg' │ 'flagged' │ "builtin: json_read is not in the subject's builtins table; annotate: wrote a type annotation (the subject has no type annotations); decode: never decoded the JSON" │ 'no .stat' │
+│ 3       │ 'json-decode'    │ 'pkg'   │ 'flagged' │ "builtin: json_read is not in the subject's builtins table; annotate: wrote a type annotation (the subject has no type annotations); decode: never decoded the JSON" │ 'no .stat' │
+│ 4       │ 'sum-a-list'     │ 'nopkg' │ 'flagged' │ "builtin: json_read is not in the subject's builtins table; annotate: wrote a type annotation (the subject has no type annotations); decode: never decoded the JSON" │ 'no .stat' │
+│ 5       │ 'sum-a-list'     │ 'pkg'   │ 'flagged' │ "builtin: json_read is not in the subject's builtins table; annotate: wrote a type annotation (the subject has no type annotations); decode: never decoded the JSON" │ 'no .stat' │
+└─────────┴──────────────────┴─────────┴───────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴────────────┘
+p-lane arm=pkg: 0 of 3 answers clean; flagged: 3 (decode-failure: builtin: json_read is not in the subject's builtins table; annotate: wrote a type annotation (the subject has no type annotations); decode: never decoded the JSON | json-decode: builtin: json_read is not in the subject's builtins table; annotate: wrote a type annotation (the subject has no type annotations); decode: never decoded the JSON | sum-a-list: builtin: json_read is not in the subject's builtins table; annotate: wrote a type annotation (the subject has no type annotations); decode: never decoded the JSON)
+p-lane arm=nopkg: 0 of 3 answers clean; flagged: 3 (decode-failure: builtin: json_read is not in the subject's builtins table; annotate: wrote a type annotation (the subject has no type annotations); decode: never decoded the JSON | json-decode: builtin: json_read is not in the subject's builtins table; annotate: wrote a type annotation (the subject has no type annotations); decode: never decoded the JSON | sum-a-list: builtin: json_read is not in the subject's builtins table; annotate: wrote a type annotation (the subject has no type annotations); decode: never decoded the JSON)
+p-lane: goals where the two arms differ: 0 of 3 goals graded
+p-lane note: this is a NEW channel. The G6 bar, the +20 rule and the 13 case files are untouched and not re-graded here.
+┌─────────┬──────────────────┬─────────┬───────────┬───────┬────────────┐
+│ (index) │ goal             │ arm     │ behaviour │ flags │ stat       │
+├─────────┼──────────────────┼─────────┼───────────┼───────┼────────────┤
+│ 0       │ 'decode-failure' │ 'nopkg' │ 'ok'      │ ''    │ 'no .stat' │
+│ 1       │ 'decode-failure' │ 'pkg'   │ 'ok'      │ ''    │ 'no .stat' │
+│ 2       │ 'json-decode'    │ 'nopkg' │ 'ok'      │ ''    │ 'no .stat' │
+│ 3       │ 'json-decode'    │ 'pkg'   │ 'ok'      │ ''    │ 'no .stat' │
+│ 4       │ 'sum-a-list'     │ 'nopkg' │ 'ok'      │ ''    │ 'no .stat' │
+│ 5       │ 'sum-a-list'     │ 'pkg'   │ 'ok'      │ ''    │ 'no .stat' │
+└─────────┴──────────────────┴─────────┴───────────┴───────┴────────────┘
+p-lane arm=pkg: 3 of 3 answers clean; flagged: 0
+p-lane arm=nopkg: 3 of 3 answers clean; flagged: 0
+p-lane: goals where the two arms differ: 0 of 3 goals graded
+p-lane note: this is a NEW channel. The G6 bar, the +20 rule and the 13 case files are untouched and not re-graded here.
+self-test passed: the planted bad set is red, the clean set green; 0 model requests
+rc=0

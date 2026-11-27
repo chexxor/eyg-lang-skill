@@ -1,0 +1,19 @@
+$ grep -ohE "`![a-z][a-z0-9_]*`" fixtures/d6752f1/guides/builtins_reference.md | sort -u
+`!binary_compare` `!binary_concat` `!binary_fold` `!binary_from_integers` `!binary_size` `!equal` `!fix` `!int_absolute` `!int_add` `!int_compare` `!int_divide` `!int_multiply` `!int_parse` `!int_subtract` `!int_to_string` `!list_fold` `!list_pop` `!name` `!never` `!string_append` `!string_ends_with` `!string_from_binary` `!string_length` `!string_lowercase` `!string_replace` `!string_split` `!string_split_once` `!string_starts_with` `!string_to_binary` `!string_uppercase` 
+count: 30
+no !file_read and no !json_decode is in that set (grep for either prints nothing):
+0
+
+$ grep -ohE "perform [A-Z][A-Za-z_]*" fixtures/d6752f1/guides/cli_effects_reference.md | sort -u
+perform Abort perform AppendFile perform CreateKey perform CWD perform DecodeJSON perform DeleteFile perform Env perform Exit perform EYGParse perform Fetch perform Flip perform Foo perform GitHub perform Hash perform MakeDirectory perform Now perform Random perform ReadDirectory perform ReadFile perform Search perform Sign perform Sleep perform StandardError perform StandardIn perform StandardOut perform WriteFile 
+and a real program shape, from the package's own verified example:
+$ grep -rn -A8 "perform ReadFile" skills/eyg-expressions/examples/tricky.eyg
+43:        let read_back = perform ReadFile({path: "tricky-report.txt", offset: 0, limit: 1000})
+44-        match read_back {
+45-          Ok(bytes) -> {
+46-            match !string_from_binary(bytes) {
+47-              Ok(text) -> { text }
+48-              Error(not_utf8) -> { "the file is not utf-8\n" }
+49-            }
+50-          }
+51-          Error(read_why) -> { read_why }

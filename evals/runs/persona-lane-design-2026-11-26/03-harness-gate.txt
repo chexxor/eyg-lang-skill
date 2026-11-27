@@ -1,0 +1,12 @@
+$ bash -n instrument/*.sh && node --check instrument/*.mjs (every instrument file, offline)
+instrument/ablate.sh rc 0
+instrument/grade.sh rc 0
+instrument/launch-gate.sh rc 0
+instrument/persona-run.sh rc 0
+instrument/selftest-retry.sh rc 0
+instrument/selftest-serial.sh rc 0
+instrument/sweep.sh rc 0
+instrument/aggregate.mjs rc 0
+instrument/p-lane-score.mjs rc 0
+instrument/profile.mjs rc 0
+instrument/score.mjs rc 0

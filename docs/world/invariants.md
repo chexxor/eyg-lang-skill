@@ -7,7 +7,7 @@ id: layout-provenance
 type: invariant
 owner: delegate
 status: current
-verified_at: 2026-11-26
+verified_at: 2026-11-27
 verify: "test -f evals/runs/2026-11-18-clean-baseline-di/fixture.txt"
 confidence: high
 sources: [evals/runs/2026-11-18-clean-baseline-di/fixture.txt, instrument/sweep.sh]
@@ -25,7 +25,7 @@ id: invariant.skill-line-budget
 type: invariant
 owner: delegate
 status: current
-verified_at: 2026-11-26
+verified_at: 2026-11-27
 verify: "test \"$(wc -l < skills/eyg-expressions/SKILL.md)\" -le 80"
 confidence: high
 sources: [skills/eyg-expressions/SKILL.md, notes/eyg-expressions-skill.md]
@@ -43,7 +43,7 @@ id: invariant.subject-left-clean
 type: invariant
 owner: delegate
 status: suspect
-verified_at: 2026-11-26
+verified_at: 2026-11-27
 verify: "test \"$(git -C fixtures/d6752f1 status --porcelain | wc -l)\" -eq 0 && grep -q 'checkout HEAD' evals/measured.md"
 confidence: high
 sources: [evals/measured.md, instrument/sweep.sh, docs/world/traps.md]
@@ -65,7 +65,7 @@ id: invariant.harness-parses
 type: invariant
 owner: delegate
 status: suspect
-verified_at: 2026-11-26
+verified_at: 2026-11-27
 verify: "test -x instrument/sweep.sh && test -x instrument/grade.sh && bash -n instrument/sweep.sh && bash -n instrument/grade.sh && bash -n instrument/selftest-serial.sh && bash -n instrument/launch-gate.sh && node --check instrument/score.mjs && node --check instrument/aggregate.mjs && node --check instrument/profile.mjs && grep -q 'chunk=0 serial=1' instrument/sweep.sh && grep -q 'Request was aborted' instrument/sweep.sh"
 confidence: high
 sources: [instrument/sweep.sh, instrument/grade.sh, instrument/score.mjs, instrument/aggregate.mjs, instrument/profile.mjs, instrument/selftest-serial.sh, instrument/launch-gate.sh, evals/runs/serial-path-selftest-2026-11-23/00-selftest.txt]
@@ -85,7 +85,7 @@ id: invariant.package-fits-budget
 type: invariant
 owner: delegate
 status: current
-verified_at: 2026-11-26
+verified_at: 2026-11-27
 verify: "./skills/eyg-expressions/scripts/check-budget.sh --self-test > /dev/null && ./skills/eyg-expressions/scripts/check-budget.sh > /dev/null"
 confidence: high
 sources: [skills/eyg-expressions/scripts/check-budget.sh, skills/eyg-expressions/scripts/audit-package.py, docs/world/decisions/ADR-004-skill-content-budget.md]
@@ -120,7 +120,7 @@ id: invariant.package-tree-declared
 type: invariant
 owner: delegate
 status: current
-verified_at: 2026-11-26
+verified_at: 2026-11-27
 verify: "cd skills/eyg-expressions && ./scripts/check-tree.sh > /dev/null"
 confidence: high
 sources: [skills/eyg-expressions/scripts/check-tree.sh, docs/world/decisions/ADR-004-skill-content-budget.md]
@@ -146,7 +146,7 @@ id: invariant.scoring-artefacts-can-go-red
 type: invariant
 owner: delegate
 status: current
-verified_at: 2026-11-26
+verified_at: 2026-11-27
 verify: "node instrument/score.mjs --self-test > /dev/null && node instrument/aggregate.mjs --self-test > /dev/null && bash instrument/grade.sh --self-test > /dev/null && (cd skills/eyg-expressions && ./scripts/check-builtins.sh --self-test) > /dev/null"
 confidence: high
 sources: [evals/runs/offline-selftests-2026-11-26, instrument/score.mjs, instrument/aggregate.mjs, instrument/grade.sh, skills/eyg-expressions/scripts/check-builtins.sh, docs/world/decisions/ADR-006-project-packages-not-declared-here.md]

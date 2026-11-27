@@ -3,7 +3,7 @@ id: lab.workspace
 type: entity
 owner: delegate
 status: current
-verified_at: 2026-11-26
+verified_at: 2026-11-27
 verify: "grep -q '\"name\": \"pi-eyg-expressions\"' package.json && grep -q 'pi-eyg-expressions' README.md && test -f BACKLOG.md"
 confidence: high
 sources: [package.json, README.md, BACKLOG.md, CHANGELOG.md]

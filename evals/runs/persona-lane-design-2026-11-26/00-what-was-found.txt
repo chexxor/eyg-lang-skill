@@ -1,0 +1,17 @@
+What the persona lane is, and the one thing that made the first grader draft wrong
+
+The lane asks a question the G6 rubric does not: what does this package change for a reader who
+already has modest, appropriate experience of the language? It is not sweep.sh, it does not read
+cases/*.json, it does not use the bar or the +20 rule, and nothing here feeds score.mjs or
+aggregate.mjs. It shares with instrument/sweep.sh:134 only the arm command (same pi -p --no-session
+--no-skills --mode text, the same PATH that hides eyg, the same .txt/.err/.stat shape, the same
+retry test) so a persona wall is comparable to an arm wall.
+
+A session differs from another session in exactly two things: the persona file's ```persona block is
+prepended to the goal text (prompt text only - no .pi/settings.json change, no new tool, and the
+persona adds or removes no skill file), and an arm either passes --skill skills/eyg-expressions (pkg)
+or passes nothing (nopkg).
+
+The grader's first draft checked effect and builtin names it had INVENTED (!file_read, !json_decode).
+That is wrong in this language, and the fix is the point of the record: the names come from the
+subject, not from the prose.

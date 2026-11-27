@@ -3,7 +3,7 @@ id: ADR-004-skill-content-budget
 type: adr
 owner: delegate
 status: accepted
-verified_at: 2026-11-26
+verified_at: 2026-11-27
 verify: "test -f skills/eyg-expressions/scripts/audit-package.py && (cd skills/eyg-expressions && python3 scripts/audit-package.py) | awk '$1==\"SKILL.md\" && $4 > 6000 {exit 1}' && grep -q 'Additive before reduction' docs/world/decisions/ADR-004-skill-content-budget.md && grep -q 'Adopt research row F7' docs/world/decisions/ADR-004-skill-content-budget.md"
 confidence: high
 sources: [notes/skill-compression-research.md, skills/eyg-expressions/scripts/audit-package.py, evals/runs/skill-loading-2026-11-20/06-package-audit.txt, notes/eyg-expressions-skill.md, docs/world/invariants.md]

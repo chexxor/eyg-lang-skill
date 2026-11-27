@@ -1,0 +1,3 @@
+provider spend: 0 requests billed - declared cost all zero, baseUrl http://192.168.1.124:8080/v1 (LAN, not loopback)
+self-test passed: the grader's planted set is red, its clean set green; the persona text and the goal labels parse; 0 sessions sent
+rc=0 (0 sessions: the runner only checked the grader and the persona/goal blocks)
