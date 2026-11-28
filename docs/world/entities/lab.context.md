@@ -3,7 +3,7 @@ id: lab.context
 type: entity
 owner: delegate
 status: current
-verified_at: 2026-11-27
+verified_at: 2026-11-28
 verify: "test -f AGENTS.md && test -f .agents/skills/eyg-run/SKILL.md && test -f .agents/skills/note-keeping/SKILL.md && test -f notes/eyg-expressions-skill.md && test -f notes/PURPOSE"
 confidence: high
 sources: [AGENTS.md, .agents/skills/eyg-run/SKILL.md, .agents/skills/note-keeping/SKILL.md, notes/eyg-expressions-skill.md]

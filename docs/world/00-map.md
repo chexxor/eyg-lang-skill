@@ -24,39 +24,39 @@ the command that re-checks each one. Task state and session narrative do not bel
 
 | id | one line | owner | verified_at |
 | --- | --- | --- | --- |
-| docs.gap.configuration | No page states the configuration a session in this tree gets. | delegate | 2026-11-27 |
-| docs.gap.edges | Three behaviours of this tree surprise every new reader, and no page states them. | delegate | 2026-11-27 |
-| docs.gap.features | Nothing states, in one place, what this package can do. | delegate | 2026-11-27 |
-| docs.gap.install | No page today tells a reader what an installed session gets, or how the package gets there. | delegate | 2026-11-27 |
-| lab.context | A session opened in this workspace gets its own context, not the language repository's: `AGENTS.md` at this root (the ... | delegate | 2026-11-27 |
-| lab.install | `skills/eyg-expressions/` is the only copy of the skill in this repository, and `install-skill.sh` at the root is the ... | delegate | 2026-11-27 |
-| lab.instrument | `instrument/sweep.sh` runs one `pi -p` call per case per arm and writes `<case>.<arm>[.<n>].{txt,err,stat}` under an ... | delegate | 2026-11-27 |
-| lab.package-self-installed | `pi install . | delegate | 2026-11-27 |
-| lab.persona-lane | The persona lane measures what the rubric cannot ask: what the package changes for a reader who already has modest, ... | delegate | 2026-11-27 |
-| lab.reference-opening | `SKILL.md`'s first body section is `## Read first`, and it names `references/syntax.md` and `references/builtins.md` by ... | delegate | 2026-11-27 |
-| lab.skill-loads | Every `SKILL.md` in this repository has front matter that parses, and the gate that says so can fail. | delegate | 2026-11-27 |
-| lab.workspace | `package.json` `name` is `eyg-lang-skill`, and `README.md`, `AGENTS.md` and `BACKLOG.md` all name the package that way ... | delegate | 2026-11-27 |
-| layout-provenance | A measured table without the fixture it was measured on cannot be re-run. | delegate | 2026-11-27 |
-| invariant.skill-line-budget | Overflow goes to `references/`, one hop away, not into the body: a skill body that reads as two pages is a skill whose ... | delegate | 2026-11-27 |
-| invariant.subject-left-clean | An arm that edits `fixtures/d6752f1` edits the library it is measuring, and the next measurement is of a different ... | delegate | 2026-11-27 |
-| invariant.harness-parses | A sweep that starts with a syntax error silently measures nothing, and a scorecard of nothing looks like a scorecard of ... | delegate | 2026-11-27 |
-| invariant.package-fits-budget | `scripts/check-budget.sh` prints each file's bytes, lines and its declared ceiling and fails past any of them - and ... | delegate | 2026-11-27 |
-| invariant.package-tree-declared | `scripts/check-tree.sh` prints one row per entry under `skills/eyg-expressions/` and fails any entry that is not ... | delegate | 2026-11-27 |
-| invariant.scoring-artefacts-can-go-red | A green run of `score.mjs`, `aggregate.mjs`, `grade.sh` or `check-builtins.sh` used to be indistinguishable in the ... | delegate | 2026-11-27 |
-| ADR-000-world-model | ## Context Agents rediscover the layout, act on stale assumptions, and re-litigate settled decisions. | human | 2026-11-27 |
-| ADR-001-instrument-outside-language-repo | The instrument, its fixture (a detached worktree of the language repo) and its subject (the same tree) shared one ... | delegate | 2026-11-27 |
-| ADR-002-world-model-tool-vendored | ## Context Every gate of this workspace was `node ../eyg-lang/pi-simple-world-model/bin/world_*.mjs --root .` until ... | delegate | 2026-11-27 |
-| ADR-003-doc-audiences-and-kinds | ## Decision Name four audiences, give each one entry point, and let one page own one fact. | delegate | 2026-11-27 |
-| ADR-004-skill-content-budget | ## Context Two failures were reproduced, one measured here and one reported. | delegate | 2026-11-27 |
-| ADR-005-note-pair-merge-patch | ## Context `~/Git/eyg-lang/notes/eyg-expressions-skill.md` and `notes/eyg-expressions-skill.md` here recorded the same ... | delegate | 2026-11-27 |
-| ADR-006-project-packages-not-declared-here | ## Context A session opened here reads two settings files, and only one of them is in this tree. | delegate | 2026-11-27 |
-| runbook.close-doc-gaps | This indexes the four gap claims and the doc work still open, each with its cost and the thing that makes it resolvable. | delegate | 2026-11-27 |
-| runbook.finish-the-goal-here | The goal paused in `~/Git/eyg-lang` on 2026-11-18 with every non-gated requirement done and committed; what remains ... | delegate | 2026-11-27 |
-| runbook.skill-compression | Every row names its cost, its blocker and the evidence that closes it. | delegate | 2026-11-27 |
+| docs.gap.configuration | No page states the configuration a session in this tree gets. | delegate | 2026-11-28 |
+| docs.gap.edges | Three behaviours of this tree surprise every new reader, and no page states them. | delegate | 2026-11-28 |
+| docs.gap.features | Nothing states, in one place, what this package can do. | delegate | 2026-11-28 |
+| docs.gap.install | No page today tells a reader what an installed session gets, or how the package gets there. | delegate | 2026-11-28 |
+| lab.context | A session opened in this workspace gets its own context, not the language repository's: `AGENTS.md` at this root (the ... | delegate | 2026-11-28 |
+| lab.install | `skills/eyg-expressions/` is the only copy of the skill in this repository, and `install-skill.sh` at the root is the ... | delegate | 2026-11-28 |
+| lab.instrument | `instrument/sweep.sh` runs one `pi -p` call per case per arm and writes `<case>.<arm>[.<n>].{txt,err,stat}` under an ... | delegate | 2026-11-28 |
+| lab.package-self-installed | `pi install . | delegate | 2026-11-28 |
+| lab.persona-lane | The persona lane measures what the rubric cannot ask: what the package changes for a reader who already has modest, ... | delegate | 2026-11-28 |
+| lab.reference-opening | `SKILL.md`'s first body section is `## Read first`, and it names `references/syntax.md` and `references/builtins.md` by ... | delegate | 2026-11-28 |
+| lab.skill-loads | Every `SKILL.md` in this repository has front matter that parses, and the gate that says so can fail. | delegate | 2026-11-28 |
+| lab.workspace | `package.json` `name` is `eyg-lang-skill`, and `README.md`, `AGENTS.md` and `BACKLOG.md` all name the package that way ... | delegate | 2026-11-28 |
+| layout-provenance | A measured table without the fixture it was measured on cannot be re-run. | delegate | 2026-11-28 |
+| invariant.skill-line-budget | Overflow goes to `references/`, one hop away, not into the body: a skill body that reads as two pages is a skill whose ... | delegate | 2026-11-28 |
+| invariant.subject-left-clean | An arm that edits `fixtures/d6752f1` edits the library it is measuring, and the next measurement is of a different ... | delegate | 2026-11-28 |
+| invariant.harness-parses | A sweep that starts with a syntax error silently measures nothing, and a scorecard of nothing looks like a scorecard of ... | delegate | 2026-11-28 |
+| invariant.package-fits-budget | `scripts/check-budget.sh` prints each file's bytes, lines and its declared ceiling and fails past any of them - and ... | delegate | 2026-11-28 |
+| invariant.package-tree-declared | `scripts/check-tree.sh` prints one row per entry under `skills/eyg-expressions/` and fails any entry that is not ... | delegate | 2026-11-28 |
+| invariant.scoring-artefacts-can-go-red | A green run of `score.mjs`, `aggregate.mjs`, `grade.sh` or `check-builtins.sh` used to be indistinguishable in the ... | delegate | 2026-11-28 |
+| ADR-000-world-model | ## Context Agents rediscover the layout, act on stale assumptions, and re-litigate settled decisions. | human | 2026-11-28 |
+| ADR-001-instrument-outside-language-repo | The instrument, its fixture (a detached worktree of the language repo) and its subject (the same tree) shared one ... | delegate | 2026-11-28 |
+| ADR-002-world-model-tool-vendored | ## Context Every gate of this workspace was `node ../eyg-lang/pi-simple-world-model/bin/world_*.mjs --root .` until ... | delegate | 2026-11-28 |
+| ADR-003-doc-audiences-and-kinds | ## Decision Name four audiences, give each one entry point, and let one page own one fact. | delegate | 2026-11-28 |
+| ADR-004-skill-content-budget | ## Context Two failures were reproduced, one measured here and one reported. | delegate | 2026-11-28 |
+| ADR-005-note-pair-merge-patch | ## Context `~/Git/eyg-lang/notes/eyg-expressions-skill.md` and `notes/eyg-expressions-skill.md` here recorded the same ... | delegate | 2026-11-28 |
+| ADR-006-project-packages-not-declared-here | ## Context A session opened here reads two settings files, and only one of them is in this tree. | delegate | 2026-11-28 |
+| runbook.close-doc-gaps | This indexes the four gap claims and the doc work still open, each with its cost and the thing that makes it resolvable. | delegate | 2026-11-28 |
+| runbook.finish-the-goal-here | The goal paused in `~/Git/eyg-lang` on 2026-11-18 with every non-gated requirement done and committed; what remains ... | delegate | 2026-11-28 |
+| runbook.skill-compression | Every row names its cost, its blocker and the evidence that closes it. | delegate | 2026-11-28 |
 
 ## Where to look for a claim
 
-- entities: 12 · invariants: 7 · decisions: 7 · runbooks: 3 · traps: 27
+- entities: 12 · invariants: 7 · decisions: 7 · runbooks: 3 · traps: 28
 - suspect right now: docs.gap.configuration, lab.instrument, lab.persona-lane, invariant.subject-left-clean, invariant.harness-parses
 - re-check everything: `npm run world` · gate: `npm run world:lint` · regenerate this index: `npm run world:map`
 <!-- END GENERATED -->

@@ -3,7 +3,7 @@ id: lab.package-self-installed
 type: entity
 owner: delegate
 status: current
-verified_at: 2026-11-27
+verified_at: 2026-11-28
 verify: "node -e 'const p=JSON.parse(require(\"fs\").readFileSync(\".pi/settings.json\")).packages; if (!p.includes(\"..\")) process.exit(1)' && grep -q 'eyg-expressions' evals/runs/skill-loading-2026-11-21/probe-install2/E2-names.txt && test -f evals/runs/skill-loading-2026-11-21/probe-install2/arms.txt && test -f evals/runs/skill-loading-2026-11-21/05-install-proof.txt"
 confidence: high
 sources: [.pi/settings.json, evals/runs/skill-loading-2026-11-21/05-install-proof.txt, evals/runs/skill-loading-2026-11-21/probe-install2/arms.txt, package.json]

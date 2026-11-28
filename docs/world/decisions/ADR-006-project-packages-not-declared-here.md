@@ -3,7 +3,7 @@ id: ADR-006-project-packages-not-declared-here
 type: adr
 owner: delegate
 status: accepted
-verified_at: 2026-11-27
+verified_at: 2026-11-28
 verify: "test -f notes/patches/B12-project-packages.patch && grep -q npm:pi-goal-x notes/patches/B12-project-packages.patch && grep -q 'NOT applied' docs/world/decisions/ADR-006-project-packages-not-declared-here.md && grep -qF '\"..\"' .pi/settings.json && ! grep -q npm:pi-goal-x .pi/settings.json"
 confidence: high
 sources: [.pi/settings.json, notes/patches/B12-project-packages.patch, docs/world/entities/docs.gap.configuration.md, docs/world/entities/lab.package-self-installed.md, BACKLOG.md]

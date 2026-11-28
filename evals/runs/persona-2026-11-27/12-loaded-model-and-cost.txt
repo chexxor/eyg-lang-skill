@@ -1,0 +1,38 @@
+The two fields this record must name, added 2026-11-27 after the completion audit
+(written by hand from the commands quoted below; 0 model requests)
+
+1. WHICH MODEL ANSWERED
+
+Requested id, printed in every .stat of this run: qwen3.8-flash-next-iq3_xxs
+Server's own report of what is loaded, @measured 2026-11-27, 0 model requests:
+  $ curl -s http://192.168.1.124:8080/health
+  {"status":"ok","max_context":131072,"model":"qwen3.8-flash-next-coder-iq1_m","images":false,
+   "api_key":true,"image_generation":false,"loaded":true,"service":"strata"}
+
+The request carries the requested id; the response carries the loaded id, and the .stat records
+keep only the requested one. So which quantization produced any given answer here is UNVERIFIED.
+Every wall, byte count and verdict in this run is a LAN-server number, not a hosted-model number
+(the same confound BACKLOG.md B7 names for token ratios).
+
+2. WHAT THE pkg ARM LOADED, measured by the package's own gate
+
+  $ cd skills/eyg-expressions && ./scripts/check-budget.sh      # @measured 2026-11-27
+  SKILL.md               4784 B /  80 lines   (ceiling 6000 B, 80 lines)  PASS
+  references/syntax.md   5638 B / 237 lines                                 PASS
+  references/builtins.md 4874 B /  91 lines                                 PASS
+  references/effects.md  3326 B /  88 lines                                 PASS
+  references/traps.md   10544 B / 358 lines   (ceiling 13000 B)             PASS
+  examples/minimal.eyg    310 B /   8 lines                                 PASS
+  examples/typical.eyg   1126 B /  39 lines                                 PASS
+  examples/tricky.eyg    2472 B /  70 lines                                 PASS
+  TOTAL                 34370 B of the 40000 B declared ceiling             PASS
+
+Eager cost of a pkg session: SKILL.md alone, 4,784 B / 80 lines, plus the persona text.
+Everything else is one hop away and is opened only when the agent opens it; nothing in this run
+measured a session that opened a reference (the grader reports unknownPerform= and unknownBuiltin=
+empty in all five live answers, which is the only load-time evidence the lane has).
+The nopkg arm loaded the persona text and no skill at all.
+
+No token count is recorded for either arm: `pi -p --mode text` prints no usage line, and the only
+tokenizer on this host is the local quantized model, so any token figure here would describe this
+server and not the product. See notes/token-efficiency-options-2026-11-27.md.

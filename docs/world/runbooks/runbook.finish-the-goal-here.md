@@ -3,7 +3,7 @@ id: runbook.finish-the-goal-here
 type: runbook
 owner: delegate
 status: current
-verified_at: 2026-11-27
+verified_at: 2026-11-28
 verify: "grep -q 'finish-the-goal-here' BACKLOG.md && grep -q 'B2\\*\\* first' docs/world/runbooks/runbook.finish-the-goal-here.md && grep -q 'B3\\*\\* is an escalation' docs/world/runbooks/runbook.finish-the-goal-here.md && grep -q 'B1\\*\\* last' docs/world/runbooks/runbook.finish-the-goal-here.md"
 confidence: high
 sources: [BACKLOG.md, AGENTS.md, evals/measured.md, ../eyg-lang/.pi/goals]

@@ -1369,6 +1369,22 @@ local quantized server is not the hosted endpoint (B7's confound), and this is 1
 arm than probe A's 423 s on the same provider the same week (the answers are longer and the pkg
 arm loads the package).
 
+## The two fields a persona record has to name
+
+- **which model answered.** The runner asks for `qwen3.8-flash-next-iq3_xxs` and every `.stat` in the
+  record prints that id, but the server's own `/health` says the loaded model is
+  `qwen3.8-flash-next-coder-iq1_m` (`@measured 2026-11-27: `curl -s http://192.168.1.124:8080/health`,
+  0 model requests). Which quantization produced a given answer is UNVERIFIED from here - the request
+  carries the requested id, not the loaded one - so every wall and every verdict in this section is a
+  LAN-server number, not a hosted-model number.
+- **what the `pkg` arm loaded.** From the package's own gate, `scripts/check-budget.sh`
+  (`@measured 2026-11-27`): `SKILL.md` 4,784 B / 80 lines eager, and the whole product 34,370 B of the
+  40,000 B declared ceiling - the four references are 5,638 B (syntax), 4,874 B (builtins), 3,326 B
+  (effects) and 10,544 B (traps), one hop away. A `pkg` session therefore carried ~4.8 KB of skill
+  text plus the persona; a `nopkg` session carried the persona alone. No token count for either arm
+  is measured here (the options note explains why), so the loaded cost is stated in bytes and lines.
+
+
 ## What the new grader measured, and the two rules the run itself corrected
 
 `instrument/p-lane-score.mjs` checks each answer against the SUBJECT (`fixtures/d6752f1`), not

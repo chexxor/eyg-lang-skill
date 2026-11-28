@@ -3,8 +3,8 @@ id: docs.gap.configuration
 type: entity
 owner: delegate
 status: suspect
-verified_at: 2026-11-27
-verify: "grep -qF '\"..\"' .pi/settings.json && grep -q pi-context-budget .pi/settings.json && grep -q 20480 .pi/settings.json && grep -q npm:pi-goal-x $HOME/.pi/agent/settings.json && grep -q 40960 $HOME/.pi/agent/settings.json && grep -q 92000 $HOME/.pi/agent/context-budget.json && grep -q pi-eyg-expressions $HOME/.pi/agent/context-budget.json && test -e .pi/../pi-simple-world-model && ! test -e ../pi-simple-world-model"
+verified_at: 2026-11-28
+verify: "grep -qF '\"..\"' .pi/settings.json && grep -q pi-context-budget .pi/settings.json && grep -q 20480 .pi/settings.json && grep -q npm:pi-goal-x $HOME/.pi/agent/settings.json && grep -q 'strata-server/qwen3.8-flash-next-iq3_xxs' $HOME/.pi/agent/settings.json && ! grep -q strata-server .pi/settings.json && grep -q enforce $HOME/.pi/agent/context-budget.json && grep -q pi-eyg-expressions $HOME/.pi/agent/context-budget.json && test -e .pi/../pi-simple-world-model && ! test -e ../pi-simple-world-model"
 confidence: high
 sources: [.pi/settings.json, docs/world/decisions/ADR-006-project-packages-not-declared-here.md, docs/world/entities/lab.package-self-installed.md, docs/world/traps.md, docs/guides/reference.md, BACKLOG.md]
 supersedes: null
@@ -41,7 +41,13 @@ tree writes.
   a workspace knob; the model's window is not. A session opened here today runs a different
   provider and model, so this file's 20480 is not the number in force; see trap-27 below.
 
-## The session-level half, read here on 2026-11-24
+## The session-level half, re-read 2026-11-27 at 22:27 UTC
+
+The numbers in this half are recalibrated by the handoff extension on the operator's machine, so
+they move between visits: the override for `strata-server/qwen3.8-flash-next-iq3_xxs` was 26214 on
+2026-11-24, 40960 at 15:20 on 2026-11-27 and 20836 at 22:27 the same day. That is why this claim's
+`verify:` greps the KEYS and the mode, never a number: a command that greps a number the host
+rewrites goes red on its own and makes the whole gate red for a reason this repository cannot fix.
 
 Three files live in `~/.pi/agent/`. This claim reads them; the reason their names were not pasted
 into the tracked file is [`ADR-006-project-packages-not-declared-here`](../decisions/ADR-006-project-packages-not-declared-here.md).
@@ -51,20 +57,19 @@ into the tracked file is [`ADR-006-project-packages-not-declared-here`](../decis
   declared here, so it is the only one a fresh clone gets back; the other four exist here only
   because of this operator's home file. The same file carries `defaultProvider strata-server` and
   `defaultModel qwen3.8-flash-next-iq3_xxs`, and the compaction override that is in force for that
-  pair: `reserveTokens` 40960 and `keepRecentTokens` 24000 (re-read 2026-11-27: that override was
-  26214/16000 on 2026-11-24 and the home file has since grown four overrides - the two `strata/` models
-  and `strata-server/qwen3.8-flash-next-iq3_xxs` at 40960/24000, and `strata2/inkling-2-mini-sq-20` at
-  16384/4096). The global compaction there is 32000 and 16000 with `enabled` true.
+  pair: `reserveTokens` 20836 and `keepRecentTokens` 24000. There are eleven model overrides there
+  now, spread over `strata/`, `strata-server/`, `strata2/` and `llama.cpp/`; the global compaction is
+  32000 and 16000 with `enabled` true (`@measured 2026-11-27`, read with `grep -n reserveTokens`).
 - `~/.pi/agent/context-budget.json` is `mode enforce` and its `enforceCwds` names
   `/home/chexxor/Git/pi-eyg-expressions`, so the handoff budget applies to sessions opened here. For
-  `strata-server/qwen3.8-flash-next-iq3_xxs` the main budget is `soft` 80000, `handoff` 92000,
-  `hard` 100000, `minProgress` 25000, and the subagent budget is 40000, 55000, 70000 and 15000.
-  Globally there: `keepRecentTokens` 24000, `maxHandoffsPerSession` 10, `idleMinutes` 50 at
-  `idleMinTokens` 90000, and a loop rule of 2 handoffs without progress inside 8 turns.
+  `strata-server/qwen3.8-flash-next-iq3_xxs` the main budget is `soft` 81264, `handoff` 91750,
+  `hard` 102236, `minProgress` 25000, and the subagent budget is 48758, 55050, 61341 and 15000.
+  Globally there: main 90000, 120000, 150000, 40000 and subagent 60000, 80000, 110000, 20000, with
+  `keepRecentTokens`, `maxHandoffsPerSession`, `idleMinutes` and `idleMinTokens` set in the same file.
 - `~/.pi/agent/models.json` gives each provider's `maxTokens`: 24576 for the `strata-server` model
   and 32768 for the `strata` one. The window is not in that file; it comes from the server. `GET /health`
   printed `max_context` 131072 on the LAN server and 204800 on the loopback server, `@measured 2026-11-24`,
-  0 model requests. The handoff at 92000 sits under both windows.
+  0 model requests. The handoff at 91750 sits under both windows.
 
 ## The cost of restating this claim
 

@@ -3,7 +3,7 @@ id: lab.workspace
 type: entity
 owner: delegate
 status: current
-verified_at: 2026-11-27
+verified_at: 2026-11-28
 verify: "grep -q '\"name\": \"eyg-lang-skill\"' package.json && grep -q 'eyg-lang-skill' README.md && grep -q 'eyg-lang-skill' AGENTS.md && grep -q 'eyg-lang-skill' BACKLOG.md && test -d fixtures/d6752f1"
 confidence: high
 sources: [package.json, README.md, BACKLOG.md, CHANGELOG.md]
