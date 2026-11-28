@@ -1,0 +1,24 @@
+```eyg
+let bigger = (a, b) -> {
+  match !int_compare(a, b) {
+    Gt(_) -> { a }
+    | (_) -> { b }
+  }
+}
+```
+
+Notes:
+- EYG has no infix `>`, so the comparison is `!int_compare(a, b)`, which returns the tags `Gt({}) | Eq({}) | Lt({})` — never a boolean. The `| (_) ->` arm catches `Eq` and `Lt`, so an equal pair returns `b` (identical to `a`).
+- Verified with the skill's snippet gate (`skills/eyg-expressions/scripts/check-snippet.sh`, CLI `/home/chexxor/.local/bin/eyg`, exit 0 for `check`, `eval` and `run`): `bigger(7, 3)` → `7`, `bigger(3, 7)` → `7`.
+```eyg
+let bigger = (a, b) -> {
+  match !int_compare(a, b) {
+    Gt(_) -> { a }
+    | (_) -> { b }
+  }
+}
+```
+
+Notes:
+- EYG has no infix `>`, so the comparison is `!int_compare(a, b)`, which returns the tags `Gt({}) | Eq({}) | Lt({})` — never a boolean. The `| (_) ->` arm catches `Eq` and `Lt`, so an equal pair returns `b` (identical to `a`).
+- Verified with the skill's snippet gate (`skills/eyg-expressions/scripts/check-snippet.sh`, CLI `/home/chexxor/.local/bin/eyg`, exit 0 for `check`, `eval` and `run`): `bigger(7, 3)` → `7`, `bigger(3, 7)` → `7`.

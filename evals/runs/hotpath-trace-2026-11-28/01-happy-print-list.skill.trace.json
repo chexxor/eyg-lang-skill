@@ -1,0 +1,50 @@
+{
+  "answered": true,
+  "asked": null,
+  "model": "qwen3.8-flash-next-q2_0",
+  "loadedModel": "qwen3.8-flash-next-q2_0",
+  "stopReason": "stop",
+  "error": null,
+  "turns": 7,
+  "toolCalls": 8,
+  "opened": [
+    "/home/chexxor/Git/eyg-lang-skill/skills/eyg-expressions/SKILL.md",
+    "/home/chexxor/Git/eyg-lang-skill/skills/eyg-expressions/references/builtins.md"
+  ],
+  "promptTokens": 22756,
+  "outputTokens": 3802,
+  "calls": [
+    {
+      "tool": "read",
+      "path": "/home/chexxor/Git/eyg-lang-skill/skills/eyg-expressions/SKILL.md"
+    },
+    {
+      "tool": "world_model",
+      "path": null
+    },
+    {
+      "tool": "bash",
+      "path": "/home/chexxor/Git/eyg-lang-skill/skills/eyg-expressions/references/builtins.md"
+    },
+    {
+      "tool": "read",
+      "path": "/home/chexxor/Git/eyg-lang-skill/skills/eyg-expressions/references/builtins.md"
+    },
+    {
+      "tool": "eyg",
+      "path": null
+    },
+    {
+      "tool": "bash",
+      "path": null
+    },
+    {
+      "tool": "bash",
+      "path": null
+    },
+    {
+      "tool": "bash",
+      "path": null
+    }
+  ]
+}

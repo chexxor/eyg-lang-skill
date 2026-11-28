@@ -75,3 +75,15 @@ tool calls to a wrong assumption.
   The same claim passed at 15:20 and failed at 22:27 the same day: the handoff extension rewrote
   `~/.pi/agent/settings.json` between the two runs. Fix: grep the key, never the value. verify: `grep -q strata-server/qwen3.8-flash-next-iq3_xxs docs/world/entities/docs.gap.configuration.md && grep -q strata-server/qwen3.8-flash-next-iq3_xxs docs/world/traps.md`
 - 2026-11-24 — `instrument/launch-gate.sh --self-test` with no `--provider`/`--model` answers `need --provider and --model` (exit 2), and with them it wrote its shim records into `evals/runs/launch-gate-<date>/` and left them beside the real records. Fix: the shim run needs both flags, and `--self-test` now sends its records to the gitignored `.ai-work/launch-gate-shim/runs` it deletes at the end. Same correction: the 2026-11-21 entry says a `timeout` kill writes NOTHING to `.err`; measured 2026-11-24 all 66 rc=124 arms of that pass carry a 20-byte `Request was aborted` and 0 left an empty `.err`, so rc 124 is the belt signal, not the only handle. verify: `grep -q 'launch-gate-shim/runs' instrument/launch-gate.sh && grep -q 'have a NON-EMPTY' evals/runs/launch-gate-2026-11-23-strata-server/00-gate.txt`
+- 2026-11-28 — a skill's front-matter `verified:` date is a promise its commands were re-run, and nothing
+  checked it: `skills/eyg-expressions/SKILL.md` said 2026-11-18 while its path last changed 2026-11-26.
+  Fix: `instrument/loaded-path-rules.sh`. verify: `bash instrument/loaded-path-rules.sh | grep -q green && grep -q RULE_CAP instrument/loaded-path-rules.sh`
+- 2026-11-28 — a `pi -p` arm can exit 0 and answer nothing: the json stream ends with `"stopReason":"error"`,
+  the `.txt` is empty and the `.stat` reads like a clean arm. Fix: `sweep.sh --trace` retries such a stream
+  and writes `answered=no` in the `.stat`. verify: `grep -q '"stopReason":"error"' instrument/sweep.sh && node instrument/trace.mjs --self-test | grep -q 'planted dead arm caught'`
+- 2026-11-28 — a page that lists its own gates is meta-prose, and it is counted nowhere: `SKILL.md` named
+  7 gate scripts on 2026-11-28 while the ADR-004 ceiling is about seven rules per page. Fix: the ceiling is
+  a number in the gate, not a sentence in an ADR. verify: `grep -q 'META_CAP = 7' instrument/loaded-path-rules.sh && bash instrument/loaded-path-rules.sh --self-test | grep -q 'meta-prose'`
+- 2026-11-28 — a cut that "went to references/" is only real if the section is still there: four passes
+  asserted homes without naming them. Fix: `instrument/hotpath.sh --emit` writes `evals/hotpath-ledger.md`,
+  whose "The refusals" table prices every declined cut. verify: `grep -q '## The refusals' evals/hotpath-ledger.md && bash instrument/hotpath.sh --check`

@@ -4,7 +4,13 @@
 #   instrument/sweep.sh --provider <name> --model <id> --out evals/runs/<name> \
 #       [--arm both|base|skill] [--repeat N] [--cases-absolute DIR] [--cases '0*.json'] \
 #       [--cwd DIR] [--skill PATH] [--timeout S] [--full-path] [--retry N] [--retry-429 N] \
-#       [--retry-sleep S] [--serial | --chunk C]
+#       [--retry-sleep S] [--serial | --chunk C] [--trace]
+#
+# `--trace` runs each arm in `pi --mode json` and keeps the stream as <case>.<arm>.json, then
+# derives <case>.<arm>.trace.json (tool calls in order, every path under the skill the arm
+# opened, prompt tokens, the model that ANSWERED) and the .txt grade.sh already reads. It also
+# counts an arm whose stream carries "stopReason":"error" as unanswered: an arm that exits 0
+# having answered nothing is a provider refusal, not a bad answer.
 #
 # ONE ARM AT A TIME IS THE DEFAULT. A provider that has a queue of other requests answers an
 # arm only when it gets to it, so sending arms in parallel makes every arm slower and buys
@@ -53,6 +59,7 @@ lab="$(git rev-parse --show-toplevel 2>/dev/null || echo "$start_cwd")"
 skill_rel="skills/eyg-expressions"
 
 provider='' model='' arm=both repeat=1 cases='' timeout_s=1800 out='' full_path=0 skill_path=''
+trace=0
 cwd='' cases_abs='' retry=3 retry_sleep=20 chunk=0 serial=1
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -71,6 +78,7 @@ while [ "$#" -gt 0 ]; do
     --retry) retry="$2"; shift 2 ;;
     --retry-429) retry="$2"; shift 2 ;;
     --retry-sleep) retry_sleep="$2"; shift 2 ;;
+    --trace) trace=1; shift 1 ;;
     --serial) serial=1; chunk=0; shift 1 ;;
     --chunk) serial=0; chunk="$2"; shift 2 ;;
     -h|--help) awk 'NR>1 && /^#/ {print; next} NR>1 {exit}' "$0"; exit 0 ;;
@@ -90,7 +98,14 @@ if [ -n "$cwd" ]; then
   [ -d "$cwd" ] || { echo "no --cwd dir at $cwd"; exit 2; }
   run_in="$cwd"
 fi
-echo "subject: --cwd $run_in must be a detached fixture, not a live working copy"
+# The subject must be a DETACHED fixture, never a live working copy: an arm that edits the tree
+# it is measuring changes the language being measured (docs/world/traps.md, 2026-11-18 and 2026-11-22).
+head_ref="$(git -C "$run_in" rev-parse --abbrev-ref HEAD 2>/dev/null || echo no-git)"
+if [ "$head_ref" != "HEAD" ]; then
+  echo "subject: $run_in is on branch $head_ref, not a detached fixture. Use --cwd fixtures/<sha>."
+  exit 2
+fi
+echo "subject: $run_in (detached fixture, HEAD $(git -C "$run_in" rev-parse --short HEAD 2>/dev/null || echo none))"
 
 # --out is made absolute here so arms that chdir still write the answers in the lab.
 [ "${out:0:1}" != "/" ] && out="$start_cwd/$out"
@@ -128,21 +143,36 @@ run_one() {
   [ "$n" -gt 1 ] && base="$base.$n"
   extra=()
   [ "$tag" = base ] || extra=(--skill "$skill_path")
+  mode=text ext=txt
+  if [ "$trace" = 1 ]; then mode=json; ext=json; fi
   attempt=0
   while :; do
     start="$(date +%s)"
     if ( cd "$run_in" && timeout "$timeout_s" env PATH="$run_path" pi -p --no-session --no-skills \
-        --provider "$provider" --model "$model" --mode text "${extra[@]}" "$q" \
-        > "$base.txt" 2> "$base.err" ); then rc=0; else rc="$?"; fi
+        --provider "$provider" --model "$model" --mode "$mode" "${extra[@]}" "$q" \
+        > "$base.$ext" 2> "$base.err" ); then rc=0; else rc="$?"; fi
     wall=$(( $(date +%s) - start ))
     # rc 124 is `timeout` killing the arm; the abort text is what pi prints when it gets the
-    # SIGTERM. Either way the arm answered nothing, so it is retried, not graded.
-    if [ "$attempt" -lt "$retry" ] && { [ "$rc" = 124 ] || grep -q 'engine_overloaded\|rate limit\|^429\|Request was aborted' "$base.err" 2>/dev/null; }; then
+    # SIGTERM. Either way the arm answered nothing, so it is retried, not graded. A json arm
+    # can exit 0 and still have answered nothing: `"stopReason":"error"` in the stream is the
+    # provider refusing the request (the 2026-11-28 load probe asked for a model the local
+    # server is not serving), and rc 0 alone would have counted it as an answer.
+    if [ "$attempt" -lt "$retry" ] && { [ "$rc" = 124 ] ||
+        grep -q 'engine_overloaded\|rate limit\|^429\|Request was aborted' "$base.err" 2>/dev/null ||
+        grep -q '"stopReason":"error"' "$base.json" 2>/dev/null; }; then
       attempt=$(( attempt + 1 )); sleep $(( retry_sleep * attempt )); continue
     fi
     break
   done
-  printf '%s %ss %s retries=%s\n' "$rc" "$wall" "$model" "$attempt" > "$base.stat"
+  loaded="$model" answered="n/a"
+  if [ "$trace" = 1 ]; then
+    node "$lab/instrument/trace.mjs" "$base.json" --json > "$base.trace.json" 2>/dev/null
+    answered=$(node -e 'const t=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(t.answered?"yes":"no")' "$base.trace.json" 2>/dev/null || echo unknown)
+    loaded=$(node -e 'const t=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(t.loadedModel||"")' "$base.trace.json" 2>/dev/null || echo "")
+    # grade.sh reads .txt, so a traced arm still leaves the answer text behind.
+    node -e 'const fs=require("fs");let out="";for(const l of fs.readFileSync(process.argv[1],"utf8").split("\n")){try{const e=JSON.parse(l);if(e.message?.role==="assistant"){for(const c of e.message.content||[])if(c.type==="text")out+=c.text+"\n"}}catch{}}process.stdout.write(out)' "$base.json" > "$base.txt"
+  fi
+  printf '%s %ss %s retries=%s loaded=%s answered=%s\n' "$rc" "$wall" "$model" "$attempt" "$loaded" "$answered" > "$base.stat"
 }
 
 jobs=0

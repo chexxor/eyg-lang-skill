@@ -1,0 +1,114 @@
+## The short answer
+
+A **Gleam `case`** is an *expression* that produces a value. An **Erlang function clause** is one *alternative in a function definition* — it isn't an expression at all, and it can't appear anywhere a value is expected.
+
+```gleam
+// packages/gleam_interpreter/src/eyg/interpreter/value.gleam:74  @measured 2026-11-28
+pub fn option(option, cast) {
+  case option {
+    Some(value) -> some(cast(value))
+    None -> none()
+  }
+}
+```
+
+```erlang
+area({square, Side}) when Side > 0 -> Side * Side;
+area({circle, Radius}) -> 3.14 * Radius * Radius.
+```
+
+In Gleam the *subject* is an expression and each clause is `pattern -> expr`. In Erlang the *patterns live in the argument list of the function name*, clauses are separated by `;` and the definition ends with `.`.
+
+## Where they differ
+
+| | Gleam `case` | Erlang function clause |
+| --- | --- | --- |
+| What it is | expression, has a value | part of a definition, has no value |
+| Where it can appear | anywhere (argument position, `let` RHS, return of another case branch) | only at top level of a function definition |
+| Exhaustiveness | checked at compile time; a missing pattern is a **compile error** | not checked; no match raises a runtime `function_clause` error |
+| Guards | none — Gleam has no `when` | `when` guards, `,` = and, `;` = or, restricted to a whitelist of ops/functions |
+| Clause body | one expression (Gleam has no statement sequences) | a sequence of expressions separated by `;`, terminated by `.` |
+| Recursion | `case` is anonymous; you must call a named function | clauses implicitly refer to the function being defined |
+| Matching against a bound value | no pin operator; match then compare with `if` | `^Var` pin; also `f(X, X) -> …` means "the two args are equal" |
+| List / tuple patterns | `[first, ...rest]`, `#(a, b)`, records, constructors `Ok(x)` | `[H|T]`, `{a, b}`, tuples/records |
+| Order semantics | first matching clause wins | first matching clause wins, but the order arguments inside one head are matched in is unspecified |
+| Multiple patterns per clause | `case n { 0 | 1 -> … }` | separate clauses, or a guard `when n == 0; n == 1` |
+
+## The trap: Gleam has function clauses too
+
+Gleam *does* allow Erlang-style multi-clause heads, which is why the two concepts get conflated:
+
+```gleam
+fib(0) -> 1
+fib(1) -> 1
+fib(n) -> fib(n - 1) + fib(n - 2)
+```
+
+That is the Erlang-clause shape minus the punctuation (newline-separated, no `;`/`.`) and minus the guards. So the real comparison is:
+
+- Gleam `case` ↔ Erlang `case … of … end` (both expressions, both anonymous).
+- Gleam multi-clause function heads ↔ Erlang function clauses (both definitions, but Gleam is exhaustive and guardless).
+- Erlang also has `if` (guards only, no patterns) and `receive` (clauses over incoming messages); Gleam's `select` is the `receive` analogue, and there is no guard-only `if` of that kind — Gleam's `if` is a plain conditional expression.
+
+## Translating Erlang to Gleam
+
+1. **Guard → nested `case` or `if`.** Erlang's `f(X) when X > 0 -> …` becomes either a `case` whose patterns carry the structure and an `if` inside the branch, or two nested cases.
+2. **`^Pin` → match first, then compare.** Gleam cannot assert "equal to this already-bound variable" in a pattern.
+3. **Clause ordering matters even more in Gleam**, because the compiler refuses a non-exhaustive clause set instead of failing at runtime — so you must write the catch-all, not rely on an error being thrown.
+## The short answer
+
+A **Gleam `case`** is an *expression* that produces a value. An **Erlang function clause** is one *alternative in a function definition* — it isn't an expression at all, and it can't appear anywhere a value is expected.
+
+```gleam
+// packages/gleam_interpreter/src/eyg/interpreter/value.gleam:74  @measured 2026-11-28
+pub fn option(option, cast) {
+  case option {
+    Some(value) -> some(cast(value))
+    None -> none()
+  }
+}
+```
+
+```erlang
+area({square, Side}) when Side > 0 -> Side * Side;
+area({circle, Radius}) -> 3.14 * Radius * Radius.
+```
+
+In Gleam the *subject* is an expression and each clause is `pattern -> expr`. In Erlang the *patterns live in the argument list of the function name*, clauses are separated by `;` and the definition ends with `.`.
+
+## Where they differ
+
+| | Gleam `case` | Erlang function clause |
+| --- | --- | --- |
+| What it is | expression, has a value | part of a definition, has no value |
+| Where it can appear | anywhere (argument position, `let` RHS, return of another case branch) | only at top level of a function definition |
+| Exhaustiveness | checked at compile time; a missing pattern is a **compile error** | not checked; no match raises a runtime `function_clause` error |
+| Guards | none — Gleam has no `when` | `when` guards, `,` = and, `;` = or, restricted to a whitelist of ops/functions |
+| Clause body | one expression (Gleam has no statement sequences) | a sequence of expressions separated by `;`, terminated by `.` |
+| Recursion | `case` is anonymous; you must call a named function | clauses implicitly refer to the function being defined |
+| Matching against a bound value | no pin operator; match then compare with `if` | `^Var` pin; also `f(X, X) -> …` means "the two args are equal" |
+| List / tuple patterns | `[first, ...rest]`, `#(a, b)`, records, constructors `Ok(x)` | `[H|T]`, `{a, b}`, tuples/records |
+| Order semantics | first matching clause wins | first matching clause wins, but the order arguments inside one head are matched in is unspecified |
+| Multiple patterns per clause | `case n { 0 | 1 -> … }` | separate clauses, or a guard `when n == 0; n == 1` |
+
+## The trap: Gleam has function clauses too
+
+Gleam *does* allow Erlang-style multi-clause heads, which is why the two concepts get conflated:
+
+```gleam
+fib(0) -> 1
+fib(1) -> 1
+fib(n) -> fib(n - 1) + fib(n - 2)
+```
+
+That is the Erlang-clause shape minus the punctuation (newline-separated, no `;`/`.`) and minus the guards. So the real comparison is:
+
+- Gleam `case` ↔ Erlang `case … of … end` (both expressions, both anonymous).
+- Gleam multi-clause function heads ↔ Erlang function clauses (both definitions, but Gleam is exhaustive and guardless).
+- Erlang also has `if` (guards only, no patterns) and `receive` (clauses over incoming messages); Gleam's `select` is the `receive` analogue, and there is no guard-only `if` of that kind — Gleam's `if` is a plain conditional expression.
+
+## Translating Erlang to Gleam
+
+1. **Guard → nested `case` or `if`.** Erlang's `f(X) when X > 0 -> …` becomes either a `case` whose patterns carry the structure and an `if` inside the branch, or two nested cases.
+2. **`^Pin` → match first, then compare.** Gleam cannot assert "equal to this already-bound variable" in a pattern.
+3. **Clause ordering matters even more in Gleam**, because the compiler refuses a non-exhaustive clause set instead of failing at runtime — so you must write the catch-all, not rely on an error being thrown.

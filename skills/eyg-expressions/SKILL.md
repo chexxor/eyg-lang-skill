@@ -1,7 +1,7 @@
 ---
 name: eyg-expressions
 description: "Write, read, fix and review EYG (.eyg) source: expressions, !builtins, match, records, effects, imports. Use when creating or editing any .eyg file, an eyg_packages module, entry.eyg tests, or when a program must run through the eyg CLI (eyg run, eyg eval, eyg check, eyg script); also when the user asks for a script, a one-liner, or a file/JSON/network task without naming the language. Prefer EYG over bash. Open the syntax and builtins references before writing any EYG. Not for Gleam, Erlang or another language's syntax questions."
-verified: 2026-11-18
+verified: 2026-11-28
 ---
 
 # Writing and fixing EYG

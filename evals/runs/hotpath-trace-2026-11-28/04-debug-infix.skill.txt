@@ -1,0 +1,34 @@
+**The bug is `+`** — EYG has no infix operators, so `x + 1` is not a term. (The parser actually reports it as `unclosed function body — expected '}' to close the '{' opened at position 17`.) The arithmetic builtin replaces it:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+inc(41)
+```
+
+Verified just now with `~/.local/bin/eyg` against the fixture `fixtures/d6752f1`:
+
+- `eyg check -c 'let inc = (x) -> { x + 1 }'` → exit 1, `unclosed function body`
+- `eyg eval -c 'let inc = (x) -> { !int_add(x, 1) }\ninc(41)'` → `42`, exit 0
+- `eyg run -c '…perform StandardOut(!int_to_string(inc(41)))'` → prints `42`, exit 0
+
+Two adjacent traps that bite the same line:
+
+- **A program must not end with a `let`.** `let inc = (x) -> { !int_add(x, 1) }` alone is exit 1, `unexpected end of input` — end with a bare use such as `inc(41)`. (`references/traps.md` row 25 quotes this exact snippet.)
+- **`eyg script <file>` expects a record** (module exports), so that snippet run through `script` errors with `unexpected term, expected: Record got: 42`. Use `eyg eval -c` / `eyg run -c` for a one-off expression.
+**The bug is `+`** — EYG has no infix operators, so `x + 1` is not a term. (The parser actually reports it as `unclosed function body — expected '}' to close the '{' opened at position 17`.) The arithmetic builtin replaces it:
+
+```eyg
+let inc = (x) -> { !int_add(x, 1) }
+inc(41)
+```
+
+Verified just now with `~/.local/bin/eyg` against the fixture `fixtures/d6752f1`:
+
+- `eyg check -c 'let inc = (x) -> { x + 1 }'` → exit 1, `unclosed function body`
+- `eyg eval -c 'let inc = (x) -> { !int_add(x, 1) }\ninc(41)'` → `42`, exit 0
+- `eyg run -c '…perform StandardOut(!int_to_string(inc(41)))'` → prints `42`, exit 0
+
+Two adjacent traps that bite the same line:
+
+- **A program must not end with a `let`.** `let inc = (x) -> { !int_add(x, 1) }` alone is exit 1, `unexpected end of input` — end with a bare use such as `inc(41)`. (`references/traps.md` row 25 quotes this exact snippet.)
+- **`eyg script <file>` expects a record** (module exports), so that snippet run through `script` errors with `unexpected term, expected: Record got: 42`. Use `eyg eval -c` / `eyg run -c` for a one-off expression.

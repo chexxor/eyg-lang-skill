@@ -1,0 +1,38 @@
+Verified with the skill's own snippet gate (`skills/eyg-expressions/scripts/check-snippet.sh`): `check=0 eval=0 run=0`, `@measured 2026-11-28`, `eyg v0.1.0` at `~/.local/bin/eyg`.
+
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    Eq(_) -> { 2 }
+    | (_) -> { 3 }
+  }
+}
+[classify(1), classify(4), classify(5), classify(6), classify(-3)]
+```
+
+Notes on the two forms that make this work:
+
+- There are no infix operators in EYG, so `n < 5` and `n == 5` do not exist. `!int_compare(a, b)` returns a tagged value: `Lt({}) | Eq({}) | Gt({})`.
+- `match` only deconstructs tags, every arm is braced, and `| (other)` is the else arm — so `Gt` falls through to it.
+
+The `check-snippet.sh` output for that program is `[1, 1, 2, 3, 1]`, i.e. `classify(1) = 1`, `classify(4) = 1`, `classify(5) = 2`, `classify(6) = 3`, `classify(-3) = 1`.
+Verified with the skill's own snippet gate (`skills/eyg-expressions/scripts/check-snippet.sh`): `check=0 eval=0 run=0`, `@measured 2026-11-28`, `eyg v0.1.0` at `~/.local/bin/eyg`.
+
+```eyg
+let classify = (n) -> {
+  match !int_compare(n, 5) {
+    Lt(_) -> { 1 }
+    Eq(_) -> { 2 }
+    | (_) -> { 3 }
+  }
+}
+[classify(1), classify(4), classify(5), classify(6), classify(-3)]
+```
+
+Notes on the two forms that make this work:
+
+- There are no infix operators in EYG, so `n < 5` and `n == 5` do not exist. `!int_compare(a, b)` returns a tagged value: `Lt({}) | Eq({}) | Gt({})`.
+- `match` only deconstructs tags, every arm is braced, and `| (other)` is the else arm — so `Gt` falls through to it.
+
+The `check-snippet.sh` output for that program is `[1, 1, 2, 3, 1]`, i.e. `classify(1) = 1`, `classify(4) = 1`, `classify(5) = 2`, `classify(6) = 3`, `classify(-3) = 1`.

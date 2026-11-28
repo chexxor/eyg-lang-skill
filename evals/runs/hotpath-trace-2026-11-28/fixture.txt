@@ -1,0 +1,8 @@
+provider: strata
+model: qwen3.8-flash-next-q2_0
+fixture-path: fixtures/d6752f1
+fixture-commit: d6752f1aa983769a9850c27d7c5f6bebdab057a9
+fixture-repeat: 1
+cases-dir: /home/chexxor/Git/eyg-lang-skill/evals
+cases-sha: 114e77d3dbc659d6
+written-by: instrument/sweep.sh

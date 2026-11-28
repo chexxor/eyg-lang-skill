@@ -32,22 +32,28 @@ decision. Nothing here is started by reading this page: a step that has never be
 | Reduce only what is provable offline | offline, 860 bytes out | `12-shrink-provable.txt` names every cut and every refusal |
 | Make the future measurement cheap | offline, 0.12 s dry run | `13-ablation-harness.txt`; `instrument/ablate.sh` never calls `pi` |
 | One installer, one copy | offline, 0.63 s self-test | `14-install-multi-harness.txt`; `lab.install` |
+| Name the evidence class of every removal | offline | `docs/world/decisions/ADR-007-removal-evidence-classes.md`; `.agents/skills/skill-editing/SKILL.md` |
+| Put the whole loaded path in one machine-readable catalog | offline, 0.04 s loop | `evals/hotpath.json` (35 units), `evals/hotpath-ledger.md` (8 commit rows + 5 refusals); gate `instrument/hotpath.sh --check` and `--self-test` |
+| Cap rules and gate-mentions on loaded pages | offline, 0.16 s loop | `instrument/loaded-path-rules.sh --self-test` prints planted red then green |
+| Record what a session actually loads | offline self-test, then 13 local arms | `instrument/trace.mjs --self-test`; `evals/runs/hotpath-trace-2026-11-28/` |
 
 ## Open, ordered by cost
 
 1. Keep the gates green as the product changes. Cost: the snippet gate at 6.4-10.6 s and the budget
    gate at 0.09 s, both offline. Blocker: none. Evidence: 81 blocks 0 failed, `TOTAL 33600` of
    40000 bytes.
-2. Run `instrument/ablate.sh --emit` and read the 14 variant trees by hand. Cost: 2.4 s and 1.4 MB
-   under `/tmp`, offline, 0 requests. Blocker: none. Evidence: every variant still passes
-   `check-skill.sh --root` and touches exactly the intended files.
+2. Read the 35 rendered variant trees. Cost: `instrument/ablate.sh --emit` is 4.9 s and about 3 MB
+   under `/tmp`, offline, 0 requests (`@measured 2026-11-28`, 35 variants, 0 problems). Blocker:
+   none. Evidence: `--self-test` renders all 35, verifies each still loads, and requires a planted
+   bogus variant to fail.
 3. Decide the three refused cuts (the idiom sheet, the 1,802 bytes of example cells, the two-home
    perform bullet). Blocker: row 4, because the decision is about effect on an arm. Evidence when
    it closes: a per-section delta in a new `evals/runs/` record.
-4. Run the leave-one-out sweep: 14 variants over the 13 cases. Cost: 182 arms, about 1666-1849 s of
-   sweep plus 302-362 s of grading, scaled from the 2026-11-18 pass. Blocker: the operator's
-   go-ahead, and a provider that answers; `BACKLOG.md` carries the row. Evidence: `instrument/grade.sh`
-   plus `instrument/score.mjs` output under a new run dir.
+4. Run the prioritised leave-one-out sweep: the 7 units with no gate and the most bytes over the 13
+   cases = 91 arms. Cost: the serial arm wall measured in the 2026-11-28 load-trace pass, times 91,
+   plus `grade.sh` on 91 answer files; 0 provider spend on the loopback model. Blocker: the
+   operator's go-ahead. Command and price: `BACKLOG.md` B14. Evidence: a per-variant delta table
+   under a new `evals/runs/` dir.
 5. Re-measure the loaded size in tokens rather than bytes. Cost: 1 request, about 30 s. Blocker: the
    operator's go-ahead; until then every token figure in this tree stays UNVERIFIED. Evidence: one
    printed count beside the byte table in `check-budget.sh` output.
@@ -62,6 +68,7 @@ decision. Nothing here is started by reading this page: a step that has never be
 ```sh
 cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1
 ./skills/eyg-expressions/scripts/check-budget.sh
+bash instrument/hotpath.sh --check && bash instrument/loaded-path-rules.sh
 sh docs/check.sh && pi --world-model-check
 git -C fixtures/d6752f1 status --porcelain    # must print 0 lines
 ```

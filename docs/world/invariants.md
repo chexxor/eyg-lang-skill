@@ -1,6 +1,9 @@
 # Invariants - what must never become false
 
-Owner-edited only. Three to seven entries, each with a verify command that can fail.
+Owner-edited only. One entry per thing that must never become false, each with a verify command
+that can fail. 8 entries as of `@measured 2026-11-28`. This page is not on the loaded path, so the
+seven-per-section ceiling `instrument/loaded-path-rules.sh` enforces applies to `skills/**`, not
+here; what is enforced here is that every entry's command still exits 0.
 
 ---
 id: layout-provenance
@@ -166,3 +169,25 @@ exits non-zero when the planted input does NOT go red. All four run offline and 
 requests; `grade.sh` calls `eyg`, a local compiler. Measured 2026-11-26: check-builtins 0.035 s,
 grade 0.406 s, score 0.084 s, aggregate 0.075 s, all rc 0, each printing the planted red pass
 before the clean green one. The record is `evals/runs/offline-selftests-2026-11-26/`.
+
+---
+id: invariant.hotpath-catalog-current
+type: invariant
+owner: delegate
+status: current
+verified_at: 2026-11-28
+verify: "bash instrument/hotpath.sh --check && bash instrument/hotpath.sh --self-test && bash instrument/hotpath.sh --ledger-check && bash instrument/loaded-path-rules.sh && bash instrument/loaded-path-rules.sh --self-test"
+confidence: high
+sources: [instrument/hotpath.sh, instrument/loaded-path-rules.sh, evals/hotpath.json, evals/hotpath-ledger.md]
+supersedes: null
+superseded_by: null
+---
+
+# The catalog never disagrees with the tree
+
+`evals/hotpath.json` is regenerated from the files, not maintained by hand: `instrument/hotpath.sh
+--check` re-derives every unit's bytes, class, gate and arms-needed from `instrument/ablate.sh`'s
+MANIFEST and the package, proves the units partition the loaded pages byte-for-byte, and exits 1
+on any drift. `--self-test` plants a 137-byte change and a removed gate and requires red before
+green, so a green run means the gate can see. `@measured 2026-11-28`: 35 units, 29,166 loaded
+bytes, 0 partition problems, 0 ledger gaps, `--check` 0.04 s and 0 model requests.

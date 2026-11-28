@@ -1,0 +1,46 @@
+**Replacement — a workspace (relative) reference instead of a package reference:**
+
+```eyg
+let {list} = import "eyg_packages/standard/index.eyg.json"
+
+list.length([1, 2, 3])
+```
+
+**Why this works offline**
+- `@standard` (and even `@standard:3:bafyrei…`) is resolved at evaluation time through the registry — `guides/workspace_modules.md`: "Content and pinned references are stable. Package and version references require registry resolution. Relative references are resolved by the current workspace." So a hubless machine cannot resolve it at all.
+- `import` is the `Relative` reference kind: the module lives on disk. The `standard` package ships as IR JSON, `eyg_packages/standard/index.eyg.json` (31,795 bytes, sha256 `3ac2629b…d112`, `@measured 2026-11-28`), so importing it needs no network. Modules are pure, so the import performs no effects.
+- The path is resolved from the **source directory of the file containing the import**, not the CWD (`guides/file_resolution.md`). From the repo root the line above is right; from `scripts/` it becomes `import "../eyg_packages/standard/index.eyg.json"`.
+
+**Verified** (`@measured 2026-11-28`, `eyg v0.1.0` at `~/.local/bin/eyg`):
+
+```
+cd fixtures/d6752f1 && ~/.local/bin/eyg eval -c 'let {list} = import "eyg_packages/standard/index.eyg.json"
+list.length([1, 2, 3])'
+# 3
+```
+and from a foreign CWD with an absolute path: `cd /tmp && ~/.local/bin/eyg eval .../eyg_packages/standard/index.eyg.json` → the record printed, no hub touched.
+
+**If the other machine won't have this repo**, vendor the file into the project (`cp eyg_packages/standard/index.eyg.json vendor/standard.eyg.json`, commit it, and record its sha256 next to it as the pin), then `let {list} = import "vendor/standard.eyg.json"`. Caveat: relative references cannot be published or shared — `eyg share` rewrites them into content references — so this form is for local, reproducible runs only.
+**Replacement — a workspace (relative) reference instead of a package reference:**
+
+```eyg
+let {list} = import "eyg_packages/standard/index.eyg.json"
+
+list.length([1, 2, 3])
+```
+
+**Why this works offline**
+- `@standard` (and even `@standard:3:bafyrei…`) is resolved at evaluation time through the registry — `guides/workspace_modules.md`: "Content and pinned references are stable. Package and version references require registry resolution. Relative references are resolved by the current workspace." So a hubless machine cannot resolve it at all.
+- `import` is the `Relative` reference kind: the module lives on disk. The `standard` package ships as IR JSON, `eyg_packages/standard/index.eyg.json` (31,795 bytes, sha256 `3ac2629b…d112`, `@measured 2026-11-28`), so importing it needs no network. Modules are pure, so the import performs no effects.
+- The path is resolved from the **source directory of the file containing the import**, not the CWD (`guides/file_resolution.md`). From the repo root the line above is right; from `scripts/` it becomes `import "../eyg_packages/standard/index.eyg.json"`.
+
+**Verified** (`@measured 2026-11-28`, `eyg v0.1.0` at `~/.local/bin/eyg`):
+
+```
+cd fixtures/d6752f1 && ~/.local/bin/eyg eval -c 'let {list} = import "eyg_packages/standard/index.eyg.json"
+list.length([1, 2, 3])'
+# 3
+```
+and from a foreign CWD with an absolute path: `cd /tmp && ~/.local/bin/eyg eval .../eyg_packages/standard/index.eyg.json` → the record printed, no hub touched.
+
+**If the other machine won't have this repo**, vendor the file into the project (`cp eyg_packages/standard/index.eyg.json vendor/standard.eyg.json`, commit it, and record its sha256 next to it as the pin), then `let {list} = import "vendor/standard.eyg.json"`. Caveat: relative references cannot be published or shared — `eyg share` rewrites them into content references — so this form is for local, reproducible runs only.

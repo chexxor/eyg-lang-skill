@@ -1,0 +1,75 @@
+{
+  "answered": true,
+  "asked": null,
+  "model": "qwen3.8-flash-next-q2_0",
+  "loadedModel": "qwen3.8-flash-next-q2_0",
+  "stopReason": "stop",
+  "error": null,
+  "turns": 12,
+  "toolCalls": 15,
+  "opened": [],
+  "promptTokens": 42640,
+  "outputTokens": 10301,
+  "calls": [
+    {
+      "tool": "bash",
+      "path": null
+    },
+    {
+      "tool": "world_model",
+      "path": null
+    },
+    {
+      "tool": "bash",
+      "path": null
+    },
+    {
+      "tool": "grep",
+      "path": null
+    },
+    {
+      "tool": "bash",
+      "path": null
+    },
+    {
+      "tool": "bash",
+      "path": null
+    },
+    {
+      "tool": "read",
+      "path": null
+    },
+    {
+      "tool": "read",
+      "path": null
+    },
+    {
+      "tool": "eyg",
+      "path": null
+    },
+    {
+      "tool": "bash",
+      "path": null
+    },
+    {
+      "tool": "bash",
+      "path": null
+    },
+    {
+      "tool": "bash",
+      "path": null
+    },
+    {
+      "tool": "read",
+      "path": null
+    },
+    {
+      "tool": "bash",
+      "path": null
+    },
+    {
+      "tool": "bash",
+      "path": null
+    }
+  ]
+}

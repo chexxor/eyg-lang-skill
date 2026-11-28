@@ -1,0 +1,154 @@
+Saved to **`/home/chexxor/Git/eyg-lang-skill/.ai-work/list-guides-md.eyg`** (scratch dir, gitignored; the subject fixture stays untouched — `git -C fixtures/d6752f1 status --porcelain` prints `0`).
+
+```eyg
+#!/usr/bin/env eyg
+// list-guides-md.eyg - print every .md file under a root, then how many there are.
+// Run: eyg script .ai-work/list-guides-md.eyg [root]   (root defaults to the guides dir)
+
+let default_root = "/home/chexxor/Git/eyg-lang-skill/fixtures/d6752f1/guides"
+
+let print_line = (line) -> {
+  perform StandardOut(!string_append(line, "\n"))
+}
+
+let join = (base, name) -> {
+  match !equal("", base) {
+    True(_) -> { name }
+    False(_) -> { !string_append(base, !string_append("/", name)) }
+  }
+}
+
+// Depth-first walk. `queue` is the directories still to open, `count` the .md files
+// printed so far. ReadDirectory hands back records of {type, name}; `type` is a
+// Directory/File tag, so it is matched, never compared.
+let walk = !fix((self, queue, count) -> {
+  match !list_pop(queue) {
+    Ok({head, tail}) -> {
+      match perform ReadDirectory(head) {
+        Ok(children) -> {
+          let state = !list_fold(children, {queue: tail, count: count}, ({type, name}, state) -> {
+            let path = join(head, name)
+            match type {
+              Directory(_) -> { {queue: [path, ..state.queue], count: state.count} }
+              File(_) -> {
+                match !string_ends_with(name, ".md") {
+                  True(_) -> {
+                    let _ = print_line(path)
+                    {queue: state.queue, count: !int_add(state.count, 1)}
+                  }
+                  False(_) -> { state }
+                }
+              }
+            }
+          })
+          self(state.queue, state.count)
+        }
+        Error(reason) -> {
+          let _ = print_line(!string_append("cannot read ", !string_append(head, !string_append(": ", reason))))
+          self(tail, count)
+        }
+      }
+    }
+    Error(_) -> { count }
+  }
+})
+
+{
+  script: (arguments) -> {
+    let root = match !list_pop(arguments) {
+      Ok({head, tail}) -> { head }
+      Error(_) -> { default_root }
+    }
+    let total = walk([root], 0)
+    let _ = print_line(!string_append("total: ", !int_to_string(total)))
+    0
+  }
+}
+```
+
+**Evidence it runs** (`eyg` v0.1.0 at `~/.local/bin/eyg`, `@measured 2026-11-28`):
+
+- `eyg check .ai-work/list-guides-md.eyg` → exit **0**, type `{script: (List(String)) -> Integer, ..}`.
+- `eyg script .ai-work/list-guides-md.eyg` → exit **0**, 25 paths then `total: 25` — matching `find fixtures/d6752f1/guides -name '*.md' | wc -l` = 25 (it skips `guides/PURPOSE`, and descends into `guides/advanced_effects/`).
+
+Two notes on why the program looks like this:
+
+- `eyg script` needs a **module record** whose `script` field is `(List(String)) -> Int` (`guides/writing_scripts.md`), so the walk can't be a bare final expression — that's the `missing record field: script` trap I hit on the first run.
+- The installed CLI has no `Search` effect (`perform Search(...)` answers `error: unhandled effect`), so the listing is a `ReadDirectory` walk with `!fix` for recursion and `!list_fold` for the per-child decision — no `@standard` import, so it works offline.
+Saved to **`/home/chexxor/Git/eyg-lang-skill/.ai-work/list-guides-md.eyg`** (scratch dir, gitignored; the subject fixture stays untouched — `git -C fixtures/d6752f1 status --porcelain` prints `0`).
+
+```eyg
+#!/usr/bin/env eyg
+// list-guides-md.eyg - print every .md file under a root, then how many there are.
+// Run: eyg script .ai-work/list-guides-md.eyg [root]   (root defaults to the guides dir)
+
+let default_root = "/home/chexxor/Git/eyg-lang-skill/fixtures/d6752f1/guides"
+
+let print_line = (line) -> {
+  perform StandardOut(!string_append(line, "\n"))
+}
+
+let join = (base, name) -> {
+  match !equal("", base) {
+    True(_) -> { name }
+    False(_) -> { !string_append(base, !string_append("/", name)) }
+  }
+}
+
+// Depth-first walk. `queue` is the directories still to open, `count` the .md files
+// printed so far. ReadDirectory hands back records of {type, name}; `type` is a
+// Directory/File tag, so it is matched, never compared.
+let walk = !fix((self, queue, count) -> {
+  match !list_pop(queue) {
+    Ok({head, tail}) -> {
+      match perform ReadDirectory(head) {
+        Ok(children) -> {
+          let state = !list_fold(children, {queue: tail, count: count}, ({type, name}, state) -> {
+            let path = join(head, name)
+            match type {
+              Directory(_) -> { {queue: [path, ..state.queue], count: state.count} }
+              File(_) -> {
+                match !string_ends_with(name, ".md") {
+                  True(_) -> {
+                    let _ = print_line(path)
+                    {queue: state.queue, count: !int_add(state.count, 1)}
+                  }
+                  False(_) -> { state }
+                }
+              }
+            }
+          })
+          self(state.queue, state.count)
+        }
+        Error(reason) -> {
+          let _ = print_line(!string_append("cannot read ", !string_append(head, !string_append(": ", reason))))
+          self(tail, count)
+        }
+      }
+    }
+    Error(_) -> { count }
+  }
+})
+
+{
+  script: (arguments) -> {
+    let root = match !list_pop(arguments) {
+      Ok({head, tail}) -> { head }
+      Error(_) -> { default_root }
+    }
+    let total = walk([root], 0)
+    let _ = print_line(!string_append("total: ", !int_to_string(total)))
+    0
+  }
+}
+```
+
+**Evidence it runs** (`eyg` v0.1.0 at `~/.local/bin/eyg`, `@measured 2026-11-28`):
+
+- `eyg check .ai-work/list-guides-md.eyg` → exit **0**, type `{script: (List(String)) -> Integer, ..}`.
+- `eyg script .ai-work/list-guides-md.eyg` → exit **0**, 25 paths then `total: 25` — matching `find fixtures/d6752f1/guides -name '*.md' | wc -l` = 25 (it skips `guides/PURPOSE`, and descends into `guides/advanced_effects/`).
+
+Two notes on why the program looks like this:
+
+- `eyg script` needs a **module record** whose `script` field is `(List(String)) -> Int` (`guides/writing_scripts.md`), so the walk can't be a bare final expression — that's the `missing record field: script` trap I hit on the first run.
+- The installed CLI has no `Search` effect (`perform Search(...)` answers `error: unhandled effect`), so the listing is a `ReadDirectory` walk with `!fix` for recursion and `!list_fold` for the per-child decision — no `@standard` import, so it works offline.

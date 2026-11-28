@@ -1,0 +1,7 @@
+provider: strata (local, declared cost input=0 output=0 cacheRead=0 cacheWrite=0) -> spend 0
+model requested: qwen3.8-flash-next-q2_0
+model loaded (curl -s http://127.0.0.1:8080/health, 2026-11-28): qwen3.8-flash-next-q2_0
+arms: 13 cases x 1 skill arm, serial, --mode json (--trace)
+note: an earlier launch of this pass used the repository root as --cwd; those two
+  arms read this package as their subject, so the run was discarded before any record
+  was kept. The discarded arms are not part of this record.

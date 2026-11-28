@@ -1,0 +1,180 @@
+Verified against the CLI's own gate table and a live run of the gates.
+
+```eyg
+// Overlay policy: an agent may read files under /home/me/work and nothing else.
+//
+// A policy is a record with one gate per effect the host gates. Each gate takes the
+// effect's value and returns:
+//   Pass(value)  - perform the effect, with the value possibly modified
+//   Mock(value)  - do not perform it; resume the program with value instead
+// The CLI requires a field for every gated effect, so the record has all 18.
+// Paths reaching a gate are already resolved, so they are absolute with no "." or "..".
+
+let root = "/home/me/work"
+
+let append = (a, b) -> {
+  !string_append(a, b)
+}
+
+// Is the absolute path the root itself or inside it.
+let is_under = (root, path) -> {
+  let root = match !string_ends_with(root, "/") {
+    True(_) -> { root }
+    False(_) -> { append(root, "/") }
+  }
+  match !equal(append(path, "/"), root) {
+    True(_) -> { True({}) }
+    False(_) -> { !string_starts_with(path, root) }
+  }
+}
+
+let any_under = (roots, path) -> {
+  !list_fold(roots, False({}), (root, found) -> {
+    match found {
+      True(_) -> { True({}) }
+      False(_) -> { is_under(root, path) }
+    }
+  })
+}
+
+// Deny an effect, naming it in the error the program sees.
+let refuse = (effect) -> {
+  (_) -> { Mock(Error(append(effect, " denied by policy"))) }
+}
+
+// Allow an effect only under the roots. `path_of` extracts the path from the value:
+// ReadFile, WriteFile and AppendFile carry a record with `path`, ReadDirectory and
+// MakeDirectory carry a bare path.
+let under = (effect, roots, path_of) -> {
+  (value) -> {
+    let path = path_of(value)
+    match any_under(roots, path) {
+      True(_) -> { Pass(value) }
+      False(_) -> { Mock(Error(append(effect, append(" denied by policy: ", path)))) }
+    }
+  }
+}
+
+{
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: (_) -> { Mock(Error({})) },
+  delete_file: refuse("delete_file"),
+  // Env answers "absent" rather than an error, so a token looks unset, not refused.
+  env: (_) -> { Mock(None({})) },
+  // Exit has no return value: its gate can transform the status with Pass, not Mock.
+  exit: Pass,
+  fetch: refuse("fetch"),
+  flip: (_) -> { Mock(False({})) },
+  make_directory: refuse("make_directory"),
+  now: (_) -> { Mock(0) },
+  random: (_) -> { Mock(0) },
+  read_directory: refuse("read_directory"),
+  // Search uses this same field, so one decision covers the whole walk.
+  read_file: under("read_file", [root], (request) -> { request.path }),
+  sleep: (_) -> { Mock({}) },
+  standard_error: refuse("standard_error"),
+  standard_in: refuse("standard_in"),
+  standard_out: refuse("standard_out"),
+  write_file: refuse("write_file")
+}
+```
+
+Notes, each grounded in the source:
+
+- **The field list is not optional.** `rule_mapping` in `packages/gleam_cli/src/eyg/cli/overlay.gleam` names 18 policy fields; a missing field is a configuration error. `DecodeJSON`, `EYGParse`, `Hash` and `Sign` are `policy.Unchecked` — they have no field at all, so no policy can deny them.
+- **`exit` cannot be denied**, only passed (the `deny_all` preset says the same: Exit's gate may transform the status with Pass, not Mock).
+- **`standard_out` / `standard_error` are denied here** because you asked for "every other effect". That silences the agent completely; if it should still be able to report, change those two lines to `pass`, which is what `policy.deny_all` does. To allow listing directories, replace `read_directory: refuse("read_directory")` with `read_directory: under("read_directory", [root], (path) -> { path })`.
+- Shorter form using the shipped helpers (`eyg_packages/overlay/policy.eyg`): `{read_file: policy.under("read_file", ["/home/me/work"], (request) -> { request.path }), ..policy.deny_all}` — identical, except `deny_all` passes Now, Sleep, Flip, Random and the process output.
+
+Evidence: `~/.local/bin/eyg check -c '<the record above>'` exits 0 (all 18 fields type-check); `~/.local/bin/eyg run -c '<record + gate probe>'` exits 0 and printed `read_file /home/me/work/a.txt -> Pass`, `read_file /home/me/work -> Pass`, `read_file /home/me/workspace/a.txt -> denied: read_file denied by policy: /home/me/workspace/a.txt`, `search /tmp -> denied`, `write_file /home/me/work/a.txt -> denied`, `env HOME -> denied: env answers None`, `exit 0 -> Pass`. `@measured 2026-11-28` on this host. In a real `.overlay.eyg` this record goes in the `policy` field alongside `llm` and `context`, and the file is started with `eyg overlay path/to/.overlay.eyg`.
+Verified against the CLI's own gate table and a live run of the gates.
+
+```eyg
+// Overlay policy: an agent may read files under /home/me/work and nothing else.
+//
+// A policy is a record with one gate per effect the host gates. Each gate takes the
+// effect's value and returns:
+//   Pass(value)  - perform the effect, with the value possibly modified
+//   Mock(value)  - do not perform it; resume the program with value instead
+// The CLI requires a field for every gated effect, so the record has all 18.
+// Paths reaching a gate are already resolved, so they are absolute with no "." or "..".
+
+let root = "/home/me/work"
+
+let append = (a, b) -> {
+  !string_append(a, b)
+}
+
+// Is the absolute path the root itself or inside it.
+let is_under = (root, path) -> {
+  let root = match !string_ends_with(root, "/") {
+    True(_) -> { root }
+    False(_) -> { append(root, "/") }
+  }
+  match !equal(append(path, "/"), root) {
+    True(_) -> { True({}) }
+    False(_) -> { !string_starts_with(path, root) }
+  }
+}
+
+let any_under = (roots, path) -> {
+  !list_fold(roots, False({}), (root, found) -> {
+    match found {
+      True(_) -> { True({}) }
+      False(_) -> { is_under(root, path) }
+    }
+  })
+}
+
+// Deny an effect, naming it in the error the program sees.
+let refuse = (effect) -> {
+  (_) -> { Mock(Error(append(effect, " denied by policy"))) }
+}
+
+// Allow an effect only under the roots. `path_of` extracts the path from the value:
+// ReadFile, WriteFile and AppendFile carry a record with `path`, ReadDirectory and
+// MakeDirectory carry a bare path.
+let under = (effect, roots, path_of) -> {
+  (value) -> {
+    let path = path_of(value)
+    match any_under(roots, path) {
+      True(_) -> { Pass(value) }
+      False(_) -> { Mock(Error(append(effect, append(" denied by policy: ", path)))) }
+    }
+  }
+}
+
+{
+  append_file: refuse("append_file"),
+  create_key: refuse("create_key"),
+  cwd: (_) -> { Mock(Error({})) },
+  delete_file: refuse("delete_file"),
+  // Env answers "absent" rather than an error, so a token looks unset, not refused.
+  env: (_) -> { Mock(None({})) },
+  // Exit has no return value: its gate can transform the status with Pass, not Mock.
+  exit: Pass,
+  fetch: refuse("fetch"),
+  flip: (_) -> { Mock(False({})) },
+  make_directory: refuse("make_directory"),
+  now: (_) -> { Mock(0) },
+  random: (_) -> { Mock(0) },
+  read_directory: refuse("read_directory"),
+  // Search uses this same field, so one decision covers the whole walk.
+  read_file: under("read_file", [root], (request) -> { request.path }),
+  sleep: (_) -> { Mock({}) },
+  standard_error: refuse("standard_error"),
+  standard_in: refuse("standard_in"),
+  standard_out: refuse("standard_out"),
+  write_file: refuse("write_file")
+}
+```
+
+Notes, each grounded in the source:
+
+- **The field list is not optional.** `rule_mapping` in `packages/gleam_cli/src/eyg/cli/overlay.gleam` names 18 policy fields; a missing field is a configuration error. `DecodeJSON`, `EYGParse`, `Hash` and `Sign` are `policy.Unchecked` — they have no field at all, so no policy can deny them.
+- **`exit` cannot be denied**, only passed (the `deny_all` preset says the same: Exit's gate may transform the status with Pass, not Mock).
+- **`standard_out` / `standard_error` are denied here** because you asked for "every other effect". That silences the agent completely; if it should still be able to report, change those two lines to `pass`, which is what `policy.deny_all` does. To allow listing directories, replace `read_directory: refuse("read_directory")` with `read_directory: under("read_directory", [root], (path) -> { path })`.
+- Shorter form using the shipped helpers (`eyg_packages/overlay/policy.eyg`): `{read_file: policy.under("read_file", ["/home/me/work"], (request) -> { request.path }), ..policy.deny_all}` — identical, except `deny_all` passes Now, Sleep, Flip, Random and the process output.
+
+Evidence: `~/.local/bin/eyg check -c '<the record above>'` exits 0 (all 18 fields type-check); `~/.local/bin/eyg run -c '<record + gate probe>'` exits 0 and printed `read_file /home/me/work/a.txt -> Pass`, `read_file /home/me/work -> Pass`, `read_file /home/me/workspace/a.txt -> denied: read_file denied by policy: /home/me/workspace/a.txt`, `search /tmp -> denied`, `write_file /home/me/work/a.txt -> denied`, `env HOME -> denied: env answers None`, `exit 0 -> Pass`. `@measured 2026-11-28` on this host. In a real `.overlay.eyg` this record goes in the `policy` field alongside `llm` and `context`, and the file is started with `eyg overlay path/to/.overlay.eyg`.

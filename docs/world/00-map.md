@@ -28,7 +28,9 @@ the command that re-checks each one. Task state and session narrative do not bel
 | docs.gap.edges | Three behaviours of this tree surprise every new reader, and no page states them. | delegate | 2026-11-28 |
 | docs.gap.features | Nothing states, in one place, what this package can do. | delegate | 2026-11-28 |
 | docs.gap.install | No page today tells a reader what an installed session gets, or how the package gets there. | delegate | 2026-11-28 |
+| hotpath.catalog | `evals/hotpath.json` is one row per addressable unit of the loaded path: **35 units** - 30 `##` sections, the traps ... | delegate | 2026-11-28 |
 | lab.context | A session opened in this workspace gets its own context, not the language repository's: `AGENTS.md` at this root (the ... | delegate | 2026-11-28 |
+| lab.harness-trace | `instrument/sweep.sh --trace` runs each arm with `--mode json`, keeps `<case>.<arm>.json`, derives ... | delegate | 2026-11-28 |
 | lab.install | `skills/eyg-expressions/` is the only copy of the skill in this repository, and `install-skill.sh` at the root is the ... | delegate | 2026-11-28 |
 | lab.instrument | `instrument/sweep.sh` runs one `pi -p` call per case per arm and writes `<case>.<arm>[.<n>].{txt,err,stat}` under an ... | delegate | 2026-11-28 |
 | lab.package-self-installed | `pi install . | delegate | 2026-11-28 |
@@ -43,6 +45,7 @@ the command that re-checks each one. Task state and session narrative do not bel
 | invariant.package-fits-budget | `scripts/check-budget.sh` prints each file's bytes, lines and its declared ceiling and fails past any of them - and ... | delegate | 2026-11-28 |
 | invariant.package-tree-declared | `scripts/check-tree.sh` prints one row per entry under `skills/eyg-expressions/` and fails any entry that is not ... | delegate | 2026-11-28 |
 | invariant.scoring-artefacts-can-go-red | A green run of `score.mjs`, `aggregate.mjs`, `grade.sh` or `check-builtins.sh` used to be indistinguishable in the ... | delegate | 2026-11-28 |
+| invariant.hotpath-catalog-current | `evals/hotpath.json` is regenerated from the files, not maintained by hand: `instrument/hotpath.sh --check` re-derives ... | delegate | 2026-11-28 |
 | ADR-000-world-model | ## Context Agents rediscover the layout, act on stale assumptions, and re-litigate settled decisions. | human | 2026-11-28 |
 | ADR-001-instrument-outside-language-repo | The instrument, its fixture (a detached worktree of the language repo) and its subject (the same tree) shared one ... | delegate | 2026-11-28 |
 | ADR-002-world-model-tool-vendored | ## Context Every gate of this workspace was `node ../eyg-lang/pi-simple-world-model/bin/world_*.mjs --root .` until ... | delegate | 2026-11-28 |
@@ -50,13 +53,14 @@ the command that re-checks each one. Task state and session narrative do not bel
 | ADR-004-skill-content-budget | ## Context Two failures were reproduced, one measured here and one reported. | delegate | 2026-11-28 |
 | ADR-005-note-pair-merge-patch | ## Context `~/Git/eyg-lang/notes/eyg-expressions-skill.md` and `notes/eyg-expressions-skill.md` here recorded the same ... | delegate | 2026-11-28 |
 | ADR-006-project-packages-not-declared-here | ## Context A session opened here reads two settings files, and only one of them is in this tree. | delegate | 2026-11-28 |
+| ADR-007-removal-evidence-classes | ## Context Four passes between 2026-11-21 and 2026-11-23 took bytes out of the loaded path, and each one left a record: ... | delegate | 2026-11-28 |
 | runbook.close-doc-gaps | This indexes the four gap claims and the doc work still open, each with its cost and the thing that makes it resolvable. | delegate | 2026-11-28 |
 | runbook.finish-the-goal-here | The goal paused in `~/Git/eyg-lang` on 2026-11-18 with every non-gated requirement done and committed; what remains ... | delegate | 2026-11-28 |
 | runbook.skill-compression | Every row names its cost, its blocker and the evidence that closes it. | delegate | 2026-11-28 |
 
 ## Where to look for a claim
 
-- entities: 12 · invariants: 7 · decisions: 7 · runbooks: 3 · traps: 28
-- suspect right now: docs.gap.configuration, lab.instrument, lab.persona-lane, invariant.subject-left-clean, invariant.harness-parses
+- entities: 14 · invariants: 8 · decisions: 8 · runbooks: 3 · traps: 32
+- suspect right now: docs.gap.configuration, docs.gap.features, lab.harness-trace, lab.instrument, lab.persona-lane, invariant.subject-left-clean, invariant.harness-parses
 - re-check everything: `npm run world` · gate: `npm run world:lint` · regenerate this index: `npm run world:map`
 <!-- END GENERATED -->

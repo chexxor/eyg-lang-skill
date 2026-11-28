@@ -1,0 +1,112 @@
+I verified the semantics with the CLI before writing it (`~/.local/bin/eyg`, v0.1.0, `@measured 2026-11-28`):
+
+- `!list_fold([1, 2, 3], 0, (a, b) -> { !int_add(a, b) })` → **6**
+- `!list_fold([1, 2, 3], 0, (a, b) -> { !int_subtract(a, b) })` → **2**, which pins the argument order: the fold function is `(element, accumulator) -> accumulator`, not `(accumulator, element)`.
+- A lambda body must be braced: `(a, b) -> !int_add(a, b)` is a parse error ("expected `->` followed by `{`").
+
+## The test — `eyg_packages/standard/list_test.eyg`
+
+```eyg
+let aok = @aok
+let assert = aok.assert
+let standard = import "./index.eyg.json"
+let list = standard.list
+
+[
+  {name: "list fold sums integers", test: (_) -> {
+    let _ = assert.equal(6, list.fold([1, 2, 3], 0, (item, acc) -> { !int_add(acc, item) }))
+    let _ = assert.equal(6, !list_fold([1, 2, 3], 0, (item, acc) -> { !int_add(acc, item) }))
+    {}
+  }}
+]
+```
+
+(The `test` function returns `{}`; `assert.equal` aborts on mismatch, which is how aok records a failure. Both the library `list.fold` and the `!list_fold` builtin are asserted because `list.fold` is defined in terms of the builtin — the compiled `index.eyg.json` is the standard package's entry module.)
+
+## How the entry collects it
+
+Two levels, both read from the tree just now:
+
+1. **Package level** — `eyg_packages/standard/test.eyg` is currently:
+   ```eyg
+   @standard.list.flatten([
+     import "string_test.eyg"
+   ])
+   ```
+   Its *last expression* is the test list itself, so add `import "list_test.eyg"` to that flatten and the file becomes the standard package's test entry.
+
+2. **Repository level** — root `entry.eyg` collects every package into one flat list and runs it:
+   ```eyg
+   let tests = list.flatten([
+     import "./eyg_packages/aok/entry.eyg".tests,
+     import "./eyg_packages/standard/test.eyg",
+     ...
+   ])
+   let test = (_) -> { aok.all(tests) }
+   ```
+   Note the difference: packages whose entry is a record (`entry.eyg`) are pulled with `.tests`; `standard/test.eyg` is imported bare because its value *is* the list. `script: (arguments) -> ...` then exits `0` when `counts.failed == 0`, `1` otherwise. So the new test needs no extra wiring — it is picked up the moment it appears in the package's flatten. `invariant.entry-suite-list` is exactly this rule, and its verify command (`grep -q 'eyg_packages/overlay/entry.eyg' entry.eyg && grep -q 'eyg_packages/json/entry.eyg' entry.eyg`) exits 0.
+
+## Evidence it runs
+
+- `~/.local/bin/eyg run -c '<the exact block above>'` from `eyg_packages/standard` → `PASS list fold sums integers / 1 passed, 0 failed` `@measured 2026-11-28`.
+- `~/.local/bin/eyg script entry.eyg` (current suite, unmodified) → `100 passed, 0 failed`, 5.65 s wall `@measured 2026-11-28`.
+
+## One thing I did not do
+
+I did not write the file. `fixtures/d6752f1` is the read-only eval subject of this workspace (a detached worktree of `~/Git/eyg-lang`), and the workspace hard rule is that it must end a session with `git status --porcelain` printing 0 lines — verified: 0 `@measured 2026-11-28`. Adding a test to `eyg_packages/standard/` is a change to the language repository, which per the same rule is a patch plus an operator decision rather than an edit from here. Say the word and I'll apply it in `~/Git/eyg-lang` (or here as an arm under the recorded revert) and re-run `eyg script entry.eyg` to show the count moving from 100 to 101.
+I verified the semantics with the CLI before writing it (`~/.local/bin/eyg`, v0.1.0, `@measured 2026-11-28`):
+
+- `!list_fold([1, 2, 3], 0, (a, b) -> { !int_add(a, b) })` → **6**
+- `!list_fold([1, 2, 3], 0, (a, b) -> { !int_subtract(a, b) })` → **2**, which pins the argument order: the fold function is `(element, accumulator) -> accumulator`, not `(accumulator, element)`.
+- A lambda body must be braced: `(a, b) -> !int_add(a, b)` is a parse error ("expected `->` followed by `{`").
+
+## The test — `eyg_packages/standard/list_test.eyg`
+
+```eyg
+let aok = @aok
+let assert = aok.assert
+let standard = import "./index.eyg.json"
+let list = standard.list
+
+[
+  {name: "list fold sums integers", test: (_) -> {
+    let _ = assert.equal(6, list.fold([1, 2, 3], 0, (item, acc) -> { !int_add(acc, item) }))
+    let _ = assert.equal(6, !list_fold([1, 2, 3], 0, (item, acc) -> { !int_add(acc, item) }))
+    {}
+  }}
+]
+```
+
+(The `test` function returns `{}`; `assert.equal` aborts on mismatch, which is how aok records a failure. Both the library `list.fold` and the `!list_fold` builtin are asserted because `list.fold` is defined in terms of the builtin — the compiled `index.eyg.json` is the standard package's entry module.)
+
+## How the entry collects it
+
+Two levels, both read from the tree just now:
+
+1. **Package level** — `eyg_packages/standard/test.eyg` is currently:
+   ```eyg
+   @standard.list.flatten([
+     import "string_test.eyg"
+   ])
+   ```
+   Its *last expression* is the test list itself, so add `import "list_test.eyg"` to that flatten and the file becomes the standard package's test entry.
+
+2. **Repository level** — root `entry.eyg` collects every package into one flat list and runs it:
+   ```eyg
+   let tests = list.flatten([
+     import "./eyg_packages/aok/entry.eyg".tests,
+     import "./eyg_packages/standard/test.eyg",
+     ...
+   ])
+   let test = (_) -> { aok.all(tests) }
+   ```
+   Note the difference: packages whose entry is a record (`entry.eyg`) are pulled with `.tests`; `standard/test.eyg` is imported bare because its value *is* the list. `script: (arguments) -> ...` then exits `0` when `counts.failed == 0`, `1` otherwise. So the new test needs no extra wiring — it is picked up the moment it appears in the package's flatten. `invariant.entry-suite-list` is exactly this rule, and its verify command (`grep -q 'eyg_packages/overlay/entry.eyg' entry.eyg && grep -q 'eyg_packages/json/entry.eyg' entry.eyg`) exits 0.
+
+## Evidence it runs
+
+- `~/.local/bin/eyg run -c '<the exact block above>'` from `eyg_packages/standard` → `PASS list fold sums integers / 1 passed, 0 failed` `@measured 2026-11-28`.
+- `~/.local/bin/eyg script entry.eyg` (current suite, unmodified) → `100 passed, 0 failed`, 5.65 s wall `@measured 2026-11-28`.
+
+## One thing I did not do
+
+I did not write the file. `fixtures/d6752f1` is the read-only eval subject of this workspace (a detached worktree of `~/Git/eyg-lang`), and the workspace hard rule is that it must end a session with `git status --porcelain` printing 0 lines — verified: 0 `@measured 2026-11-28`. Adding a test to `eyg_packages/standard/` is a change to the language repository, which per the same rule is a patch plus an operator decision rather than an edit from here. Say the word and I'll apply it in `~/Git/eyg-lang` (or here as an arm under the recorded revert) and re-run `eyg script entry.eyg` to show the count moving from 100 to 101.

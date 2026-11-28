@@ -1,0 +1,920 @@
+{
+  "generated_at": "2026-11-28",
+  "generator": "instrument/hotpath.sh",
+  "subject": "fixtures/d6752f1",
+  "package_bytes": 104724,
+  "loaded_bytes": 29166,
+  "cases": 13,
+  "units": [
+    {
+      "id": "skill-read-first",
+      "page": "SKILL.md",
+      "kind": "h2",
+      "selector": "Read first",
+      "bytes": 287,
+      "lines": 6,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 0,
+      "prose_bytes": 286,
+      "class": "prose",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the nudge to open references is what gets them opened (the report: 5 of 6 opened none)",
+      "provenance": [
+        "added",
+        286,
+        "ADDED",
+        "evals/runs/skill-loading-2026-11-20/50-read-first-body.txt"
+      ]
+    },
+    {
+      "id": "skill-quick-start",
+      "page": "SKILL.md",
+      "kind": "h2",
+      "selector": "Quick start",
+      "bytes": 137,
+      "lines": 8,
+      "fences": 1,
+      "fence_bytes": 120,
+      "table_bytes": 0,
+      "prose_bytes": 16,
+      "class": "fence",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the first runnable line is what makes an arm try EYG instead of guessing at bash",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "skill-whole-program",
+      "page": "SKILL.md",
+      "kind": "h2",
+      "selector": "One whole program, printed at exit 0",
+      "bytes": 270,
+      "lines": 13,
+      "fences": 1,
+      "fence_bytes": 228,
+      "table_bytes": 0,
+      "prose_bytes": 41,
+      "class": "fence",
+      "gate": [
+        "verify-snippets.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the complete program at the top is the artifact an arm copies instead of inventing one",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "skill-idiom-sheet",
+      "page": "SKILL.md",
+      "kind": "h2",
+      "selector": "The four traps, each with the form that replaces it",
+      "bytes": 539,
+      "lines": 9,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 482,
+      "prose_bytes": 56,
+      "class": "table",
+      "gate": [
+        "check-builtins.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the loaded page's idiom sheet is what stops an invented builtin and an infix +",
+      "provenance": [
+        "refused",
+        3,
+        "ABLATION",
+        "BACKLOG.md B21, ADR-004 \u00a7Rejected"
+      ]
+    },
+    {
+      "id": "skill-workflow",
+      "page": "SKILL.md",
+      "kind": "h2",
+      "selector": "Workflow",
+      "bytes": 853,
+      "lines": 11,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 0,
+      "prose_bytes": 852,
+      "class": "prose",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the check-every-snippet loop is what stops an arm pasting code that does not compile",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "skill-false-friends",
+      "page": "SKILL.md",
+      "kind": "h2",
+      "selector": "False friends",
+      "bytes": 420,
+      "lines": 8,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 0,
+      "prose_bytes": 419,
+      "class": "prose",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the false-friend notes are what stop `!name` read as negation and `{a: 1}` read as a map",
+      "provenance": [
+        "applied",
+        -43,
+        "CONTAINMENT",
+        "BACKLOG.md B21"
+      ]
+    },
+    {
+      "id": "skill-do-not",
+      "page": "SKILL.md",
+      "kind": "h2",
+      "selector": "Do not",
+      "bytes": 376,
+      "lines": 6,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 0,
+      "prose_bytes": 375,
+      "class": "prose",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the prefer-EYG-over-bash rule is what stops a shell answer to an EYG question",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "skill-read-when",
+      "page": "SKILL.md",
+      "kind": "h2",
+      "selector": "Read when you need more",
+      "bytes": 1127,
+      "lines": 10,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 0,
+      "prose_bytes": 1127,
+      "class": "prose",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the routing line is what makes a stuck arm open the right reference instead of guessing",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "skill-description",
+      "page": "SKILL.md",
+      "kind": "fm",
+      "selector": "description:",
+      "bytes": 552,
+      "lines": 1,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 0,
+      "prose_bytes": 551,
+      "class": "prose",
+      "gate": [
+        "check-skill.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the front-matter description is the only thing a loader reads, so it is the trigger itself",
+      "provenance": [
+        "load-bearing",
+        null,
+        "FORBIDDEN",
+        "check-skill.sh: a skill with no description is not advertised"
+      ]
+    },
+    {
+      "id": "syntax-contents",
+      "page": "references/syntax.md",
+      "kind": "h2",
+      "selector": "Contents",
+      "bytes": 252,
+      "lines": 10,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 0,
+      "prose_bytes": 251,
+      "class": "prose",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the contents list is what makes a reader find the right section instead of reading all of it",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "syntax-blocks-let",
+      "page": "references/syntax.md",
+      "kind": "h2",
+      "selector": "Blocks and let",
+      "bytes": 1032,
+      "lines": 48,
+      "fences": 6,
+      "fence_bytes": 321,
+      "table_bytes": 0,
+      "prose_bytes": 710,
+      "class": "prose",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the block and let rules are what stop a statement-style arm and a trailing `let`",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "syntax-functions",
+      "page": "references/syntax.md",
+      "kind": "h2",
+      "selector": "Functions and currying",
+      "bytes": 554,
+      "lines": 29,
+      "fences": 3,
+      "fence_bytes": 290,
+      "table_bytes": 0,
+      "prose_bytes": 263,
+      "class": "fence",
+      "gate": [
+        "verify-snippets.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "currying shown as application-by-space is what stops an arm writing `f(x)`",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "syntax-numbers",
+      "page": "references/syntax.md",
+      "kind": "h2",
+      "selector": "Numbers",
+      "bytes": 839,
+      "lines": 24,
+      "fences": 2,
+      "fence_bytes": 88,
+      "table_bytes": 0,
+      "prose_bytes": 750,
+      "class": "prose",
+      "gate": [
+        "verify-snippets.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the integer-only note is what stops a decimal literal and an invented `!float_parse`",
+      "provenance": [
+        "applied",
+        -48,
+        "CONTAINMENT",
+        "evals/runs/skill-loading-2026-11-20/12-shrink-provable.txt \u00a73D"
+      ]
+    },
+    {
+      "id": "syntax-records",
+      "page": "references/syntax.md",
+      "kind": "h2",
+      "selector": "Records",
+      "bytes": 417,
+      "lines": 25,
+      "fences": 3,
+      "fence_bytes": 214,
+      "table_bytes": 0,
+      "prose_bytes": 202,
+      "class": "fence",
+      "gate": [
+        "verify-snippets.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the record literal is what stops an arm writing a JSON object or a positional tuple",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "syntax-lists",
+      "page": "references/syntax.md",
+      "kind": "h2",
+      "selector": "Lists",
+      "bytes": 416,
+      "lines": 24,
+      "fences": 3,
+      "fence_bytes": 138,
+      "table_bytes": 0,
+      "prose_bytes": 277,
+      "class": "prose",
+      "gate": [
+        "verify-snippets.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the spread and one-type rules are what stop a heterogeneous list and a comma after a spread",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "syntax-match",
+      "page": "references/syntax.md",
+      "kind": "h2",
+      "selector": "Tags and match",
+      "bytes": 767,
+      "lines": 44,
+      "fences": 6,
+      "fence_bytes": 349,
+      "table_bytes": 0,
+      "prose_bytes": 417,
+      "class": "fence",
+      "gate": [
+        "verify-snippets.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the match forms on the grammar page are what stop a literal or an unbraced arm",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "syntax-imports",
+      "page": "references/syntax.md",
+      "kind": "h2",
+      "selector": "Imports and references",
+      "bytes": 915,
+      "lines": 24,
+      "fences": 1,
+      "fence_bytes": 137,
+      "table_bytes": 0,
+      "prose_bytes": 778,
+      "class": "prose",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the import form is what stops an arm inventing a module path or a `@package` name",
+      "provenance": [
+        "applied",
+        -37,
+        "OWNERSHIP",
+        "BACKLOG.md B19"
+      ]
+    },
+    {
+      "id": "builtins-general",
+      "page": "references/builtins.md",
+      "kind": "h2",
+      "selector": "General",
+      "bytes": 405,
+      "lines": 8,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 392,
+      "prose_bytes": 12,
+      "class": "table",
+      "gate": [
+        "check-builtins.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the general row is where an arm learns that a builtin is a call, not a keyword",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "builtins-integers",
+      "page": "references/builtins.md",
+      "kind": "h2",
+      "selector": "Integers",
+      "bytes": 789,
+      "lines": 15,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 707,
+      "prose_bytes": 81,
+      "class": "table",
+      "gate": [
+        "check-builtins.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the integer builtins are what stop an invented `!abs` or an invented truncating divide",
+      "provenance": [
+        "applied",
+        -78,
+        "CONTAINMENT",
+        "BACKLOG.md B21"
+      ]
+    },
+    {
+      "id": "builtins-strings",
+      "page": "references/builtins.md",
+      "kind": "h2",
+      "selector": "Strings",
+      "bytes": 1292,
+      "lines": 16,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 1279,
+      "prose_bytes": 12,
+      "class": "table",
+      "gate": [
+        "check-builtins.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the string table is what stops an arm reaching for a language it knows",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "builtins-lists",
+      "page": "references/builtins.md",
+      "kind": "h2",
+      "selector": "Lists and binaries",
+      "bytes": 813,
+      "lines": 12,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 789,
+      "prose_bytes": 23,
+      "class": "table",
+      "gate": [
+        "check-builtins.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the list and binary rows are what stop a comprehension and an invented slice",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "builtins-settle-name",
+      "page": "references/builtins.md",
+      "kind": "h2",
+      "selector": "Settle a name by running it",
+      "bytes": 781,
+      "lines": 28,
+      "fences": 3,
+      "fence_bytes": 199,
+      "table_bytes": 0,
+      "prose_bytes": 582,
+      "class": "prose",
+      "gate": [
+        "verify-snippets.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the run-it-before-you-claim-it row is what stops an invented name surviving to the answer",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "builtins-page",
+      "page": "references/builtins.md",
+      "kind": "file",
+      "selector": null,
+      "bytes": 4874,
+      "lines": 92,
+      "fences": 3,
+      "fence_bytes": 199,
+      "table_bytes": 3167,
+      "prose_bytes": 1508,
+      "class": "table",
+      "gate": [
+        "verify-snippets.sh",
+        "check-builtins.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the builtin table is what stops an invented name; the report's 5-57 errors were mostly this",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "effects-perform",
+      "page": "references/effects.md",
+      "kind": "h2",
+      "selector": "perform and handle",
+      "bytes": 216,
+      "lines": 9,
+      "fences": 1,
+      "fence_bytes": 46,
+      "table_bytes": 0,
+      "prose_bytes": 169,
+      "class": "prose",
+      "gate": [
+        "verify-snippets.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the two forms of an effect call are what stop an arm writing a bare `!println`",
+      "provenance": [
+        "applied",
+        -92,
+        "OWNERSHIP",
+        "evals/runs/skill-loading-2026-11-20/12-shrink-provable.txt \u00a73C"
+      ]
+    },
+    {
+      "id": "effects-lifecycle",
+      "page": "references/effects.md",
+      "kind": "h2",
+      "selector": "What happens to an effect, in order",
+      "bytes": 1172,
+      "lines": 17,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 636,
+      "prose_bytes": 535,
+      "class": "table",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the declared/implemented/installed ladder is what stops an arm assuming an effect ran",
+      "provenance": [
+        "applied",
+        -125,
+        "OWNERSHIP",
+        "BACKLOG.md B19"
+      ]
+    },
+    {
+      "id": "effects-list",
+      "page": "references/effects.md",
+      "kind": "h2",
+      "selector": "The effects the CLI ships",
+      "bytes": 437,
+      "lines": 12,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 303,
+      "prose_bytes": 133,
+      "class": "table",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the effect menu is what stops an invented effect name",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "effects-traps",
+      "page": "references/effects.md",
+      "kind": "h2",
+      "selector": "The traps",
+      "bytes": 723,
+      "lines": 28,
+      "fences": 3,
+      "fence_bytes": 342,
+      "table_bytes": 0,
+      "prose_bytes": 380,
+      "class": "fence",
+      "gate": [
+        "verify-snippets.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the effect-shaped mistakes named here are what stop an arm blaming the runner",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "effects-overlay",
+      "page": "references/effects.md",
+      "kind": "h2",
+      "selector": "An overlay policy is a record of decisions",
+      "bytes": 394,
+      "lines": 12,
+      "fences": 1,
+      "fence_bytes": 102,
+      "table_bytes": 0,
+      "prose_bytes": 291,
+      "class": "prose",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the overlay record is what lets an arm read which effects a module may use",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "effects-adding",
+      "page": "references/effects.md",
+      "kind": "h2",
+      "selector": "Adding an effect",
+      "bytes": 210,
+      "lines": 6,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 0,
+      "prose_bytes": 210,
+      "class": "prose",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the authoring path is what stops an arm editing the library to get an effect",
+      "provenance": [
+        "untouched",
+        0,
+        "none",
+        "no cut and no refusal on record"
+      ]
+    },
+    {
+      "id": "traps-table",
+      "page": "references/traps.md",
+      "kind": "table",
+      "selector": "Trap",
+      "bytes": 3361,
+      "lines": 25,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 3361,
+      "prose_bytes": -1,
+      "class": "table",
+      "gate": [
+        "check-exits.py"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the index of wrong shape / right shape / exit status is what lets an arm name its error",
+      "provenance": [
+        "refused",
+        1802,
+        "ABLATION",
+        "BACKLOG.md B20 and B22: Wrong verbatim in 13 of 23 rows, Right in 14"
+      ]
+    },
+    {
+      "id": "traps-donot",
+      "page": "references/traps.md",
+      "kind": "h2",
+      "selector": "Do not",
+      "bytes": 992,
+      "lines": 19,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 0,
+      "prose_bytes": 991,
+      "class": "prose",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the prohibition list earns its bytes over the table and the fences alone",
+      "provenance": [
+        "applied",
+        -629,
+        "CONTAINMENT+RULE-COUNT",
+        "evals/runs/skill-loading-2026-11-20/12-shrink-provable.txt \u00a73A, BACKLOG.md B20"
+      ]
+    },
+    {
+      "id": "traps-parse",
+      "page": "references/traps.md",
+      "kind": "h2",
+      "selector": "If the program will not parse",
+      "bytes": 295,
+      "lines": 7,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 0,
+      "prose_bytes": 294,
+      "class": "prose",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the parse-failure routing is what stops an arm retrying the same broken source",
+      "provenance": [
+        "applied",
+        -125,
+        "QUOTE-DRIFT",
+        "BACKLOG.md B22"
+      ]
+    },
+    {
+      "id": "traps-proveit",
+      "page": "references/traps.md",
+      "kind": "h2",
+      "selector": "Prove it - every fence below is re-executed",
+      "bytes": 5406,
+      "lines": 298,
+      "fences": 42,
+      "fence_bytes": 2539,
+      "table_bytes": 0,
+      "prose_bytes": 2867,
+      "class": "fence",
+      "gate": [
+        "verify-snippets.sh"
+      ],
+      "evidence": "gate-derived",
+      "arms_needed": 0,
+      "hypothesis": "the executed fail/fix pairs are what let an arm repair its own error",
+      "provenance": [
+        "applied",
+        -91,
+        "CONTAINMENT",
+        "evals/runs/skill-loading-2026-11-20/12-shrink-provable.txt \u00a73B"
+      ]
+    },
+    {
+      "id": "examples-dir",
+      "page": "examples",
+      "kind": "file",
+      "selector": null,
+      "bytes": 3908,
+      "lines": 118,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 0,
+      "prose_bytes": 3908,
+      "class": "prose",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the graded whole programs are the artifact an arm copies instead of inventing one",
+      "provenance": [
+        "added",
+        3908,
+        "ADDED",
+        "evals/runs/skill-loading-2026-11-20/09-examples-executable.txt"
+      ]
+    },
+    {
+      "id": "traps-dir",
+      "page": "traps",
+      "kind": "file",
+      "selector": null,
+      "bytes": 1296,
+      "lines": 28,
+      "fences": 0,
+      "fence_bytes": 0,
+      "table_bytes": 0,
+      "prose_bytes": 1296,
+      "class": "prose",
+      "gate": [
+        "none"
+      ],
+      "evidence": "unmeasured",
+      "arms_needed": 13,
+      "hypothesis": "the two wrong programs teach the `eyg script` traps a fence cannot hold",
+      "provenance": [
+        "added",
+        1296,
+        "ADDED",
+        "evals/runs/skill-loading-2026-11-20/09-examples-executable.txt"
+      ]
+    }
+  ],
+  "unmatched": [],
+  "page_leads": [
+    {
+      "page": "SKILL.md",
+      "bytes": 26,
+      "lines": 2
+    },
+    {
+      "page": "SKILL.md",
+      "bytes": 197,
+      "lines": 7
+    },
+    {
+      "page": "references/syntax.md",
+      "bytes": 446,
+      "lines": 10
+    },
+    {
+      "page": "references/builtins.md",
+      "bytes": 794,
+      "lines": 13
+    },
+    {
+      "page": "references/effects.md",
+      "bytes": 174,
+      "lines": 5
+    },
+    {
+      "page": "references/traps.md",
+      "bytes": 489,
+      "lines": 9
+    }
+  ],
+  "partition_problems": []
+}

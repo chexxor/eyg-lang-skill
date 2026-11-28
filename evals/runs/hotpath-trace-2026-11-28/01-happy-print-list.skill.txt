@@ -1,0 +1,46 @@
+Validated against the subject fixture with the CLI gates (`@measured 2026-11-29`, `~/.local/bin/eyg` v0.1.0 — `eyg` is not on this shell's PATH, so I used the absolute path):
+
+- `eyg check -c '<same program>'` → exit **0**, prints `{}`
+- `eyg eval -c '!list_fold(["a", "b"], "", (item, acc) -> { !string_append(!string_append(acc, item), "\n") })'` → `"a\nb\n"`, exit **0**
+
+(The `eyg` tool in this session refused to execute a program: `no runner that accepts --policy was found`, so the run itself is evidenced by `check` + `eval` rather than a live stdout capture.)
+
+```eyg
+let items = ["a", "b"]
+
+let text =
+  !list_fold(items, "", (item, acc) -> {
+    !string_append(!string_append(acc, item), "\n")
+  })
+
+perform StandardOut(text)
+```
+
+Why this shape:
+
+- EYG has **no `map`, `each`, `for` or `while`** — `!list_fold(list, seed, (item, acc) -> acc)` is the only way to walk a list (`references/builtins.md`).
+- There are **no infix operators**, so concatenation is nested two-argument `!string_append` calls, not `acc + item`.
+- Effects return `Ok(v) | Error(reason)` and are performed explicitly with `perform`; here `StandardOut` is the program's last expression, so its `Ok`/`Error` is handed to the host and the program exits 0. If you need to branch on the result, wrap it: `match perform StandardOut(text) { Ok(_) -> { {} } | (e) -> { perform Exit(1) } }`.
+Validated against the subject fixture with the CLI gates (`@measured 2026-11-29`, `~/.local/bin/eyg` v0.1.0 — `eyg` is not on this shell's PATH, so I used the absolute path):
+
+- `eyg check -c '<same program>'` → exit **0**, prints `{}`
+- `eyg eval -c '!list_fold(["a", "b"], "", (item, acc) -> { !string_append(!string_append(acc, item), "\n") })'` → `"a\nb\n"`, exit **0**
+
+(The `eyg` tool in this session refused to execute a program: `no runner that accepts --policy was found`, so the run itself is evidenced by `check` + `eval` rather than a live stdout capture.)
+
+```eyg
+let items = ["a", "b"]
+
+let text =
+  !list_fold(items, "", (item, acc) -> {
+    !string_append(!string_append(acc, item), "\n")
+  })
+
+perform StandardOut(text)
+```
+
+Why this shape:
+
+- EYG has **no `map`, `each`, `for` or `while`** — `!list_fold(list, seed, (item, acc) -> acc)` is the only way to walk a list (`references/builtins.md`).
+- There are **no infix operators**, so concatenation is nested two-argument `!string_append` calls, not `acc + item`.
+- Effects return `Ok(v) | Error(reason)` and are performed explicitly with `perform`; here `StandardOut` is the program's last expression, so its `Ok`/`Error` is handed to the host and the program exits 0. If you need to branch on the result, wrap it: `match perform StandardOut(text) { Ok(_) -> { {} } | (e) -> { perform Exit(1) } }`.

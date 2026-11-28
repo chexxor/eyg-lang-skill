@@ -264,18 +264,35 @@ The pass ran: `evals/runs/2026-11-21-strata-iqs-n5/` with `fixture.txt` naming p
   makes worse on answered arms except 06-no-trigger-gleam (a skill arm emitted a fence where the
   case asks for none) and 12's one forbid-hit arm.
 
-## B14. The leave-one-out ablation of the skill's own sections (generated, never run)
+## B14. The leave-one-out ablation of the skill's own units (generated, never run)
 
-`instrument/ablate.sh` renders 14 variant skill trees offline - one named section removed each -
-and verifies each variant still loads. It never calls `pi`, so it has spent nothing.
+`instrument/ablate.sh` renders 35 variant skill trees offline - one named unit removed each - and
+verifies each variant still loads. It never calls `pi`, so it has spent nothing. The unit list is
+`evals/hotpath.json`'s, read from the same MANIFEST (`@measured 2026-11-28`: `--self-test` renders
+35 variants, 0 problems, 4.9 s, 0 requests).
 
-- **trigger**: anyone proposes deleting a section, or B13 shows a case that got worse.
-- **cost**: 14 variants x 13 cases = 182 arms: about 1666-1849 s of sweep plus 302-362 s of grading,
-  scaled from the 2026-11-18 pass `@measured 2026-11-21 by 13-ablation-harness.txt`. The offline half
-  is already paid: `--emit` costs 2.4 s and 1.4 MB under `/tmp`.
-- **blocker**: the operator's go-ahead; it is 14 times the cost of one arm pass, or a chosen subset.
-- **closes when**: a per-section delta table under `evals/runs/`, and `ADR-004` amended with what
-  the deltas say about the idiom sheet and the example cells.
+- **trigger**: anyone proposes deleting a unit, or the load table in
+  `evals/runs/hotpath-trace-2026-11-28/01-load-table.txt` shows a unit no arm opens.
+- **the prioritised 91 arms**: the seven units with no gate and the most bytes - `examples-dir`
+  (3,908 B), `traps-dir` (1,296 B), `effects-lifecycle` (1,171 B), `skill-read-when` (1,127 B),
+  `syntax-blocks-let` (1,031 B), `traps-donot` (991 B), `syntax-imports` (915 B) - 7 x 13 cases.
+  `instrument/ablate.sh` prices it at 0.75x the 130-arm pass: ~897-995 s of sweep, ~162-195 s of
+  grading (`@measured 2026-11-28`, from its own dry run).
+- **the exact command line** (offline half, then the arms one at a time):
+  ```sh
+  bash instrument/ablate.sh --emit --variant examples-dir --variant traps-dir --variant effects-lifecycle \
+    --variant skill-read-when --variant syntax-blocks-let --variant traps-donot --variant syntax-imports
+  for v in examples-dir traps-dir effects-lifecycle skill-read-when syntax-blocks-let traps-donot syntax-imports; do
+    bash instrument/sweep.sh --provider strata --model qwen3.8-flash-next-q2_0 --arm skill --serial --trace \
+      --cwd fixtures/d6752f1 --skill /tmp/eyg-ablation/$v/eyg-expressions --out evals/runs/ablation-2026-11-28-$v
+    bash instrument/grade.sh evals/runs/ablation-2026-11-28-$v --repo-cwd fixtures/d6752f1 --contexts evals/contexts
+  done
+  git -C fixtures/d6752f1 checkout HEAD -- .; git -C fixtures/d6752f1 status --porcelain | wc -l   # 0
+  ```
+- **blocker**: the operator's go-ahead - 91 serial arms on the loopback server is an event, not a
+  loop. The full 35-variant plan is 455 arms; nobody is proposing that.
+- **closes when**: a per-unit delta table under `evals/runs/`, and `ADR-004` amended with what the
+  deltas say about the idiom sheet and the example cells.
 
 ## B15. RESOLVED 2026-11-21: the loaded-token probe ran (3 local arms, 86 s wall, 0 provider spend)
 
@@ -757,3 +774,22 @@ score were not in it - a green run of them was indistinguishable in the record f
   `check-budget.sh` TOTAL stays 34,370 of 40,000 bytes.
 - **not done here**: the persona experiment's effectiveness grader is a NEW offline channel and is not in this
   set; the G6 rubric was not extended.
+
+## B27. RESOLVED 2026-11-28: the load-trace pass ran (13 local arms, 0 provider spend)
+
+The package's whole design is progressive disclosure and nobody had ever watched a session
+disclose. `instrument/sweep.sh --trace` now keeps the arm's json stream, `instrument/trace.mjs`
+reads it, and `instrument/load-table.mjs` folds the run into a table.
+
+- **the event as run**: 13 arms, one per case, `--serial`, `--mode json`, provider `strata` on
+  `qwen3.8-flash-next-q2_0` (declared cost all zero), subject `fixtures/d6752f1` at commit
+  `d6752f1aa983`. 15 requests (13 arms + 2 retried streams that ended `"stopReason":"error"`),
+  4,193 s of last-attempt arm wall, median 226 s, 0 provider spend, fixture 0 dirty afterwards.
+  Record: `evals/runs/hotpath-trace-2026-11-28/` (`00-spend.txt`, `01-load-table.txt`).
+- **what it showed**: `SKILL.md` opened by 9 of 13 arms, `references/builtins.md` by 6,
+  `references/syntax.md` by 3, `references/effects.md` by 2; `references/traps.md`, `examples/` and
+  `traps/` opened by none. Mean prompt tokens per arm 32,001 - the arm pays for the injected skill
+  plus its own tool results, so "which references get opened" is the only load figure an arm can
+  give, and it is now recorded instead of assumed.
+- **what it does not show**: whether any unit is worth removing. That is B14, and B14's blocker is
+  still the operator's go-ahead.

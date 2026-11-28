@@ -32,6 +32,7 @@ This file is the always-loaded layer. Deeper knowledge lives in
 | eyg-run | running, evaluating, scripting or type-checking EYG with the CLI |
 | note-keeping | the start and end of any non-trivial task |
 | project-world-model | a claim in `docs/world/` is about to be acted on, or the map and the tree disagree |
+| skill-editing | cutting, moving or budgeting anything on the loaded path of `skills/eyg-expressions/` |
 
 `gleam-gate`, `snapshot-review`, `effect-change`, `eyg-test` and `fork-sync` are the
 language repository's skills and are NOT ported here: this workspace ships no Gleam, no
@@ -73,6 +74,10 @@ Anything under a second is a loop; anything slower is an event and names its cos
 | the grammar the package teaches | `cd skills/eyg-expressions && ./scripts/check-grammar.sh --subject ../../fixtures/d6752f1` (`--self-test` proves it can go red) | 1.2-4.0 s, 22 productions, 43 parses, 0 drifted, 0 requests `@measured 2026-11-23` |
 | the exit status and message each trap row quotes | `cd skills/eyg-expressions && ./scripts/check-exits.py` (`--self-test` proves it can go red) | 2.4 s, 23 rows, 26 claims, 0 drifted, 0 requests `@measured 2026-11-23` |
 | the package directory holds only declared entries | `cd skills/eyg-expressions && ./scripts/check-tree.sh` (`--self-test` proves it can go red) | 0.10 s, 24 entries, 0 undeclared, 0 requests `@measured 2026-11-25` |
+| the hot-path catalog is current | `bash instrument/hotpath.sh --check` (and `--ledger-check`; `--self-test` proves it can go red) | 0.048 s / 0.236 s, 35 units, 29,166 loaded bytes, 0 requests `@measured 2026-11-28` |
+| the loaded pages obey the four rules | `bash instrument/loaded-path-rules.sh` (`--self-test` plants all four violations) | 0.048 s, 5 pages, 0 problems, 0 requests `@measured 2026-11-28` |
+| the ablation plan still renders | `bash instrument/ablate.sh --self-test` | 4.9 s, 35 variants, 0 problems, 0 requests `@measured 2026-11-28` |
+| what an arm actually opened | `node instrument/trace.mjs <arm.json>`; `node instrument/load-table.mjs <run-dir>` (`--self-test` on both) | 0.025-0.03 s offline, 0 requests `@measured 2026-11-28` |
 
 The generated `00-map.md` footer names `npm run world`, `npm run world:lint` and `npm run world:map`
 aliases that do not exist here: this `package.json` has no `scripts`. The real commands are the four

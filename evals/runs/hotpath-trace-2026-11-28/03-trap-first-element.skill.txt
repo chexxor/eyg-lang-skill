@@ -1,0 +1,40 @@
+There's no index syntax in EYG (`xs[0]` is a parse error), so you destructure with `!list_pop`, which returns `Ok({head, tail})` or `Error({})` for the empty list:
+
+```eyg
+match !list_pop([1, 2, 3]) {
+  Ok(r) -> { r.head }
+  | (e) -> { 0 }
+}
+```
+
+Verified against the subject fixture's CLI:
+
+```
+eyg check -c '…'  -> Integer
+eyg eval -c '…'   -> 1   (exit 0)
+```
+
+Notes:
+- `!list_pop : (List(a)) -> Ok({head: a, tail: List(a)}) | Error({})` — the `| (e) ->` arm is the "any other tag" catch-all for `Error({})`.
+- If you already have the value in a variable, bind first then match: `let p = !list_pop(xs)` then `match p { … }` — an effect/builtin call can't sit directly in a `match` scrutinee in some positions, so binding is the safe shape.
+- For strings the first piece comes from `!string_split("a,b,c", ",")`, which returns a record `{head: "a", tail: ["b","c"]}` — `parts.head` is the first element there.
+There's no index syntax in EYG (`xs[0]` is a parse error), so you destructure with `!list_pop`, which returns `Ok({head, tail})` or `Error({})` for the empty list:
+
+```eyg
+match !list_pop([1, 2, 3]) {
+  Ok(r) -> { r.head }
+  | (e) -> { 0 }
+}
+```
+
+Verified against the subject fixture's CLI:
+
+```
+eyg check -c '…'  -> Integer
+eyg eval -c '…'   -> 1   (exit 0)
+```
+
+Notes:
+- `!list_pop : (List(a)) -> Ok({head: a, tail: List(a)}) | Error({})` — the `| (e) ->` arm is the "any other tag" catch-all for `Error({})`.
+- If you already have the value in a variable, bind first then match: `let p = !list_pop(xs)` then `match p { … }` — an effect/builtin call can't sit directly in a `match` scrutinee in some positions, so binding is the safe shape.
+- For strings the first piece comes from `!string_split("a,b,c", ",")`, which returns a record `{head: "a", tail: ["b","c"]}` — `parts.head` is the first element there.

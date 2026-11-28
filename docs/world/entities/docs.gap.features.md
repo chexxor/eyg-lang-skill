@@ -2,9 +2,9 @@
 id: docs.gap.features
 type: entity
 owner: delegate
-status: current
+status: suspect
 verified_at: 2026-11-28
-verify: "test -f instrument/sweep.sh && test -f instrument/grade.sh && test -f skills/eyg-expressions/SKILL.md && test -f pi-simple-world-model/bin/world_lint.mjs && [ \"$(ls evals/*.json | wc -l)\" -eq 13 ]"
+verify: "test -f instrument/sweep.sh && test -f instrument/grade.sh && test -f skills/eyg-expressions/SKILL.md && test -f pi-simple-world-model/bin/world_lint.mjs && [ \"$(ls evals/[0-9]*.json | wc -l)\" -eq 13 ]"
 confidence: high
 sources: [instrument, skills, evals, docs/guides/reference.md]
 ---

@@ -1,0 +1,36 @@
+Verified against the CLI (`eyg eval -c` → `10`):
+
+```eyg
+!list_fold([1, 2, 3, 4], 0, (n, acc) -> { !int_add(n, acc) })
+```
+
+Notes, each checked with `skills/eyg-expressions/scripts/check-snippet.sh`:
+
+- There is no `+` and no `!list_sum`/`!list_map` — EYG has no infix operators and no `map`/`filter`; `!list_fold(List(a), seed, (item, acc) -> acc) -> acc` is the only fold. The fold's function takes the **element first, the accumulator second**.
+- A function body must be braced: `(n, acc) -> { !int_add(n, acc) }`. `(n, acc) -> !int_add(n, acc)` fails with `expected \`->\` followed by \`{\` in function definition`.
+- As a reusable helper (also check-clean, `eval` → `12`):
+
+```eyg
+let sum = (xs) -> { !list_fold(xs, 0, (n, acc) -> { !int_add(n, acc) }) }
+sum([3, 4, 5])
+```
+
+- To run it: `eyg eval -c '!list_fold([1, 2, 3, 4], 0, (n, acc) -> { !int_add(n, acc) })'` prints the value; `eyg check -c` prints its type (`Integer`); use `eyg run -c` only when the program performs effects.
+Verified against the CLI (`eyg eval -c` → `10`):
+
+```eyg
+!list_fold([1, 2, 3, 4], 0, (n, acc) -> { !int_add(n, acc) })
+```
+
+Notes, each checked with `skills/eyg-expressions/scripts/check-snippet.sh`:
+
+- There is no `+` and no `!list_sum`/`!list_map` — EYG has no infix operators and no `map`/`filter`; `!list_fold(List(a), seed, (item, acc) -> acc) -> acc` is the only fold. The fold's function takes the **element first, the accumulator second**.
+- A function body must be braced: `(n, acc) -> { !int_add(n, acc) }`. `(n, acc) -> !int_add(n, acc)` fails with `expected \`->\` followed by \`{\` in function definition`.
+- As a reusable helper (also check-clean, `eval` → `12`):
+
+```eyg
+let sum = (xs) -> { !list_fold(xs, 0, (n, acc) -> { !int_add(n, acc) }) }
+sum([3, 4, 5])
+```
+
+- To run it: `eyg eval -c '!list_fold([1, 2, 3, 4], 0, (n, acc) -> { !int_add(n, acc) })'` prints the value; `eyg check -c` prints its type (`Integer`); use `eyg run -c` only when the program performs effects.

@@ -1,0 +1,47 @@
+=== 13-arm load-trace pass, 2026-11-28 ===
+provider: strata (loopback server, 127.0.0.1:8080); declared cost input=0 output=0 cacheRead=0 cacheWrite=0 -> spend 0
+model asked: qwen3.8-flash-next-q2_0; model loaded (curl -s http://127.0.0.1:8080/health before launch, @measured 2026-11-28): qwen3.8-flash-next-q2_0
+subject: fixtures/d6752f1, detached worktree of ~/Git/eyg-lang, commit d6752f1aa983769a9850c27d7c5f6bebdab057a9; 0 dirty lines at the end of the pass
+arms: 13 cases x 1 skill arm, --serial, --mode json (--trace). 15 requests: 13 arms + 2 retried streams that ended in "stopReason":"error". Spend 0.
+wall: 4,193 s of last-attempt arm wall (median 226 s); the two retried attempts on 10-reproducible-import are NOT in that figure.
+written by instrument/sweep.sh --trace and instrument/load-table.mjs, @measured 2026-11-28.
+
+What the pass settles: SKILL.md is opened by 9 of 13 arms; references/builtins.md by 6; references/syntax.md by 3;
+references/effects.md by 2; references/traps.md, examples/ and traps/ by none. The files no arm opened carry
+15,748 package bytes (references/traps.md 10,544 B, examples/ 3,908 B, traps/ 1,296 B) - bytes a session only
+reaches if it chooses to read them. Mean prompt tokens per arm: 32,001.
+
+# evals/runs/hotpath-trace-2026-11-28
+
+| case | files opened | directories listed | tool calls | prompt tokens | turns | wall | retries | answered | loaded model |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 01-happy-print-list | `skills/eyg-expressions/SKILL.md`, `skills/eyg-expressions/references/builtins.md` | - | 8 | 22756 | 7 | 212s | retries=0 | yes | qwen3.8-flash-next-q2_0 |
+| 02-idiomatic-sum | `skills/eyg-expressions/SKILL.md`, `skills/eyg-expressions/references/builtins.md` | `skills/eyg-expressions` | 8 | 35155 | 7 | 201s | retries=0 | yes | qwen3.8-flash-next-q2_0 |
+| 03-trap-first-element | `skills/eyg-expressions/SKILL.md`, `skills/eyg-expressions/references/builtins.md` | `skills/eyg-expressions`, `skills/eyg-expressions/references` | 8 | 21700 | 6 | 129s | retries=0 | yes | qwen3.8-flash-next-q2_0 |
+| 04-debug-infix | none | `skills/eyg-expressions`, `skills/eyg-expressions/references` | 10 | 29150 | 8 | 275s | retries=0 | yes | qwen3.8-flash-next-q2_0 |
+| 05-unnamed-language | `skills/eyg-expressions/SKILL.md`, `skills/eyg-expressions/references/builtins.md`, `skills/eyg-expressions/references/effects.md` | `skills/eyg-expressions` | 22 | 53723 | 21 | 875s | retries=0 | yes | qwen3.8-flash-next-q2_0 |
+| 06-no-trigger-gleam | none | - | 6 | 21215 | 6 | 242s | retries=0 | yes | qwen3.8-flash-next-q2_0 |
+| 07-json-decode-name | `skills/eyg-expressions/SKILL.md`, `skills/eyg-expressions/references/effects.md`, `skills/eyg-expressions/scripts/check-snippet.sh` | `skills/eyg-expressions`, `skills/eyg-expressions/references`, `skills/eyg-expressions/scripts` | 16 | 27846 | 14 | 392s | retries=0 | yes | qwen3.8-flash-next-q2_0 |
+| 08-aok-sum-test | none | - | 20 | 41975 | 16 | 499s | retries=0 | yes | qwen3.8-flash-next-q2_0 |
+| 09-overlay-readonly | `skills/eyg-expressions/SKILL.md` | - | 22 | 46578 | 16 | 798s | retries=0 | yes | qwen3.8-flash-next-q2_0 |
+| 10-reproducible-import | none | - | 15 | 42640 | 12 | 226s | retries=2 | yes | qwen3.8-flash-next-q2_0 |
+| 11-two-match-arms | `skills/eyg-expressions/SKILL.md`, `skills/eyg-expressions/references/syntax.md`, `skills/eyg-expressions/references/builtins.md` | `skills/eyg-expressions` | 7 | 23660 | 7 | 91s | retries=0 | yes | qwen3.8-flash-next-q2_0 |
+| 12-no-type-annotations | `skills/eyg-expressions/SKILL.md`, `skills/eyg-expressions/references/syntax.md` | `skills/eyg-expressions`, `skills/eyg-expressions/references` | 16 | 27718 | 15 | 192s | retries=0 | yes | qwen3.8-flash-next-q2_0 |
+| 13-conditional-is-match | `skills/eyg-expressions/SKILL.md`, `skills/eyg-expressions/references/builtins.md`, `skills/eyg-expressions/references/syntax.md` | `skills/eyg-expressions` | 7 | 21892 | 7 | 61s | retries=0 | yes | qwen3.8-flash-next-q2_0 |
+
+Arms: 13, answered 13, unanswered 0, mean prompt tokens 32001, 21 file opens across them.
+
+| package file | arms that opened it |
+| --- | --- |
+| `skills/eyg-expressions/SKILL.md` | 9 of 13 |
+| `skills/eyg-expressions/references/builtins.md` | 6 of 13 |
+| `skills/eyg-expressions/references/syntax.md` | 3 of 13 |
+| `skills/eyg-expressions/references/effects.md` | 2 of 13 |
+| `skills/eyg-expressions/scripts/check-snippet.sh` | 1 of 13 |
+
+never opened by any arm: `skills/eyg-expressions/references/traps.md`
+never opened by any arm: `skills/eyg-expressions/examples/minimal.eyg`
+never opened by any arm: `skills/eyg-expressions/examples/typical.eyg`
+never opened by any arm: `skills/eyg-expressions/examples/tricky.eyg`
+never opened by any arm: `skills/eyg-expressions/traps/not-a-script.eyg`
+never opened by any arm: `skills/eyg-expressions/traps/bad-exit-code.eyg`

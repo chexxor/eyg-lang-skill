@@ -1,0 +1,20 @@
+subject: --cwd fixtures/d6752f1 must be a detached fixture, not a live working copy
+node:internal/streams/writable:484
+      throw new ERR_INVALID_ARG_TYPE(
+      ^
+
+TypeError [ERR_INVALID_ARG_TYPE]: The "chunk" argument must be of type string or an instance of Buffer, TypedArray, or DataView. Received undefined
+    at _write (node:internal/streams/writable:484:13)
+    at Writable.write (node:internal/streams/writable:512:10)
+    at [eval]:1:16
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3 {
+  code: 'ERR_INVALID_ARG_TYPE'
+}
+
+Node.js v24.22.1

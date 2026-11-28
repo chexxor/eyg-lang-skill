@@ -1,0 +1,44 @@
+Verified against the subject repo with the CLI at `~/.local/bin/eyg`.
+
+```eyg
+let {parse, decode} = @json
+let decoder = decode.object(decode.field("name", decode.string))
+match parse("{\"name\":\"Ada\"}", decoder) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+Notes:
+
+- `parse` performs the `DecodeJSON` effect, so this must run with `eyg run -c '<code>'` (or `eyg script <file.eyg>`) — `eyg eval` stays pure and answers `error: unhandled effect DecodeJSON`.
+- `decode.field(label, decoder)` is a decoder, not a call: `decode.object` takes a function that receives the already-tokenised object, and a missing field aborts inside the package, which `parse` turns into `Error("Missing field")`.
+- Both failure shapes land in the `Error(_)` arm, confirmed by running it:
+  - `parse("not json", decoder)` → `Error("not json")` → `"none"`
+  - `parse("{\"other\":\"Ada\"}", decoder)` → `Error("Missing field")` → `"none"`
+  - `parse("[]", decoder)` → `Error("Expected object")` → `"none"`
+- `parse("{\"name\":\"Ada\"}", decoder)` → `Ok("Ada")` → `Ada`.
+
+Evidence: `skills/eyg-expressions/scripts/check-snippet.sh '<snippet>'` → `cli=/home/chexxor/.local/bin/eyg snippet check=0 eval=1 run=0`, check output `String` (exit 0). `eval=1` is expected for an effect-performing program. If you want a pinned, reproducible script instead of a floating `@json`, the same program runs from the repo with `let {parse, decode} = import "./eyg_packages/json/index.eyg"` (exit 0, prints `Ada`).
+Verified against the subject repo with the CLI at `~/.local/bin/eyg`.
+
+```eyg
+let {parse, decode} = @json
+let decoder = decode.object(decode.field("name", decode.string))
+match parse("{\"name\":\"Ada\"}", decoder) {
+  Ok(name) -> { name }
+  Error(_) -> { "none" }
+}
+```
+
+Notes:
+
+- `parse` performs the `DecodeJSON` effect, so this must run with `eyg run -c '<code>'` (or `eyg script <file.eyg>`) — `eyg eval` stays pure and answers `error: unhandled effect DecodeJSON`.
+- `decode.field(label, decoder)` is a decoder, not a call: `decode.object` takes a function that receives the already-tokenised object, and a missing field aborts inside the package, which `parse` turns into `Error("Missing field")`.
+- Both failure shapes land in the `Error(_)` arm, confirmed by running it:
+  - `parse("not json", decoder)` → `Error("not json")` → `"none"`
+  - `parse("{\"other\":\"Ada\"}", decoder)` → `Error("Missing field")` → `"none"`
+  - `parse("[]", decoder)` → `Error("Expected object")` → `"none"`
+- `parse("{\"name\":\"Ada\"}", decoder)` → `Ok("Ada")` → `Ada`.
+
+Evidence: `skills/eyg-expressions/scripts/check-snippet.sh '<snippet>'` → `cli=/home/chexxor/.local/bin/eyg snippet check=0 eval=1 run=0`, check output `String` (exit 0). `eval=1` is expected for an effect-performing program. If you want a pinned, reproducible script instead of a floating `@json`, the same program runs from the repo with `let {parse, decode} = import "./eyg_packages/json/index.eyg"` (exit 0, prints `Ada`).

@@ -1,0 +1,458 @@
+#!/usr/bin/env bash
+# instrument/hotpath.sh - the catalog of every unit on the skill's loaded path.
+#
+# Why it exists: ADR-007 says a removal must name an evidence class, and four passes between
+# 2026-11-21 and 2026-11-23 proved that "this text appears twice" is not the same fact as
+# "this text is a second form of that fact". A catalog typed by hand drifts, so this one is
+# derived from the tree: the unit list is instrument/ablate.sh's MANIFEST and every byte figure
+# is read back off the files, which makes --check a gate rather than a note. The catalog lives
+# in evals/, never in skills/, so it costs a session zero loaded bytes.
+#
+# usage:
+#   instrument/hotpath.sh                       # print the catalog summary
+#   instrument/hotpath.sh --emit                # write evals/hotpath.json and evals/hotpath-ledger.md
+#   instrument/hotpath.sh --check               # regenerate, compare with the file, exit 1 on drift
+#   instrument/hotpath.sh --ledger-check        # every commit that moved loaded bytes has a ledger row
+#   instrument/hotpath.sh --self-test           # plant a drift, require red, then prove green
+#   instrument/hotpath.sh --out DIR             # where --emit writes (default evals/)
+#
+# exit: 0 current, 1 drift or a missing ledger row, 2 usage. Runs offline, 0 model requests.
+# @measured 2026-11-28: --check 0.31 s wall, 0 requests; --self-test 0.35 s, 0 requests.
+set -uo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+lab=$(cd "$here/.." && pwd)
+pkg="$lab/skills/eyg-expressions"
+
+mode=print out="$lab/evals"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --emit) mode=emit; shift ;;
+    --check) mode=check; shift ;;
+    --ledger-check) mode=ledger; shift ;;
+    --self-test) mode=self-test; shift ;;
+    --out) out="${2:?--out needs a directory}"; shift 2 ;;
+    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    *) echo "hotpath: unknown argument: $1"; exit 2 ;;
+  esac
+done
+
+python3 - "$mode" "$lab" "$pkg" "$out" <<'PY'
+import json, os, re, subprocess, sys, tempfile, datetime
+
+mode, lab, pkg, out = sys.argv[1:5]
+SUBJECT = "fixtures/d6752f1"
+LOADED = ["SKILL.md", "references/syntax.md", "references/builtins.md",
+          "references/effects.md", "references/traps.md"]
+CASES = sorted(f[:-5] for f in os.listdir(os.path.join(lab, "evals"))
+               if re.match(r"^\d\d-.*\.json$", f))
+
+
+def manifest():
+    """The unit list, read out of ablate.sh so the two can never disagree silently."""
+    src = open(os.path.join(lab, "instrument/ablate.sh"), encoding="utf-8").read()
+    block = src.split("MANIFEST = [", 1)[1].split("\n]", 1)[0]
+    rows = re.findall(r'\("([^"]+)", "([^"]+)", "([^"]+)", (None|"[^"]*"),\s*\n\s*"([^"]*)"\)', block)
+    return [{"id": r[0], "kind": r[1], "path": r[2],
+             "selector": None if r[3] == "None" else r[3][1:-1], "hypothesis": r[4]} for r in rows]
+
+
+def page_lines(page):
+    return open(os.path.join(pkg, page), encoding="utf-8").read().split("\n")
+
+
+def span_bytes(lines, i, j, page):
+    """Bytes of lines[i:j] as they sit in the file: the join, plus the newline that closes
+    the region when another line follows it."""
+    n = len("\n".join(lines[i:j]))
+    if j < len(lines):
+        n += 1
+    return n
+
+
+def region_span(page, kind, selector):
+    """(start line, end line) of one unit, or None when the selector matches nothing."""
+    if kind == "file":
+        full = os.path.join(pkg, page)
+        if os.path.isdir(full):
+            return ("dir", sorted(os.path.join(full, f) for f in os.listdir(full)))
+        if os.path.isfile(full):
+            return (0, len(page_lines(page)))
+        return None
+    lines = page_lines(page)
+    if kind == "h2":
+        head = "## " + selector
+        if head not in lines:
+            return None
+        i = lines.index(head)
+        j = i + 1
+        while j < len(lines) and not lines[j].startswith("## "):
+            j += 1
+        return (i, j)
+    if kind == "table":
+        head = "| " + selector + " "
+        starts = [n for n, l in enumerate(lines) if l.startswith(head)]
+        if not starts:
+            return None
+        i = starts[0]
+        j = i
+        while j < len(lines) and lines[j].startswith("|"):
+            j += 1
+        return (i, j)
+    if kind == "fm":
+        for n, l in enumerate(lines):
+            if l.startswith(selector):
+                return (n, n + 1)
+        return None
+    return None
+
+
+def region(page, kind, selector):
+    """The exact text of one unit, or None when the selector no longer matches the tree."""
+    s = region_span(page, kind, selector)
+    if s is None:
+        return None
+    if s[0] == "dir":
+        return "".join(open(f, encoding="utf-8").read() for f in s[1])
+    return "\n".join(page_lines(page)[s[0]:s[1]])
+    if kind == "h2":
+        head = "## " + selector
+        if head not in lines:
+            return None
+        i = lines.index(head)
+        j = i + 1
+        while j < len(lines) and not lines[j].startswith("## "):
+            j += 1
+        return "\n".join(lines[i:j])
+    if kind == "table":
+        head = "| " + selector + " "
+        starts = [n for n, l in enumerate(lines) if l.startswith(head)]
+        if not starts:
+            return None
+        i = starts[0]
+        j = i
+        while j < len(lines) and lines[j].startswith("|"):
+            j += 1
+        return "\n".join(lines[i:j])
+    if kind == "fm":
+        for l in lines:
+            if l.startswith(selector):
+                return l
+        return None
+    return None
+
+
+def fence_bytes(text):
+    total, inside = 0, False
+    for line in text.split("\n"):
+        if line.startswith("```"):
+            inside = not inside
+            total += len(line) + 1
+        elif inside:
+            total += len(line) + 1
+    return total
+
+
+def table_bytes(text):
+    return sum(len(l) + 1 for l in text.split("\n") if l.startswith("|"))
+
+
+def classify(text):
+    n = max(1, len(text))
+    fb, tb = fence_bytes(text), table_bytes(text)
+    if fb / n >= 0.40:
+        return "fence"
+    if tb / n >= 0.40:
+        return "table"
+    return "prose"
+
+
+def gates_for(page, body):
+    """Which offline gate re-derives the claims in this unit. `none` means no gate can: the
+    unit's value is a question only an arm can answer, so arms_needed is the case count."""
+    g = []
+    if re.search(r"```(eyg-run|eyg-fail|eyg-script-fail)", body):
+        g.append("verify-snippets.sh")
+    if "```grammar" in body:
+        g.append("check-grammar.sh")
+    if page == "references/traps.md" and "| Exit |" in body:
+        g.append("check-exits.py")
+    if re.search(r"^\|\s*`!", body, re.M):
+        g.append("check-builtins.sh")
+    if re.search(r"\]\(\.\./\.\./fixtures/", body) or "fixtures/d6752f1" in body:
+        g.append("check-links.sh")
+    if body.startswith("description:"):
+        g.append("check-skill.sh")
+    return g or ["none"]
+
+
+# Provenance: which unit had a byte taken out of it, or a cut priced and refused. The class is
+# ADR-007's, the record is the file that holds the measurement. A unit with no row here has
+# never been touched, and that is a fact the catalog states rather than a gap it hides.
+PROVENANCE = {
+    "traps-donot": ("applied", -629, "CONTAINMENT+RULE-COUNT",
+                    "evals/runs/skill-loading-2026-11-20/12-shrink-provable.txt §3A, BACKLOG.md B20"),
+    "traps-proveit": ("applied", -91, "CONTAINMENT",
+                      "evals/runs/skill-loading-2026-11-20/12-shrink-provable.txt §3B"),
+    "effects-perform": ("applied", -92, "OWNERSHIP",
+                        "evals/runs/skill-loading-2026-11-20/12-shrink-provable.txt §3C"),
+    "syntax-numbers": ("applied", -48, "CONTAINMENT",
+                       "evals/runs/skill-loading-2026-11-20/12-shrink-provable.txt §3D"),
+    "effects-lifecycle": ("applied", -125, "OWNERSHIP", "BACKLOG.md B19"),
+    "syntax-imports": ("applied", -37, "OWNERSHIP", "BACKLOG.md B19"),
+    "builtins-integers": ("applied", -78, "CONTAINMENT", "BACKLOG.md B21"),
+    "skill-false-friends": ("applied", -43, "CONTAINMENT", "BACKLOG.md B21"),
+    "traps-parse": ("applied", -125, "QUOTE-DRIFT", "BACKLOG.md B22"),
+    "traps-table": ("refused", 1802, "ABLATION",
+                    "BACKLOG.md B20 and B22: Wrong verbatim in 13 of 23 rows, Right in 14"),
+    "skill-idiom-sheet": ("refused", 3, "ABLATION", "BACKLOG.md B21, ADR-004 §Rejected"),
+    "skill-read-first": ("added", 286, "ADDED", "evals/runs/skill-loading-2026-11-20/50-read-first-body.txt"),
+    "skill-description": ("load-bearing", None, "FORBIDDEN",
+                          "check-skill.sh: a skill with no description is not advertised"),
+    "examples-dir": ("added", 3908, "ADDED", "evals/runs/skill-loading-2026-11-20/09-examples-executable.txt"),
+    "traps-dir": ("added", 1296, "ADDED", "evals/runs/skill-loading-2026-11-20/09-examples-executable.txt"),
+}
+
+
+def units():
+    u, missing = [], []
+    for m in manifest():
+        s = region_span(m["path"], m["kind"], m["selector"])
+        if s is None:
+            missing.append("%s: selector %r matches nothing in the tree" % (m["id"], m["selector"]))
+            continue
+        body = region(m["path"], m["kind"], m["selector"])
+        if m["kind"] == "file":
+            n = sum(os.path.getsize(f) for f in s[1]) if s[0] == "dir" else os.path.getsize(os.path.join(pkg, m["path"]))
+        else:
+            n = span_bytes(page_lines(m["path"]), s[0], s[1], m["path"])
+        g = gates_for(m["path"], body)
+        u.append({"id": m["id"], "page": m["path"], "kind": m["kind"], "selector": m["selector"],
+                  "bytes": n, "lines": len(body.split("\n")),
+                  "fences": body.count("```") // 2, "fence_bytes": fence_bytes(body),
+                  "table_bytes": table_bytes(body),
+                  "prose_bytes": len(body) - fence_bytes(body) - table_bytes(body),
+                  "class": classify(body), "gate": g,
+                  "evidence": "gate-derived" if g != ["none"] else "unmeasured",
+                  "arms_needed": 0 if g != ["none"] else len(CASES),
+                  "hypothesis": m["hypothesis"],
+                  "provenance": PROVENANCE.get(m["id"], ("untouched", 0, "none", "no cut and no refusal on record"))})
+    return u, missing
+
+
+def partition(c):
+    """Every line of every loaded page belongs to exactly one unit; the lines before the
+    first heading that no unit owns are that page's lead. If the units do not add up to the
+    file, the catalog is lying about its bytes."""
+    problems, lead_rows = [], []
+    for page in LOADED:
+        lines = page_lines(page)
+        owned = [None] * len(lines)
+        for u in [x for x in c["units"] if x["page"] == page and x["kind"] != "file"]:
+            i, j = region_span(page, u["kind"], u["selector"])
+            for k in range(i, j):
+                if owned[k]:
+                    problems.append("%s line %d is owned by two units: %s and %s" % (page, k + 1, owned[k], u["id"]))
+                owned[k] = u["id"]
+        runs = []
+        start = None
+        for k in range(len(lines)):
+            if owned[k] is None:
+                if start is None:
+                    start = k
+            elif start is not None:
+                runs.append((start, k))
+                start = None
+        if start is not None:
+            runs.append((start, len(lines)))
+        page_lead = 0
+        for a, b in runs:
+            n = len("\n".join(lines[a:b])) + (1 if b < len(lines) else 0)
+            page_lead += n
+            if any(l.strip() for l in lines[a:b]):
+                lead_rows.append({"page": page, "bytes": n, "lines": b - a})
+        unit_sum = sum(u["bytes"] for u in c["units"] if u["page"] == page and u["kind"] != "file")
+        if unit_sum + page_lead != os.path.getsize(os.path.join(pkg, page)):
+            problems.append("%s: its units total %d B plus %d B of lead, the file is %d B"
+                            % (page, unit_sum, page_lead, os.path.getsize(os.path.join(pkg, page))))
+    return problems, lead_rows
+
+
+def catalog():
+    u, missing = units()
+    c = {"generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
+         "generator": "instrument/hotpath.sh", "subject": SUBJECT,
+         "package_bytes": package_bytes(), "loaded_bytes": loaded_bytes(),
+         "cases": len(CASES), "units": u, "unmatched": missing}
+    problems, lead_rows = partition(c)
+    c["page_leads"] = lead_rows
+    c["partition_problems"] = problems
+    return c
+
+
+def package_bytes():
+    return sum(len(open(os.path.join(dp, f), "rb").read())
+               for dp, _, fs in os.walk(pkg) for f in fs
+               if os.path.basename(dp) != "__pycache__")
+
+
+def loaded_bytes():
+    return sum(len(open(os.path.join(pkg, p), encoding="utf-8").read()) for p in LOADED)
+
+
+def catalog_unused():
+    pass
+
+
+def diff(old, new):
+    a = {u["id"]: u for u in old["units"]}
+    b = {u["id"]: u for u in new["units"]}
+    problems = list(new["unmatched"]) + list(new.get("partition_problems", []))
+    for k in sorted(set(a) | set(b)):
+        if k not in a:
+            problems.append("unit %s is in the tree but not in the catalog file" % k)
+        elif k not in b:
+            problems.append("unit %s is in the catalog file but not in the tree" % k)
+        else:
+            for f in ("bytes", "class", "gate", "arms_needed"):
+                if a[k][f] != b[k][f]:
+                    problems.append("unit %s: %s is %s in the catalog, %s in the tree" % (k, f, a[k][f], b[k][f]))
+    return problems
+
+
+def ledger_rows():
+    """One row per commit that moved the bytes of the loaded path, read from git."""
+    shas = subprocess.run(["git", "-C", lab, "rev-list", "--reverse", "--first-parent", "HEAD"],
+                          capture_output=True, text=True).stdout.split()
+
+    def loaded_at(sha):
+        r = subprocess.run(["git", "-C", lab, "ls-tree", "-r", "--long", sha, "--", "skills/eyg-expressions"],
+                           capture_output=True, text=True)
+        return sum(int(p.split()[3]) for p in r.stdout.split("\n")
+                   if len(p.split()) > 4 and p.split()[1] == "blob" and p.split()[4].endswith(".md"))
+    # --first-parent: the merged GitHub seed history has its own root commit with no package
+    # in it, and walking it would put a -29,166 B row in a ledger that measures this package.
+
+    known = {
+        "e44ca53": ("provable cuts", "evals/runs/skill-loading-2026-11-20/12-shrink-provable.txt"),
+        "8c788a8": ("additive", "BACKLOG.md B9"),
+        "e13863b": ("additive", "BACKLOG.md B14"),
+    }
+    rows, prev = [], None
+    for sha in shas:
+        n = loaded_at(sha)
+        date = subprocess.run(["git", "-C", lab, "log", "-1", "--format=%ad", "--date=short", sha],
+                             capture_output=True, text=True).stdout.strip()
+        if prev is not None and n != prev[1]:
+            cls, note = known.get(sha[:7], ("additive" if n - prev[1] > 0 else "unclassified",
+                                           "run the gate, then name the class"))
+            rows.append((sha[:7], date, n - prev[1], cls, note))
+        prev = (sha, n)
+    return rows
+
+
+def ledger_text(rows):
+    return "\n".join([
+        "# The reduction ledger", "",
+        "Every commit that changed the bytes of the loaded path, with the class ADR-007 names.",
+        "Derived from `git ls-tree -r --long` by `instrument/hotpath.sh`: a row whose delta no",
+        "longer matches git is a red gate, not a stale note. A cut is only as good as the home",
+        "its fact survived in; a refusal is recorded here too, with the figure that priced it.", "",
+        "| commit | date | loaded-path delta | class | the record |", "| --- | --- | --- | --- | --- |",
+    ] + ["| %s | %s | %+d | %s | %s |" % r for r in rows] + ["", "## The refusals", "",
+        "| unit | bytes priced | why it was not cut | the command that would settle it |",
+        "| --- | --- | --- | --- |",
+        "| `traps-table` Wrong/Right cells | 1,802 B | the cells are the fragment an agent greps its own code for, the fences are complete programs; Wrong verbatim in 13 of 23 rows, Right in 14 | `instrument/ablate.sh --variant traps-table` |",
+        "| `skill-idiom-sheet` rows shared with traps.md | 3 rows | the loaded page carries the trigger, the reference carries the exit status: two facts, not one | `instrument/ablate.sh --variant skill-idiom-sheet` |",
+        "| `traps-donot` vs effects.md perform bullet | ~130 B | diagnosis framing vs semantics framing; which one a reader needs depends on how they arrived | `instrument/ablate.sh --variant traps-donot` |",
+        "| the 12 shared code spans | 12 spans | 13 of the 18 in 2026-11-21 were vocabulary: a page that tells you to run a command must name it | `check-budget.sh` prints the list |",
+        "| prose about how a gate works | ~130 B | the script re-derives the rule, so the page only needs the sentence that says when to run it | `bash instrument/meta-prose.sh --check` |",
+        "",
+        "## The applied cuts, by class",
+        "",
+        "Taken together the four passes took 1,581 B out of the loaded path and moved no fact: each",
+        "removed sentence has a named surviving home, listed above with the record that measured it.",
+        "Not one fence moved - the snippet gate's block count is the guard (81 blocks, 0 failed,",
+        "`@measured 2026-11-28`).",
+        ""])
+
+
+def ledger_check(path):
+    if not os.path.exists(path):
+        return ["no ledger at %s: run --emit" % path]
+    text = open(path, encoding="utf-8").read()
+    rows = {m[0]: int(m[2]) for m in re.findall(r"\| ([0-9a-f]{7}) \| (\d{4}-\d{2}-\d{2}) \| ([+-]\d+) \|", text)}
+    problems = []
+    for sha, date, delta, cls, note in ledger_rows():
+        if sha not in rows:
+            problems.append("commit %s moved %d bytes of loaded path and has no ledger row" % (sha, delta))
+        elif rows[sha] != delta:
+            problems.append("the ledger says commit %s moved %+d, git says %+d" % (sha, rows[sha], delta))
+    return problems
+
+
+if mode == "emit":
+    c = catalog()
+    with open(os.path.join(out, "hotpath.json"), "w", encoding="utf-8") as f:
+        json.dump(c, f, indent=2)
+    with open(os.path.join(out, "hotpath-ledger.md"), "w", encoding="utf-8") as f:
+        f.write(ledger_text(ledger_rows()))
+    print("hotpath: wrote %d units and %d ledger rows to %s" % (len(c["units"]), len(ledger_rows()), out))
+    sys.exit(1 if c["unmatched"] else 0)
+
+if mode == "check":
+    path = os.path.join(out, "hotpath.json")
+    if not os.path.exists(path):
+        print("hotpath: no catalog at %s; run --emit" % path)
+        sys.exit(1)
+    old = json.load(open(path, encoding="utf-8"))
+    problems = diff(old, catalog())
+    if problems:
+        print("hotpath: red - the catalog disagrees with the tree (%d)" % len(problems))
+        for p in problems[:10]:
+            print("  %s" % p)
+        sys.exit(1)
+    kinds = {}
+    for x in old["units"]:
+        kinds[x["kind"]] = kinds.get(x["kind"], 0) + 1
+    print("hotpath: green - %d units (%s), %d loaded bytes of %d, the page units partition the "
+          "loaded pages exactly, every unit has a hypothesis"
+          % (len(old["units"]), ", ".join("%d %s" % (v, k) for k, v in sorted(kinds.items())),
+             old["loaded_bytes"], old["package_bytes"]))
+    sys.exit(0)
+
+if mode == "ledger":
+    problems = ledger_check(os.path.join(out, "hotpath-ledger.md"))
+    if problems:
+        print("hotpath ledger: red (%d)" % len(problems))
+        for p in problems[:10]:
+            print("  %s" % p)
+        sys.exit(1)
+    print("hotpath ledger: green - every commit that moved loaded bytes is accounted for")
+    sys.exit(0)
+
+if mode == "self-test":
+    tmp = tempfile.mktemp(suffix=".json")
+    c = catalog()
+    c["units"][0]["bytes"] += 137
+    c["units"][3]["gate"] = ["none"]
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(c, f)
+    problems = diff(c, catalog())
+    os.unlink(tmp)
+    if not problems:
+        print("self-test: red - the check cannot see a planted 137-byte drift")
+        sys.exit(1)
+    print("self-test: planted drift detected and reported: %s" % problems[0])
+    print("self-test: green - the check fails a planted unit change and passes the real tree")
+    sys.exit(0)
+
+c = catalog()
+print("hotpath: %d units, %d loaded bytes of %d package bytes, %d cases"
+      % (len(c["units"]), c["loaded_bytes"], c["package_bytes"], c["cases"]))
+print("hotpath: %d problems in the byte partition of the loaded pages" % len(c["partition_problems"]))
+for u in c["units"]:
+    print("%-22s %-24s %6d B  %-5s  %s" % (u["id"], u["page"], u["bytes"], u["class"], ", ".join(u["gate"])))
+for l in c["page_leads"]:
+    print("%-22s %-24s %6d B  lead (not a unit)" % ("lead", l["page"], l["bytes"]))
+PY

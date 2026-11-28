@@ -1,0 +1,39 @@
+{
+  "answered": true,
+  "asked": null,
+  "model": "qwen3.8-flash-next-q2_0",
+  "loadedModel": "qwen3.8-flash-next-q2_0",
+  "stopReason": "stop",
+  "error": null,
+  "turns": 6,
+  "toolCalls": 6,
+  "opened": [],
+  "promptTokens": 21215,
+  "outputTokens": 8283,
+  "calls": [
+    {
+      "tool": "grep",
+      "path": null
+    },
+    {
+      "tool": "grep",
+      "path": null
+    },
+    {
+      "tool": "grep",
+      "path": null
+    },
+    {
+      "tool": "grep",
+      "path": null
+    },
+    {
+      "tool": "read",
+      "path": null
+    },
+    {
+      "tool": "bash",
+      "path": null
+    }
+  ]
+}

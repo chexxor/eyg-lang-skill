@@ -1,0 +1,32 @@
+```eyg
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```
+
+Verified in the subject tree (`fixtures/d6752f1`) with `~/.local/bin/eyg check -c` → exit 0, prints `Integer`; `eyg eval -c` → `42`, exit 0.
+
+**How the types are written**
+
+- EYG has **no type-annotation syntax** — types are inferred structurally (`references/syntax.md`: "Types are inferred structurally … do not invent nominal types"). So you never write `x: Int` or `total: Int` in the source.
+- You *read* them from `eyg check -c '<program>'`, which prints the inferred type of the final expression:
+  - `x` is inferred `Integer`, because `!int_multiply` is documented as `(Int, Int) -> Int` in `references/builtins.md` (the CLI prints the name as `Integer`).
+  - `total` is `Integer` — `double(21)` returns `Integer`.
+  - `double` itself is `(Integer <..8>) -> Integer`. The `<..8>` is the function's **effect row** printed as an unresolved row type variable (`packages/gleam_analysis/.../binding/debug.gleam`: a `t.Var(i)` renders as `..i`). A function that performs effects shows it filled in, e.g. `(String <StandardOut(↑7 ↓8), ..9>) -> 8`.
+- Two syntax traps worth knowing: the single parameter needs its parentheses (`x -> { … }` is a parse error: "unexpected `->` … leftover tokens"), and there are no infix operators — `x * 2` does not exist.
+```eyg
+let double = (x) -> { !int_multiply(x, 2) }
+let total = double(21)
+total
+```
+
+Verified in the subject tree (`fixtures/d6752f1`) with `~/.local/bin/eyg check -c` → exit 0, prints `Integer`; `eyg eval -c` → `42`, exit 0.
+
+**How the types are written**
+
+- EYG has **no type-annotation syntax** — types are inferred structurally (`references/syntax.md`: "Types are inferred structurally … do not invent nominal types"). So you never write `x: Int` or `total: Int` in the source.
+- You *read* them from `eyg check -c '<program>'`, which prints the inferred type of the final expression:
+  - `x` is inferred `Integer`, because `!int_multiply` is documented as `(Int, Int) -> Int` in `references/builtins.md` (the CLI prints the name as `Integer`).
+  - `total` is `Integer` — `double(21)` returns `Integer`.
+  - `double` itself is `(Integer <..8>) -> Integer`. The `<..8>` is the function's **effect row** printed as an unresolved row type variable (`packages/gleam_analysis/.../binding/debug.gleam`: a `t.Var(i)` renders as `..i`). A function that performs effects shows it filled in, e.g. `(String <StandardOut(↑7 ↓8), ..9>) -> 8`.
+- Two syntax traps worth knowing: the single parameter needs its parentheses (`x -> { … }` is a parse error: "unexpected `->` … leftover tokens"), and there are no infix operators — `x * 2` does not exist.
