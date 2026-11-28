@@ -22,6 +22,14 @@ Two ways to fix it, and the trade:
 
 Chosen for the second because the sessions belong to this tree, not to a path that no longer exists.
 
+## What was deliberately left alone
+
+`.ai-work/handoffs/` still prints `/home/chexxor/Git/pi-eyg-expressions` in the handoffs written by
+the old sessions, and `evals/runs/**` still prints `~/Git/eyg-skill-lab` in its `fixture.txt` and
+`.log` files. Both are records of runs taken in directories that existed then; rewriting a historical
+path rewrites the record (AGENTS.md, "Records keep their own paths"). A resumed session has to read
+those paths as "the tree that is now here".
+
 ## Undoing it
 
 The 13 files are `2026-11-19T01-03-47-496Z_01a1f154...jsonl` (3910 messages) through

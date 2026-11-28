@@ -4,7 +4,7 @@ type: entity
 owner: delegate
 status: suspect
 verified_at: 2026-11-28
-verify: "grep -qF '\"..\"' .pi/settings.json && grep -q pi-context-budget .pi/settings.json && grep -q 20480 .pi/settings.json && grep -q npm:pi-goal-x $HOME/.pi/agent/settings.json && grep -q 'strata-server/qwen3.8-flash-next-iq3_xxs' $HOME/.pi/agent/settings.json && ! grep -q strata-server .pi/settings.json && grep -q enforce $HOME/.pi/agent/context-budget.json && grep -q pi-eyg-expressions $HOME/.pi/agent/context-budget.json && test -e .pi/../pi-simple-world-model && ! test -e ../pi-simple-world-model"
+verify: "grep -qF '\"..\"' .pi/settings.json && grep -q pi-context-budget .pi/settings.json && grep -q 20480 .pi/settings.json && grep -q npm:pi-goal-x $HOME/.pi/agent/settings.json && grep -q 'strata-server/qwen3.8-flash-next-iq3_xxs' $HOME/.pi/agent/settings.json && ! grep -q strata-server .pi/settings.json && grep -q enforce $HOME/.pi/agent/context-budget.json && grep -q 'Git/eyg-lang-skill' $HOME/.pi/agent/context-budget.json && test -e .pi/../pi-simple-world-model && ! test -e ../pi-simple-world-model"
 confidence: high
 sources: [.pi/settings.json, docs/world/decisions/ADR-006-project-packages-not-declared-here.md, docs/world/entities/lab.package-self-installed.md, docs/world/traps.md, docs/guides/reference.md, BACKLOG.md]
 supersedes: null
@@ -61,7 +61,9 @@ into the tracked file is [`ADR-006-project-packages-not-declared-here`](../decis
   now, spread over `strata/`, `strata-server/`, `strata2/` and `llama.cpp/`; the global compaction is
   32000 and 16000 with `enabled` true (`@measured 2026-11-27`, read with `grep -n reserveTokens`).
 - `~/.pi/agent/context-budget.json` is `mode enforce` and its `enforceCwds` names
-  `/home/chexxor/Git/pi-eyg-expressions`, so the handoff budget applies to sessions opened here. For
+  `/home/chexxor/Git/eyg-lang-skill`, so the handoff budget applies to sessions opened here. The
+  rename left the dead `/home/chexxor/Git/pi-eyg-expressions` entry in that list until it was
+  replaced on 2026-11-28 (`@measured 2026-11-28`, `grep -n Git/eyg-lang-skill` on that file). For
   `strata-server/qwen3.8-flash-next-iq3_xxs` the main budget is `soft` 81264, `handoff` 91750,
   `hard` 102236, `minProgress` 25000, and the subagent budget is 48758, 55050, 61341 and 15000.
   Globally there: main 90000, 120000, 150000, 40000 and subagent 60000, 80000, 110000, 20000, with

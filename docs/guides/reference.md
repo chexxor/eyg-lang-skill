@@ -94,6 +94,6 @@ table without its fixture cannot be re-run.
 | `skills/eyg-expressions/` | the product: `SKILL.md` at 80 of 80 lines (`invariant.skill-line-budget`), `references/` one hop deep, `scripts/` |
 | `instrument/` | the harness: `sweep.sh`, `grade.sh`, `score.mjs`, `aggregate.mjs`; never loaded by an agent (`lab.instrument`) |
 | `evals/` | 13 case files, `contexts/`, `runs/`, and `measured.md` (`layout-provenance` owns the fixture rule) |
-| `docs/world/` | 55 claims: 11 entity pages, 7 invariants, 7 ADRs, 3 runbooks, 27 traps (`ADR-000-world-model`) |
+| `docs/world/` | 57 claims: 12 entity pages, 7 invariants, 7 ADRs, 3 runbooks, 28 traps (`ADR-000-world-model`) |
 | `docs/guides/` | the four kinds of `ADR-003-doc-audiences-and-kinds`, plus `docs/check.sh`, the gate that gates them |
 | `notes/` | decisions and trade-offs the code cannot show, with `name`/`description`/`date` (`lab.context`) |

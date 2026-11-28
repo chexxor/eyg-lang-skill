@@ -1,6 +1,6 @@
 {
   "name": "eyg-lang-skill",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "EYG language skill for coding agents: no infix operators, import-by-name not dot paths, one recommended way per task, and a script that executes every snippet before it is quoted. Ships the eval harness (instrument/) and the measured baseline-vs-with-skill records (evals/) that prove the skill helps.",
   "license": "Apache-2.0",
   "keywords": [

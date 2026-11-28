@@ -4,7 +4,7 @@ type: entity
 owner: delegate
 status: current
 verified_at: 2026-11-28
-verify: "grep -q '\"name\": \"eyg-lang-skill\"' package.json && grep -q 'eyg-lang-skill' README.md && grep -q 'eyg-lang-skill' AGENTS.md && grep -q 'eyg-lang-skill' BACKLOG.md && test -d fixtures/d6752f1"
+verify: "grep -q '\"name\": \"eyg-lang-skill\"' package.json && grep -q 'eyg-lang-skill' README.md && grep -q 'eyg-lang-skill' AGENTS.md && grep -q 'eyg-lang-skill' BACKLOG.md && test -d fixtures/d6752f1 && git -C ../eyg-lang worktree list | grep -q 'eyg-lang-skill/fixtures/d6752f1'"
 confidence: high
 sources: [package.json, README.md, BACKLOG.md, CHANGELOG.md]
 supersedes: null
@@ -20,18 +20,21 @@ instead of the thing the package teaches, which is the wrong identity for a skil
 by any model in any harness.
 
 The directory is now `~/Git/eyg-lang-skill` (`@measured 2026-11-28`, where `pwd` matches the package
-name), and the rename left one loose end: `fixtures/d6752f1` is a detached worktree of `~/Git/eyg-lang`, and
-that repository still lists the worktree at the old path as *prunable* until
-`git -C ~/Git/eyg-lang worktree repair ~/Git/eyg-lang-skill/fixtures/d6752f1` runs. The fixture gates
-pass anyway (`git -C fixtures/d6752f1 status --porcelain` prints 0 lines, `@measured 2026-11-28`), so
-the repair is a loose end, not a breakage. `BACKLOG.md` B5 carries it with its trigger.
+name). Renaming it takes two steps after the `mv`, and both are done:
 
-Renamed 2026-11-18 from `~/Git/eyg-skill-lab`. One thing had to be re-pointed: the fixture
-`fixtures/d6752f1` is a detached worktree of `~/Git/eyg-lang`, and a plain `mv` leaves its
-gitdir pointer at the old path, so `git -C ../eyg-lang worktree repair <new path>` ran
-afterwards and `worktree list` now resolves the fixture under the new name. Historical run
-records still print the old absolute path inside their `fixture.txt` and `.log` files; a
-record describes the run that was taken, not the directory that holds it.
+- `fixtures/d6752f1` is a detached worktree of `~/Git/eyg-lang`, and a plain `mv` leaves its gitdir
+  pointer at the old path, so `git -C ~/Git/eyg-lang worktree repair ~/Git/eyg-lang-skill/fixtures/d6752f1`
+  has to run. It printed `repair: gitdir incorrect: .../worktrees/d6752f1/gitdir` and exited 0 on
+  2026-11-28; `git -C ../eyg-lang worktree list` now names the fixture under the new path, detached
+  at `d6752f1aa983769a9850c27d7c5f6bebdab057a9` and clean (`git -C fixtures/d6752f1 status --porcelain`
+  prints 0 lines).
+- pi keys a session by its working directory, so the 13 sessions stored under the old key had to be
+  moved into `~/.pi/agent/sessions/--home-chexxor-Git-eyg-lang-skill--` and have their header `cwd`
+  rewritten. `notes/session-relocation-after-rename.md` records the trade-off and how to undo it.
+
+Renamed 2026-11-18 from `~/Git/eyg-skill-lab`, and the same two steps applied then. Historical run
+records still print the old absolute path inside their `fixture.txt` and `.log` files; a record
+describes the run that was taken, not the directory that holds it.
 
 `BACKLOG.md` is the parking list. Every item names a trigger and a cost, which is what makes a
 deferred item findable: an item without both is lost, not parked.

@@ -41,8 +41,8 @@ tool calls to a wrong assumption.
   earlier run of the same gate. Fix: one name per run, and recover the tracked copy with
   `git show HEAD:<path> > <archive>`. verify: `grep -q 'output-earlier-41-blocks.txt' evals/measured.md`
 - 2026-11-18 — renaming the workspace moves the fixture worktree but not its gitdir pointer, so every
-  gate command against the fixture then fails. Fix: `git -C ../eyg-lang worktree repair <new path>`.
-  verify: `git -C ../eyg-lang worktree list | grep -q 'pi-eyg-expressions/fixtures/d6752f1'`
+  gate command against the fixture then fails. Fix: `git -C ../eyg-lang worktree repair <new path>`;
+  it fired again on the 2026-11-28 rename. verify: `git -C ../eyg-lang worktree list | grep -q 'eyg-lang-skill/fixtures/d6752f1'`
 - 2026-11-18 — a `cp -r ../x/tool ./tool` typed from the session cwd copies a tree into itself and leaves
   `tool/tool/` in the source repo, which later reads as an identical copy. Fix: absolute paths in every
   `bash` call (the shell cwd is the session's, never the last `cd`'s). verify: `grep -q 'into itself' docs/world/traps.md && test ! -e ../eyg-lang/pi-simple-world-model/pi-simple-world-model`

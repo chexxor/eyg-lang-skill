@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 0.1.2 - 2026-11-28, the workspace name and its loose ends
+
+- The directory is `~/Git/eyg-lang-skill`, matching the package name. A plain `mv` of a tree holding a
+  detached worktree leaves that worktree's gitdir pointer at the old path, so the fixture gate needed
+  `git -C ~/Git/eyg-lang worktree repair ~/Git/eyg-lang-skill/fixtures/d6752f1` (`@measured 2026-11-28`,
+  exit 0). pi keys sessions by working directory, so the sessions stored under the old key were moved
+  into the new one and their recorded `cwd` rewritten.
+- The tree has a remote - `chexxor` -> `git@github.com:chexxor/eyg-lang-skill.git` - and `main` is pushed
+  to it. That is a repository, not a publication: there is still no registry address, and `BACKLOG.md`
+  B5 still owns the publish and its grant.
+- Version moved `0.1.1` -> `0.1.2` because the package's home and its records changed, not its behaviour.
+
 ## 0.1.1 - 2026-11-27, the name names the language, not the harness
 
 - `package.json` `name` is now `eyg-lang-skill` (was `pi-eyg-expressions`), and `README.md` and
@@ -8,11 +20,11 @@
   harness. `keywords` gained `agent-skills`, `agentskills` and `language`; the `pi-package` keyword
   that makes a package eligible for the pi gallery is unchanged.
 - Version moved `0.1.0` -> `0.1.1` because the package's identity changed, not its behaviour.
-- The directory is still `~/Git/pi-eyg-expressions`. Renaming it moves the fixture worktree's gitdir
-  pointer and needs `git -C ~/Git/eyg-lang worktree repair <new path>/fixtures/d6752f1`, so it is
-  `BACKLOG.md` B5's step, done when the session is closed. Records under `evals/runs/` keep the old
-  absolute path in their `fixture.txt` and `.log` files: a record describes the run taken, not the
-  directory that now holds it.
+- The directory was still `~/Git/pi-eyg-expressions` at this release; it moved on 2026-11-28, see 0.1.2.
+  Renaming it moves the fixture worktree's gitdir pointer and needs
+  `git -C ~/Git/eyg-lang worktree repair <new path>/fixtures/d6752f1`. Records under `evals/runs/` keep
+  the old absolute path in their `fixture.txt` and `.log` files: a record describes the run taken, not
+  the directory that now holds it.
 
 ## 0.1.0 - 2026-11-18, second cut the same day
 

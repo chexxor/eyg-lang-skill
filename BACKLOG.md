@@ -77,19 +77,23 @@ Kept as one line each:
 
 ## B5. Publishing this package (operator grant, not started)
 
-`package.json` is `eyg-lang-skill` at version `0.1.1` (renamed from `pi-eyg-expressions` on
+`package.json` is `eyg-lang-skill` at version `0.1.2` (renamed from `pi-eyg-expressions` on
 2026-11-27, `CHANGELOG.md`). The directory rename happened on 2026-11-28: the tree is
 `~/Git/eyg-lang-skill`. A remote now exists - `chexxor` -> `git@github.com:chexxor/eyg-lang-skill.git`
 - and `main` is pushed to it (`@measured 2026-11-28`). What has not happened is the package publish:
 no registry address, no hub upload. Publishing needs a signatory and an administrator grant
 (`guides/managing_signatories.md` in the language repo), which the operator holds.
 
-- **the fixture worktree still needs its pointer repaired**: `git -C ~/Git/eyg-lang worktree list`
-  lists `/home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1` as *prunable* (`@measured 2026-11-28`),
-  so the repair this item prescribed is due: `git -C ~/Git/eyg-lang worktree repair
-  ~/Git/eyg-lang-skill/fixtures/d6752f1`. Until it runs, `docs/world/traps.md`'s fixture verify line
-  greps the old path and passes only because the registration is stale. Repairing it is a write to
-  the language repository, so it is the operator's call.
+- **the rename's repair steps are done** (`@measured 2026-11-28`): `git -C ~/Git/eyg-lang worktree
+  repair ~/Git/eyg-lang-skill/fixtures/d6752f1` printed `repair: gitdir incorrect:
+  .../worktrees/d6752f1/gitdir` and exited 0, so `worktree list` resolves the fixture under the new
+  path; `~/.pi/agent/context-budget.json`'s `enforceCwds` names `/home/chexxor/Git/eyg-lang-skill`
+  where the dead old path sat, with the previous file kept as
+  `~/.pi/agent/context-budget.json.bak-pi-eyg-expressions-rename-20261128`.
+- **one dead key stays in the home settings**: `~/.pi/agent/settings.json` still carries
+  `{"source":"../../pi-eyg-expressions/pi-simple-world-model","scope":"project"}` in
+  `extensionChangelogVersions`. It names a source that no longer exists, so it does nothing; cleaning
+  it is the operator's choice, not a gate.
 
 - **trigger**: the remote is open; what is outstanding is the grant and the registry publish.
 - **cost**: one push plus a hub upload; an upload is an event, not a loop, and its cost has never been
