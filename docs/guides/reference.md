@@ -12,10 +12,11 @@ To find one measurement's verdict without reading the records, open [the measure
 | `node pi-simple-world-model/bin/world_lint.mjs` | every claim matches the record schema, and every link inside `docs/world/**` resolves | 0.05-0.07 s |
 | `node pi-simple-world-model/bin/world_map.mjs --check` | the generated region of `docs/world/00-map.md` is current | 0.05-0.08 s |
 | `node pi-simple-world-model/bin/world_map.mjs` | rewrites that region after a claim moved | 0.05-0.08 s |
-| `node pi-simple-world-model/bin/world_verify.mjs --all` | every claim's own `verify:` command exits 0 | 0.4-0.8 s |
-| `pi --world-model-check` | lint clean plus the tool registration for this session | 0.67 s |
-| `sh docs/check.sh` | the doc rules below, the product fences, the subject suite, and an unedited subject | 16.1-27.6 s `@measured 2026-11-21` (16.1-17.7 s on a quiet host) |
+| `node pi-simple-world-model/bin/world_verify.mjs --all` | every claim's own `verify:` command exits 0 | 17.8-18.1 s `@measured 2026-11-28` |
+| `pi --world-model-check` | lint clean plus the tool registration for this session | 18.5-19.0 s `@measured 2026-11-28` |
+| `sh docs/check.sh` | the doc rules below, the product fences, the subject suite, and an unedited subject | 30.6-31.8 s `@measured 2026-11-28` |
 | `bash -n instrument/*.sh && node --check instrument/*.mjs` | the harness still parses | 0.1 s |
+| `bash instrument/all-red.sh` | every offline self-test runs, one line each. `--list` prints the entries; `--self-test` plants a failing entry and requires it red. `--with-checks` adds the world and doc gates. | 53 s, 96-99 s with the checks, 0 requests `@measured 2026-11-28` |
 | `node instrument/score.mjs --self-test` and `node instrument/aggregate.mjs --self-test` | score and fold show red on planted defects | 0.075-0.084 s each, 0 requests `@measured 2026-11-26` |
 | `bash instrument/grade.sh --self-test` and `cd skills/eyg-expressions && ./scripts/check-builtins.sh --self-test` | exec grading and the builtin table show red on planted defects | 0.035-0.406 s each, 0 requests `@measured 2026-11-26` |
 

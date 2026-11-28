@@ -54,11 +54,11 @@ Anything under a second is a loop; anything slower is an event and names its cos
 
 | area | loop | cost |
 | --- | --- | --- |
-| the world model gate | `pi --world-model-check` | 0.92 s wall |
+| the world model gate | `pi --world-model-check` | 18.5-19.0 s wall, dominated by pi starting a session (`@measured 2026-11-28`; 0.92 s on 2026-11-18) |
 | the schema gate | `node pi-simple-world-model/bin/world_lint.mjs` | 0.05 s, offline, no token |
 | index freshness | `node pi-simple-world-model/bin/world_map.mjs --check` | 0.07 s |
-| every claim re-derived | `node pi-simple-world-model/bin/world_verify.mjs --all` | 0.3-1 s - the commands the claims name dominate |
-| the product (every snippet executed) | `cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1` | 8.0-10.6 s, 81 blocks, 0 failed `@measured 2026-11-21` |
+| every claim re-derived | `node pi-simple-world-model/bin/world_verify.mjs --all` | 17.8-18.1 s, 68 claims, 0 failed `@measured 2026-11-28` - the commands the claims name dominate |
+| the product (every snippet executed) | `cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1` | 7.2-10.6 s, 81 blocks, 0 failed `@measured 2026-11-28` |
 | the subject is unedited | `git -C fixtures/d6752f1 status --porcelain \| wc -l` | must print 0 |
 | the harness parses | `bash -n instrument/*.sh && node --check instrument/score.mjs && node --check instrument/aggregate.mjs && node --check instrument/profile.mjs` | offline |
 | why a recorded arm failed | `node instrument/profile.mjs <run-dir> [<run-dir> ...]` (`--self-test` proves it can classify) | 0.08 s, 260 arms read, 0 requests `@measured 2026-11-23` |
@@ -67,7 +67,8 @@ Anything under a second is a loop; anything slower is an event and names its cos
 | the launch gate (1-3 arms, never the pass) | `instrument/launch-gate.sh --provider <p> --model <m> --arms 3 --cwd fixtures/d6752f1 --out <run>` | **an event**: 1-3 arms, 0 spend on a declared-zero provider; it prints the wall twice (last attempt, then counting retried attempts at the cap); `--self-test` 3.1 s, 0 requests, records in the gitignored lab |
 | folding passes | `instrument/aggregate.mjs` | 0.03 s, 0 requests |
 | the four artefacts that decide a score can be shown red | `node instrument/score.mjs --self-test`; `node instrument/aggregate.mjs --self-test`; `bash instrument/grade.sh --self-test`; `cd skills/eyg-expressions && ./scripts/check-builtins.sh --self-test` | 0.035-0.406 s each, 0 requests, planted red printed before clean green `@measured 2026-11-26` |
-| the doc rules | `sh docs/check.sh` | 16.1-27.6 s wall (16.1-17.7 s on a quiet host), 30 checks, offline, 0 requests `@measured 2026-11-21` |
+| every offline self-test, in one command | `bash instrument/all-red.sh` (`--list` prints the entries, `--with-checks` adds the world and doc gates) | 53 s for the 23 self-tests, 96-99 s with the checks, offline, 0 requests `@measured 2026-11-28` |
+| the doc rules | `sh docs/check.sh` | 30.6-31.8 s wall, 31 checks, offline, 0 requests `@measured 2026-11-28` |
 | a one-line change to product prose | the snippet gate above | the loop that keeps references from drifting |
 | the package fits its declared budget | `./skills/eyg-expressions/scripts/check-budget.sh` (`--self-test` proves it can go red) | 0.085 s, 0 requests, 34,370 of 40,000 bytes `@measured 2026-11-25` |
 | the package's citations | `cd skills/eyg-expressions && ./scripts/check-links.sh --subject ../../fixtures/d6752f1` (`--self-test` proves it can go red) | 0.03-0.05 s, 53 citations, 0 dead, 0 requests `@measured 2026-11-25` |

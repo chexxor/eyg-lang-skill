@@ -53,7 +53,7 @@ sweep() { # sweep <mode> <out-subdir> <extra flags...>
   echo "$mode" > "$shim/mode"; echo 0 > "$shim/counter"; : > "$shim/log"
   PATH="$shim:$PATH" "$lab/instrument/sweep.sh" \
     --provider selftest --model shim/serial --out "$dir" --cases '0[123]*.json' \
-    --arm base --repeat 1 --retry-429 1 --retry-sleep 0 --full-path --cwd "$shim" "$@" >/dev/null
+    --arm base --repeat 1 --retry-429 1 --retry-sleep 0 --full-path --cwd "$lab/fixtures/d6752f1" "$@" >/dev/null
 }
 
 fail=''
@@ -85,18 +85,28 @@ plant="$(overlap_of)"
 
 # 3: the host's abort text is a retry, not an answer.
 sweep abort "$out/abort-text"
-read -r rc wall _ retries < "$out/abort-text/01-happy-print-list.base.stat"
+# The .stat line is "<rc> <wall>s <model> retries=<k> loaded=<id> answered=<yes|no>"; the last two
+# fields arrived with the 2026-11-28 load trace, so reading exactly four fields puts the loaded
+# model into the retry variable. Grep the retry count instead - it survives a format change.
+retries_of() { grep -o 'retries=[0-9]*' "$1" | head -1; }
+read -r rc wall _ < "$out/abort-text/01-happy-print-list.base.stat"
+retries="$(retries_of "$out/abort-text/01-happy-print-list.base.stat")"
 check "abort-text rc" 0 "$rc"
 check "abort-text retries" "retries=1" "$retries"
 
 # 4: a `timeout` kill with an empty .err is a retry too.
 sweep hang "$out/timeout-kill" --timeout 2
-read -r rc wall _ retries < "$out/timeout-kill/01-happy-print-list.base.stat"
+read -r rc wall _ < "$out/timeout-kill/01-happy-print-list.base.stat"
+retries="$(retries_of "$out/timeout-kill/01-happy-print-list.base.stat")"
 check "timeout-kill rc" 124 "$rc"
 check "timeout-kill retries" "retries=1" "$retries"
 [ ! -s "$out/timeout-kill/01-happy-print-list.base.err" ] || fail="$fail
   timeout-kill: expected an empty .err for a killed arm, so the rc=124 rule is the only thing that can catch it"
 
+dirty="$(git -C "$lab/fixtures/d6752f1" status --porcelain | wc -l)"
+[ "$dirty" = 0 ] || fail="$fail
+  the detached fixture gained $dirty line(s) during a shim run"
+
 if [ -n "$fail" ]; then echo "selftest-serial: FAIL -$fail"; exit 1; fi
 rm -rf "$shim"
-echo "selftest-serial: PASS - default keeps one arm in flight (the --chunk 3 plant overlaps $plant pair(s)), an aborted arm and a timeout-killed arm are both retried (0 provider requests)"
+echo "selftest-serial: PASS - default keeps one arm in flight (the --chunk 3 plant overlaps $plant pair(s)), an aborted arm and a timeout-killed arm are both retried (0 provider requests, fixture 0 dirty)"

@@ -90,3 +90,6 @@ tool calls to a wrong assumption.
 - 2026-11-28 — `sweep.sh`'s default `*.json` counted `evals/hotpath.json` as a case and died on a Node stack
   trace after 13 arms (`evals/runs/hotpath-trace-2026-11-28/02-case-glob-crash.txt`). Fix: the default is
   `[0-9]*.json` and a matched file with no string `query` is skipped out loud. verify: `grep -q "\[0-9\]\*\.json" instrument/sweep.sh && bash instrument/selftest-case-glob.sh | grep -q 'case-glob: PASS'`
+- 2026-11-28 — a `.stat` line read as exactly four fields (`rc wall model retries=k`) mis-parses every arm once
+  the load trace appends `loaded=` and `answered=`: the launch gate reported 0 arms and died in its own arithmetic,
+  and `selftest-serial.sh` read the loaded model as the retry count. verify: `grep -qF "retries=[0-9]*" instrument/launch-gate.sh && grep -qF "retries_of" instrument/selftest-serial.sh && grep -qF "retries=2" instrument/selftest-retry.sh`

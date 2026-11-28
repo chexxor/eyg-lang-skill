@@ -26,7 +26,8 @@
 #
 # --self-test sends 0 sessions: it checks the persona block and the goal blocks parse, and runs
 # the grader's own self-test over two synthetic answer sets (a planted bad one, then a clean one),
-# requiring red then green. 0 requests, ~0.2 s.
+# requiring red then green. 0 requests, ~0.05 s, and it needs no --provider or --model because no
+# session is sent.
 set -euo pipefail
 start_cwd="$PWD"
 lab="$(git rev-parse --show-toplevel 2>/dev/null || echo "$start_cwd")"
@@ -50,9 +51,21 @@ while [ "$#" -gt 0 ]; do
     *) echo "unknown argument: $1"; exit 2 ;;
   esac
 done
-[ -n "$provider" ] && [ -n "$model" ] || { echo "need --provider and --model"; exit 2; }
-[ "$all_goals" = 1 ] || [ "${#goal_sel[@]}" -gt 0 ] || { echo "need --goal <label> or --all-goals"; exit 2; }
+# --self-test sends 0 sessions, so it needs no provider and no model: a synthetic name reads as
+# BILLED at the spend gate below and would refuse a run that contacts nobody. Measured 2026-11-28
+# before this fix: `persona-run.sh --self-test` alone exited 2 asking for --provider/--model, and
+# with synthetic ones it exited 3 at the spend refusal. A self-test that cannot run is a gate that
+# is not tested.
+if [ "$self_test" = 1 ]; then
+  all_goals=1
+else
+  [ -n "$provider" ] && [ -n "$model" ] || { echo "need --provider and --model"; exit 2; }
+  [ "$all_goals" = 1 ] || [ "${#goal_sel[@]}" -gt 0 ] || { echo "need --goal <label> or --all-goals"; exit 2; }
+fi
 
+if [ "$self_test" = 1 ]; then
+  echo "persona self-test: 0 sessions sent, 0 provider requests - the spend gate does not apply to a run that contacts nobody"
+else
 spend_line="$(node -e '
   const fs=require("fs"), p=process.argv[1], m=process.argv[2];
   let j={};
@@ -74,6 +87,7 @@ case "$spend_line" in
      echo "  $spend_line"
      exit 3 ;;
 esac
+fi
 
 # ---------------------------------------------------------------- the persona and the goals
 persona_files=()
@@ -109,7 +123,7 @@ if [ "$self_test" = 1 ]; then
   # extraction this runner would do, so a broken persona file or a missing goal label is caught.
   [ -f instrument/p-lane-score.mjs ] || { echo "self-test: the grader is missing"; exit 1; }
   node instrument/p-lane-score.mjs --self-test > /dev/null 2>&1 || { echo "self-test: the grader did not go red on the planted set and green on the clean set"; exit 1; }
-  echo "self-test passed: the grader's planted set is red, its clean set green; the persona text and the goal labels parse; 0 sessions sent"
+  echo "persona self-test: green - grader planted set red then clean set green; ${#persona_files[@]} persona file(s), ${#goal_labels[@]} goal labels parsed; 0 sessions sent"
   exit 0
 fi
 

@@ -36,13 +36,17 @@ chmod +x "$shim/pi"
 echo 0 > "$shim/counter"
 
 # --full-path so the shim is reachable; a real sweep hides `eyg` and never sees this shim.
+# --cwd names the detached fixture: sweep.sh refuses a live working copy (measured 2026-11-28,
+# without it this self-test exits 2 before any arm runs), and the shim writes nothing anywhere.
 PATH="$shim:$PATH" "$lab/instrument/sweep.sh" \
   --provider selftest --model shim/429-path --out "$out" --cases '06*.json' \
-  --arm base --repeat 1 --retry-429 3 --retry-sleep 1 --full-path >/dev/null
+  --arm base --repeat 1 --retry-429 3 --retry-sleep 1 --full-path --cwd "$lab/fixtures/d6752f1" >/dev/null
 
 line="$(cat "$out/06-no-trigger-gleam.base.stat")"
 grep -q 'retries=2' <<< "$line" || { echo "selftest-retry: FAIL - the retry path did not run twice: $line"; exit 1; }
 grep -q '^0 ' <<< "$line" || { echo "selftest-retry: FAIL - the arm that got an answer must exit 0: $line"; exit 1; }
 [ -s "$out/06-no-trigger-gleam.base.txt" ] || { echo "selftest-retry: FAIL - the answer file is empty"; exit 1; }
+dirty="$(git -C "$lab/fixtures/d6752f1" status --porcelain | wc -l)"
+[ "$dirty" = 0 ] || { echo "selftest-retry: FAIL - the detached fixture gained $dirty line(s) during a shim run"; exit 1; }
 rm -f "$shim/pi" "$shim/counter"
-echo "selftest-retry: PASS - $line (0 provider requests; the 11th pass's 429 confound is now a tested path)"
+echo "selftest-retry: PASS - $line (0 provider requests, fixture 0 dirty; the 11th pass's 429 confound is now a tested path)"

@@ -46,6 +46,7 @@ the command that re-checks each one. Task state and session narrative do not bel
 | invariant.package-tree-declared | `scripts/check-tree.sh` prints one row per entry under `skills/eyg-expressions/` and fails any entry that is not ... | delegate | 2026-11-28 |
 | invariant.scoring-artefacts-can-go-red | A green run of `score.mjs`, `aggregate.mjs`, `grade.sh` or `check-builtins.sh` used to be indistinguishable in the ... | delegate | 2026-11-28 |
 | invariant.hotpath-catalog-current | `evals/hotpath.json` is regenerated from the files, not maintained by hand: `instrument/hotpath.sh --check` re-derives ... | delegate | 2026-11-28 |
+| invariant.selftests-aggregate | A gate nobody has ever seen fail is a gate nobody can trust, and a list of twenty-three self-tests that each session ... | delegate | 2026-11-28 |
 | ADR-000-world-model | ## Context Agents rediscover the layout, act on stale assumptions, and re-litigate settled decisions. | human | 2026-11-28 |
 | ADR-001-instrument-outside-language-repo | The instrument, its fixture (a detached worktree of the language repo) and its subject (the same tree) shared one ... | delegate | 2026-11-28 |
 | ADR-002-world-model-tool-vendored | ## Context Every gate of this workspace was `node ../eyg-lang/pi-simple-world-model/bin/world_*.mjs --root .` until ... | delegate | 2026-11-28 |
@@ -60,7 +61,7 @@ the command that re-checks each one. Task state and session narrative do not bel
 
 ## Where to look for a claim
 
-- entities: 14 · invariants: 8 · decisions: 8 · runbooks: 3 · traps: 33
+- entities: 14 · invariants: 9 · decisions: 8 · runbooks: 3 · traps: 34
 - suspect right now: docs.gap.configuration, docs.gap.features, lab.harness-trace, lab.instrument, lab.persona-lane, invariant.subject-left-clean, invariant.harness-parses
 - re-check everything: `npm run world` · gate: `npm run world:lint` · regenerate this index: `npm run world:map`
 <!-- END GENERATED -->

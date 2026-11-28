@@ -142,7 +142,7 @@ for f in "$out"/*.stat; do
   total=$((total + 1)); retries=$((retries + k)); walls="$walls $w" fullwalls="$fullwalls $fw"
   if [ "$rc" = 124 ] || grep -q 'Request was aborted' "${f%.stat}.err" 2>/dev/null; then aborted=$((aborted + 1))
   elif [ "$rc" = 0 ] && [ -s "${f%.stat}.txt" ]; then answered=$((answered + 1)); fi
-  printf '  arm %-34s rc=%-3s wall=%ss retries=%s %s\n' "$(basename "${f%.stat}")" "$rc" "$w" "$k" "$rest"
+  printf '  arm %-34s rc=%-3s wall=%ss %s\n' "$(basename "${f%.stat}")" "$rc" "$w" "$rest"
 done
 mid="$(printf '%s\n' $walls | sort -n | awk '{a[NR]=$1} END {print a[int((NR+1)/2)]}')"
 maxw="$(printf '%s\n' $walls | sort -n | tail -1)"

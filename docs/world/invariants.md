@@ -1,7 +1,7 @@
 # Invariants - what must never become false
 
 Owner-edited only. One entry per thing that must never become false, each with a verify command
-that can fail. 8 entries as of `@measured 2026-11-28`. This page is not on the loaded path, so the
+that can fail. 9 entries as of `@measured 2026-11-28`. This page is not on the loaded path, so the
 seven-per-section ceiling `instrument/loaded-path-rules.sh` enforces applies to `skills/**`, not
 here; what is enforced here is that every entry's command still exits 0.
 
@@ -191,3 +191,26 @@ MANIFEST and the package, proves the units partition the loaded pages byte-for-b
 on any drift. `--self-test` plants a 137-byte change and a removed gate and requires red before
 green, so a green run means the gate can see. `@measured 2026-11-28`: 35 units, 29,166 loaded
 bytes, 0 partition problems, 0 ledger gaps, `--check` 0.04 s and 0 model requests.
+
+---
+id: invariant.selftests-aggregate
+type: invariant
+owner: delegate
+status: current
+verified_at: 2026-11-28
+verify: "grep -q 'planted red accepted' instrument/all-red.sh && bash instrument/all-red.sh --list | grep -q 'entries: 23 self-tests' && grep -q 'instrument/all-red.sh' AGENTS.md && bash -n instrument/all-red.sh"
+confidence: high
+sources: [instrument/all-red.sh, AGENTS.md, docs/world/traps.md]
+supersedes: null
+superseded_by: null
+---
+
+# Every gate has a red, and one command runs them all
+
+A gate nobody has ever seen fail is a gate nobody can trust, and a list of twenty-three
+self-tests that each session has to re-type is a list that gets skipped by memory. `instrument/all-red.sh`
+runs every offline self-test in the package in one command, prints one line per entry with its wall
+and its last line, and exits 1 naming any entry that failed. Its own `--self-test` plants a failing
+entry and requires it to be reported RED before the real list is read green, so the aggregator can
+be the broken thing. `@measured 2026-11-28`: 23 self-tests in 53 s, 28 entries with `--with-checks`
+in 96-99 s, 0 provider requests, fixture 0 dirty.
