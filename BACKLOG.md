@@ -78,18 +78,20 @@ Kept as one line each:
 ## B5. Publishing this package (operator grant, not started)
 
 `package.json` is `eyg-lang-skill` at version `0.1.1` (renamed from `pi-eyg-expressions` on
-2026-11-27, `CHANGELOG.md`); no git remote is configured on this workspace and nothing has been
-pushed. Publishing needs a signatory and an administrator grant
+2026-11-27, `CHANGELOG.md`). The directory rename happened on 2026-11-28: the tree is
+`~/Git/eyg-lang-skill`. A remote now exists - `chexxor` -> `git@github.com:chexxor/eyg-lang-skill.git`
+- and `main` is pushed to it (`@measured 2026-11-28`). What has not happened is the package publish:
+no registry address, no hub upload. Publishing needs a signatory and an administrator grant
 (`guides/managing_signatories.md` in the language repo), which the operator holds.
 
-- **the directory rename is part of this item**: the tree is still `~/Git/pi-eyg-expressions`. Moving
-  it changes the fixture worktree's gitdir pointer, so the step is `mv ~/Git/pi-eyg-expressions
-  ~/Git/eyg-lang-skill` followed by `git -C ~/Git/eyg-lang worktree repair
-  ~/Git/eyg-lang-skill/fixtures/d6752f1`, and `docs/world/traps.md`'s fixture verify line then
-  needs the new path. Trigger: the operator closes the session, since the running session's cwd is
-  the directory being moved.
+- **the fixture worktree still needs its pointer repaired**: `git -C ~/Git/eyg-lang worktree list`
+  lists `/home/chexxor/Git/pi-eyg-expressions/fixtures/d6752f1` as *prunable* (`@measured 2026-11-28`),
+  so the repair this item prescribed is due: `git -C ~/Git/eyg-lang worktree repair
+  ~/Git/eyg-lang-skill/fixtures/d6752f1`. Until it runs, `docs/world/traps.md`'s fixture verify line
+  greps the old path and passes only because the registration is stale. Repairing it is a write to
+  the language repository, so it is the operator's call.
 
-- **trigger**: the operator opens the remote and grants the publish.
+- **trigger**: the remote is open; what is outstanding is the grant and the registry publish.
 - **cost**: one push plus a hub upload; an upload is an event, not a loop, and its cost has never been
   measured here.
 

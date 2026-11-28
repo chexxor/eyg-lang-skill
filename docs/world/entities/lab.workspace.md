@@ -19,10 +19,12 @@ AGENTS.md BACKLOG.md` prints 1 in each). The old name, `pi-eyg-expressions`, des
 instead of the thing the package teaches, which is the wrong identity for a skill meant to be used
 by any model in any harness.
 
-The directory is still `~/Git/pi-eyg-expressions`, and that difference is deliberate rather than
-overdue: `fixtures/d6752f1` is a detached worktree of `~/Git/eyg-lang`, so moving the directory
-leaves the worktree's gitdir pointer at the old path until `git -C ~/Git/eyg-lang worktree repair
-<new path>/fixtures/d6752f1` runs. `BACKLOG.md` B5 carries that step with its trigger.
+The directory is now `~/Git/eyg-lang-skill` (`@measured 2026-11-28`, where `pwd` matches the package
+name), and the rename left one loose end: `fixtures/d6752f1` is a detached worktree of `~/Git/eyg-lang`, and
+that repository still lists the worktree at the old path as *prunable* until
+`git -C ~/Git/eyg-lang worktree repair ~/Git/eyg-lang-skill/fixtures/d6752f1` runs. The fixture gates
+pass anyway (`git -C fixtures/d6752f1 status --porcelain` prints 0 lines, `@measured 2026-11-28`), so
+the repair is a loose end, not a breakage. `BACKLOG.md` B5 carries it with its trigger.
 
 Renamed 2026-11-18 from `~/Git/eyg-skill-lab`. One thing had to be re-pointed: the fixture
 `fixtures/d6752f1` is a detached worktree of `~/Git/eyg-lang`, and a plain `mv` leaves its

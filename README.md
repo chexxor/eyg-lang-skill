@@ -20,7 +20,8 @@ Three roles, kept apart deliberately. The **subject** is a detached worktree of
 `~/Git/eyg-lang` under `fixtures/`. The **instrument** is `instrument/` and `evals/`. The **skill**
 is `skills/eyg-expressions/`, the pi package an installed session gets.
 
-Nothing is published from here: `git remote -v` prints nothing, and publishing is `BACKLOG.md` B5.
+The tree is on GitHub (`git remote get-url chexxor` prints `git@github.com:chexxor/eyg-lang-skill.git`,
+`@measured 2026-11-28`); publishing the package is still `BACKLOG.md` B5.
 Records under `evals/runs/` keep the workspace's old absolute path inside their `fixture.txt` and
 `.log` files, because they record runs taken there. A fresh checkout has no subject: create one
 before running the gates.

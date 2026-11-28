@@ -71,8 +71,9 @@ The gaps became claims, one per area, in `docs/world/entities/`:
 
 - **One index page per audience.** Four entry points that each restate the layout. Rejected:
   four copies of the same facts drift, and the audience split is a link table away.
-- **A docs site or a published docs tree.** Nothing here is published (`git remote -v` prints
-  nothing, B5 names the grant). Rejected as an event that needs an operator decision.
+- **A docs site or a published docs tree.** Nothing here is published as a package (the `chexxor`
+  remote was opened on 2026-11-28 and `main` pushed to it; B5 names the grant for a publish). Rejected
+  as an event that needs an operator decision.
 - **Restyling the skill for a human reader.** `SKILL.md` is at 80 of 80 lines, and every fence
   in `references/` is executed by the product gate; restyling it changes what the next sweep
   measures. A missing product fact becomes a claim plus a `BACKLOG.md` row instead.

@@ -35,7 +35,7 @@ This file is the always-loaded layer. Deeper knowledge lives in
 
 `gleam-gate`, `snapshot-review`, `effect-change`, `eyg-test` and `fork-sync` are the
 language repository's skills and are NOT ported here: this workspace ships no Gleam, no
-birdie snapshots, no new effects, no `eyg_packages/` and has no git remote.
+birdie snapshots, no new effects and no `eyg_packages/`.
 
 ## Clock in (every session)
 
@@ -80,9 +80,10 @@ in the rows above, run from this root with no `--root`.
 
 ## Hard rules
 
-- **Nothing is pushed or published from here.** No git remote is configured on this
-  workspace; publishing needs a signatory and an administrator grant the operator holds
-  (`BACKLOG.md` B5). Local commits are fine.
+- **A push is not a publish.** The workspace has a remote, `chexxor` ->
+  `git@github.com:chexxor/eyg-lang-skill.git`, and `main` is pushed to it (`@measured 2026-11-28`).
+  The package publish still needs a signatory and an administrator grant the operator holds
+  (`BACKLOG.md` B5). Local commits are fine; anything that leaves this tree is the operator's call.
 - **UNVERIFIED is not PASS.** The Gleam half of the language repository's gate cannot run
   on this host (`which escript erl` exits 2), so any claim about a Gleam package stays
   UNVERIFIED - `BACKLOG.md` B6.

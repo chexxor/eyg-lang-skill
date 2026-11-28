@@ -4,7 +4,7 @@ type: entity
 owner: delegate
 status: current
 verified_at: 2026-11-28
-verify: "grep -q '\"skills\":' package.json && grep -q './CHANGELOG.md' package.json && [ -z \"$(git remote -v)\" ]"
+verify: "grep -q '\"skills\":' package.json && grep -q './CHANGELOG.md' package.json && git remote get-url chexxor | grep -q 'chexxor/eyg-lang-skill' && test -n \"$(git rev-parse chexxor/main)\""
 confidence: high
 sources: [package.json, .pi/settings.json, docs/guides/start-here.md]
 ---
@@ -19,15 +19,18 @@ This claim carries the facts that a future page must not contradict.
 - `package.json` declares `"skills": ["./skills"]` and `"changelogPath": "./CHANGELOG.md"`, so an
   installed copy contributes `skills/eyg-expressions/` to a session and reads `CHANGELOG.md` for
   the version note.
-- The package is not published. `git remote -v` prints nothing here, and `BACKLOG.md` B5 names the
-  signatory and the administrator grant the operator holds.
+- The tree has a remote and is pushed to it. `git remote get-url chexxor` prints
+  `git@github.com:chexxor/eyg-lang-skill.git` and `git status -sb` reports no ahead/behind against
+  `chexxor/main` (`@measured 2026-11-28`). That is a repository, not a publication: `BACKLOG.md` B5
+  still names the signatory and the administrator grant the operator holds for the package publish.
 - The mechanism used in this tree is a project declaration: `.pi/settings.json` lists packages whose
   paths resolve relative to that file. `docs/gap.configuration` carries that rule.
 - A local-path install works and is recorded: from a scratch workspace, `pi install ./pkg --local`
   exits 0 in 0.31 s and `pi list --approve` names the package
   (`evals/runs/skill-loading-2026-11-20/14-install-multi-harness.txt`).
 - The pi harness documents `pi install npm:...` and `pi install git:...` forms; neither has been run
-  for this package, because nothing is published. They stay UNVERIFIED, so this gap is not closed.
+  for this package, because nothing is published to a registry. A `git:` install now has an address to
+  point at, but it has never been run here, so both forms stay UNVERIFIED and this gap is not closed.
 
 ## Not this
 

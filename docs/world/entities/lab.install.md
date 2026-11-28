@@ -37,8 +37,8 @@ workspace's own `.pi/settings.json` is byte-identical across that block.
 
 Not the instructions: the steps a human types live in [docs/guides/how-to.md](../../guides/how-to.md),
 and this page owns only the shape of the package and the fact that one installer exists. Not the
-published artifact: nothing is pushed or published from this workspace, so `docs.gap.install` stays
-open. Not each harness's own loading rules - its documentation owns those, and this page quotes it.
+published artifact: the tree is on a remote but the package is not published from it, so
+`docs.gap.install` stays open. Not each harness's own loading rules - its documentation owns those, and this page quotes it.
 
 ## UNVERIFIED, on purpose
 
@@ -46,4 +46,4 @@ That Claude Code, Codex CLI or opencode advertises a copy at its own path is not
 none of the three is installed on this host, and the paths are quoted from their docs. The
 copy-free paths - Hermes `skills.external_dirs`, an opencode `skills` entry, a Hermes tap of this
 repository - are documented and not executed, because each edits the operator's configuration or
-needs a git remote this workspace does not have.
+needs a published package address this workspace does not yet have.

@@ -37,5 +37,6 @@ figures in `02-token-probe.txt` are a floor and not the shape a real session pay
 
 Not the steps a human types: those live in [docs/guides/how-to.md](../../guides/how-to.md), and
 not the shape of the package or the one installer - `lab.install` owns those. Not a published
-artifact: nothing is pushed or published from this workspace, so `docs.gap.install` stays open.
+artifact: the tree is pushed to a remote, but the package is not published from this workspace, so
+`docs.gap.install` stays open.
 Not what other harnesses do with this package - their own documentation owns those roots.

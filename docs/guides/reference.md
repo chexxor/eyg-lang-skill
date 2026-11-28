@@ -82,7 +82,7 @@ table without its fixture cannot be re-run.
 | The 20480 reserve here is for the loopback provider, not today's model | `grep -q strata-server .pi/settings.json` exits 1; `grep -q strata-server/qwen3.8-flash-next-iq3_xxs $HOME/.pi/agent/settings.json` exits 0 | [`docs.gap.configuration`](../world/entities/docs.gap.configuration.md), trap-27 |
 | The context window and the handoff thresholds live outside this tree. One claim reads them | `world_verify.mjs --all` greps those three files offline, 0 requests | [`docs.gap.configuration`](../world/entities/docs.gap.configuration.md) |
 | The declared world-model copy is version 1.0.0, and this tree vendors it | `grep -m1 '"version"' pi-simple-world-model/package.json` | [`ADR-002-world-model-tool-vendored`](../world/decisions/ADR-002-world-model-tool-vendored.md) |
-| Nothing is published from here | `git remote -v` prints nothing | [`docs.gap.install`](../world/entities/docs.gap.install.md) |
+| The package has a remote but no registry address | `git remote get-url chexxor` prints `git@github.com:chexxor/eyg-lang-skill.git` | [`docs.gap.install`](../world/entities/docs.gap.install.md) |
 | `fixtures/` is transient and gitignored | `grep -n '^fixtures/' .gitignore` answers line 1 | [`docs.gap.edges`](../world/entities/docs.gap.edges.md) |
 
 ## Where things live

@@ -56,9 +56,10 @@ sections in order; open the last one, which is dated.
 
 ## 5. What is not true of a fresh checkout
 
-- Nothing is published from here. `git remote -v` prints nothing, and publishing is
-  [BACKLOG.md](../../BACKLOG.md) B5, which needs a signatory and an operator grant. There is therefore
-  no npm address to install this package from, and no install command for it has ever been run here.
+- Nothing is published as a package. `git remote -v` names the `chexxor` remote
+  (`git@github.com:chexxor/eyg-lang-skill.git`, `main` pushed 2026-11-28), and publishing the package
+  is [BACKLOG.md](../../BACKLOG.md) B5, which needs a signatory and an operator grant. There is therefore
+  still no npm address to install this package from, and no install command for it has ever been run here.
   `docs.gap.install` states what an installed session gets and leaves that step open.
 - A package path in a `.pi/settings.json` resolves against that file's own directory, not the
   repository root. See [docs.gap.configuration](../world/entities/docs.gap.configuration.md)
