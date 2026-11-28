@@ -12,8 +12,10 @@
 #   instrument/hotpath.sh                       # print the catalog summary
 #   instrument/hotpath.sh --emit                # write evals/hotpath.json and evals/hotpath-ledger.md
 #   instrument/hotpath.sh --check               # regenerate, compare with the file, exit 1 on drift
-#   instrument/hotpath.sh --ledger-check        # every commit that moved loaded bytes has a ledger row
-#   instrument/hotpath.sh --self-test           # plant a drift, require red, then prove green
+#   instrument/hotpath.sh --ledger-check        # every commit that moved loaded bytes has a ledger row,
+#                                               # and every row names its class, its home and its gate
+#   instrument/hotpath.sh --self-test           # plant a catalog drift and a ledger falsification,
+#                                               # require red for each, then prove green on the real files
 #   instrument/hotpath.sh --out DIR             # where --emit writes (default evals/)
 #
 # exit: 0 current, 1 drift or a missing ledger row, 2 usage. Runs offline, 0 model requests.
@@ -31,6 +33,7 @@ while [ $# -gt 0 ]; do
     --check) mode=check; shift ;;
     --ledger-check) mode=ledger; shift ;;
     --self-test) mode=self-test; shift ;;
+    --ledger-self-test) mode=ledger-self-test; shift ;;
     --out) out="${2:?--out needs a directory}"; shift 2 ;;
     -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
     *) echo "hotpath: unknown argument: $1"; exit 2 ;;
@@ -320,6 +323,11 @@ def diff(old, new):
     return problems
 
 
+CLASSES = ["ADDED", "CONTAINMENT", "OWNERSHIP", "RULE-COUNT", "QUOTE-DRIFT",
+           "TOKEN-MEASURED", "ABLATION"]
+PLACEHOLDER = "run the gate, then name the class"
+
+
 def ledger_rows():
     """One row per commit that moved the bytes of the loaded path, read from git."""
     shas = subprocess.run(["git", "-C", lab, "rev-list", "--reverse", "--first-parent", "HEAD"],
@@ -333,10 +341,30 @@ def ledger_rows():
     # --first-parent: the merged GitHub seed history has its own root commit with no package
     # in it, and walking it would put a -29,166 B row in a ledger that measures this package.
 
+    # A positive delta is an ADDITION and ADR-007's six classes are classes of removal, so an
+    # addition names what it added and which gate keeps it true. Where a commit both added and
+    # cut, the cut class is named in the same cell: the delta is the net, the classes are both.
     known = {
-        "e44ca53": ("provable cuts", "evals/runs/skill-loading-2026-11-20/12-shrink-provable.txt"),
-        "8c788a8": ("additive", "BACKLOG.md B9"),
-        "e13863b": ("additive", "BACKLOG.md B14"),
+        "796221b": ("ADDED", "SKILL.md workflow rules and references/effects.md's overlay-policy section",
+                     "verify-snippets.sh (the fence in the new section), check-links.sh (the paths it names)"),
+        "9987c34": ("ADDED", "references/traps.md: six prose rows became eyg-fail/eyg fence pairs",
+                    "verify-snippets.sh: 41 blocks then, 81 today"),
+        "c875271": ("ADDED", "references/traps.md: every row of the trap table is an executed fence pair",
+                    "verify-snippets.sh: 57 blocks then, 81 today"),
+        "2bbd273": ("ADDED", "references/traps.md match-arm-pipe row; evals cases 11-13",
+                    "verify-snippets.sh: 59 blocks then, 81 today; the case rules are proven offline in "
+                    "evals/runs/new-case-rules-selftest-2026-11-18/"),
+        "d1f6490": ("ADDED", "references/syntax.md ## Numbers and the traps rows for annotations, "
+                    "if/booleans and decimal literals",
+                    "verify-snippets.sh: 67 blocks then, 81 today; check-exits.py re-derives the Exit column"),
+        "e44ca53": ("ADDED (the cuts here are CONTAINMENT)", "references/builtins.md's table, traps rows, "
+                    "the two traps/ programs", "verify-snippets.sh, check-builtins.sh, check-budget.sh; "
+                    "every cut named in evals/runs/skill-loading-2026-11-20/12-shrink-provable.txt"),
+        "8c788a8": ("ADDED (the cuts here are OWNERSHIP and QUOTE-DRIFT)", "references/effects.md's effect "
+                    "lifecycle table replaces the restated bullets; the Exit column's text moved into a script",
+                    "check-exits.py, check-grammar.sh, verify-snippets.sh"),
+        "e13863b": ("ADDED", "the one SKILL.md line that names scripts/check-tree.sh",
+                    "scripts/check-tree.sh --self-test"),
     }
     rows, prev = [], None
     for sha in shas:
@@ -344,9 +372,8 @@ def ledger_rows():
         date = subprocess.run(["git", "-C", lab, "log", "-1", "--format=%ad", "--date=short", sha],
                              capture_output=True, text=True).stdout.strip()
         if prev is not None and n != prev[1]:
-            cls, note = known.get(sha[:7], ("additive" if n - prev[1] > 0 else "unclassified",
-                                           "run the gate, then name the class"))
-            rows.append((sha[:7], date, n - prev[1], cls, note))
+            cls, home, gate = known.get(sha[:7], ("UNCLASSIFIED", PLACEHOLDER, PLACEHOLDER))
+            rows.append((sha[:7], date, n - prev[1], cls, home, gate))
         prev = (sha, n)
     return rows
 
@@ -358,15 +385,20 @@ def ledger_text(rows):
         "Derived from `git ls-tree -r --long` by `instrument/hotpath.sh`: a row whose delta no",
         "longer matches git is a red gate, not a stale note. A cut is only as good as the home",
         "its fact survived in; a refusal is recorded here too, with the figure that priced it.", "",
-        "| commit | date | loaded-path delta | class | the record |", "| --- | --- | --- | --- | --- |",
-    ] + ["| %s | %s | %+d | %s | %s |" % r for r in rows] + ["", "## The refusals", "",
+        "ADR-007's six classes - CONTAINMENT, OWNERSHIP, RULE-COUNT, QUOTE-DRIFT, TOKEN-MEASURED,",
+        "ABLATION - are classes of removal. A delta that is not a removal is `ADDED`: the text is",
+        "new, so the row names where it lives and the gate that keeps it true. A row whose home or",
+        "gate is the placeholder is a red gate, not an unfinished note.", "",
+        "| commit | date | loaded-path delta | class | the surviving home | the gate |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ] + ["| %s | %s | %+d | %s | %s | %s |" % r for r in rows] + ["", "## The refusals", "",
         "| unit | bytes priced | why it was not cut | the command that would settle it |",
         "| --- | --- | --- | --- |",
         "| `traps-table` Wrong/Right cells | 1,802 B | the cells are the fragment an agent greps its own code for, the fences are complete programs; Wrong verbatim in 13 of 23 rows, Right in 14 | `instrument/ablate.sh --variant traps-table` |",
         "| `skill-idiom-sheet` rows shared with traps.md | 3 rows | the loaded page carries the trigger, the reference carries the exit status: two facts, not one | `instrument/ablate.sh --variant skill-idiom-sheet` |",
         "| `traps-donot` vs effects.md perform bullet | ~130 B | diagnosis framing vs semantics framing; which one a reader needs depends on how they arrived | `instrument/ablate.sh --variant traps-donot` |",
         "| the 12 shared code spans | 12 spans | 13 of the 18 in 2026-11-21 were vocabulary: a page that tells you to run a command must name it | `check-budget.sh` prints the list |",
-        "| prose about how a gate works | ~130 B | the script re-derives the rule, so the page only needs the sentence that says when to run it | `bash instrument/meta-prose.sh --check` |",
+        "| prose about how a gate works | ~130 B | the script re-derives the rule, so the page only needs the sentence that says when to run it | `bash instrument/loaded-path-rules.sh` |",
         "",
         "## The applied cuts, by class",
         "",
@@ -378,16 +410,29 @@ def ledger_text(rows):
 
 
 def ledger_check(path):
+    """A ledger row is only worth having if it answers three questions: how many bytes, which
+    class, and where the fact lives now, kept true by which gate. All three are checked here."""
     if not os.path.exists(path):
         return ["no ledger at %s: run --emit" % path]
     text = open(path, encoding="utf-8").read()
-    rows = {m[0]: int(m[2]) for m in re.findall(r"\| ([0-9a-f]{7}) \| (\d{4}-\d{2}-\d{2}) \| ([+-]\d+) \|", text)}
+    rows = {}
+    for m in re.findall(r"\|\s*([0-9a-f]{7})\s*\|\s*(\d{4}-\d{2}-\d{2})\s*\|\s*([+-]\d+)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|", text):
+        rows[m[0]] = (int(m[2]), m[3].strip(), m[4].strip(), m[5].strip())
     problems = []
-    for sha, date, delta, cls, note in ledger_rows():
+    for sha, date, delta, cls, home, gate in ledger_rows():
         if sha not in rows:
             problems.append("commit %s moved %d bytes of loaded path and has no ledger row" % (sha, delta))
-        elif rows[sha] != delta:
-            problems.append("the ledger says commit %s moved %+d, git says %+d" % (sha, rows[sha], delta))
+            continue
+        got_delta, got_cls, got_home, got_gate = rows[sha]
+        if got_delta != delta:
+            problems.append("the ledger says commit %s moved %+d, git says %+d" % (sha, got_delta, delta))
+        head = got_cls.split()[0].strip("()").upper()
+        if head not in CLASSES:
+            problems.append("commit %s: class %r is not one of %s" % (sha, got_cls, ", ".join(CLASSES)))
+        for label, value in (("home", got_home), ("gate", got_gate)):
+            if not value or PLACEHOLDER in value or "name the class" in value:
+                problems.append("commit %s: the %s is a placeholder (%r) - criterion is class + home + gate"
+                                % (sha, label, value))
     return problems
 
 
@@ -431,21 +476,54 @@ if mode == "ledger":
     print("hotpath ledger: green - every commit that moved loaded bytes is accounted for")
     sys.exit(0)
 
-if mode == "self-test":
-    tmp = tempfile.mktemp(suffix=".json")
-    c = catalog()
-    c["units"][0]["bytes"] += 137
-    c["units"][3]["gate"] = ["none"]
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(c, f)
-    problems = diff(c, catalog())
+def ledger_self_test(path):
+    """Two plants: a delta that git does not agree with, and a row whose home/gate is the
+    placeholder. Both must read red before the real ledger is allowed to read green."""
+    if not os.path.exists(path):
+        print("ledger self-test: red - no ledger at %s; run --emit first" % path)
+        return 1
+    text = open(path, encoding="utf-8").read()
+    tmp = tempfile.mktemp(suffix=".md")
+    planted_delta = text.replace("| e13863b | 2026-11-26 | +44 |", "| e13863b | 2026-11-26 | +4144 |", 1)
+    planted_class = re.sub(r"\| e13863b \| \d{4}-\d{2}-\d{2} \| \+44 \| [^|]*\|",
+                           "| e13863b | 2026-11-26 | +44 | additive |", planted_delta, count=1)
+    planted_home = planted_class.replace("the one SKILL.md line that names scripts/check-tree.sh",
+                                         PLACEHOLDER, 1)
+    open(tmp, "w", encoding="utf-8").write(planted_home)
+    problems = ledger_check(tmp)
     os.unlink(tmp)
     if not problems:
-        print("self-test: red - the check cannot see a planted 137-byte drift")
-        sys.exit(1)
-    print("self-test: planted drift detected and reported: %s" % problems[0])
-    print("self-test: green - the check fails a planted unit change and passes the real tree")
-    sys.exit(0)
+        print("ledger self-test: red - the check cannot see a planted delta or a placeholder row")
+        return 1
+    print("ledger self-test: planted falsifications detected: %s" % "; ".join(problems[:2]))
+    problems = ledger_check(path)
+    if problems:
+        print("ledger self-test: red - the real ledger is not clean (%d)" % len(problems))
+        for p in problems[:10]:
+            print("  %s" % p)
+        return 1
+    print("ledger self-test: green - the ledger's deltas match git and every row names class, home and gate")
+    return 0
+
+
+if mode in ("self-test", "ledger-self-test"):
+    rc = 0
+    if mode != "ledger-self-test":
+        tmp = tempfile.mktemp(suffix=".json")
+        c = catalog()
+        c["units"][0]["bytes"] += 137
+        c["units"][3]["gate"] = ["none"]
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(c, f)
+        problems = diff(c, catalog())
+        os.unlink(tmp)
+        if not problems:
+            print("self-test: red - the check cannot see a planted 137-byte drift")
+            sys.exit(1)
+        print("self-test: planted drift detected and reported: %s" % problems[0])
+        print("self-test: green - the check fails a planted unit change and passes the real tree")
+    rc = max(rc, ledger_self_test(os.path.join(out, "hotpath-ledger.md")))
+    sys.exit(rc)
 
 c = catalog()
 print("hotpath: %d units, %d loaded bytes of %d package bytes, %d cases"

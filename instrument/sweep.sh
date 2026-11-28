@@ -2,7 +2,7 @@
 # instrument/sweep.sh - run the eval arms and record every answer under the lab.
 #
 #   instrument/sweep.sh --provider <name> --model <id> --out evals/runs/<name> \
-#       [--arm both|base|skill] [--repeat N] [--cases-absolute DIR] [--cases '0*.json'] \
+#       [--arm both|base|skill] [--repeat N] [--cases-absolute DIR] [--cases '[0-9]*.json'] \
 #       [--cwd DIR] [--skill PATH] [--timeout S] [--full-path] [--retry N] [--retry-429 N] \
 #       [--retry-sleep S] [--serial | --chunk C] [--trace]
 #
@@ -11,6 +11,15 @@
 # opened, prompt tokens, the model that ANSWERED) and the .txt grade.sh already reads. It also
 # counts an arm whose stream carries "stopReason":"error" as unanswered: an arm that exits 0
 # having answered nothing is a provider refusal, not a bad answer.
+#
+# A CASE FILE IS A JSON OBJECT WITH A `query` STRING. The default glob is `[0-9]*.json`: the
+# evals directory also holds data files (evals/hotpath.json, the catalog), and on 2026-11-28 the
+# `*.json` default counted the catalog as a case - the query extractor received `undefined`, the
+# arm died with a Node ERR_INVALID_ARG_TYPE stack trace and no answer file was written; the trace
+# is kept in evals/runs/hotpath-trace-2026-11-28/sweep.log and explained in
+# evals/runs/hotpath-trace-2026-11-28/02-case-glob-crash.txt. Any matched file whose `query` is
+# missing or not a string is skipped and counted out loud, so a data file can never be an arm.
+# Prove the path offline with instrument/selftest-case-glob.sh (0 requests).
 #
 # ONE ARM AT A TIME IS THE DEFAULT. A provider that has a queue of other requests answers an
 # arm only when it gets to it, so sending arms in parallel makes every arm slower and buys
@@ -87,7 +96,7 @@ while [ "$#" -gt 0 ]; do
 done
 [ -n "$provider" ] && [ -n "$model" ] && [ -n "$out" ] || {
   echo "need --provider, --model and --out"; exit 2; }
-[ -n "$cases" ] || cases='*.json'
+[ -n "$cases" ] || cases='[0-9]*.json'
 
 case_dir="$lab/evals"
 [ -n "$cases_abs" ] && case_dir="$cases_abs"
@@ -132,13 +141,23 @@ printf 'provider: %s\nmodel: %s\nfixture-path: %s\nfixture-commit: %s\nfixture-r
 run_path="/home/chexxor/.pi/agent/bin:/home/chexxor/.nvm/versions/node/v24.22.1/bin:/usr/bin:/bin"
 [ "$full_path" = 1 ] && run_path="$PATH"
 
-list=( $(cd "$case_dir" && eval "printf '%s\n' $cases") )
+list_raw=( $(cd "$case_dir" && eval "printf '%s\n' $cases") )
+list=()
+skipped=0
+for f in "${list_raw[@]}"; do
+  if node -e 'const o=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));process.exit(typeof o.query==="string"&&o.query?0:1)' "$case_dir/$f" 2>/dev/null; then
+    list+=("$f")
+  else
+    skipped=$(( skipped + 1 ))
+  fi
+done
+if [ "$skipped" -gt 0 ]; then echo "sweep: skipped $skipped matched file(s) with no query string (data files are not cases)"; fi
 [ "${#list[@]}" -gt 0 ] || { echo "no case files matched $cases"; exit 2; }
 
 run_one() {
   local file="$1" tag="$2" n="$3"
   local q base start extra rc attempt wall
-  q="$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).query)' "$case_dir/$file")"
+  q="$(node -e 'const o=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));if(typeof o.query!=="string"||!o.query){console.error("sweep: case file has no query: "+process.argv[1]);process.exit(1)}process.stdout.write(o.query)' "$case_dir/$file")"
   base="$out/$(basename "$file" .json).$tag"
   [ "$n" -gt 1 ] && base="$base.$n"
   extra=()

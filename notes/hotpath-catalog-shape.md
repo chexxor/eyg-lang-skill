@@ -1,6 +1,6 @@
 ---
 name: hotpath-catalog-shape
-description: Why the hot-path catalog counts 35 units, why its bytes do not sum to the loaded bytes, and which seven variants the ablation should run first.
+description: Why the hot-path catalog counts 35 units, why its bytes do not sum to the loaded bytes, which seven variants the ablation should run first, and why the ledger needed a seventh class.
 date: 2026-11-28
 ---
 
@@ -30,3 +30,21 @@ ungated (no script can tell whether they work) and big (>=900 B). Bytes are the 
 something nobody knows. The gated units are deliberately excluded - their text is re-derived by a
 script, so removing it would break a gate before it ever reached an arm, and that is a fact about
 the gate, not about the skill.
+
+**A ledger of removals needs a class for additions, because most deltas are additions.** ADR-007's
+six classes are classes of *removal*, and of the eight commits that moved the loaded path, eight are
+net positive or mixed: `+606`, `+1,363`, `+1,440`, `+512`, `+2,576`, `+7,643`, `+726`, `+44`. Calling
+all of them `additive` was the placeholder that let the ledger look complete while saying nothing.
+The gate now requires three answers per row - class, surviving home, gate - and `ADDED` is the class
+for "this text is new, and here is the script that keeps it true". Where a commit both added and cut
+(`e44ca53`, `8c788a8`) the row names the cut class in the same cell: the delta is the net, the
+classes are both. `@measured 2026-11-28`: `bash instrument/hotpath.sh --self-test` plants a false
+delta and a placeholder row, prints both as red, then reads the real ledger green.
+
+**A file's name is not its role.** The load-trace pass ran with `--cases '*.json'` and counted the
+catalog itself as a case; the arm died on a Node stack trace before any request was sent, after 13
+real arms. The fix is a shape rule in two places - the default glob is `[0-9]*.json` and a matched
+file with no string `query` is skipped out loud - and an offline proof, `instrument/selftest-case-glob.sh`
+(0.35 s, 0 requests, fixture 0 dirty). The crash itself is kept in the run dir as
+`02-case-glob-crash.txt` rather than cleaned out of `sweep.log`: a record that has been tidied is a
+record that no longer shows what happened.

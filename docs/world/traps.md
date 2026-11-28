@@ -86,4 +86,7 @@ tool calls to a wrong assumption.
   a number in the gate, not a sentence in an ADR. verify: `grep -q 'META_CAP = 7' instrument/loaded-path-rules.sh && bash instrument/loaded-path-rules.sh --self-test | grep -q 'meta-prose'`
 - 2026-11-28 — a cut that "went to references/" is only real if the section is still there: four passes
   asserted homes without naming them. Fix: `instrument/hotpath.sh --emit` writes `evals/hotpath-ledger.md`,
-  whose "The refusals" table prices every declined cut. verify: `grep -q '## The refusals' evals/hotpath-ledger.md && bash instrument/hotpath.sh --check`
+  every row naming class, surviving home and gate, and a placeholder row is red. verify: `grep -q 'The refusals' evals/hotpath-ledger.md && bash instrument/hotpath.sh --self-test | grep -q 'ledger self-test: green'`
+- 2026-11-28 — `sweep.sh`'s default `*.json` counted `evals/hotpath.json` as a case and died on a Node stack
+  trace after 13 arms (`evals/runs/hotpath-trace-2026-11-28/02-case-glob-crash.txt`). Fix: the default is
+  `[0-9]*.json` and a matched file with no string `query` is skipped out loud. verify: `grep -q "\[0-9\]\*\.json" instrument/sweep.sh && bash instrument/selftest-case-glob.sh | grep -q 'case-glob: PASS'`

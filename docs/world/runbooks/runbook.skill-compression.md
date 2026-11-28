@@ -40,8 +40,8 @@ decision. Nothing here is started by reading this page: a step that has never be
 ## Open, ordered by cost
 
 1. Keep the gates green as the product changes. Cost: the snippet gate at 6.4-10.6 s and the budget
-   gate at 0.09 s, both offline. Blocker: none. Evidence: 81 blocks 0 failed, `TOTAL 33600` of
-   40000 bytes.
+   gate at 0.09 s, both offline. Blocker: none. Evidence: 81 blocks 0 failed, `TOTAL 34,370` of
+   40,000 bytes (`@measured 2026-11-28`).
 2. Read the 35 rendered variant trees. Cost: `instrument/ablate.sh --emit` is 4.9 s and about 3 MB
    under `/tmp`, offline, 0 requests (`@measured 2026-11-28`, 35 variants, 0 problems). Blocker:
    none. Evidence: `--self-test` renders all 35, verifies each still loads, and requires a planted

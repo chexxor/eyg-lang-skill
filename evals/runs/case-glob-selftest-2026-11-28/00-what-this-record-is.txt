@@ -1,0 +1,15 @@
+Record 00 - what this directory is
+Written 2026-11-28. This is an offline self-test of instrument/sweep.sh's case selection, run by
+`bash instrument/selftest-case-glob.sh`. No model was asked anything: the `pi` on PATH is a shim
+under the gitignored `.ai-work/` that prints one line and exits 0, so every .stat here records a
+shim call, not a provider request. 0.35 s wall, 0 requests, 0 spend.
+
+Three subdirectories, in the order the self-test runs them:
+- plant-only-decoys/ - a cases directory holding only data files (a copy of evals/hotpath.json and
+  a file whose `query` is null). sweep.sh exits 2 with "no case files matched" and launches 0 arms.
+  This is the red the gate can show: before the fix this shape crashed with a Node
+  ERR_INVALID_ARG_TYPE instead of refusing (see evals/runs/hotpath-trace-2026-11-28/02-case-glob-crash.txt).
+- mixed-explicit/ - one real case plus two decoys, `--cases '*.json'`: 1 arm, exit 0, and the line
+  "sweep: skipped 2 matched file(s) with no query string".
+- mixed-default/ - the same directory with no `--cases` at all: the default glob `[0-9]*.json`
+  matches the numbered case only, so 1 arm.

@@ -60,7 +60,7 @@ the command that re-checks each one. Task state and session narrative do not bel
 
 ## Where to look for a claim
 
-- entities: 14 · invariants: 8 · decisions: 8 · runbooks: 3 · traps: 32
+- entities: 14 · invariants: 8 · decisions: 8 · runbooks: 3 · traps: 33
 - suspect right now: docs.gap.configuration, docs.gap.features, lab.harness-trace, lab.instrument, lab.persona-lane, invariant.subject-left-clean, invariant.harness-parses
 - re-check everything: `npm run world` · gate: `npm run world:lint` · regenerate this index: `npm run world:map`
 <!-- END GENERATED -->

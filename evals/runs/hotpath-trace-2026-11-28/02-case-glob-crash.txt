@@ -1,0 +1,35 @@
+Record 02 - why sweep.log ends with a Node stack trace, and what it did not measure
+Written 2026-11-28 by instrument/sweep.sh's operator session. This file is an addition to the
+record; no file in this directory was edited.
+
+What happened, in order.
+
+1. The pass was launched with `instrument/sweep.sh --provider strata --model
+   qwen3.8-flash-next-q2_0 --cwd fixtures/d6752f1 --out evals/runs/hotpath-trace-2026-11-28
+   --arm skill --trace` and no `--cases`, so the case glob was the then-default `*.json`.
+2. `*.json` in `evals/` matches fourteen files: the thirteen cases and `evals/hotpath.json`, the
+   catalog this same goal generated. Glob expansion sorts lexically, so `hotpath.json` came last.
+3. The thirteen numbered cases ran and produced the thirteen `.stat` / `.trace.json` pairs counted
+   in `00-spend.txt` and `01-load-table.txt`. No arm for `hotpath.json` was ever sent: `run_one`
+   extracts the query with `node -e '...JSON.parse(...).query'`, `process.stdout.write(undefined)`
+   threw `ERR_INVALID_ARG_TYPE`, and `sweep.sh`'s `set -euo pipefail` stopped the script at that
+   point. The trace is the tail of `sweep.log`.
+4. Therefore the pass measured 13 arms and 15 requests (13 answered arms + 2 streams the provider
+   returned with `"stopReason":"error"`, retried), and the crash cost nothing in provider spend:
+   it died before the fourteenth `pi` call. Nothing was graded from a partial arm; there is no
+   `hotpath.skill.*` file in this directory, and there never could be.
+
+The first line of `sweep.log` - "subject: --cwd fixtures/d6752f1 must be a detached fixture, not a
+live working copy" - is from an earlier launch of the same pass that pointed `--cwd` at the
+repository root and was refused by the fixture check before any arm started. That launch is not
+part of this record; the arms it would have produced were discarded.
+
+The fix, and the offline proof of it, are in the harness: `instrument/sweep.sh`'s default case glob
+is now `[0-9]*.json`, and any matched file whose `query` is missing or not a string is skipped with
+a count printed. `instrument/selftest-case-glob.sh` proves both paths with a `pi` shim - 0.35 s
+wall, 0 provider requests, fixture 0 dirty - including the planted case: a directory of data files
+exits 2 with 0 arms rather than crashing.
+
+What this record means for the catalog: the load table in `01-load-table.txt` is the load table of
+the thirteen cases. A fourteenth "case" never existed; `hotpath.json` is data, not a query, and it
+is now excluded by name-shape rather than by luck.

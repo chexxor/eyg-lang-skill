@@ -35,8 +35,9 @@ opens is a different decision from a removal from the page every trigger loads.
 
 ## Decision
 
-A change to a loaded unit states its class. Six classes exist, and the class decides whether the
-change needs a model run.
+A change to a loaded unit states its class. Six classes describe a removal; a seventh, `ADDED`,
+describes an addition, because most of the ledger's deltas are bytes going *in*. The class decides
+whether the change needs a model run.
 
 | class: `CONTAINMENT` | the removed text is contained verbatim in a fence or table row that survives | `verify-snippets.sh` runs the surviving fence; `check-exits.py` re-runs the surviving row | `-91` B `Prove it` lead, `-48` B syntax Numbers, `-92` B effects parenthetical |
 | --- | --- | --- | --- |
@@ -45,6 +46,7 @@ change needs a model run.
 | class: `QUOTE-DRIFT` | quoted CLI output is a claim, and prose is the wrong place for a claim | `check-exits.py` runs the program and compares its output to the quote | 5 of 26 quotes were wrong; the paragraph moved into the script, 0 B |
 | class: `TOKEN-MEASURED` | the cost is a token figure, not a byte figure, and names its pi version, model and method | the probe records under `evals/runs/` | 4,708 B of `SKILL.md` loads as 3,198 tokens; 270 tokens of listing |
 | class: `ABLATION` | the effect of the removal on an arm | `instrument/ablate.sh --emit`, then a sweep of the variants | the 91-arm pass, priced in `BACKLOG.md`, never run |
+| class: `ADDED` | the delta is new text on a loaded page, not a removal | whatever gate re-derives the new claim: an executed fence, a re-run exit status, a live citation | `+1,363` B when the trap rows became fence pairs (`9987c34`), `+2,576` B for the Numbers section and its trap rows (`d1f6490`) |
 
 ### The four patterns that were safe, and can be reused
 
@@ -101,4 +103,7 @@ The three places a reader finds these rules are this page, the workspace skill
 `.agents/skills/skill-editing/SKILL.md` (the action rule an agent reads before editing the
 product), and `docs/world/traps.md` for the mechanical ones. A refusal is as recordable as a cut:
 the ledger rows for the Wrong/Right cells and the idiom sheet carry their figures and the
-command that would settle them.
+command that would settle them. `hotpath.sh --ledger-check` reads each row's delta against git and
+fails a row whose class is not one of the seven, or whose surviving home or gate is still the
+placeholder `run the gate, then name the class`; `--self-test` plants a false delta and a
+placeholder row and requires both to read red before the real ledger may read green.

@@ -28,7 +28,9 @@ If the class is `ABLATION`, do not cut. Write the figure and the command that wo
 
 ## Never
 - touch a fence, an example or a program: the block count (81, `@measured 2026-11-28`) is the guard;
-- cut a name a page needs to run - 13 of the 12 shared spans are vocabulary (`check-budget.sh` prints them);
+- cut a name a page needs to run: `check-budget.sh` prints the 12 code spans shared by more than
+  one loaded page today, and 13 of the 18 it found on 2026-11-21 were vocabulary ADR-007 forbids
+  cutting (`@measured 2026-11-28`);
 - call a second form of a fact a duplicate: trap cells are grep fragments, `Prove it` fences are
   complete programs (Wrong verbatim in 13 of 23 rows, Right in 14);
 - make a cut whose surviving copy you cannot name in one line.

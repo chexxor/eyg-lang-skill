@@ -5,16 +5,21 @@ Derived from `git ls-tree -r --long` by `instrument/hotpath.sh`: a row whose del
 longer matches git is a red gate, not a stale note. A cut is only as good as the home
 its fact survived in; a refusal is recorded here too, with the figure that priced it.
 
-| commit | date | loaded-path delta | class | the record |
-| --- | --- | --- | --- | --- |
-| 796221b | 2026-11-18 | +606 | additive | run the gate, then name the class |
-| 9987c34 | 2026-11-18 | +1363 | additive | run the gate, then name the class |
-| c875271 | 2026-11-18 | +1440 | additive | run the gate, then name the class |
-| 2bbd273 | 2026-11-18 | +512 | additive | run the gate, then name the class |
-| d1f6490 | 2026-11-19 | +2576 | additive | run the gate, then name the class |
-| e44ca53 | 2026-11-21 | +7643 | provable cuts | evals/runs/skill-loading-2026-11-20/12-shrink-provable.txt |
-| 8c788a8 | 2026-11-24 | +726 | additive | BACKLOG.md B9 |
-| e13863b | 2026-11-26 | +44 | additive | BACKLOG.md B14 |
+ADR-007's six classes - CONTAINMENT, OWNERSHIP, RULE-COUNT, QUOTE-DRIFT, TOKEN-MEASURED,
+ABLATION - are classes of removal. A delta that is not a removal is `ADDED`: the text is
+new, so the row names where it lives and the gate that keeps it true. A row whose home or
+gate is the placeholder is a red gate, not an unfinished note.
+
+| commit | date | loaded-path delta | class | the surviving home | the gate |
+| --- | --- | --- | --- | --- | --- |
+| 796221b | 2026-11-18 | +606 | ADDED | SKILL.md workflow rules and references/effects.md's overlay-policy section | verify-snippets.sh (the fence in the new section), check-links.sh (the paths it names) |
+| 9987c34 | 2026-11-18 | +1363 | ADDED | references/traps.md: six prose rows became eyg-fail/eyg fence pairs | verify-snippets.sh: 41 blocks then, 81 today |
+| c875271 | 2026-11-18 | +1440 | ADDED | references/traps.md: every row of the trap table is an executed fence pair | verify-snippets.sh: 57 blocks then, 81 today |
+| 2bbd273 | 2026-11-18 | +512 | ADDED | references/traps.md match-arm-pipe row; evals cases 11-13 | verify-snippets.sh: 59 blocks then, 81 today; the case rules are proven offline in evals/runs/new-case-rules-selftest-2026-11-18/ |
+| d1f6490 | 2026-11-19 | +2576 | ADDED | references/syntax.md ## Numbers and the traps rows for annotations, if/booleans and decimal literals | verify-snippets.sh: 67 blocks then, 81 today; check-exits.py re-derives the Exit column |
+| e44ca53 | 2026-11-21 | +7643 | ADDED (the cuts here are CONTAINMENT) | references/builtins.md's table, traps rows, the two traps/ programs | verify-snippets.sh, check-builtins.sh, check-budget.sh; every cut named in evals/runs/skill-loading-2026-11-20/12-shrink-provable.txt |
+| 8c788a8 | 2026-11-24 | +726 | ADDED (the cuts here are OWNERSHIP and QUOTE-DRIFT) | references/effects.md's effect lifecycle table replaces the restated bullets; the Exit column's text moved into a script | check-exits.py, check-grammar.sh, verify-snippets.sh |
+| e13863b | 2026-11-26 | +44 | ADDED | the one SKILL.md line that names scripts/check-tree.sh | scripts/check-tree.sh --self-test |
 
 ## The refusals
 
@@ -24,7 +29,7 @@ its fact survived in; a refusal is recorded here too, with the figure that price
 | `skill-idiom-sheet` rows shared with traps.md | 3 rows | the loaded page carries the trigger, the reference carries the exit status: two facts, not one | `instrument/ablate.sh --variant skill-idiom-sheet` |
 | `traps-donot` vs effects.md perform bullet | ~130 B | diagnosis framing vs semantics framing; which one a reader needs depends on how they arrived | `instrument/ablate.sh --variant traps-donot` |
 | the 12 shared code spans | 12 spans | 13 of the 18 in 2026-11-21 were vocabulary: a page that tells you to run a command must name it | `check-budget.sh` prints the list |
-| prose about how a gate works | ~130 B | the script re-derives the rule, so the page only needs the sentence that says when to run it | `bash instrument/meta-prose.sh --check` |
+| prose about how a gate works | ~130 B | the script re-derives the rule, so the page only needs the sentence that says when to run it | `bash instrument/loaded-path-rules.sh` |
 
 ## The applied cuts, by class
 
