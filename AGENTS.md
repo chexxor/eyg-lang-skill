@@ -62,6 +62,7 @@ Anything under a second is a loop; anything slower is an event and names its cos
 | the subject is unedited | `git -C fixtures/d6752f1 status --porcelain \| wc -l` | must print 0 |
 | the harness parses | `bash -n instrument/*.sh && node --check instrument/score.mjs && node --check instrument/aggregate.mjs && node --check instrument/profile.mjs` | offline |
 | why a recorded arm failed | `node instrument/profile.mjs <run-dir> [<run-dir> ...]` (`--self-test` proves it can classify) | 0.08 s, 260 arms read, 0 requests `@measured 2026-11-23` |
+| what an arm really carried | `node instrument/load-table.mjs <run-dir> --tokens` (`--self-test` offline) | 0.24 s, 13 arms, 0 requests `@measured 2026-11-28` |
 | the suite of the subject | `cd fixtures/d6752f1 && eyg script entry.eyg` | 6.1 s, 100 passed 0 failed |
 | one eval pass over 13 cases | `instrument/sweep.sh` + `instrument/grade.sh` | **an event**: sweep 1190-1321 s plus grade 216-259 s, ~130 provider requests; the serial default adds the arm walls (1108 s each on the LAN server) |
 | the launch gate (1-3 arms, never the pass) | `instrument/launch-gate.sh --provider <p> --model <m> --arms 3 --cwd fixtures/d6752f1 --out <run>` | **an event**: 1-3 arms, 0 spend on a declared-zero provider; it prints the wall twice (last attempt, then counting retried attempts at the cap); `--self-test` 3.1 s, 0 requests, records in the gitignored lab |

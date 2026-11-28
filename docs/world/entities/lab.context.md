@@ -4,9 +4,9 @@ type: entity
 owner: delegate
 status: current
 verified_at: 2026-11-28
-verify: "test -f AGENTS.md && test -f .agents/skills/eyg-run/SKILL.md && test -f .agents/skills/note-keeping/SKILL.md && test -f notes/eyg-expressions-skill.md && test -f notes/PURPOSE"
+verify: "test -f AGENTS.md && test -f .agents/skills/eyg-run/SKILL.md && test -f .agents/skills/note-keeping/SKILL.md && test -f notes/eyg-expressions-skill.md && test -f notes/PURPOSE && node instrument/load-table.mjs evals/runs/hotpath-trace-2026-11-28 --tokens | grep -q 'AGENTS.md file(s) per arm'"
 confidence: high
-sources: [AGENTS.md, .agents/skills/eyg-run/SKILL.md, .agents/skills/note-keeping/SKILL.md, notes/eyg-expressions-skill.md]
+sources: [AGENTS.md, .agents/skills/eyg-run/SKILL.md, .agents/skills/note-keeping/SKILL.md, notes/eyg-expressions-skill.md, instrument/load-table.mjs, evals/runs/hotpath-trace-2026-11-28/03-token-share.txt]
 supersedes: null
 superseded_by: null
 ---
@@ -24,6 +24,23 @@ that do not exist here (`bin/agent/gate.sh <pkg>`, `packages/**`, `eyg script en
 that root), and an eval arm must not read either the skill or the library. Path claims in the
 ported skills were fixed to this tree in the same commit that ported them - `fixtures/d6752f1/`
 is where the subject's guides and CLI reference live.
+
+## What an arm's context actually holds (counted from the records)
+
+An eval arm runs with `--cwd fixtures/d6752f1`, so its system prompt carries TWO `AGENTS.md`
+files: this workspace's (12,189 B) and the subject's `fixtures/d6752f1/AGENTS.md` (21,429 B),
+both `@measured 2026-11-28`. Counted from the 13-arm load-trace records with
+`node instrument/load-table.mjs evals/runs/hotpath-trace-2026-11-28 --tokens`
+(`@measured 2026-11-28`, 0.24 s wall, 0 requests, the subject left 0 dirty): 41,011 chars of
+system prompt per arm on average - 12,580 tokens, 39.3% of the mean 32,001 prompt tokens - of
+which 33,035 chars are those two files. The package put 6,094 chars per arm into the model on
+average (1,869 tokens, 5.8% of the prompt), 5,945 of them from the five loaded-path pages, and
+4 of the 13 arms read none of it. `traps.md` was read by no arm.
+
+The consequence for any size argument: "the loaded path is 29,166 chars" is a claim about the
+package, not about an arm. A byte cut from a reference page costs an arm something only if the
+arm opens that page, and the fixed context an arm carries regardless is four times the size of
+the whole loaded path.
 
 ## Not this
 

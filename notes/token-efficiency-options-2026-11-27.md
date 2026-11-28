@@ -1,7 +1,7 @@
 ---
 name: token-efficiency-options
 description: Every loading/analysis option still open for the package, each with its measured loaded bytes and lines (or its measured wall cost) beside a decision to implement or decline.
-date: 2026-11-27
+date: 2026-11-28
 ---
 
 The loaded cost of the package, restated from its own gate today:
@@ -34,6 +34,6 @@ Options, each with its measured cost and the decision:
 | Ablate one rule at a time through the G6 rubric | same event cost as the row above; the manifest itself is offline and free (`instrument/ablate.sh`, 0 requests) | DECLINED for the same reason, and this lane is explicitly NOT the G6 channel. |
 | Run the second persona (`fresh-reader.md`) as the control | 6 more sessions at these walls: 23,891 s of run wall already spent is one persona; the control doubles it | PARKED, not declined: `BACKLOG.md` B27 carries it with its trigger. One persona answers the question this goal asked; the control makes the answer falsifiable. |
 | Double the arms (N=2 per goal per arm) | 12 sessions instead of 6, ~47,782 s of run wall at the measured median 1,772 s | DECLINED. The lane's finding is a route difference present in 3 of 3 goals, not a count; the count would only buy a 5th answer of 6. |
-| A loaded-token probe (count tokens a real session loads) | 1 arm, 423 s on this provider (probe A's measured wall) | DECLINED: `pi -p --mode text` prints no token usage, so the number would come from the provider's own accounting, which is a local quantized model - not the hosted endpoint (B7's confound). Any token figure we printed would be about this server, not about the product. |
+| A loaded-token probe (count tokens a real session loads) | 1 arm, 423 s on this provider (probe A's measured wall) | DECLINED for a printed byte/token figure: `pi -p --mode text` prints no token usage, so the number would come from a local quantized model, not the hosted endpoint (B7's confound). **Superseded on 2026-11-28**: `sweep.sh --trace` runs `--mode json`, and `instrument/trace.mjs` keeps the provider-reported `promptTokens` per arm; `node instrument/load-table.mjs <run-dir> --tokens` now counts the system prompt and every tool result from those records, offline - 41,011 system chars vs 6,094 chars of package per arm on the 13-arm pass (`evals/runs/hotpath-trace-2026-11-28/03-token-share.txt`). |
 | The lane's own grader | 0.079-0.08 s, 0 requests, 0 loaded bytes (it lives in `instrument/`, which no session loads) | IMPLEMENTED - it is the whole analysis channel for this experiment. |
 | Keep SKILL.md as the only eager page | 4,784 B / 80 lines - the package's current shape | IMPLEMENTED (unchanged): the lane measured no eager page worth adding, and 5,630 B of headroom is not a reason to spend any of it. |

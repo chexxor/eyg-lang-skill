@@ -36,6 +36,7 @@ decision. Nothing here is started by reading this page: a step that has never be
 | Put the whole loaded path in one machine-readable catalog | offline, 0.04 s loop | `evals/hotpath.json` (35 units), `evals/hotpath-ledger.md` (8 commit rows + 5 refusals); gate `instrument/hotpath.sh --check` and `--self-test` |
 | Cap rules and gate-mentions on loaded pages | offline, 0.16 s loop | `instrument/loaded-path-rules.sh --self-test` prints planted red then green |
 | Record what a session actually loads | offline self-test, then 13 local arms | `instrument/trace.mjs --self-test`; `evals/runs/hotpath-trace-2026-11-28/` |
+| Count what an arm carries, without a request | offline, 0.24 s loop | `evals/runs/hotpath-trace-2026-11-28/03-token-share.txt`: 41,011 system chars per arm (12,580 tokens, 39.3% of the mean prompt) against 6,094 chars of package (1,869 tokens, 5.8%); gate `node instrument/load-table.mjs --self-test` |
 
 ## Open, ordered by cost
 
@@ -54,9 +55,12 @@ decision. Nothing here is started by reading this page: a step that has never be
    plus `grade.sh` on 91 answer files; 0 provider spend on the loopback model. Blocker: the
    operator's go-ahead. Command and price: `BACKLOG.md` B14. Evidence: a per-variant delta table
    under a new `evals/runs/` dir.
-5. Re-measure the loaded size in tokens rather than bytes. Cost: 1 request, about 30 s. Blocker: the
-   operator's go-ahead; until then every token figure in this tree stays UNVERIFIED. Evidence: one
-   printed count beside the byte table in `check-budget.sh` output.
+5. Re-measure the loaded size with a tokenizer rather than the 3.26 B/token estimate used so far.
+   Cost: 1 request, about 30 s. Blocker: the operator's go-ahead. What is already settled offline:
+   the arm-side numbers in `03-token-share.txt` are provider-reported prompt counts and character
+   counts of records that exist, not estimates - only the bytes-to-tokens conversion of a page that
+   nobody opened is an estimate, and for four of the thirteen arms the package contributed nothing at
+   all. Evidence when it closes: one printed count beside the byte table in `check-budget.sh` output.
 6. Run a fresh baseline-versus-skill pass with the changed skill. Cost: about 25 minutes wall and
    about 130 requests. Blocker: the operator's go-ahead. Evidence: a folded table in
    `evals/measured.md` naming its fixture, model and repeat count.
@@ -68,7 +72,7 @@ decision. Nothing here is started by reading this page: a step that has never be
 ```sh
 cd skills/eyg-expressions && ./scripts/verify-snippets.sh --subject ../../fixtures/d6752f1
 ./skills/eyg-expressions/scripts/check-budget.sh
-bash instrument/hotpath.sh --check && bash instrument/loaded-path-rules.sh
+bash instrument/hotpath.sh --check && bash instrument/loaded-path-rules.sh && node instrument/load-table.mjs evals/runs/hotpath-trace-2026-11-28 --tokens
 sh docs/check.sh && pi --world-model-check
 git -C fixtures/d6752f1 status --porcelain    # must print 0 lines
 ```

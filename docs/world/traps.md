@@ -93,3 +93,9 @@ tool calls to a wrong assumption.
 - 2026-11-28 — a `.stat` line read as exactly four fields (`rc wall model retries=k`) mis-parses every arm once
   the load trace appends `loaded=` and `answered=`: the launch gate reported 0 arms and died in its own arithmetic,
   and `selftest-serial.sh` read the loaded model as the retry count. verify: `grep -qF "retries=[0-9]*" instrument/launch-gate.sh && grep -qF "retries_of" instrument/selftest-serial.sh && grep -qF "retries=2" instrument/selftest-retry.sh`
+- 2026-11-28 — `--cwd <fixture>` keeps the arm out of the skill but puts the SUBJECT's own `AGENTS.md`
+  (21,429 B at `fixtures/d6752f1/AGENTS.md`, which says "When writing eyg code read the syntax guide")
+  beside this workspace's (12,189 B) in every arm's prompt: a base arm is not guidance-free. verify: `grep -qF 'fixtures/d6752f1/AGENTS.md' evals/runs/hotpath-trace-2026-11-28/03-token-share.txt && grep -q 'When writing eyg code' fixtures/d6752f1/AGENTS.md`
+- 2026-11-28 — a pass is not context-frozen: `AGENTS.md` is read from the working tree at each arm's start,
+  so the 13-arm trace pass carried two contexts (32,802 chars in 9 arms, 33,558 in 4) because the file was
+  edited mid-pass. Fix: commit before launching; `load-table.mjs --tokens` warns when they differ. verify: `grep -q 'WARNING: the project instructions were not the same' evals/runs/hotpath-trace-2026-11-28/03-token-share.txt && grep -q 'were not the same for every arm' instrument/load-table.mjs`
