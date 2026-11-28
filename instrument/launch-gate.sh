@@ -128,9 +128,13 @@ PATH="$shim:$PATH" "$lab/instrument/sweep.sh" "${sweep_args[@]}"
 total=0; answered=0; aborted=0; retries=0; walls='' fullwalls=''
 for f in "$out"/*.stat; do
   [ -e "$f" ] || continue
-  read -r rc wall model_seen retries_field < "$f"
+  # The .stat line is "<rc> <wall>s <requested-model> retries=<k> loaded=<id> answered=<yes|no>".
+  # The last two fields arrived with the 2026-11-28 load trace, so reading exactly four fields
+  # silently mis-parses every arm: a stale read makes the gate report 0 arms and a zero wall.
+  # Grepping the retry count is what survives a format change.
+  read -r rc wall model_seen rest < "$f"; rest="${rest:-}"
   w="${wall%s}"
-  k="${retries_field#retries=}"; [ "$k" = "$retries_field" ] && k=0
+  k="$(grep -o 'retries=[0-9]*' <<< "$rest" | head -1)"; k="${k#retries=}"; [ -z "$k" ] && k=0
   # A .stat wall is the LAST attempt only (sweep.sh resets `start` per attempt), so a retried
   # arm is reported at its final attempt. Add the attempts back: each one cost the cap, each
   # sleep was retry_sleep x attempt. Upper bound, since a text-shaped abort returns faster.
@@ -138,7 +142,7 @@ for f in "$out"/*.stat; do
   total=$((total + 1)); retries=$((retries + k)); walls="$walls $w" fullwalls="$fullwalls $fw"
   if [ "$rc" = 124 ] || grep -q 'Request was aborted' "${f%.stat}.err" 2>/dev/null; then aborted=$((aborted + 1))
   elif [ "$rc" = 0 ] && [ -s "${f%.stat}.txt" ]; then answered=$((answered + 1)); fi
-  printf '  arm %-34s rc=%-3s wall=%ss %s\n' "$(basename "${f%.stat}")" "$rc" "$w" "$retries_field"
+  printf '  arm %-34s rc=%-3s wall=%ss retries=%s %s\n' "$(basename "${f%.stat}")" "$rc" "$w" "$k" "$rest"
 done
 mid="$(printf '%s\n' $walls | sort -n | awk '{a[NR]=$1} END {print a[int((NR+1)/2)]}')"
 maxw="$(printf '%s\n' $walls | sort -n | tail -1)"
