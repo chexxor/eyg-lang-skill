@@ -3,7 +3,7 @@ id: lab.harness-trace
 type: entity
 owner: delegate
 status: suspect
-verified_at: 2026-11-28
+verified_at: 2026-11-29
 verify: "node --check instrument/trace.mjs && node --check instrument/load-table.mjs && node instrument/trace.mjs --self-test && node instrument/load-table.mjs --self-test && grep -q -- '--trace' instrument/sweep.sh && grep -q 'loaded=' instrument/sweep.sh && grep -q '9 of 13' evals/runs/hotpath-trace-2026-11-28/01-load-table.txt && test \"$(ls evals/runs/hotpath-trace-2026-11-28/*.stat | wc -l)\" -eq 13"
 confidence: high
 sources: [instrument/trace.mjs, instrument/sweep.sh, instrument/load-table.mjs, evals/runs/hotpath-trace-2026-11-28/]

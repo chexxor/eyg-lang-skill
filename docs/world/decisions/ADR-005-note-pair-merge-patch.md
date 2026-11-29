@@ -3,7 +3,7 @@ id: ADR-005-note-pair-merge-patch
 type: adr
 owner: delegate
 status: accepted
-verified_at: 2026-11-28
+verified_at: 2026-11-29
 verify: "test -f notes/patches/B10-eyg-lang-note-merge.patch && grep -q '^+++ notes/eyg-expressions-skill.md' notes/patches/B10-eyg-lang-note-merge.patch && git -C ../eyg-lang show chexxor:notes/eyg-expressions-skill.md | grep -q 'The package lives outside the language repository' && grep -q 'NOT applied' docs/world/decisions/ADR-005-note-pair-merge-patch.md"
 confidence: high
 sources: [notes/patches/B10-eyg-lang-note-merge.patch, notes/eyg-expressions-skill.md, docs/world/entities/lab.context.md, docs/world/decisions/ADR-001-instrument-outside-language-repo.md]

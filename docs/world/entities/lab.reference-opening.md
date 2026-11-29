@@ -3,7 +3,7 @@ id: lab.reference-opening
 type: entity
 owner: delegate
 status: current
-verified_at: 2026-11-28
+verified_at: 2026-11-29
 verify: "grep -q '^## Read first' skills/eyg-expressions/SKILL.md && grep -q 'references/syntax.md' skills/eyg-expressions/SKILL.md && grep -q 'references/builtins.md' skills/eyg-expressions/SKILL.md && test -f notes/client-report-skill-loading.md"
 confidence: medium
 sources: [skills/eyg-expressions/SKILL.md, notes/client-report-skill-loading.md, docs/world/decisions/ADR-004-skill-content-budget.md, evals/runs/skill-loading-2026-11-20/50-read-first-body.txt]

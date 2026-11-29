@@ -3,7 +3,7 @@ id: lab.persona-lane
 type: entity
 owner: delegate
 status: suspect
-verified_at: 2026-11-28
+verified_at: 2026-11-29
 verify: "test -f instrument/personas/regular-user.md && test -f instrument/personas/fresh-reader.md && grep -qE \"^...persona\" instrument/personas/regular-user.md && [ \"$(grep -cE \"^...goal \" instrument/personas/regular-user.md)\" -eq 3 ] && bash -n instrument/persona-run.sh && node --check instrument/p-lane-score.mjs && grep -q \"p-lane-score.mjs\" instrument/persona-run.sh && node instrument/p-lane-score.mjs --self-test > /dev/null && grep -q \"0 requests billed\" evals/runs/persona-2026-11-27/00-spend.txt"
 confidence: high
 sources: [instrument/personas/regular-user.md, instrument/personas/fresh-reader.md, instrument/persona-run.sh, instrument/p-lane-score.mjs, evals/runs/persona-2026-11-27/00-spend.txt, evals/runs/persona-2026-11-27/11-lane-verdict.txt, evals/measured.md]

@@ -1,0 +1,32 @@
+# What moving references/traps.md's Exit column into a command would actually cost - 0 requests
+# @measured 2026-11-28 by: python3 skills/eyg-expressions/scripts/check-exits.py --price
+
+exit column: 843 chars of text + 77 chars of separator = 920 B of the 10018 B page (23 rows, 26 exit claims)
+printed from the CLI instead: 1945 chars in one tool result, 1025 more than the column removes, after a tool call the reader would have to make
+exit statuses: [1] - a constant the gate already proves
+
+## How the number was read
+
+- 920 B is the cost of the column in the loaded page: every row's Exit cell plus the ` | ` the
+  column adds to each row plus the header. Stripping the column from a copy of the page with a
+  script measures the same 920 B (10,018 B -> 9,093 B, `@measured 2026-11-28`).
+- 1,945 chars is what a `check-exits.py --table` would print: for each of the 23 rows, the trap
+  name and the exit status plus the first `error:` line the CLI really emits for the linked
+  program. The CLI's full message is longer than the page's elided quote - the page writes
+  `unexpected '+' ... leftover tokens`, the CLI prints
+  `error: unexpected `+` at position 12 — the expression is complete but there are leftover tokens`.
+- The exit status is not a fact the column carries per row: all 26 claims are exit 1, and
+  check-exits.py proves each program's exit code against the CLI, so the "1," in every cell is a
+  verified constant. The message fragment is the only information in the column, and the fences in
+  the "Prove it" section hold programs, not output, so the fragment lives nowhere else on the path.
+- 0 of the 13 arms in this trace opened references/traps.md at all
+  (03-token-share.txt: "read by no arm: `skills/eyg-expressions/references/traps.md`"), so a cut
+  to this page saves 0 tokens on the pass that was measured.
+
+## The decision
+
+Refused, in `evals/hotpath-ledger.md`'s refusals table. Moving the column into a command output
+costs 1,025 more chars than it removes for the reader who needs it, and removes 920 B that the
+measured arms never paid. The gate that would settle it is
+`instrument/ablate.sh --variant traps-exit-column` - a paired run, one arm with the column, one
+with it replaced by the pointer, scored on EXEC and rubric rather than on prompt tokens.

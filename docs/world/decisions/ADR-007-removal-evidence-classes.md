@@ -3,7 +3,7 @@ id: ADR-007-removal-evidence-classes
 type: adr
 owner: delegate
 status: accepted
-verified_at: 2026-11-28
+verified_at: 2026-11-29
 verify: "grep -q 'class: `CONTAINMENT`' docs/world/decisions/ADR-007-removal-evidence-classes.md && grep -q 'class: `ABLATION`' docs/world/decisions/ADR-007-removal-evidence-classes.md && grep -q 'four patterns' docs/world/decisions/ADR-007-removal-evidence-classes.md && test -f evals/runs/skill-loading-2026-11-20/12-shrink-provable.txt && test -f instrument/ablate.sh"
 confidence: high
 sources: [evals/runs/skill-loading-2026-11-20/12-shrink-provable.txt, BACKLOG.md, notes/skill-compression-research.md, docs/world/decisions/ADR-004-skill-content-budget.md, instrument/ablate.sh, skills/eyg-expressions/SKILL.md]

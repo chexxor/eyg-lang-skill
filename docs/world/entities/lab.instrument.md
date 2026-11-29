@@ -3,7 +3,7 @@ id: lab.instrument
 type: entity
 owner: delegate
 status: suspect
-verified_at: 2026-11-28
+verified_at: 2026-11-29
 verify: "test -x instrument/sweep.sh && test -x instrument/grade.sh && bash -n instrument/sweep.sh && bash -n instrument/grade.sh && node --check instrument/score.mjs && node --check instrument/aggregate.mjs && test -x instrument/selftest-retry.sh && bash -n instrument/selftest-retry.sh && test -x instrument/selftest-serial.sh && bash -n instrument/selftest-serial.sh && test -x instrument/launch-gate.sh && bash -n instrument/launch-gate.sh && grep -q 'Request was aborted' instrument/sweep.sh && grep -q 'chunk=0 serial=1' instrument/sweep.sh && grep -q 'launch-gate: every arm answered' instrument/launch-gate.sh && grep -q 'PASS' evals/runs/serial-path-selftest-2026-11-23/00-selftest.txt && grep -q 'not a detached fixture' instrument/sweep.sh && grep -q -- '--trace' instrument/sweep.sh && node --check instrument/trace.mjs && node --check instrument/load-table.mjs"
 confidence: high
 sources: [instrument/sweep.sh, instrument/grade.sh, instrument/score.mjs, instrument/aggregate.mjs, instrument/selftest-retry.sh, instrument/selftest-serial.sh, instrument/launch-gate.sh, skills/eyg-expressions/scripts/verify-snippets.sh, evals/measured.md, evals/runs/serial-path-selftest-2026-11-23/00-selftest.txt]

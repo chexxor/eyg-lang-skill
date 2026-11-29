@@ -3,7 +3,7 @@ id: docs.gap.install
 type: entity
 owner: delegate
 status: current
-verified_at: 2026-11-28
+verified_at: 2026-11-29
 verify: "grep -q '\"skills\":' package.json && grep -q './CHANGELOG.md' package.json && git remote get-url chexxor | grep -q 'chexxor/eyg-lang-skill' && test -n \"$(git rev-parse chexxor/main)\""
 confidence: high
 sources: [package.json, .pi/settings.json, docs/guides/start-here.md]

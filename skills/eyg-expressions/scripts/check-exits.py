@@ -19,7 +19,10 @@ around a token are treated as the same quote.
 Offline except for the `eyg` binary: 0 provider requests.
 
   ./check-exits.py [--page <traps.md>] [--eyg <binary>] [--verbose]
-  ./check-exits.py --self-test    # plants four violations, each must go red
+  ./check-exits.py --self-test    # plants five violations, each must go red
+  ./check-exits.py --price        # what the Exit column costs on the page, and what printing it
+                                  # from the CLI instead would cost: the number behind the refusal
+                                  # recorded in evals/hotpath-ledger.md
 """
 import argparse
 import re
@@ -174,6 +177,39 @@ def check(page, eyg, root, verbose=False):
     return rows, checked, problems
 
 
+def derive(name, fences, root, eyg):
+    """The Exit cell the CLI would print for a row: 'N, <first error line>' per linked program."""
+    cells = []
+    for program in CHECKS.get(name, []):
+        src = fences[program[1]] if program[0] == "fence" else program[1]
+        cmd = [eyg, "script", str(root / program[1])] if program[0] == "script" else [eyg, "check", "-c", src]
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        first = next((l for l in (p.stdout + p.stderr).splitlines() if l.startswith("error:")),
+                     "(no error line)")
+        cells.append(f"{p.returncode}, `{first}`")
+    return "; ".join(cells)
+
+
+def price(page, eyg, root):
+    """Two numbers, measured, not argued: the bytes the Exit column takes in the loaded page, and
+    the characters a `--table` printing of the same column would put in a tool result."""
+    text = Path(page).read_text()
+    rows = table_rows(text.splitlines())
+    fences = fail_fences(text)
+    cells = sum(len(c) for _, c in rows)
+    pipes = 3 * len(rows) + len("| Exit |")          # the column separator each row adds
+    derived = [f"{name} | {derive(name, fences, root, eyg)}" for name, _ in rows]
+    codes = {code for _, cell in rows for code, _ in parse_exit_cell(cell)}
+    claims = sum(len(parse_exit_cell(c)) for _, c in rows)
+    print(f"exit column: {cells} chars of text + {pipes} chars of separator = {cells + pipes} B of "
+          f"the {len(text)} B page ({len(rows)} rows, {claims} exit claims)")
+    printed = sum(len(d) for d in derived) + len("| Trap | Exit |\n| --- | --- |\n")
+    print(f"printed from the CLI instead: {printed} chars in one tool result, {printed - cells - pipes} "
+          "more than the column removes, after a tool call the reader would have to make")
+    print(f"exit statuses: {sorted(codes)} - {'a constant the gate already proves' if len(codes) == 1 else 'not a constant'}")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--page", default=str(PAGE))
@@ -181,8 +217,11 @@ def main():
     ap.add_argument("--root", default=str(PAGE.parent.parent), help="package root, for the traps/ files")
     ap.add_argument("--verbose", action="store_true")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--price", action="store_true")
     args = ap.parse_args()
 
+    if args.price:
+        return price(args.page, args.eyg, Path(args.root))
     if args.self_test:
         return self_test(args)
 
@@ -205,6 +244,9 @@ def self_test(args):
          "1, `missing variable '!list_map'`", "1, `builtin undefined: !list_map`"),
         ("a row the table has but the script does not link",
          "| a heterogeneous list |", "| an unlinked row |"),
+        ("a row whose Exit cell has been deleted - the shape a move to `--table` would leave",
+         "| a `#` comment | `let x = 1 # one` | `let x = 1 // one` | 1, `invalid content identifier (CID)` |",
+         "| a `#` comment | `let x = 1 # one` | `let x = 1 // one` |"),
     ]
     bad = 0
     for label, old, new in plants:

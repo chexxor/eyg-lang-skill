@@ -3,7 +3,7 @@ id: runbook.close-doc-gaps
 type: runbook
 owner: delegate
 status: current
-verified_at: 2026-11-28
+verified_at: 2026-11-29
 verify: "grep -q docs.gap.install docs/world/runbooks/runbook.close-doc-gaps.md && grep -q docs.gap.configuration docs/world/runbooks/runbook.close-doc-gaps.md && grep -q docs.gap.features docs/world/runbooks/runbook.close-doc-gaps.md && grep -q docs.gap.edges docs/world/runbooks/runbook.close-doc-gaps.md"
 confidence: high
 sources: [docs/guides/reference.md, docs/guides/measured-index.md, docs/guides/start-here.md, docs/world/entities/docs.gap.install.md, docs/world/decisions/ADR-003-doc-audiences-and-kinds.md]
