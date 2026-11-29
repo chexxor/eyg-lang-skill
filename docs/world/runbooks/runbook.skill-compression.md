@@ -33,7 +33,11 @@ decision. Nothing here is started by reading this page: a step that has never be
 | Make the future measurement cheap | offline, 0.12 s dry run | `13-ablation-harness.txt`; `instrument/ablate.sh` never calls `pi` |
 | One installer, one copy | offline, 0.63 s self-test | `14-install-multi-harness.txt`; `lab.install` |
 | Name the evidence class of every removal | offline | `docs/world/decisions/ADR-007-removal-evidence-classes.md`; `.agents/skills/skill-editing/SKILL.md` |
-| Put the whole loaded path in one machine-readable catalog | offline, 0.04 s loop | `evals/hotpath.json` (35 units), `evals/hotpath-ledger.md` (8 commit rows + 5 refusals); gate `instrument/hotpath.sh --check` and `--self-test` |
+| Put the whole loaded path in one machine-readable catalog | offline, 0.04 s loop | `evals/hotpath.json` (34 units), `evals/hotpath-ledger.md` (7 commit rows + 6 refusals); gate `instrument/hotpath.sh --check` and `--self-test` |
+| Price every cuttable unit from arms that already ran | offline, 0.24 s loop | `evals/runs/hotpath-trace-2026-11-28/04-cut-prices.txt`; `node instrument/load-table.mjs --price <run-dir>` |
+| Take 1,709 chars out of the loaded path, each with a surviving home | offline, snippet gate 81 blocks 0 failed | `evals/hotpath-ledger.md` row `51a19f3`; loaded path 29,166 -> 27,457 chars (`@measured 2026-11-29`) |
+| Decide the traps.md Exit column by measuring it | offline, 0 requests | refused: stripping the column removes 925 B, printing it from the CLI puts 1,945 chars in one tool result; `evals/runs/hotpath-trace-2026-11-28/05-exit-column-price.txt` |
+| Measure the real per-arm wall without launching a pass | 3 local arms, 0 billed | `evals/runs/launch-gate-2026-11-29-3arm/00-gate.txt`: walls 49 s, 34 s, 30 s; median 34 s; `instrument/launch-gate.sh --self-test` 3.2 s, 0 requests |
 | Cap rules and gate-mentions on loaded pages | offline, 0.16 s loop | `instrument/loaded-path-rules.sh --self-test` prints planted red then green |
 | Record what a session actually loads | offline self-test, then 13 local arms | `instrument/trace.mjs --self-test`; `evals/runs/hotpath-trace-2026-11-28/` |
 | Count what an arm carries, without a request | offline, 0.24 s loop | `evals/runs/hotpath-trace-2026-11-28/03-token-share.txt`: 41,011 system chars per arm (12,580 tokens, 39.3% of the mean prompt) against 6,094 chars of package (1,869 tokens, 5.8%); gate `node instrument/load-table.mjs --self-test` |
@@ -45,16 +49,17 @@ decision. Nothing here is started by reading this page: a step that has never be
    40,000 bytes (`@measured 2026-11-28`).
 2. Read the 35 rendered variant trees. Cost: `instrument/ablate.sh --emit` is 4.9 s and about 3 MB
    under `/tmp`, offline, 0 requests (`@measured 2026-11-28`, 35 variants, 0 problems). Blocker:
-   none. Evidence: `--self-test` renders all 35, verifies each still loads, and requires a planted
-   bogus variant to fail.
+   none. Evidence: `--self-test` renders all 35, verifies each still loads, plants a paired
+   regression in a synthetic run pair and catches it, then reads a clean pair green
+   (`@measured 2026-11-29`, 4.7 s, 0 requests).
 3. Decide the three refused cuts (the idiom sheet, the 1,802 bytes of example cells, the two-home
    perform bullet). Blocker: row 4, because the decision is about effect on an arm. Evidence when
-   it closes: a per-section delta in a new `evals/runs/` record.
-4. Run the prioritised leave-one-out sweep: the 7 units with no gate and the most bytes over the 13
-   cases = 91 arms. Cost: the serial arm wall measured in the 2026-11-28 load-trace pass, times 91,
-   plus `grade.sh` on 91 answer files; 0 provider spend on the loopback model. Blocker: the
-   operator's go-ahead. Command and price: `BACKLOG.md` B14. Evidence: a per-variant delta table
-   under a new `evals/runs/` dir.
+   it closes: a paired GREEN/RED verdict per unit from `instrument/ablate.sh --pair-score`.
+4. Run the paired pilot: 8 units an arm actually pays for x 13 cases x 2 arms + 26 shared control
+   arms = 234 serial arms. Cost: at the walls the launch gate measured on 2026-11-29 (median 34 s,
+   slowest 49 s) that is 2.2-3.2 h of sweep plus 400-470 s of grading, 234 requests, 0 billed on the
+   loopback provider. Blocker: the operator's go-ahead. Command and price: `BACKLOG.md` B14.
+   Evidence: a per-unit paired verdict table under a new `evals/runs/` dir.
 5. Re-measure the loaded size with a tokenizer rather than the 3.26 B/token estimate used so far.
    Cost: 1 request, about 30 s. Blocker: the operator's go-ahead. What is already settled offline:
    the arm-side numbers in `03-token-share.txt` are provider-reported prompt counts and character

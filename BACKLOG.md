@@ -264,35 +264,66 @@ The pass ran: `evals/runs/2026-11-21-strata-iqs-n5/` with `fixture.txt` naming p
   makes worse on answered arms except 06-no-trigger-gleam (a skill arm emitted a fence where the
   case asks for none) and 12's one forbid-hit arm.
 
-## B14. The leave-one-out ablation of the skill's own units (generated, never run)
+## B14. The paired leave-one-out of the skill's own units (designed and priced, never run)
 
 `instrument/ablate.sh` renders 35 variant skill trees offline - one named unit removed each - and
-verifies each variant still loads. It never calls `pi`, so it has spent nothing. The unit list is
-`evals/hotpath.json`'s, read from the same MANIFEST (`@measured 2026-11-28`: `--self-test` renders
-35 variants, 0 problems, 4.9 s, 0 requests).
+verifies each variant still loads. `--pair` prints, per unit, the two command lines that answer the
+question about that unit; `--pair-score <control dir> <variant dir>` reads two graded run dirs and
+prints RED on the first behaviour that passes with the unit and fails without it. None of it calls
+`pi` (`@measured 2026-11-29`: `--self-test` renders 35 variants, 0 problems, 4.7 s, 0 requests, and
+it plants a paired regression in a synthetic run pair, catches it, then reads a clean pair green).
 
-- **trigger**: anyone proposes deleting a unit, or the load table in
-  `evals/runs/hotpath-trace-2026-11-28/01-load-table.txt` shows a unit no arm opens.
-- **the prioritised 91 arms**: the seven units with no gate and the most bytes - `examples-dir`
-  (3,908 B), `traps-dir` (1,296 B), `effects-lifecycle` (1,171 B), `skill-read-when` (1,127 B),
-  `syntax-blocks-let` (1,031 B), `traps-donot` (991 B), `syntax-imports` (915 B) - 7 x 13 cases.
-  `instrument/ablate.sh` prices it at 0.75x the 130-arm pass: ~897-995 s of sweep, ~162-195 s of
-  grading (`@measured 2026-11-28`, from its own dry run).
-- **the exact command line** (offline half, then the arms one at a time):
+- **the decision variable is pass/fail, not tokens.** A byte removed from a page an arm never opens
+  saves that arm nothing: 4 of 13 arms opened no package file at all and 0 of 13 opened
+  `references/traps.md` (`evals/runs/hotpath-trace-2026-11-28/01-load-table.txt`), and the whole
+  package is 6,094 chars of a 41,011-char prompt (`03-token-share.txt`). So the paired design scores
+  EXEC and MARK from `instrument/score.mjs`, not prompt length. A unit is proven lossless only when
+  ZERO paired behaviours move from pass (control) to fail (variant).
+- **trigger**: anyone proposes deleting a unit, or a refused cut in `evals/hotpath-ledger.md` needs
+  the class `ABLATION` rather than a judgement.
+- **the pilot: the 8 units an arm actually pays for.** Of the 12 offline-safe units (no fence, no
+  gate), 4 price at 0 chars per arm because no arm ever opened their page - `examples-dir`,
+  `traps-dir`, `traps-donot`, `traps-parse` - so a pair over them can only measure nothing. The 8
+  with a non-zero price, bytes and expected chars per arm (`@measured 2026-11-29`, the same table in
+  `evals/runs/hotpath-trace-2026-11-28/04-cut-prices.txt`):
+  `skill-workflow` 871 B / 685 chars, `skill-read-when` 627 B / 492, `skill-false-friends` 420 B / 330,
+  `skill-do-not` 289 B / 227, `skill-read-first` 287 B / 226, `effects-lifecycle` 1,062 B / 172,
+  `effects-list` 387 B / 63, `effects-adding` 211 B / 34.
+- **the arms**: one shared control run (13 cases x 2 arms = 26) plus 8 variants x 13 cases x 2 arms
+  = 208. **234 serial arms, 234 requests.**
+- **the walls, measured, not guessed**: the 3-arm launch gate on 2026-11-29 with nothing else in
+  flight reported 49 s, 34 s, 30 s - median 34 s, slowest 49 s, 3 arms, 3 answered, 0 retries, 3
+  requests, 0 billed, fixture 0 dirty (`evals/runs/launch-gate-2026-11-29-3arm/00-gate.txt`). The
+  single-arm probe earlier the same day took 842 s
+  (`evals/runs/launch-gate-2026-11-29/01-happy-print-list.skill.stat`); the two figures are not yet
+  reconciled, so warm the server with one throwaway arm before timing the pass.
+- **the price**: 234 x 34 s = 7,956 s (2.2 h) at the median wall, 11,466 s (3.2 h) at the slowest.
+  Grading 234 answer files at the pass's measured 1.7-2.0 s per arm is 400-470 s. Total about 2.3-3.4
+  h of wall, 234 requests, 0 billed on the loopback `strata` provider (declared cost all zero).
+  The full 35-variant plan is 26 + 35 x 26 = 936 arms, 8.8-12.8 h at the same walls: nobody is
+  proposing it.
+- **the exact command line** (offline half first, then the arms one at a time):
   ```sh
-  bash instrument/ablate.sh --emit --variant examples-dir --variant traps-dir --variant effects-lifecycle \
-    --variant skill-read-when --variant syntax-blocks-let --variant traps-donot --variant syntax-imports
-  for v in examples-dir traps-dir effects-lifecycle skill-read-when syntax-blocks-let traps-donot syntax-imports; do
+  bash instrument/ablate.sh --pair          # the plan, offline, 0 requests
+  bash instrument/sweep.sh --provider strata --model qwen3.8-flash-next-q2_0 --arm skill --serial --trace \
+    --cwd fixtures/d6752f1 --skill skills/eyg-expressions --cases '[0-9]*.json' --repeat 2 \
+    --out evals/runs/paired-2026-11-29-control
+  for v in skill-workflow skill-read-when skill-false-friends skill-do-not skill-read-first \
+           effects-lifecycle effects-list effects-adding; do
     bash instrument/sweep.sh --provider strata --model qwen3.8-flash-next-q2_0 --arm skill --serial --trace \
-      --cwd fixtures/d6752f1 --skill /tmp/eyg-ablation/$v/eyg-expressions --out evals/runs/ablation-2026-11-28-$v
-    bash instrument/grade.sh evals/runs/ablation-2026-11-28-$v --repo-cwd fixtures/d6752f1 --contexts evals/contexts
+      --cwd fixtures/d6752f1 --skill /tmp/eyg-ablation/$v/eyg-expressions --cases '[0-9]*.json' --repeat 2 \
+      --out evals/runs/paired-2026-11-29-$v
+    bash instrument/grade.sh evals/runs/paired-2026-11-29-control evals/runs/paired-2026-11-29-$v \
+      --repo-cwd fixtures/d6752f1 --contexts evals/contexts
+    bash instrument/ablate.sh --pair-score evals/runs/paired-2026-11-29-control evals/runs/paired-2026-11-29-$v
   done
   git -C fixtures/d6752f1 checkout HEAD -- .; git -C fixtures/d6752f1 status --porcelain | wc -l   # 0
   ```
-- **blocker**: the operator's go-ahead - 91 serial arms on the loopback server is an event, not a
-  loop. The full 35-variant plan is 455 arms; nobody is proposing that.
-- **closes when**: a per-unit delta table under `evals/runs/`, and `ADR-004` amended with what the
-  deltas say about the idiom sheet and the example cells.
+- **blocker**: the operator's go-ahead - 234 serial arms is an event, not a loop, and the launch gate
+  exists precisely so an event is never launched on an unmeasured wall.
+- **closes when**: every pilot unit has a GREEN or RED verdict recorded under `evals/runs/`, the
+  ledger refusals gain their `ABLATION` class, and `ADR-004` is amended with what the pairs say about
+  the idiom sheet and the example cells.
 
 ## B15. RESOLVED 2026-11-21: the loaded-token probe ran (3 local arms, 86 s wall, 0 provider spend)
 
