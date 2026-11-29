@@ -20,6 +20,7 @@ gate is the placeholder is a red gate, not an unfinished note.
 | e44ca53 | 2026-11-21 | +7643 | ADDED (the cuts here are CONTAINMENT) | references/builtins.md's table, traps rows, the two traps/ programs | verify-snippets.sh, check-builtins.sh, check-budget.sh; every cut named in evals/runs/skill-loading-2026-11-20/12-shrink-provable.txt |
 | 8c788a8 | 2026-11-24 | +726 | ADDED (the cuts here are OWNERSHIP and QUOTE-DRIFT) | references/effects.md's effect lifecycle table replaces the restated bullets; the Exit column's text moved into a script | check-exits.py, check-grammar.sh, verify-snippets.sh |
 | e13863b | 2026-11-26 | +44 | ADDED | the one SKILL.md line that names scripts/check-tree.sh | scripts/check-tree.sh --self-test |
+| 51a19f3 | 2026-11-28 | -1709 | OWNERSHIP and CONTAINMENT | the four traps to the idiom table that already lists them; the gate list to the scripts' own headers and the workspace AGENTS.md, which every arm carries; pinning to references/syntax.md's imports section; the section names to the headings themselves; the Do-not bullets to the trap rows that prove them with fences | verify-snippets.sh (81 blocks, 0 failed, unchanged), check-links.sh, check-grammar.sh, check-exits.py, check-tree.sh, loaded-path-rules.sh; the price of every unit is in evals/runs/hotpath-trace-2026-11-28/04-cut-prices.txt |
 
 ## The refusals
 

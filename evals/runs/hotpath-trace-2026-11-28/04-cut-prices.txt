@@ -1,0 +1,45 @@
+# What cutting each catalog unit would cost an arm - estimated from 13 recorded arms, 0 requests
+
+Expected chars per arm = unit bytes x the fraction of its page the arms read. ADR-007 forbids cutting a unit
+that carries a fence; a unit with a gate may only be cut if that gate still passes after the cut. The fraction
+is measured on the pages as they are now, so it drifts as pages shrink.
+
+| unit | page | selector | bytes | fences | gate | arms that opened the page | page read fraction | expected chars per arm | expected tokens per arm | can a cut be proven offline? | evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| builtins-page | references/builtins.md | file | 4874 | 3 | verify-snippets.sh,check-builtins.sh | 6 of 13 | 24.5% | 1192 | 365.6 | no - carries a fence (ADR-007) | gate-derived |
+| skill-workflow | SKILL.md | Workflow | 871 | 0 | none | 9 of 13 | 78.6% | 685 | 210.1 | yes - no fence, nothing depends on it | unmeasured |
+| skill-read-when | SKILL.md | Read when you need more | 626 | 0 | none | 9 of 13 | 78.6% | 492 | 150.9 | yes - no fence, nothing depends on it | unmeasured |
+| skill-description | SKILL.md | description: | 552 | 0 | check-skill.sh | 9 of 13 | 78.6% | 434 | 133.1 | maybe - check-skill.sh must still pass after the cut | gate-derived |
+| skill-idiom-sheet | SKILL.md | The four traps, each with the form that replaces it | 539 | 0 | check-builtins.sh | 9 of 13 | 78.6% | 424 | 130.1 | maybe - check-builtins.sh must still pass after the cut | gate-derived |
+| skill-false-friends | SKILL.md | False friends | 420 | 0 | none | 9 of 13 | 78.6% | 330 | 101.2 | yes - no fence, nothing depends on it | unmeasured |
+| builtins-strings | references/builtins.md | Strings | 1292 | 0 | check-builtins.sh | 6 of 13 | 24.5% | 316 | 96.9 | maybe - check-builtins.sh must still pass after the cut | gate-derived |
+| skill-do-not | SKILL.md | Do not | 289 | 0 | none | 9 of 13 | 78.6% | 227 | 69.6 | yes - no fence, nothing depends on it | unmeasured |
+| skill-read-first | SKILL.md | Read first | 287 | 0 | none | 9 of 13 | 78.6% | 226 | 69.3 | yes - no fence, nothing depends on it | unmeasured |
+| skill-whole-program | SKILL.md | One whole program, printed at exit 0 | 270 | 1 | verify-snippets.sh | 9 of 13 | 78.6% | 212 | 65.0 | no - carries a fence (ADR-007) | gate-derived |
+| builtins-lists | references/builtins.md | Lists and binaries | 813 | 0 | check-builtins.sh | 6 of 13 | 24.5% | 199 | 61.0 | maybe - check-builtins.sh must still pass after the cut | gate-derived |
+| builtins-integers | references/builtins.md | Integers | 789 | 0 | check-builtins.sh | 6 of 13 | 24.5% | 193 | 59.2 | maybe - check-builtins.sh must still pass after the cut | gate-derived |
+| builtins-settle-name | references/builtins.md | Settle a name by running it | 781 | 3 | verify-snippets.sh | 6 of 13 | 24.5% | 191 | 58.6 | no - carries a fence (ADR-007) | gate-derived |
+| syntax-blocks-let | references/syntax.md | Blocks and let | 1032 | 6 | none | 3 of 13 | 17.9% | 185 | 56.7 | no - carries a fence (ADR-007) | unmeasured |
+| effects-lifecycle | references/effects.md | What happens to an effect, in order | 1062 | 0 | none | 2 of 13 | 16.2% | 172 | 52.8 | yes - no fence, nothing depends on it | unmeasured |
+| syntax-imports | references/syntax.md | Imports and references | 915 | 1 | none | 3 of 13 | 17.9% | 164 | 50.3 | no - carries a fence (ADR-007) | unmeasured |
+| syntax-numbers | references/syntax.md | Numbers | 839 | 2 | verify-snippets.sh | 3 of 13 | 17.9% | 150 | 46.0 | no - carries a fence (ADR-007) | gate-derived |
+| syntax-match | references/syntax.md | Tags and match | 767 | 6 | verify-snippets.sh | 3 of 13 | 17.9% | 137 | 42.0 | no - carries a fence (ADR-007) | gate-derived |
+| effects-traps | references/effects.md | The traps | 723 | 3 | verify-snippets.sh | 2 of 13 | 16.2% | 117 | 35.9 | no - carries a fence (ADR-007) | gate-derived |
+| skill-quick-start | SKILL.md | Quick start | 137 | 1 | none | 9 of 13 | 78.6% | 108 | 33.1 | no - carries a fence (ADR-007) | unmeasured |
+| builtins-general | references/builtins.md | General | 405 | 0 | check-builtins.sh | 6 of 13 | 24.5% | 99 | 30.4 | maybe - check-builtins.sh must still pass after the cut | gate-derived |
+| syntax-functions | references/syntax.md | Functions and currying | 554 | 3 | verify-snippets.sh | 3 of 13 | 17.9% | 99 | 30.4 | no - carries a fence (ADR-007) | gate-derived |
+| syntax-lists | references/syntax.md | Lists | 416 | 3 | verify-snippets.sh | 3 of 13 | 17.9% | 75 | 23.0 | no - carries a fence (ADR-007) | gate-derived |
+| syntax-records | references/syntax.md | Records | 417 | 3 | verify-snippets.sh | 3 of 13 | 17.9% | 75 | 23.0 | no - carries a fence (ADR-007) | gate-derived |
+| effects-overlay | references/effects.md | An overlay policy is a record of decisions | 394 | 1 | none | 2 of 13 | 16.2% | 64 | 19.6 | no - carries a fence (ADR-007) | unmeasured |
+| effects-list | references/effects.md | The effects the CLI ships | 387 | 0 | none | 2 of 13 | 16.2% | 63 | 19.3 | yes - no fence, nothing depends on it | unmeasured |
+| effects-perform | references/effects.md | perform and handle | 216 | 1 | verify-snippets.sh | 2 of 13 | 16.2% | 35 | 10.7 | no - carries a fence (ADR-007) | gate-derived |
+| effects-adding | references/effects.md | Adding an effect | 210 | 0 | none | 2 of 13 | 16.2% | 34 | 10.4 | yes - no fence, nothing depends on it | unmeasured |
+| examples-dir | examples | file | 3908 | 0 | none | 0 of 13 | 0.0% | 0 | 0.0 | yes - no fence, nothing depends on it | unmeasured |
+| traps-dir | traps | file | 1296 | 0 | none | 0 of 13 | 0.0% | 0 | 0.0 | yes - no fence, nothing depends on it | unmeasured |
+| traps-donot | references/traps.md | Do not | 628 | 0 | none | 0 of 13 | 0.0% | 0 | 0.0 | yes - no fence, nothing depends on it | unmeasured |
+| traps-parse | references/traps.md | If the program will not parse | 295 | 0 | none | 0 of 13 | 0.0% | 0 | 0.0 | yes - no fence, nothing depends on it | unmeasured |
+| traps-proveit | references/traps.md | Prove it - every fence below is re-executed | 5406 | 42 | verify-snippets.sh | 0 of 13 | 0.0% | 0 | 0.0 | no - carries a fence (ADR-007) | gate-derived |
+| traps-table | references/traps.md | Trap | 3361 | 0 | check-exits.py | 0 of 13 | 0.0% | 0 | 0.0 | maybe - check-exits.py must still pass after the cut | gate-derived |
+
+Offline-safe (no fence, no gate): 12 of 34 units, 10279 bytes, worth 2229 chars per arm on these 13 arms = 684 tokens.
+Read the two columns separately: the BYTES column is what the loaded path loses, the TOKENS column is what an arm actually pays. A paired ablation can only measure the second.

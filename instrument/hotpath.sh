@@ -365,6 +365,13 @@ def ledger_rows():
                     "check-exits.py, check-grammar.sh, verify-snippets.sh"),
         "e13863b": ("ADDED", "the one SKILL.md line that names scripts/check-tree.sh",
                     "scripts/check-tree.sh --self-test"),
+        "51a19f3": ("OWNERSHIP and CONTAINMENT", "the four traps to the idiom table that already lists them; "
+                    "the gate list to the scripts' own headers and the workspace AGENTS.md, which every arm "
+                    "carries; pinning to references/syntax.md's imports section; the section names to the "
+                    "headings themselves; the Do-not bullets to the trap rows that prove them with fences",
+                    "verify-snippets.sh (81 blocks, 0 failed, unchanged), check-links.sh, check-grammar.sh, "
+                    "check-exits.py, check-tree.sh, loaded-path-rules.sh; the price of every unit is in "
+                    "evals/runs/hotpath-trace-2026-11-28/04-cut-prices.txt"),
     }
     rows, prev = [], None
     for sha in shas:

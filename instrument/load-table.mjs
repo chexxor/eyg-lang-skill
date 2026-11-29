@@ -115,9 +115,31 @@ function context(dir, base) {
   return { system, projectContext, agentsBlocks, agentsPaths, toolOut, pkg, pkgLoaded, reads };
 }
 
-function fileBytes(rel) {
-  const p = path.join(LAB, rel);
-  return fs.existsSync(p) ? fs.readFileSync(p, "utf8").length : null;
+// Catalog pages are package-relative ("SKILL.md", "references/builtins.md"); the token table
+// speaks in full repo-relative paths. A base is tried before the repo so a self-test can plant its
+// own page instead of measuring the real one.
+function resolve(rel, base) {
+  for (const b of base ? [base, path.join(LAB, "skills/eyg-expressions"), LAB]
+                      : [path.join(LAB, "skills/eyg-expressions"), LAB]) {
+    const p = path.join(b, rel);
+    if (fs.existsSync(p)) return p;
+  }
+  return null;
+}
+
+function fileBytes(rel, base) {
+  const p = resolve(rel, base);
+  return p ? fs.readFileSync(p, "utf8").length : null;
+}
+
+// A page is a file, or a directory of files. The catalog's own unit bytes overlap (a page can carry
+// both a whole-file unit and its section units), so the denominator comes from the filesystem.
+function pageSize(rel, base) {
+  const p = resolve(rel, base);
+  if (!p) return 0;
+  if (fs.statSync(p).isDirectory())
+    return fs.readdirSync(p).reduce((a, f) => a + (fileBytes(rel + "/" + f, base) ?? 0), 0);
+  return fs.readFileSync(p, "utf8").length;
 }
 
 export function table(dirs) {
@@ -229,6 +251,58 @@ function renderTokens(t) {
   return lines.join("\n") + "\n";
 }
 
+function priceTable(t, catPath, pageBase) {
+  if (!fs.existsSync(catPath)) return { text: "price: red - no catalog at " + catPath, ok: false };
+  let cat;
+  try { cat = JSON.parse(fs.readFileSync(catPath, "utf8")); } catch { return { text: "price: red - the catalog does not parse", ok: false }; }
+  const arms = t.rows.flatMap(r => r.arms).filter(a => a.context);
+  const n = arms.length;
+  if (!n) return { text: "price: red - no arm has a .json stream, so nothing is measured", ok: false };
+  const pageRead = {}, pageBytes = {};
+  for (const a of arms)
+    for (const [f, c] of a.context.reads) {
+      const page = f.replace("skills/eyg-expressions/", "");
+      pageRead[page] = (pageRead[page] ?? 0) + c;
+    }
+  for (const u of cat.units) pageBytes[u.page] = pageBytes[u.page] ?? pageSize(u.page, pageBase);
+  const frac = (page) => Math.min(1, pageBytes[page] ? (pageRead[page] ?? 0) / (n * pageBytes[page]) : 0);
+  const rows = cat.units.map(u => {
+    const f = frac(u.page);
+    const chars = Math.round(u.bytes * f);
+    return { id: u.id, page: u.page, selector: u.selector || u.kind, bytes: u.bytes, fences: u.fences,
+             gate: (u.gate || []).filter(g => g !== "none"), evidence: u.evidence, hypothesis: u.hypothesis,
+             frac: f, chars, tokens: chars / 3.26, forbidden: u.fences > 0 };
+  });
+  rows.sort((a, b) => (b.chars - a.chars) || a.id.localeCompare(b.id));
+  const lines = [];
+  lines.push("# What cutting each catalog unit would cost an arm - estimated from " + n + " recorded arms, 0 requests");
+  lines.push("");
+  lines.push("Expected chars per arm = unit bytes x the fraction of its page the arms read. ADR-007 forbids cutting a unit");
+  lines.push("that carries a fence; a unit with a gate may only be cut if that gate still passes after the cut. The fraction");
+  lines.push("is measured on the pages as they are now, so it drifts as pages shrink.");
+  lines.push("");
+  lines.push("| unit | page | selector | bytes | fences | gate | arms that opened the page | page read fraction | expected chars per arm | expected tokens per arm | can a cut be proven offline? | evidence |");
+  lines.push("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+  for (const u of rows) {
+    const opened = arms.filter(a => a.context.reads.has("skills/eyg-expressions/" + u.page)).length;
+    const verdict = u.forbidden ? "no - carries a fence (ADR-007)"
+                : u.gate.length ? "maybe - " + u.gate.join(", ") + " must still pass after the cut"
+                : "yes - no fence, nothing depends on it";
+    lines.push(`| ${u.id} | ${u.page} | ${u.selector} | ${u.bytes} | ${u.fences} | ` +
+               `${u.gate.length ? u.gate.join(",") : "none"} | ` +
+               `${opened} of ${n} | ${(u.frac * 100).toFixed(1)}% | ${u.chars} | ${u.tokens.toFixed(1)} | ${verdict} | ${u.evidence} |`);
+  }
+  const safe = rows.filter(r => !r.forbidden && !r.gate.length);
+  const safeBytes = safe.reduce((a, r) => a + r.bytes, 0);
+  const safeChars = safe.reduce((a, r) => a + r.chars, 0);
+  lines.push("");
+  lines.push(`Offline-safe (no fence, no gate): ${safe.length} of ${rows.length} units, ${safeBytes} bytes, worth ` +
+             `${safeChars} chars per arm on these ${n} arms = ${Math.round(safeChars / 3.26)} tokens.`);
+  lines.push("Read the two columns separately: the BYTES column is what the loaded path loses, the TOKENS column is what an " +
+             "arm actually pays. A paired ablation can only measure the second.");
+  return { text: lines.join("\n") + "\n", ok: true };
+}
+
 function selfTest() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "load-table-selftest-"));
   fs.writeFileSync(path.join(tmp, "01-case.skill.trace.json"), JSON.stringify({
@@ -258,12 +332,23 @@ function selfTest() {
     JSON.stringify({ type: "tool_execution_end", toolCallId: "c2",
                      result: { content: [{ type: "text", text: "d".repeat(500) }] } }),
   ].join("\n") + "\n");
+  // The read the self-test plants is 4,784 chars of SKILL.md; the planted page is 4,784 bytes, so
+  // over two arms the measured fraction of the page is exactly 50.0% and the safe unit is priced at
+  // 2,000 chars. The numbers here are derived from files this test writes, never from the real page.
+  fs.writeFileSync(path.join(tmp, "SKILL.md"), "x".repeat(4784));
+  fs.writeFileSync(path.join(tmp, "catalog.json"), JSON.stringify({ units: [
+    { id: "skill-safe-unit", page: "SKILL.md", kind: "h2", selector: "Safe unit", bytes: 4000, lines: 6,
+      fences: 0, fence_bytes: 0, table_bytes: 0, prose_bytes: 3999, class: "prose", gate: ["none"],
+      evidence: "unmeasured", arms_needed: 13, hypothesis: "planted: a cuttable unit" },
+    { id: "skill-fenced-unit", page: "SKILL.md", kind: "h2", selector: "Fenced unit", bytes: 784, lines: 5,
+      fences: 1, fence_bytes: 684, table_bytes: 0, prose_bytes: 100, class: "fence", gate: ["verify-snippets.sh"],
+      evidence: "gate-derived", arms_needed: 0, hypothesis: "planted: a unit ADR-007 protects" }
+  ] }));
   const t = table([tmp]);
   if (t.error) { console.log("load-table self-test: red - " + t.error); return 1; }
   for (const r of t.rows) for (const a of r.arms) a.context = context(r.dir, a.base);
   const out = render(t);
   const tk = renderTokens(t);
-  fs.rmSync(tmp, { recursive: true, force: true });
   if (!out.includes("`skills/eyg-expressions/SKILL.md`")) {
     console.log("load-table self-test: red - the opened file is not named"); return 1; }
   if (!out.includes("unanswered 1")) {
@@ -286,7 +371,18 @@ function selfTest() {
     console.log("load-table self-test: red - two planted contexts are not reported as a warning"); return 1; }
   if (!tk.includes("1 of 2")) {
     console.log("load-table self-test: red - the per-file read count is wrong"); return 1; }
-  console.log("load-table self-test: green (planted read counted, planted project_context counted, planted dead arm counted as unanswered)");
+  const pr = priceTable(t, path.join(tmp, "catalog.json"), tmp);
+  if (!pr.ok) { console.log("load-table self-test: red - the price table refused to build"); return 1; }
+  if (!pr.text.includes("skill-safe-unit") || !pr.text.includes("no - carries a fence")) {
+    console.log("load-table self-test: red - the price table does not name the safe unit or protect the fence"); return 1; }
+  if (!pr.text.includes("yes - no fence, nothing depends on it")) {
+    console.log("load-table self-test: red - the price table never says which unit is safe to cut"); return 1; }
+  if (!pr.text.includes("| 2000 |") || !pr.text.includes("50.0%")) {
+    console.log("load-table self-test: red - the price table never uses the measured read of SKILL.md (expected 2000 chars at 50.0%)"); return 1; }
+  const missing = priceTable(t, path.join(tmp, "no-such-catalog.json"));
+  if (missing.ok) { console.log("load-table self-test: red - a missing catalog read as green"); return 1; }
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log("load-table self-test: green (planted read counted, planted project_context counted, planted dead arm counted as unanswered, planted fence protected in the price table)");
   return 0;
 }
 
@@ -295,11 +391,21 @@ if (args[0] === "--self-test") process.exit(selfTest());
 const outIdx = args.indexOf("--out");
 const outFile = outIdx >= 0 ? args[outIdx + 1] : null;
 const wantTokens = args.includes("--tokens");
-const dirs = args.filter((a, i) => a !== "--out" && a !== "--tokens" && !(outIdx >= 0 && i === outIdx + 1));
-if (!dirs.length) { console.error("usage: load-table.mjs <run-dir> [...] [--out FILE] [--tokens] | --self-test"); process.exit(2); }
+const wantPrice = args.includes("--price");
+const catIdx = args.indexOf("--catalog");
+const catPath = catIdx >= 0 ? args[catIdx + 1] : path.join(LAB, "evals/hotpath.json");
+const dirs = args.filter((a, i) => a !== "--out" && a !== "--tokens" && a !== "--price" && a !== "--catalog" &&
+                             !(outIdx >= 0 && i === outIdx + 1) && !(catIdx >= 0 && i === catIdx + 1));
+if (!dirs.length) { console.error("usage: load-table.mjs <run-dir> [...] [--out FILE] [--tokens] [--price] [--catalog FILE] | --self-test"); process.exit(2); }
 const t = table(dirs);
 if (t.error) { console.log("load-table: red - " + t.error); process.exit(1); }
 for (const r of t.rows) for (const a of r.arms) a.context = context(r.dir, a.base);
+if (wantPrice) {
+  const pr = priceTable(t, catPath);
+  if (outFile) fs.writeFileSync(outFile, pr.text);
+  console.log(pr.text);
+  process.exit(pr.ok ? 0 : 1);
+}
 const text = wantTokens ? renderTokens(t) : render(t);
 if (outFile) fs.writeFileSync(outFile, text);
 console.log(text);

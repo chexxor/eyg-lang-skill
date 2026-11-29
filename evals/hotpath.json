@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-11-28",
+  "generated_at": "2026-11-29",
   "generator": "instrument/hotpath.sh",
   "subject": "fixtures/d6752f1",
-  "package_bytes": 104724,
-  "loaded_bytes": 29166,
+  "package_bytes": 103015,
+  "loaded_bytes": 27457,
   "cases": 13,
   "units": [
     {
@@ -111,12 +111,12 @@
       "page": "SKILL.md",
       "kind": "h2",
       "selector": "Workflow",
-      "bytes": 853,
+      "bytes": 871,
       "lines": 11,
       "fences": 0,
       "fence_bytes": 0,
       "table_bytes": 0,
-      "prose_bytes": 852,
+      "prose_bytes": 870,
       "class": "prose",
       "gate": [
         "none"
@@ -161,12 +161,12 @@
       "page": "SKILL.md",
       "kind": "h2",
       "selector": "Do not",
-      "bytes": 376,
+      "bytes": 289,
       "lines": 6,
       "fences": 0,
       "fence_bytes": 0,
       "table_bytes": 0,
-      "prose_bytes": 375,
+      "prose_bytes": 288,
       "class": "prose",
       "gate": [
         "none"
@@ -186,12 +186,12 @@
       "page": "SKILL.md",
       "kind": "h2",
       "selector": "Read when you need more",
-      "bytes": 1127,
-      "lines": 10,
+      "bytes": 626,
+      "lines": 9,
       "fences": 0,
       "fence_bytes": 0,
       "table_bytes": 0,
-      "prose_bytes": 1127,
+      "prose_bytes": 626,
       "class": "prose",
       "gate": [
         "none"
@@ -229,31 +229,6 @@
         null,
         "FORBIDDEN",
         "check-skill.sh: a skill with no description is not advertised"
-      ]
-    },
-    {
-      "id": "syntax-contents",
-      "page": "references/syntax.md",
-      "kind": "h2",
-      "selector": "Contents",
-      "bytes": 252,
-      "lines": 10,
-      "fences": 0,
-      "fence_bytes": 0,
-      "table_bytes": 0,
-      "prose_bytes": 251,
-      "class": "prose",
-      "gate": [
-        "none"
-      ],
-      "evidence": "unmeasured",
-      "arms_needed": 13,
-      "hypothesis": "the contents list is what makes a reader find the right section instead of reading all of it",
-      "provenance": [
-        "untouched",
-        0,
-        "none",
-        "no cut and no refusal on record"
       ]
     },
     {
@@ -612,12 +587,12 @@
       "page": "references/effects.md",
       "kind": "h2",
       "selector": "What happens to an effect, in order",
-      "bytes": 1172,
-      "lines": 17,
+      "bytes": 1062,
+      "lines": 15,
       "fences": 0,
       "fence_bytes": 0,
       "table_bytes": 636,
-      "prose_bytes": 535,
+      "prose_bytes": 425,
       "class": "table",
       "gate": [
         "none"
@@ -637,12 +612,12 @@
       "page": "references/effects.md",
       "kind": "h2",
       "selector": "The effects the CLI ships",
-      "bytes": 437,
-      "lines": 12,
+      "bytes": 387,
+      "lines": 11,
       "fences": 0,
       "fence_bytes": 0,
       "table_bytes": 303,
-      "prose_bytes": 133,
+      "prose_bytes": 83,
       "class": "table",
       "gate": [
         "none"
@@ -762,12 +737,12 @@
       "page": "references/traps.md",
       "kind": "h2",
       "selector": "Do not",
-      "bytes": 992,
-      "lines": 19,
+      "bytes": 628,
+      "lines": 13,
       "fences": 0,
       "fence_bytes": 0,
       "table_bytes": 0,
-      "prose_bytes": 991,
+      "prose_bytes": 627,
       "class": "prose",
       "gate": [
         "none"
@@ -897,8 +872,8 @@
     },
     {
       "page": "references/syntax.md",
-      "bytes": 446,
-      "lines": 10
+      "bytes": 245,
+      "lines": 6
     },
     {
       "page": "references/builtins.md",
@@ -912,8 +887,8 @@
     },
     {
       "page": "references/traps.md",
-      "bytes": 489,
-      "lines": 9
+      "bytes": 327,
+      "lines": 6
     }
   ],
   "partition_problems": []
