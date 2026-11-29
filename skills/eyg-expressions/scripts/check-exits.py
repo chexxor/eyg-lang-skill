@@ -190,21 +190,47 @@ def derive(name, fences, root, eyg):
     return "; ".join(cells)
 
 
+def strip_column(text, col="Exit"):
+    """The page with one column removed, measured rather than counted. A bare split on "|" is
+    wrong here: traps.md escapes a pipe inside a cell (`\\|`), and counting that as a cell
+    boundary misprices the column (@measured 2026-11-29: naive split 869 B, this split 925 B,
+    the strip itself 925 B)."""
+    cells = lambda s: re.split(r"(?<!\\)\|", s)
+    lines = text.split("\n")
+    i = next((n for n, l in enumerate(lines) if l.startswith("|") and f" {col} |" in l), None)
+    if i is None:
+        return text, 0
+    k = [c.strip() for c in cells(lines[i])[1:-1]].index(col) + 1
+    out = []
+    for l in lines:
+        if l.startswith("|"):
+            c = cells(l)
+            if len(c) >= k + 2:
+                del c[k]
+                l = "|".join(c)
+        out.append(l)
+    new = "\n".join(out)
+    return new, len(text.encode()) - len(new.encode())
+
+
 def price(page, eyg, root):
     """Two numbers, measured, not argued: the bytes the Exit column takes in the loaded page, and
     the characters a `--table` printing of the same column would put in a tool result."""
     text = Path(page).read_text()
     rows = table_rows(text.splitlines())
     fences = fail_fences(text)
+    stripped, removed = strip_column(text)
     cells = sum(len(c) for _, c in rows)
     pipes = 3 * len(rows) + len("| Exit |")          # the column separator each row adds
     derived = [f"{name} | {derive(name, fences, root, eyg)}" for name, _ in rows]
     codes = {code for _, cell in rows for code, _ in parse_exit_cell(cell)}
     claims = sum(len(parse_exit_cell(c)) for _, c in rows)
-    print(f"exit column: {cells} chars of text + {pipes} chars of separator = {cells + pipes} B of "
-          f"the {len(text)} B page ({len(rows)} rows, {claims} exit claims)")
+    print(f"exit column, stripped from a copy of the page: {removed} B removed, "
+          f"{len(text.encode())} B -> {len(stripped.encode())} B "
+          f"(counted as {cells} chars of text + {pipes} chars of separator = {cells + pipes} B)")
+    print(f"page total: {len(text.encode())} B, {len(rows)} rows, {claims} exit claims")
     printed = sum(len(d) for d in derived) + len("| Trap | Exit |\n| --- | --- |\n")
-    print(f"printed from the CLI instead: {printed} chars in one tool result, {printed - cells - pipes} "
+    print(f"printed from the CLI instead: {printed} chars in one tool result, {printed - removed} "
           "more than the column removes, after a tool call the reader would have to make")
     print(f"exit statuses: {sorted(codes)} - {'a constant the gate already proves' if len(codes) == 1 else 'not a constant'}")
     return 0

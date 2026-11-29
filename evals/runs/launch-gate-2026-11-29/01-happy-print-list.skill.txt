@@ -1,0 +1,15 @@
+Verified with `eyg check -c` (exit 0) and `eyg run -c` (exit 0, output `a` then `b`) on `eyg v0.1.0`:
+
+```eyg
+// Print one line per item: fold the list, performing StandardOut on each element.
+let items = ["a", "b"]
+!list_fold(items, {}, (item, acc) -> { perform StandardOut(!string_append(item, "\n")) })
+```
+
+Run it as a script with `eyg run -c '<code>'`, or put it in a file and run `eyg script file.eyg`.
+
+Notes on the two forms I tried and rejected:
+
+- `perform StandardOut(item)` on two consecutive top-level lines fails to parse (`unexpected perform ... the expression is complete but there are leftover tokens`) — a block is `let` bindings followed by **one** final expression, so the printing has to live inside that expression.
+- `perform StandardOut(item)` as the *last* line with nothing after it also fails at `check` with `type mismatch given: {} expected: Integer` if the fold's seed is an `Int`. Using `{}` as the seed (or binding the effect with `let _ = perform StandardOut(...)` inside the lambda body and returning an `Int`) both check clean.
+- `eyg eval -c` on this program reports `error: unhandled effect StandardOut` by design — `eval` is pure; only `run`/`script` hand effects to the host.

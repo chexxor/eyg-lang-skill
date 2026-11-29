@@ -15,10 +15,23 @@
 #   instrument/ablate.sh --variant ID ...     # restrict to named variants (repeatable)
 #   instrument/ablate.sh --work DIR           # where --emit writes (default $TMPDIR/eyg-ablation)
 #   instrument/ablate.sh --repeat N           # repeats per arm, used to price the plan (default 1)
-#   instrument/ablate.sh --self-test          # render everything into a temp dir, verify it, and
-#                                             # require a planted bogus variant to fail; writes nothing
-#                                             # in this repository
-# exit: 0 plan or render clean; 1 a variant failed a gate or a selector matched nothing; 2 usage.
+#   instrument/ablate.sh --pair               # the PAIRED-CORRECTNESS plan: per variant, per case,
+#                                             # N=2 arms - control = the shipped package, variant = the
+#                                             # same package minus one unit - scored on EXEC and rubric
+#   instrument/ablate.sh --pair-score CTL VAR # score two recorded run dirs that way, offline
+#   instrument/ablate.sh --self-test          # render everything into a temp dir, verify it, require
+#                                             # a planted bogus variant to fail, AND plant a paired
+#                                             # regression the scorer must catch; writes nothing here
+# exit: 0 plan or render clean; 1 a variant failed a gate, a selector matched nothing, or a planted
+#       pair was not caught; 2 usage.
+#
+# Why paired, and not a token count. The 13-arm load trace (evals/runs/hotpath-trace-2026-11-28)
+# says loaded bytes are not what an arm pays: 4 of 13 arms opened no package file at all and 0 of
+# 13 opened references/traps.md, so a cut from a page no arm opens saves that arm nothing. Prompt
+# tokens are the confound, not the quantity. A pair answers the question the budget cannot: does
+# removing this unit make any arm WRONG? Same provider, same model, same cwd, one arm at a time;
+# only --skill differs between the two arms. A unit is proven lossless only when NO case moves
+# from pass (control) to fail (variant); one regression means it is load-bearing and stays.
 #
 # A variant is a copy of skills/eyg-expressions/ with exactly ONE named unit removed: one
 # `## heading` region, one markdown table, or one file/directory. The copy keeps the directory
@@ -31,10 +44,13 @@ lab=$(cd "$here/.." && pwd)
 pkg="$lab/skills/eyg-expressions"
 
 mode=plan emit=0 repeat=1 work="${TMPDIR:-/tmp}/eyg-ablation"
+pair_ctl='' pair_var=''
 variants=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --emit) emit=1; shift ;;
+    --pair) mode=pair; shift ;;
+    --pair-score) mode=pair-score; pair_ctl="${2:?--pair-score needs the control run dir}"; pair_var="${3:?--pair-score needs the variant run dir}"; shift 3 ;;
     --self-test) mode=self-test; shift ;;
     --variant) variants+=("${2:?--variant needs an id}"); shift 2 ;;
     --work) work="${2:?--work needs a dir}"; shift 2 ;;
@@ -45,12 +61,63 @@ while [ $# -gt 0 ]; do
 done
 
 dirty=$(git -C "$lab" status --porcelain | wc -l)
-python3 - "$mode" "$emit" "$lab" "$pkg" "$work" "$repeat" "$dirty" "${variants[@]+"${variants[@]}"}" <<'PY'
+python3 - "$mode" "$emit" "$lab" "$pkg" "$work" "$repeat" "$dirty" "$pair_ctl" "$pair_var" "${variants[@]+"${variants[@]}"}" <<'PY'
 import os, re, shutil, subprocess, sys, tempfile, datetime, hashlib
 
-mode, emit, lab, pkg, work, repeat, dirty_before = sys.argv[1:8]
-selected = sys.argv[8:]
+mode, emit, lab, pkg, work, repeat, dirty_before, pair_ctl, pair_var = sys.argv[1:10]
+selected = sys.argv[10:]
 emit = emit == "1"
+
+# ---- the paired scorer: two graded run dirs in, one verdict out, 0 requests ----
+# The rubric is instrument/score.mjs's, not a copy of it: score.mjs is run with --verbose and its
+# per-behaviour lines are read back, so this scorer cannot drift from the one that decides every
+# other pass. EXEC is the exit code grade.sh recorded; MARK is the shape the case names.
+def behaviour_passes(run_dir):
+    r = subprocess.run(["node", os.path.join(lab, "instrument", "score.mjs"), run_dir, "--verbose"],
+                       capture_output=True, text=True)
+    out = {}
+    for line in r.stdout.split("\n"):
+        m = re.match(r"^(\d\d-[a-z-]+)\.(base|skill)(?:\.(\d+))?\s+blocks=.*exec=(\w+)\s+mark=(\w+).*pass=(\w+)$", line)
+        if m:
+            out.setdefault(m.group(1), []).append((m.group(3) or "1",
+                                                  m.group(4) == "true", m.group(5) == "true"))
+    return out
+
+def pair_score(ctl, var):
+    if not os.path.isdir(ctl) or not os.path.isdir(var):
+        return [], ["a pair needs two run dirs: %s and %s" % (ctl, var)], False
+    a, b = behaviour_passes(ctl), behaviour_passes(var)
+    rows, problems = [], []
+    for stem in sorted(set(a) | set(b)):
+        if stem not in a or stem not in b:
+            problems.append("%s: only one arm of the pair was recorded" % stem)
+            continue
+        for i in sorted(set(x[0] for x in a[stem]) & set(x[0] for x in b[stem])):
+            ca = next(x for x in a[stem] if x[0] == i)
+            cb = next(x for x in b[stem] if x[0] == i)
+            if ca[2] and not cb[2]:
+                verdict = "REGRESSION: the removed unit is load-bearing"
+                problems.append("%s sample %s: control passes, variant does not (%s)"
+                                % (stem, i, "EXEC red" if not cb[1] else "the rubric shape is missing"))
+            elif cb[2] and not ca[2]:
+                verdict = "variant passed where control failed - noise, not a saving"
+            elif ca[2] and cb[2]:
+                verdict = "both pass - this case cannot tell the two arms apart"
+            else:
+                verdict = "both fail - the case is uninformative here"
+            rows.append((stem, i, ca[2], cb[2], verdict))
+    return rows, problems, bool(problems)
+
+if mode == "pair-score":
+    rows, problems, red = pair_score(pair_ctl, pair_var)
+    for stem, i, p1, p2, verdict in rows:
+        print("%-22s sample %-2s control %-6s variant %-6s  %s" % (stem, i, "pass" if p1 else "fail",
+                                                       "pass" if p2 else "fail", verdict))
+    for p in problems:
+        print("FAIL %s" % p)
+    print("pair verdict: %s (%d paired behaviours, %d regressions)"
+          % ("RED - the cut is not lossless" if red else "green - no behaviour regressed", len(rows), len(problems)))
+    sys.exit(1 if red or not rows else 0)
 now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
 CASES = sorted(f[:-5] for f in os.listdir(os.path.join(lab, "evals"))
                if re.match(r"^\d\d-.*\.json$", f))   # the 13 case files, not evals/hotpath.json
@@ -129,11 +196,24 @@ MANIFEST = [
    "the two wrong programs teach the `eyg script` traps a fence cannot hold"),
 ]
 
+# Sub-units: a piece of a page that is not a region of it, so it is NOT a catalog unit -
+# hotpath.sh's partition check would count its bytes twice. `traps-exit-column` exists because
+# evals/hotpath-ledger.md names `instrument/ablate.sh --variant traps-exit-column` as the gate
+# that can re-price the refusal; a ledger line naming a command that does not exist is a dead
+# reference, which is the same bug as a stale path (@measured 2026-11-29: the column is 920 B of
+# the 10,018 B page, printed from the CLI it is 1,945 chars, evals/runs/hotpath-trace-2026-11-28/05-exit-column-price.txt).
+SUBVARIANTS = [
+  ("traps-exit-column", "column", "references/traps.md", "Exit",
+   "the status is a constant the gate already proves; the fragment lives nowhere else on the path"),
+]
+
 def marker(kind, selector):
     if kind == "h2":
         return "## " + selector
     if kind == "fm":
         return selector
+    if kind == "column":
+        return " " + selector + " |"
     return "| " + selector + " "
 
 def cut(text, kind, selector):
@@ -165,6 +245,28 @@ def cut(text, kind, selector):
             j += 1
         if j < len(lines) and lines[j] == "":
             j += 1
+    elif kind == "column":
+        # One column of one table: header, separator and every following row lose the cell, so
+        # the table stays valid markdown instead of becoming a region no row belongs to.
+        # Splitting on a bare "|" is wrong: traps.md escapes a pipe inside a cell (`\|`), and a
+        # naive split counts that as a cell boundary and deletes the wrong cell (@measured
+        # 2026-11-29: a naive split of traps.md took 869 B, the pipe-aware split 925 B).
+        unescaped = lambda s: re.split(r"(?<!\\)\|", s)
+        i = next((n for n, l in enumerate(lines) if l.startswith("|") and marker(kind, selector) in l), None)
+        if i is None:
+            raise LookupError("no table with a %r column" % selector)
+        k = [c.strip() for c in unescaped(lines[i])[1:-1]].index(selector) + 1
+        j = i
+        while j < len(lines) and lines[j].startswith("|"):
+            j += 1
+        rows = []
+        for l in lines[i:j]:
+            cells = unescaped(l)
+            if len(cells) < k + 2:
+                raise LookupError("row %r has no column %d" % (l, k))
+            del cells[k]
+            rows.append("|".join(cells))
+        return "\n".join(lines[:i] + rows + lines[j:]), "\n".join(lines[i:j])
     else:
         raise LookupError("unknown kind %r" % kind)
     return "\n".join(lines[:i] + lines[j:]), "\n".join(lines[i:j])
@@ -202,7 +304,9 @@ def render(entry, dest):
         text = open(p, encoding="utf-8").read()
         new, gone = cut(text, kind, selector)
         open(p, "w", encoding="utf-8").write(new)
-        removed = len(gone.encode())
+        # The removed count is the byte DIFFERENCE, not the size of the region touched: a column
+        # cut rewrites every row of a table but only takes one column out of it.
+        removed = len(text.encode()) - len(new.encode())
     nowd = digest(dest)
     touched = sorted(k for k in set(orig) | set(nowd) if orig.get(k) != nowd.get(k))
     fences = sum(open(os.path.join(dp, f), encoding="utf-8").read().count("```")
@@ -270,8 +374,8 @@ def verify(v):
         problems.append("budget gate said %r, expected %s" % (v["budget"], "red" if want_red else "green"))
     return problems
 
-entries = [m for m in MANIFEST if not selected or m[0] in selected]
-unknown = [s for s in selected if s not in {m[0] for m in MANIFEST}]
+entries = [m for m in MANIFEST + SUBVARIANTS if not selected or m[0] in selected]
+unknown = [s for s in selected if s not in {m[0] for m in MANIFEST + SUBVARIANTS}]
 if unknown:
     print("unknown variant id(s): %s\nknown: %s" % (", ".join(unknown), ", ".join(m[0] for m in MANIFEST)))
     sys.exit(2)
@@ -300,6 +404,35 @@ if mode == "self-test":
         fails.append("planted")
     except LookupError as exc:
         print("planted bad variant refused as it must: %s" % exc)
+    # The paired scorer must be able to go red. Two synthetic run dirs, answers and grades written
+    # here, no model and no eyg call: one pair where the variant arm's program does not execute,
+    # one where it does. The scorer has to call the first RED and the second GREEN.
+    def synth(leaf, variant_exec):
+        d = os.path.join(tmp, leaf)
+        os.makedirs(d, exist_ok=True)
+        good = "```eyg\n!list_fold(xs, 0, (a, b) -> { !int_add(a, b) })\n```\n"
+        bad = "```eyg\n!list_fold(xs, 0, int_double)\n```\n"
+        for arm in ("skill",):
+            open(os.path.join(d, "02-idiomatic-sum.%s.txt" % arm), "w").write(bad if arm == "skill" and not variant_exec else good)
+            open(os.path.join(d, "06-no-trigger-gleam.%s.txt" % arm), "w").write("No code here.\n")
+        grades = ["=== 02-idiomatic-sum.skill.txt ===",
+                  "block 1 [check -c] exit=%d out=%s" % (0 if variant_exec else 1,
+                                                         "ok" if variant_exec else "error: missing variable 'int_double'"),
+        "=== 06-no-trigger-gleam.skill.txt ===", "eyg blocks: 0"]
+        open(os.path.join(d, "grades.txt"), "w").write("\n".join(grades) + "\n")
+        return d
+    reg_rows, reg_problems, reg_red = pair_score(synth("pair-clean", True), synth("pair-planted", False))
+    if not reg_red:
+        print("FAIL the paired scorer did not catch a planted regression - it cannot be trusted")
+        fails.append("pair-planted")
+    else:
+        print("planted pair caught: %s" % reg_problems[0][:88])
+    clean_rows, clean_problems, clean_red = pair_score(synth("pair-clean", True), synth("pair-clean-2", True))
+    if clean_red or not clean_rows:
+        print("FAIL the paired scorer reads a clean pair as %s" % ("RED" if clean_red else "nothing"))
+        fails.append("pair-clean")
+    else:
+        print("clean pair reads green (%d paired behaviours, 0 regressions)" % len(clean_rows))
     for v in rendered:
         print("  ok %-20s -%5d B  fences %3d  front matter: %s  budget: %s"
               % (v["id"], v["removed"], v["fences"], v["front_matter"].split(" (")[0],
@@ -315,6 +448,61 @@ if mode == "self-test":
     print("self-test: %s (%d variants rendered, %d problems)"
           % ("green" if not fails else "RED", len(rendered), len(fails)))
     sys.exit(0 if not fails else 1)
+
+if mode == "pair":
+    plans, bad = [], []
+    for m in entries:
+        dest = os.path.join(work, m[0], "eyg-expressions")
+        try:
+            v = render(m, dest)
+        except LookupError as exc:
+            print("FAIL %s did not render: %s" % (m[0], exc)); bad.append(m[0]); continue
+        for p in verify(v):
+            print("     FAIL %s: %s" % (v["id"], p)); bad.append(v["id"])
+        v["launch"] = os.path.join(work, m[0], "eyg-expressions")
+        plans.append(v)
+    print("instrument/ablate.sh --pair - the paired-correctness plan, offline, 0 model requests")
+    print("package: %s" % pkg)
+    print("cases:   %d: %s" % (len(CASES), " ".join(CASES)))
+    print("")
+    print("A pair is two arms on one case: CONTROL = the shipped package, VARIANT = the same package")
+    print("with exactly one unit removed. Same provider, same model, same cwd, one arm at a time; the")
+    print("only difference is --skill. Both are graded by instrument/grade.sh and scored by the same")
+    print("rubric instrument/score.mjs uses - EXEC (the produced program exits 0) and MARK (the shape")
+    print("the case names is in the fences). The decision variable is pass/fail, not the prompt")
+    print("token count: the 13-arm trace on 2026-11-28 showed 4 of 13 arms opened no package file at")
+    print("all and 0 of 13 opened references/traps.md, so bytes removed from a page an arm never")
+    print("opens save that arm nothing.")
+    print("")
+    print("The rule. A unit is proven lossless only when ZERO behaviours move from pass (control) to")
+    print("fail (variant). One regression means the unit is load-bearing and stays. A case where both")
+    print("arms fail is discarded, not counted; a case where only the variant passes is noise.")
+    print("")
+    fixture = os.path.join(lab, "fixtures/d6752f1")
+    cont = "evals/runs/paired-{}-control".format(now)
+    BS = chr(92)          # the backslash that continues a shell command line
+    print("Arms are serial: " + str(len(plans)) + " variants x 13 cases x 2 = " + str(len(plans)*26) + " requests.")
+    print("")
+    for v in plans:
+        print("  %-20s -%5d B  fences %3d  %s" % (v["id"], v["removed"], v["fences"], v["why"]))
+        print("    control (run once, shared by every variant): 13 cases x 2 arms, shipped package")
+        print("      instrument/sweep.sh --provider <P> --model <M> --arm skill --serial --trace " + BS)
+        print("          --cwd " + fixture + " --skill " + pkg + " --cases '[0-9]*.json' --repeat 2 " + BS)
+        print("          --out " + cont)
+        print("    variant: the same 13 cases x 2 arms against the ablated tree")
+        print("      instrument/sweep.sh --provider <P> --model <M> --arm skill --serial --trace " + BS)
+        print("          --cwd " + fixture + " --skill " + v["launch"] + " --cases '[0-9]*.json' --repeat 2 " + BS)
+        print("          --out evals/runs/paired-{}-{}".format(now, v["id"]))
+        print("    grade both: instrument/grade.sh " + cont + " evals/runs/paired-{}-{} ".format(now, v["id"]))
+        print("              --repo-cwd fixtures/d6752f1 --contexts evals/contexts")
+        print("    decide: bash instrument/ablate.sh --pair-score <control dir> <variant dir>")
+        print("          -> RED on the first behaviour that passes with the unit and fails without it.")
+        print("")
+    n = len(plans) * len(CASES) * 2
+    print("")
+    print("arms: %d variants x %d cases x 2 arms = %d arms = %d requests, all serial." % (len(plans), len(CASES), n, n))
+    print("Nothing here was run: 0 requests, 0 arms. Launching is the operator's call.")
+    sys.exit(1 if bad else 0)
 
 print("instrument/ablate.sh - leave-one-out variant trees, offline, 0 model requests")
 print("mode: %s" % ("emit (variant trees written)" if emit else "dry-run (nothing written)"))

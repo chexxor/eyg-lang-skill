@@ -1,0 +1,14 @@
+Verified with the skill's own snippet gate (`skills/eyg-expressions/scripts/check-snippet.sh`): `eyg check` exit 0, `eyg run` printed `a` then `b`.
+
+```eyg
+let items = ["a", "b"]
+let text = !list_fold(items, "", (item, acc) -> {
+  !string_append(acc, !string_append(item, "\n"))
+})
+perform StandardOut(text)
+```
+
+Notes:
+- There is no `map`/`join`/`each` builtin — `!list_fold` with a `""` seed is the way to build the output string.
+- No infix `+`; string concatenation is `!string_append`, two arguments only.
+- `perform StandardOut(text)` is the last expression, so the program ends with that effect; `eyg run` handles it, while `eyg eval -c` on the same code errors with `unhandled effect StandardOut("a\nb\n")`.

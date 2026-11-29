@@ -1,0 +1,9 @@
+launch-gate report - strata/qwen3.8-flash-next-q2_0, 3 arms, 0 provider requests billed if the spend line says so
+provider spend: 0 requests billed - declared cost all zero, baseUrl http://127.0.0.1:8080/v1 (loopback)
+server health: http://127.0.0.1:8080/health -> {"status": "ok", "max_context": 204800, "model": "qwen3.8-flash-next-q2_0", "family": null, "images": true, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+command: instrument/launch-gate.sh --provider strata --model qwen3.8-flash-next-q2_0 --arms 3 --cases '0[123]*.json' --arm skill --cwd fixtures/d6752f1 --timeout 1800
+walls (last attempt only): 49 34 30
+walls counting every retried attempt at the 1800s cap: 49 34 30
+arms 3, answered 3, aborted or timed out 0, retries 0, requests 3
+per-arm wall median 34s, slowest 49s; retry-inclusive median 34s, sum 113s
+written by instrument/launch-gate.sh 2026-11-29T03:04:54Z

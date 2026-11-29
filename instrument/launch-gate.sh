@@ -32,9 +32,10 @@
 # .txt/.err/.stat records), so the wall it reports is the wall the pass would pay. Records land
 # in --out (default evals/runs/launch-gate-<date>) like any other run dir.
 #
-# --self-test runs the whole report against a `pi` shim under the gitignored `.ai-work/`:
-# 0 provider requests, ~6 s wall, and it fails if the gate reports fewer arms than it sent,
-# if a planted `Request was aborted` arm is not retried, or if `--arms 6` is accepted.
+# --self-test runs the whole report against a `pi` shim under the gitignored `.ai-work/` and the
+# detached fixture as subject: 0 provider requests, ~6 s wall, and it fails if the gate reports
+# fewer arms than it sent, if a planted `Request was aborted` arm is not retried, or if
+# `--arms 6` is accepted.
 set -euo pipefail
 start_cwd="$PWD"
 lab="$(git rev-parse --show-toplevel 2>/dev/null || echo "$start_cwd")"
@@ -81,6 +82,21 @@ spend_line="$(node -e '
   else console.log("provider spend: BILLED - baseUrl "+url+" ("+where+"), declared cost "+JSON.stringify(c));
 ' "$provider" "$model" 2>/dev/null || echo "provider spend: unknown - could not read ~/.pi/agent/models.json")"
 
+# Which model the server actually has loaded, read from its own health endpoint BEFORE the first
+# request. A gate that reports a wall for a model the server is not serving measures nothing (the
+# 2026-11-28 load probe asked for exactly that and got a stream with "stopReason":"error"). The
+# health URL is the provider's baseUrl with /v1 replaced by /health.
+health_line="server health: not checked - no baseUrl for provider $provider in ~/.pi/agent/models.json"
+base_url="$(node -e '
+  const fs=require("fs"); let j={};
+  try { j=JSON.parse(fs.readFileSync(process.env.HOME+"/.pi/agent/models.json","utf8")); } catch(e) {}
+  console.log((j.providers||{})[process.argv[1]]?.baseUrl||"");' "$provider" 2>/dev/null)"
+if [ -n "$base_url" ]; then
+  health_url="$(printf '%s' "$base_url" | sed -E 's#/v1/?$#/health#')"
+  health_body="$(curl -s -m 8 "$health_url" 2>/dev/null || echo 'no response')"
+  health_line="server health: $health_url -> ${health_body:-no response}"
+fi
+
 # The self-test keeps sweep's retry sleep at 1 s so its own wall stays tiny; the wall math
 # below reads the same value the sweep actually got.
 [ "$self_test" = 1 ] && retry_sleep=1
@@ -117,11 +133,20 @@ EOF
   chmod +x "$shim/pi"
   echo 0 > "$shim/counter"
   sweep_args+=(--full-path)
-  [ -n "$cwd" ] || sweep_args+=(--cwd "$shim")
+  # sweep.sh refuses a subject that is not a detached fixture, so the shim directory cannot be
+  # its own --cwd (measured 2026-11-29: a bare `--self-test` exits 2 with "subject: ... is on
+  # branch main, not a detached fixture"). The self-test runs the real subject, but every arm is
+  # answered by the shim on PATH, so nothing ever reads or writes the fixture; the gate still ends
+  # by proving the fixture is untouched.
+  if [ -z "$cwd" ]; then
+    [ -d "$lab/fixtures/d6752f1" ] || { echo "launch-gate self-test: no detached fixture at $lab/fixtures/d6752f1 - pass --cwd <detached fixture>"; exit 2; }
+    sweep_args+=(--cwd "$lab/fixtures/d6752f1")
+  fi
 fi
 
 echo "launch-gate: provider=$provider model=$model arms=$arms cases=$cases arm=$arm timeout=${timeout_s}s (one arm at a time)"
 echo "$spend_line"
+echo "$health_line"
 PATH="$shim:$PATH" "$lab/instrument/sweep.sh" "${sweep_args[@]}"
 
 # The report: one line per arm, then the three answers.
@@ -154,6 +179,22 @@ echo "launch-gate: wall counting every retried attempt at the cap - median ${mid
 echo "launch-gate: requests sent $((total + retries)) ($total arms, $retries retries)"
 echo "launch-gate: answered $answered of $total arms, aborted or timed out $aborted"
 
+# The report is the record: the lines printed are written to the run dir, so a gate can be re-read
+# without re-running it. `--arms` counts what the gate was asked to send; `arms` below is what the
+# run dir actually holds, which is what the walls are computed from.
+{
+  echo "launch-gate report - $provider/$model, $total arms, 0 provider requests billed if the spend line says so"
+  echo "$spend_line"
+  echo "$health_line"
+  echo "command: instrument/launch-gate.sh --provider $provider --model $model --arms $arms --cases '$cases' --arm $arm --cwd ${cwd:-<default>} --timeout $timeout_s"
+  echo "walls (last attempt only):${walls}"
+  echo "walls counting every retried attempt at the ${timeout_s}s cap:${fullwalls}"
+  echo "arms $total, answered $answered, aborted or timed out $aborted, retries $retries, requests $((total + retries))"
+  echo "per-arm wall median ${mid}s, slowest ${maxw}s; retry-inclusive median ${midf}s, sum ${sumf}s"
+  echo "written by instrument/launch-gate.sh $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+} > "$out/00-gate.txt"
+echo "launch-gate: the report is in $out/00-gate.txt"
+
 if [ "$self_test" = 1 ]; then
   fail=''
   [ "$total" -eq "$arms" ] || fail="$fail arms=$total expected=$arms"
@@ -164,8 +205,11 @@ if [ "$self_test" = 1 ]; then
     fail="$fail --arms 6 was accepted"
   fi
   if [ -n "$fail" ]; then echo "launch-gate self-test: FAIL -$fail"; exit 1; fi
+  dirty="$(git -C "$lab/fixtures/d6752f1" status --porcelain | wc -l)"
+  [ "$dirty" -eq 0 ] || fail="the subject got dirty from the self-test ($dirty lines)"
+  [ -z "$fail" ] || { echo "launch-gate self-test: FAIL -$fail"; exit 1; }
   rm -rf "$shim"
-  echo "launch-gate self-test: PASS - $total arms reported, the abort was retried, --arms 6 refused (0 provider requests)"
+  echo "launch-gate self-test: PASS - $total arms reported, the abort was retried, --arms 6 refused, fixture 0 dirty (0 provider requests)"
   exit 0
 fi
 

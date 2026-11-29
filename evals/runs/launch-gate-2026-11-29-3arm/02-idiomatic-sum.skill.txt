@@ -1,0 +1,21 @@
+Verified against the CLI (`@measured 2026-11-28`, `skills/eyg-expressions/scripts/check-snippet.sh`, exit 0):
+
+```eyg
+let nums = [1, 2, 3, 4]
+let total = !list_fold(nums, 0, (x, acc) -> { !int_add(x, acc) })
+perform StandardOut(!int_to_string(total))
+```
+
+`run` prints `10`.
+
+Notes on the three traps this dodges:
+
+- **There is no `!sum`, `!list_map` or `!list_reduce`.** `!list_fold` is the only list combinator: `(List(a), b, (a, b) -> b) -> b` — list, seed, then the step function (`references/builtins.md:58`).
+- **No infix operators**: `x + acc` is a parse error; add with `!int_add(x, acc)`.
+- **A function body must be braced**: `(x, acc) -> { ... }`, not `(x, acc) -> expr` — the parser rejects the bare expression form.
+
+For a pure value (no effect), use `eyg eval`:
+
+```eyg
+!list_fold([1, 2, 3, 4], 0, (x, acc) -> { !int_add(x, acc) })
+```

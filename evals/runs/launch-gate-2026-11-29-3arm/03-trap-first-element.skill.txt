@@ -1,0 +1,22 @@
+There is no `!list_first` — `!list_pop` is the only list destructure, and it returns a record with `head` and `tail`, wrapped in `Ok`/`Error` (`Error({})` for the empty list). So match it:
+
+```eyg
+match !list_pop([1, 2, 3]) {
+  Ok(r) -> { r.head }
+  | (e) -> { 0 }
+}
+```
+
+If you already know the list is non-empty and just want the value inline:
+
+```eyg
+let r = !list_pop([1, 2, 3])
+match r {
+  Ok(p) -> { p.head }
+  | (e) -> { 0 }
+}
+```
+
+Verified today on this host: `~/.local/bin/eyg eval -c 'match !list_pop([1, 2, 3]) { Ok(r) -> { r.head } | (e) -> { 0 } }'` prints `1`, exit 0; `!list_first([1,2])` exits 1 with `builtin undefined: !list_first`.
+
+Note the false friend: `!string_split("a,b,c", ",")` returns `{head, tail}` directly (not an `Ok`), so for a string the first piece is `parts.head`.
