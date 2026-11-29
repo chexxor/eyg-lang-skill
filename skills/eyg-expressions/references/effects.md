@@ -14,8 +14,7 @@ perform StandardOut("hello\n")
 
 ## What happens to an effect, in order
 
-Those pages are in the EYG language repository this package is checked against, not in
-this package - open them from that repository's root.
+The pages named below are in the language repository this package is checked against, not here.
 
 | Stage | What is true | The page that owns it |
 | --- | --- | --- |
@@ -24,15 +23,13 @@ this package - open them from that repository's root.
 | handed over | `eyg run` and `eyg script` give it to the host runner; `eyg eval` stays pure and answers `error: unhandled effect`, so keep evaluation pure | `docs/world/entities/cli.run-effect-path.md` |
 | handled | your `handle Name` clause answers it, one label per `handle` expression | `guides/advanced_effects.md` |
 
-Which clause answers is a decision in the code, not a column: branch on the payload with
-`match`, and on the result with `Ok(_)`/`Error(_)` as in the block below. The operator's rule:
-scripts `perform` and let the runner handle; you write `handle` only to embed EYG in a host,
-and one `handle` expression answers one effect label - nest them for more.
+Which clause answers is a decision in the code: branch on the payload with `match`, on the result
+with `Ok(_)`/`Error(_)`. The operator's rule: scripts `perform` and let the runner handle; `handle`
+ is for embedding EYG in a host, one label per `handle` expression - nest them for more.
 
 ## The effects the CLI ships
 
-Full signatures are in `guides/cli_effects_reference.md`; this is the list, so
-you do not invent one.
+Full signatures: `guides/cli_effects_reference.md`.
 
 | Area | Effects |
 | --- | --- |

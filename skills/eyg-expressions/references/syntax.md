@@ -1,22 +1,8 @@
 # EYG syntax, by task
 
-Every fence below is executed by `scripts/verify-snippets.sh` in this package; a fence marked
-`eyg-fail` is a shape the parser rejects, kept here so
-you recognise the error.
-
-The prose above the fences is checked too: `scripts/check-grammar.sh` parses the shapes this
-page states against the language's own parser, prints the parser file each shape was checked
-against, and goes red when the page and the parser disagree.
-
-## Contents
-
-- [Blocks and let](#blocks-and-let)
-- [Functions and currying](#functions-and-currying)
-- [Numbers](#numbers)
-- [Records](#records)
-- [Lists](#lists)
-- [Tags and match](#tags-and-match)
-- [Imports and references](#imports-and-references)
+Every fence below runs in `scripts/verify-snippets.sh`; an `eyg-fail` fence is a shape the parser
+rejects, kept here so you recognise the error. `scripts/check-grammar.sh` goes red when this page
+and the parser disagree.
 
 ## Blocks and let
 

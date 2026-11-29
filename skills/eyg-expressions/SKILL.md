@@ -46,14 +46,14 @@ match !int_parse(text) {
 
 ## Workflow
 
-1. `eyg check -c '<code>'` first - type errors surface here. Every snippet you show is a
-   complete checkable program: no free variable, a bare final expression, never a trailing
-   `let`. Run `scripts/check-snippet.sh '<code>'` (this file's own directory) and paste its exit.
+1. `eyg check -c '<code>'` first - type errors surface here. Run `scripts/check-snippet.sh
+   '<code>'` (this file's own directory) and paste its exit: a shown snippet must check at exit 0,
+   with no free variable and no trailing `let`.
 2. `eyg eval -c` for pure values; `eyg run -c` only when the program performs an effect.
 3. Read the error before editing: `references/traps.md` maps each message to its fix and re-executes it:
    `unexpected ... leftover tokens`, `type mismatch given: X expected: Y`, `missing record field: f`, `missing variable '!name'`, `unexpected '#'`, `unexpected end of input`.
 4. Fix, re-run the same command, and proceed only on exit status 0.
-5. Before finishing: `eyg check` on every touched file, `eyg script entry.eyg` when anything under `eyg_packages/` changed.
+5. Before finishing: `eyg check` on every touched file, `eyg script entry.eyg` when anything under `eyg_packages/` changed (`eyg_packages/aok/`, `guides/writing_tests_with_aok.md`).
 
 ## False friends
 
@@ -67,14 +67,13 @@ match !int_parse(text) {
 
 - No bash where EYG can express it: no shell effect exists by design, `eyg_packages/fs/`
   replaces `ls`, `find` and `grep`, and a "script" here is a `.eyg` file run by `eyg script`.
-- If the question names another language, answer in that language: no EYG code, no EYG aside. Never show a fix as a lone `let` - the block shown must pass `eyg check -c` at exit 0.
+- If the question names another language, answer in that language: no EYG code, no EYG aside.
 
 ## Read when you need more
 
-- `references/traps.md` - every trap with the exit status it produces; `references/effects.md` - perform/handle,
-  the effect lifecycle and the CLI effect list; `references/syntax.md` - blocks, currying, records, lists, imports; `references/builtins.md` - the builtin set.
-  Complete programs, graded, each one run by the gate: `examples/minimal.eyg`, `examples/typical.eyg`, `examples/tricky.eyg`; and two wrong programs the gate runs in order to fail: `traps/not-a-script.eyg`, `traps/bad-exit-code.eyg`.
-- Tests, policy, pinning: `eyg_packages/aok/`, `guides/writing_tests_with_aok.md`, `eyg_packages/overlay/policy.eyg`;
-  a bare `@standard` floats, so pin it with `import "eyg_packages/standard/index.eyg.json"` or a `#<cid>` content reference.
-- Keep this package true: `scripts/verify-snippets.sh --subject <repo>` runs every fence, `scripts/check-exits.py` every Exit cell,
-  `scripts/check-grammar.sh` every shape the prose names; `scripts/check-builtins.sh`, `scripts/check-links.sh`, `scripts/check-skill.sh`, `scripts/check-tree.sh` the names, cites, front matter and directory entries.
+- `references/traps.md` (the exit status each trap prints), `references/effects.md` (perform, handle,
+  the CLI effect list), `references/syntax.md`, `references/builtins.md`. Pin what you publish:
+  `@standard` floats, `@standard:3` or `#<cid>` pins - `references/syntax.md` owns the detail.
+- Graded programs: `examples/minimal.eyg`, `examples/typical.eyg`, `examples/tricky.eyg`; programs the
+  gate runs to fail: `traps/not-a-script.eyg`, `traps/bad-exit-code.eyg`. Every fence on this loaded path
+  is re-executed by the scripts in this package's `scripts/`, from the package's own directory.

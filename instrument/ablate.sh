@@ -77,8 +77,6 @@ MANIFEST = [
    "the routing line is what makes a stuck arm open the right reference instead of guessing"),
   ("skill-description", "fm", "SKILL.md", "description:",
    "the front-matter description is the only thing a loader reads, so it is the trigger itself"),
-  ("syntax-contents", "h2", "references/syntax.md", "Contents",
-   "the contents list is what makes a reader find the right section instead of reading all of it"),
   ("syntax-blocks-let", "h2", "references/syntax.md", "Blocks and let",
    "the block and let rules are what stop a statement-style arm and a trailing `let`"),
   ("syntax-functions", "h2", "references/syntax.md", "Functions and currying",

@@ -1,11 +1,8 @@
 # EYG traps, each with the exit status it produces
 
-Contents: the table of traps (below) - `Do not` - `If the program will not parse` -
-`Prove it` (23 rows; two of them run as a whole file under `traps/`).
-
 Two scripts run this table from this package's own directory: `scripts/verify-snippets.sh`
-executes every wrong shape and its fix, and `scripts/check-exits.py` compares the Exit column
-with what the CLI prints. A row that stops behaving as written is stale, and the code is right.
+executes every fence, and `scripts/check-exits.py` re-derives every Exit cell from the program
+that produces it. A row that stops behaving as written is stale, and the code is right.
 
 | Trap | Wrong | Right | Exit |
 | --- | --- | --- | --- |
@@ -35,22 +32,16 @@ with what the CLI prints. A row that stops behaving as written is stale, and the
 
 ## Do not
 
-Nine rows above are prohibitions already, and each appears again below as a pair of
-executed fences under `Prove it`. Restated here is only what no row covers.
+The table above already proves most of this with executed fences; only the wording no row
+covers is restated here.
 
-- Do not use `+ - * / == != && || |>`, and do not "fix" a parse error of that
-  kind by changing types - the expression is not parsed at all.
-- Do not create `each`, `for` or `while`; they do not exist. `!list_fold` is the
-  loop, `!fix` is the recursion.
-- Do not match on literals, on `[]`, or on nested tags: `match` deconstructs one tag
-  level only, and the tag you want comes from a builtin - the table above shows the call.
-- Do not use `let {}` for a rest pattern; there is no rest, unlisted fields are
-  simply ignored.
-- Do not shell out. If a task needs `ls`, `find`, `grep` or a file write, use the
-  `fs` module (`eyg_packages/fs/`) or the `ReadFile`/`WriteFile`/`ReadDirectory`
-  effects.
-- Do not assume a `perform` worked. A refused effect is an `Error(...)` value,
-  not a crash: bind it and match it.
+- `+ - * / == != && || |>` are not parsed at all, so changing a type does not fix one of
+  those errors.
+- There is no `each`, `for` or `while`: `!list_fold` is the loop, `!fix` the recursion.
+- There is no rest pattern in a record; unlisted fields are simply ignored.
+- Do not shell out. `eyg_packages/fs/` or the `ReadFile`/`WriteFile`/`ReadDirectory` effects
+  replace `ls`, `find`, `grep` and a file write.
+- Bind a `perform` and match it: a refused effect is an `Error(...)` value, not a crash.
 
 ## If the program will not parse
 
